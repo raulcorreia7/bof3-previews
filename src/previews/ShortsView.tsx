@@ -1,3 +1,4 @@
+import { Dialog } from "@kobalte/core/dialog";
 import {
   ArrowUpRight,
   Clock,
@@ -290,22 +291,6 @@ function ShortLightbox(props: {
     if (videoRef) videoRef.playbackRate = speed();
   });
 
-  createEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        props.onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    onCleanup(() => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    });
-  });
-
   const copyAtTime = () => {
     const t = currentTime();
     const url = buildShareUrl(window.location.href, {
@@ -320,75 +305,87 @@ function ShortLightbox(props: {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={props.item.title}
-      class="fixed inset-0 z-40 flex flex-col bg-bg/96 backdrop-blur-md"
+    <Dialog
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
     >
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card/90 px-4 py-2.5">
-        <div class="min-w-0">
-          <h2 class="truncate text-base font-semibold text-ink">{props.item.title}</h2>
-          <p class="truncate text-xs text-mute">{props.item.summary}</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <For each={SPEEDS}>
-            {(rate) => (
+      <Dialog.Portal>
+        <Dialog.Overlay class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs" />
+        <Dialog.Content
+          aria-label={props.item.title}
+          class="fixed inset-0 z-40 flex flex-col bg-bg/96 backdrop-blur-md outline-none"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card/90 px-4 py-2.5">
+            <div class="min-w-0">
+              <Dialog.Title class="truncate text-base font-semibold text-ink">
+                {props.item.title}
+              </Dialog.Title>
+              <Dialog.Description class="truncate text-xs text-mute">
+                {props.item.summary}
+              </Dialog.Description>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <For each={SPEEDS}>
+                {(rate) => (
+                  <button
+                    type="button"
+                    class="btn-icon px-1.5 py-0.5 text-xs tabular-nums"
+                    aria-pressed={speed() === rate}
+                    onClick={() => setSpeed(rate)}
+                  >
+                    {rate}x
+                  </button>
+                )}
+              </For>
+              <button type="button" class="btn-icon border-accent/60 text-accent" onClick={copyAtTime}>
+                <Link2 class="size-3.5" />
+                <span class="tabular-nums">Copy at {formatTimestamp(currentTime())}</span>
+              </button>
               <button
                 type="button"
-                class="btn-icon px-1.5 py-0.5 text-xs tabular-nums"
-                aria-pressed={speed() === rate}
-                onClick={() => setSpeed(rate)}
+                class="btn-icon"
+                onClick={() =>
+                  void copyToClipboard(
+                    resolveAbsoluteAssetUrl(window.location.href, props.item.videoSrc),
+                    "Direct MP4 URL copied",
+                  )
+                }
               >
-                {rate}x
+                <Copy class="size-3.5" />
+                <span>MP4 URL</span>
               </button>
-            )}
-          </For>
-          <button type="button" class="btn-icon border-accent/60 text-accent" onClick={copyAtTime}>
-            <Link2 class="size-3.5" />
-            <span class="tabular-nums">Copy at {formatTimestamp(currentTime())}</span>
-          </button>
-          <button
-            type="button"
-            class="btn-icon"
-            onClick={() =>
-              void copyToClipboard(
-                resolveAbsoluteAssetUrl(window.location.href, props.item.videoSrc),
-                "Direct MP4 URL copied",
-              )
-            }
-          >
-            <Copy class="size-3.5" />
-            <span>MP4 URL</span>
-          </button>
-          <button type="button" class="btn-icon px-2" onClick={props.onClose} aria-label="Close">
-            <X class="size-4" />
-          </button>
-        </div>
-      </div>
+              <Dialog.CloseButton class="btn-icon px-2" aria-label="Close">
+                <X class="size-4" />
+              </Dialog.CloseButton>
+            </div>
+          </div>
 
-      <div class="flex min-h-0 flex-1 items-center justify-center bg-black p-4">
-        <video
-          ref={videoRef}
-          src={props.item.videoSrc}
-          poster={props.item.posterSrc}
-          controls
-          autoplay
-          loop
-          muted
-          playsinline
-          class="max-h-[80vh] max-w-full rounded-lg border border-line bg-black"
-          onLoadedMetadata={(e) => {
-            e.currentTarget.playbackRate = speed();
-            if (props.initialTime && props.initialTime > 0) {
-              e.currentTarget.currentTime = props.initialTime;
-              setCurrentTime(props.initialTime);
-            }
-          }}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-        />
-      </div>
-    </div>
+          <div class="flex min-h-0 flex-1 items-center justify-center bg-black p-4">
+            <video
+              ref={videoRef}
+              src={props.item.videoSrc}
+              poster={props.item.posterSrc}
+              controls
+              autoplay
+              loop
+              muted
+              playsinline
+              class="max-h-[80vh] max-w-full rounded-lg border border-line bg-black"
+              onLoadedMetadata={(e) => {
+                e.currentTarget.playbackRate = speed();
+                if (props.initialTime && props.initialTime > 0) {
+                  e.currentTarget.currentTime = props.initialTime;
+                  setCurrentTime(props.initialTime);
+                }
+              }}
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            />
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
   );
 }
 

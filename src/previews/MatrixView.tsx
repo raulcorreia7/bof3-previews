@@ -1,7 +1,11 @@
+import { Select } from "@kobalte/core/select";
+import { Tabs } from "@kobalte/core/tabs";
 import "img-comparison-slider";
 import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
 import {
   ArrowLeftRight,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -14,7 +18,9 @@ import {
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { LightboxModal } from "./LightboxModal.tsx";
-import type { MatrixDataset, PreviewEntry, PreviewTrack } from "./model.ts";
+import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
+import { buildMatrixRepro } from "./repro.ts";
+import { RunInGamePopover } from "./RunInGamePopover.tsx";
 import { copyToClipboard } from "./toast.tsx";
 import {
   buildShareUrl,
@@ -110,13 +116,18 @@ export function MatrixView(props: {
     if (el && Number(el.value) !== s) el.value = s;
   });
 
-  // Keyboard navigation for scenes (Left/Right) + Pixel Crisp (P)
+  // Keyboard navigation for scenes (Left/Right), Space flip, Z zoom, Pixel Crisp (P)
   createEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (lightboxOpen()) return;
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
+      if (lightboxOpen() || document.querySelector('[role="dialog"]')) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const tag = target?.tagName.toLowerCase();
+      const role = target?.getAttribute("role");
       if (tag === "input" || tag === "select" || tag === "textarea" || tag === "img-comparison-slider") {
+        return;
+      }
+      if (event.key === " " && (tag === "button" || tag === "a" || role === "tab" || role === "option")) {
         return;
       }
       const ds = activeDataset();
@@ -129,6 +140,13 @@ export function MatrixView(props: {
         event.preventDefault();
         const next = ds.scenes[activeSceneIndex() + 1];
         if (next) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: next.id });
+      } else if (event.key === " " && props.urlState.layout === "slider") {
+        event.preventDefault();
+        props.onUpdateUrl({ a: activeB(), b: activeA() });
+      } else if ((event.key === "z" || event.key === "Z") && props.urlState.layout === "slider") {
+        event.preventDefault();
+        setLightboxMode("slider");
+        setLightboxOpen(true);
       } else if (event.key === "p" || event.key === "P") {
         event.preventDefault();
         props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }));
@@ -182,6 +200,16 @@ export function MatrixView(props: {
     });
     void copyToClipboard(url, "Matrix comparison link copied");
   };
+
+  const reproSnippet = createMemo(() => {
+    const ds = activeDataset();
+    const scene = activeScene();
+    if (!ds || !scene) return null;
+    const permId = props.urlState.layout === "grid"
+      ? activeMulti()[activeMulti().length - 1] ?? activeB()
+      : activeB();
+    return buildMatrixRepro(ds, scene, permId, activeScale());
+  });
 
   // Synthetic entry + track for LightboxModal inspection
   const lightboxBundle = createMemo<{ track: PreviewTrack; entry: PreviewEntry } | null>(() => {
@@ -240,37 +268,43 @@ export function MatrixView(props: {
 
   return (
     <main id="content" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-5 pb-16">
-      {/* Dataset selector pills */}
+      {/* Dataset selector tabs */}
       <div class="flex flex-col gap-2 border-b border-line pb-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Comparison datasets">
-            <For each={props.datasets}>
-              {(ds) => (
-                <button
-                  type="button"
-                  role="tab"
-                  class="btn text-xs"
-                  aria-selected={activeDataset()?.id === ds.id}
-                  aria-pressed={activeDataset()?.id === ds.id}
-                  onClick={() => selectDataset(ds)}
-                >
-                  <span>{ds.title}</span>
-                  <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
-                    {ds.scenes.length}
-                  </span>
-                </button>
-              )}
-            </For>
-          </div>
-
-          <button
-            type="button"
-            class="btn border-accent/60 text-xs text-accent"
-            onClick={copyMatrixLink}
+          <Tabs
+            value={activeDataset()?.id ?? ""}
+            onChange={(id) => {
+              const ds = props.datasets.find((d) => d.id === id);
+              if (ds) selectDataset(ds);
+            }}
           >
-            <Link2 class="size-3.5" />
-            <span>Copy matrix link</span>
-          </button>
+            <Tabs.List class="flex flex-wrap gap-1.5" aria-label="Comparison datasets">
+              <For each={props.datasets}>
+                {(ds) => (
+                  <Tabs.Trigger value={ds.id} class="btn text-xs">
+                    <span>{ds.title}</span>
+                    <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
+                      {ds.scenes.length}
+                    </span>
+                  </Tabs.Trigger>
+                )}
+              </For>
+            </Tabs.List>
+          </Tabs>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <Show when={reproSnippet()}>
+              {(snippet) => <RunInGamePopover snippet={snippet()} />}
+            </Show>
+            <button
+              type="button"
+              class="btn border-accent/60 text-xs text-accent"
+              onClick={copyMatrixLink}
+            >
+              <Link2 class="size-3.5" />
+              <span>Copy matrix link</span>
+            </button>
+          </div>
         </div>
 
         <Show when={activeDataset()}>
@@ -300,23 +334,52 @@ export function MatrixView(props: {
                 <ChevronLeft class="size-4" />
               </button>
 
-              <select
-                aria-label="Select scene"
-                class="rounded-md border border-line bg-bg px-2.5 py-1 text-sm font-medium text-ink"
-                value={activeScene()?.id ?? ""}
-                onChange={(e) => {
+              <Select<MatrixScene>
+                options={activeDataset()?.scenes ?? []}
+                optionValue="id"
+                optionTextValue="label"
+                value={activeScene()}
+                onChange={(next) => {
                   const ds = activeDataset();
-                  if (ds) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: e.currentTarget.value });
+                  if (ds && next) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: next.id });
                 }}
+                itemComponent={(itemProps) => (
+                  <Select.Item
+                    item={itemProps.item}
+                    class="flex cursor-pointer items-center justify-between gap-2 rounded px-2.5 py-1.5 text-xs text-ink outline-none data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold"
+                  >
+                    <Select.ItemLabel class="truncate">
+                      {itemProps.item.rawValue.label}
+                      <Show when={itemProps.item.rawValue.subtitle}>
+                        {(sub) => <span class="ml-1 text-mute">({sub()})</span>}
+                      </Show>
+                    </Select.ItemLabel>
+                    <Select.ItemIndicator>
+                      <Check class="size-3.5 shrink-0 text-accent" />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                )}
               >
-                <For each={activeDataset()?.scenes ?? []}>
-                  {(s, i) => (
-                    <option value={s.id}>
-                      {i() + 1}. {s.label} {s.subtitle ? `(${s.subtitle})` : ""}
-                    </option>
-                  )}
-                </For>
-              </select>
+                <Select.Trigger
+                  aria-label="Select scene"
+                  class="inline-flex max-w-[20rem] cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-bg px-2.5 py-1 text-sm font-medium text-ink transition-colors hover:border-accent"
+                >
+                  <Select.Value<MatrixScene> class="truncate">
+                    {(state) => {
+                      const s = state.selectedOption();
+                      return `${activeSceneIndex() + 1}. ${s.label}${s.subtitle ? ` (${s.subtitle})` : ""}`;
+                    }}
+                  </Select.Value>
+                  <Select.Icon class="shrink-0 text-mute">
+                    <ChevronDown class="size-4" />
+                  </Select.Icon>
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Content class="z-50 max-h-80 overflow-y-auto rounded-lg border border-line bg-card p-1 shadow-xl">
+                    <Select.Listbox class="outline-none" />
+                  </Select.Content>
+                </Select.Portal>
+              </Select>
 
               <button
                 type="button"

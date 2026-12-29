@@ -1,3 +1,4 @@
+import { Tabs } from "@kobalte/core/tabs";
 import {
   Film,
   FolderGit2,
@@ -72,7 +73,28 @@ export function PreviewsApp(props: {
 
   onMount(() => {
     const unsub = subscribeUrlState((next) => setUrlState(next));
-    onCleanup(unsub);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const tag = target?.tagName.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (event.key === "1") {
+        event.preventDefault();
+        switchView("shorts");
+      } else if (event.key === "2") {
+        event.preventDefault();
+        switchView("matrix");
+      } else if (event.key === "3") {
+        event.preventDefault();
+        switchView("tracks");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    onCleanup(() => {
+      unsub();
+      window.removeEventListener("keydown", onKeyDown);
+    });
   });
 
   const switchView = (nextView: AppView) => {
@@ -114,63 +136,50 @@ export function PreviewsApp(props: {
           </div>
 
           {/* 3-Way Segmented View Switcher */}
-          <div
-            class="inline-flex items-center rounded-lg border border-line bg-card p-0.5"
-            role="tablist"
-            aria-label="Preview workspace"
+          <Tabs
+            value={urlState().view}
+            onChange={(value) => switchView(value as AppView)}
+            activationMode="automatic"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={urlState().view === "shorts"}
-              onClick={() => switchView("shorts")}
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors"
-              classList={{
-                "bg-accent text-black shadow-xs": urlState().view === "shorts",
-                "text-mute hover:text-ink": urlState().view !== "shorts",
-              }}
+            <Tabs.List
+              class="inline-flex items-center rounded-lg border border-line bg-card p-0.5"
+              aria-label="Preview workspace"
             >
-              <Film class="size-3.5" />
-              <span>Shorts</span>
-              <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
-                {props.shorts.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={urlState().view === "matrix"}
-              onClick={() => switchView("matrix")}
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors"
-              classList={{
-                "bg-accent text-black shadow-xs": urlState().view === "matrix",
-                "text-mute hover:text-ink": urlState().view !== "matrix",
-              }}
-            >
-              <Grid3x3 class="size-3.5" />
-              <span>Compare Matrix</span>
-              <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
-                {props.datasets.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={urlState().view === "tracks"}
-              onClick={() => switchView("tracks")}
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors"
-              classList={{
-                "bg-accent text-black shadow-xs": urlState().view === "tracks",
-                "text-mute hover:text-ink": urlState().view !== "tracks",
-              }}
-            >
-              <FolderGit2 class="size-3.5" />
-              <span>PR Tracks</span>
-              <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
-                {props.tracks.filter((t) => !t.archived).length}
-              </span>
-            </button>
-          </div>
+              <Tabs.Trigger
+                value="shorts"
+                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
+                title="Showcase Shorts (1)"
+              >
+                <Film class="size-3.5" />
+                <span>Shorts</span>
+                <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
+                  {props.shorts.length}
+                </span>
+              </Tabs.Trigger>
+              <Tabs.Trigger
+                value="matrix"
+                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
+                title="Compare Matrix (2)"
+              >
+                <Grid3x3 class="size-3.5" />
+                <span>Compare Matrix</span>
+                <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
+                  {props.datasets.length}
+                </span>
+              </Tabs.Trigger>
+              <Tabs.Trigger
+                value="tracks"
+                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
+                title="PR Tracks (3)"
+              >
+                <FolderGit2 class="size-3.5" />
+                <span>PR Tracks</span>
+                <span class="rounded bg-black/15 px-1 text-[10px] tabular-nums">
+                  {props.tracks.filter((t) => !t.archived).length}
+                </span>
+              </Tabs.Trigger>
+            </Tabs.List>
+          </Tabs>
 
           {/* Share & Theme */}
           <div class="flex items-center gap-1.5">
@@ -231,22 +240,56 @@ export function PreviewsApp(props: {
         </Switch>
       </div>
 
-      {/* Compact Footer */}
+      {/* Compact Footer & Keyboard Shortcut Bar */}
       <footer class="border-t border-line bg-card/40">
-        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-mute">
-          <p>
-            Static visual verification bundles rendered from clean-room tools. A fan project, not
-            affiliated with Capcom. No game data is included.
-          </p>
-          <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Project links">
-            <For each={FOOTER_LINKS}>
-              {(link) => (
-                <a class="text-ink hover:underline" href={link.href}>
-                  {link.label}
-                </a>
-              )}
-            </For>
-          </nav>
+        <div class="mx-auto flex max-w-[90rem] flex-col gap-2.5 px-4 py-3.5 text-xs text-mute">
+          <div
+            class="hidden flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-line/60 pb-2.5 sm:flex"
+            aria-label="Keyboard shortcuts"
+          >
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">1</kbd>
+              <kbd class="kbd">2</kbd>
+              <kbd class="kbd">3</kbd>
+              <span class="ml-0.5">Views</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">←</kbd>
+              <kbd class="kbd">→</kbd>
+              <span class="ml-0.5">Case step</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">Space</kbd>
+              <span class="ml-0.5">Compare flip</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">Z</kbd>
+              <span class="ml-0.5">Zoom</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">P</kbd>
+              <span class="ml-0.5">Pixel crisp</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <kbd class="kbd">/</kbd>
+              <span class="ml-0.5">Search tracks</span>
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p>
+              Static visual verification bundles rendered from clean-room tools. A fan project, not
+              affiliated with Capcom. No game data is included.
+            </p>
+            <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Project links">
+              <For each={FOOTER_LINKS}>
+                {(link) => (
+                  <a class="text-ink hover:underline" href={link.href}>
+                    {link.label}
+                  </a>
+                )}
+              </For>
+            </nav>
+          </div>
         </div>
       </footer>
 

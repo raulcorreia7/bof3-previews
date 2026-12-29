@@ -1,0 +1,197 @@
+import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
+
+export interface ReproSnippet {
+  title: string;
+  subtitle?: string;
+  cli: string;
+  toml: string;
+}
+
+const VALID_SCENE_PRESETS = new Set(["vanilla", "crisp_hd", "hd2d", "hd2d_plus", "diorama"]);
+
+const TOML_VIDEO_KEYS = new Set([
+  "scene_preset",
+  "internal_res",
+  "shadow_strength",
+  "hide_painted_shadows",
+  "modern_lighting",
+  "modern_shadows",
+  "radiance_cascades",
+  "soft_shadows",
+  "day_night_cycle",
+  "base_light",
+  "light_intensity",
+  "light_reach",
+  "color_grade",
+  "surface_sheen",
+  "depth_fog",
+  "bloom",
+  "depth_of_field",
+  "motion_interpolation",
+]);
+
+function formatTomlValue(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed === "yes" || trimmed === "true") return "true";
+  if (trimmed === "no" || trimmed === "false") return "false";
+  if (/^-?\d+(\.\d+)?$/.test(trimmed)) return trimmed;
+  return JSON.stringify(trimmed);
+}
+
+function cliPresetForScenePreset(preset?: string): string {
+  switch (preset) {
+    case "vanilla":
+      return "vanilla";
+    case "enhanced":
+    case "crisp_hd":
+      return "enhanced";
+    case "hd2d":
+    case "hd2d_plus":
+    case "diorama":
+    case "control":
+    case "modern":
+      return "modern-hd";
+    default:
+      return "modern-hd";
+  }
+}
+
+function detectWidescreen(text: string): string | null {
+  if (/\b32[:x]9\b/i.test(text)) return "32:9";
+  if (/\b21[:x]9\b/i.test(text)) return "21:9";
+  if (/\b16[:x]10\b/i.test(text)) return "16:10";
+  if (/\b16[:x]9\b/i.test(text)) return "16:9";
+  if (/\b4[:x]3\b/i.test(text)) return "off";
+  return null;
+}
+
+function buildTomlBlock(lines: string[], headerComments: string[]): string {
+  const comments = headerComments.filter(Boolean).map((c) => `# ${c}`);
+  return [...comments, "[video]", ...lines].join("\n");
+}
+
+export function buildMatrixRepro(
+  dataset: MatrixDataset,
+  scene: MatrixScene,
+  permId: string | null,
+  scale: string,
+): ReproSnippet {
+  const perm = dataset.permutations.find((p) => p.id === permId);
+  const id = perm?.id ?? permId ?? "";
+  const label = perm?.label ?? id;
+
+  const cliParts = ['bof3-enhanced --disc "Breath of Fire III (USA).cue"'];
+  const tomlLines: string[] = [];
+  const comments: string[] = [`${dataset.title}: ${scene.label}`];
+  if (scene.subtitle) comments.push(`scene: ${scene.subtitle}`);
+
+  if (dataset.id === "wave4") {
+    const cliPreset = cliPresetForScenePreset(id);
+    cliParts.push(`--preset ${cliPreset}`, "--renderer vulkan", "--internal-res 2");
+    if (id === "modern") {
+      cliParts.push("--mods-dir ./mods");
+      comments.push("enable the Wave 4 materials & sprites pack from ./mods");
+    }
+    tomlLines.push(
+      `scene_preset = ${JSON.stringify(id === "vanilla" ? "vanilla" : "diorama")}`,
+      "internal_res = 2",
+    );
+    if (scale !== "1x") comments.push(`preview crop scale: ${scale}`);
+  } else if (dataset.id === "shadows") {
+    if (id === "vanilla") {
+      cliParts.push("--preset vanilla", "--renderer vulkan");
+      tomlLines.push('scene_preset = "vanilla"', "shadow_strength = 0");
+    } else {
+      const isPainted = id === "painted";
+      const strength = isPainted ? 135 : /^\d+$/.test(id) ? Number(id) : 100;
+      cliParts.push("--preset modern-hd", "--renderer vulkan", "--internal-res 2");
+      tomlLines.push(
+        'scene_preset = "diorama"',
+        "internal_res = 2",
+        `shadow_strength = ${strength}`,
+        `hide_painted_shadows = ${isPainted ? "false" : "true"}`,
+      );
+    }
+  } else if (dataset.id === "aspects") {
+    const ws = detectWidescreen(id) ?? "auto";
+    cliParts.push("--preset modern-hd", `--widescreen ${ws}`, "--fps 120", "--renderer vulkan");
+    tomlLines.push('scene_preset = "diorama"', "internal_res = 2", 'motion_interpolation = "smooth"');
+    comments.push(`aspect ratio: ${label}`);
+  } else if (dataset.id === "presets") {
+    const scenePreset = id === "enhanced" ? "crisp_hd" : id === "vanilla" ? "vanilla" : id;
+    cliParts.push(`--preset ${cliPresetForScenePreset(id)}`, "--renderer vulkan");
+    if (id !== "vanilla") cliParts.push("--internal-res 2");
+    tomlLines.push(`scene_preset = ${JSON.stringify(scenePreset || "diorama")}`);
+    if (id !== "vanilla") tomlLines.push("internal_res = 2");
+  } else {
+    cliParts.push(`--preset ${cliPresetForScenePreset(id)}`, "--renderer vulkan");
+    tomlLines.push(`scene_preset = ${JSON.stringify(id || "diorama")}`);
+  }
+
+  return {
+    title: `${scene.label} (${label})`,
+    subtitle: dataset.title,
+    cli: cliParts.join(" "),
+    toml: buildTomlBlock(tomlLines, comments),
+  };
+}
+
+export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): ReproSnippet {
+  const target = entry ?? track.entries[0];
+  const cliParts = ['bof3-enhanced --disc "Breath of Fire III (USA).cue"'];
+  const tomlLines: string[] = [];
+  const comments: string[] = [track.title];
+
+  if (target?.scene) comments.push(`scene: ${target.scene}`);
+
+  const settingsMap = new Map<string, string>();
+  if (target) {
+    for (const s of target.settings) {
+      settingsMap.set(s.key, s.value);
+    }
+  }
+
+  const rawPreset = target?.preset?.toLowerCase();
+  const scenePreset = rawPreset && VALID_SCENE_PRESETS.has(rawPreset)
+    ? rawPreset
+    : settingsMap.get("scene_preset");
+
+  cliParts.push(`--preset ${cliPresetForScenePreset(scenePreset ?? rawPreset)}`);
+
+  const ws = detectWidescreen(`${target?.title ?? ""} ${target?.scene ?? ""} ${track.title}`);
+  if (ws) cliParts.push(`--widescreen ${ws}`);
+
+  const internalRes = settingsMap.get("internal_res");
+  if (internalRes && /^\d+$/.test(internalRes)) {
+    cliParts.push(`--internal-res ${internalRes}`);
+  }
+
+  if (settingsMap.get("renderer")?.toLowerCase() === "vulkan" || track.category === "Lighting & Shadows") {
+    cliParts.push("--renderer vulkan");
+  }
+
+  if (track.id === "modern-assets") {
+    cliParts.push("--mods-dir ./mods");
+    comments.push("enable the Wave 4 materials & sprites pack from ./mods");
+  }
+
+  if (scenePreset) {
+    tomlLines.push(`scene_preset = ${JSON.stringify(scenePreset)}`);
+  }
+
+  for (const [key, value] of settingsMap.entries()) {
+    if (key === "scene_preset" || !TOML_VIDEO_KEYS.has(key)) continue;
+    tomlLines.push(`${key} = ${formatTomlValue(value)}`);
+  }
+
+  if (tomlLines.length === 0) {
+    tomlLines.push(`scene_preset = ${JSON.stringify(scenePreset ?? "diorama")}`);
+  }
+
+  return {
+    title: target ? target.title : track.title,
+    subtitle: track.title,
+    cli: cliParts.join(" "),
+    toml: buildTomlBlock(tomlLines, comments),
+  };
+}

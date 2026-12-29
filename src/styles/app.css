@@ -48,14 +48,25 @@
   .btn {
     @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1 text-sm whitespace-nowrap text-ink transition-colors hover:border-accent hover:text-ink hover:no-underline;
   }
-  .btn[aria-pressed="true"] {
+  .btn[aria-pressed="true"],
+  .btn[data-selected] {
     @apply border-accent bg-accent/12 text-accent;
   }
   .btn-icon {
     @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-line bg-bg/70 px-2 py-1 text-xs whitespace-nowrap text-mute transition-colors hover:border-accent hover:text-ink hover:no-underline;
   }
-  .btn-icon[aria-pressed="true"] {
+  .btn-icon[aria-pressed="true"],
+  .btn-icon[data-selected] {
     @apply border-accent bg-accent/15 text-accent;
+  }
+  .kb-seg-tab {
+    @apply cursor-pointer text-mute transition-colors hover:text-ink;
+  }
+  .kb-seg-tab[data-selected] {
+    @apply bg-accent text-black shadow-xs;
+  }
+  .kbd {
+    @apply inline-flex min-w-5 items-center justify-center rounded border border-line bg-bg px-1 py-0.25 font-mono text-[10px] leading-none font-medium text-ink;
   }
   .link {
     @apply cursor-pointer text-accent hover:underline;

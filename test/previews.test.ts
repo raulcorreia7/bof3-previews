@@ -13,6 +13,7 @@ import {
   type PreviewTrack,
   viewerTrack,
 } from "../src/previews/model.ts";
+import { buildMatrixRepro, buildTrackRepro } from "../src/previews/repro.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
 
@@ -161,4 +162,37 @@ test("matrix manifest parses all 4 datasets with verified asset paths", () => {
       }
     }
   }
+});
+
+test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrides", () => {
+  const datasets = parseMatrixManifest(readJson("matrix.json"));
+  const wave4 = datasets.find((d) => d.id === "wave4")!;
+  const wave4Repro = buildMatrixRepro(wave4, wave4.scenes[0]!, "modern", "2x");
+  assert.match(wave4Repro.cli, /^bof3-enhanced /);
+  assert.match(wave4Repro.cli, /--preset modern-hd/);
+  assert.match(wave4Repro.cli, /--mods-dir \.\/mods/);
+  assert.match(wave4Repro.toml, /^# .+\n[\s\S]*\[video\]\nscene_preset = "diorama"/);
+
+  const shadows = datasets.find((d) => d.id === "shadows")!;
+  const shadowRepro = buildMatrixRepro(shadows, shadows.scenes[0]!, "125", "1x");
+  assert.match(shadowRepro.toml, /shadow_strength = 125/);
+  assert.match(shadowRepro.toml, /hide_painted_shadows = true/);
+
+  const paintedRepro = buildMatrixRepro(shadows, shadows.scenes[0]!, "painted", "1x");
+  assert.match(paintedRepro.toml, /hide_painted_shadows = false/);
+
+  const aspects = datasets.find((d) => d.id === "aspects")!;
+  const aspectRepro = buildMatrixRepro(aspects, aspects.scenes[0]!, "21x9", "1x");
+  assert.match(aspectRepro.cli, /--widescreen 21:9/);
+  assert.match(aspectRepro.cli, /--fps 120/);
+
+  const catalog = parseCatalog(readJson("catalog.json"));
+  const cineCat = catalog.tracks.find((t) => t.id === "cinematic-atmosphere")!;
+  const cineTrack = parseTrackManifest(cineCat, readJson(cineCat.manifest!));
+  const cineRepro = buildTrackRepro(cineTrack);
+  assert.match(cineRepro.cli, /--preset modern-hd/);
+  assert.match(cineRepro.cli, /--internal-res 2/);
+  assert.match(cineRepro.toml, /\[video\]/);
+  assert.match(cineRepro.toml, /shadow_strength = 135/);
+  assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
 });

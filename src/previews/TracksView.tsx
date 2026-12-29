@@ -1,3 +1,4 @@
+import { Tabs } from "@kobalte/core/tabs";
 import {
   Archive,
   Copy,
@@ -21,6 +22,8 @@ import {
   type PreviewTrack,
   shortCommit,
 } from "./model.ts";
+import { buildTrackRepro } from "./repro.ts";
+import { RunInGamePopover } from "./RunInGamePopover.tsx";
 import { copyToClipboard } from "./toast.tsx";
 import {
   buildShareUrl,
@@ -52,15 +55,17 @@ export function TracksView(props: {
   const [showArchived, setShowArchived] = createSignal(false);
   let searchInputRef: HTMLInputElement | undefined;
 
-  // Global "/" shortcut inside TracksView
+  // Global "/" search, Left/Right track step, Space flip, Z zoom, P pixel inside TracksView
   onMount(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (props.urlState.item) return;
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
+      if (props.urlState.item || document.querySelector('[role="dialog"]')) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const tag = target?.tagName.toLowerCase();
+      const role = target?.getAttribute("role");
       const inInput = tag === "input" || tag === "textarea" || tag === "select";
 
-      if (event.key === "/" && !inInput && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      if (event.key === "/" && !inInput) {
         event.preventDefault();
         searchInputRef?.focus();
         searchInputRef?.select();
@@ -69,6 +74,40 @@ export function TracksView(props: {
           props.onUpdateUrl({ q: "" });
         } else {
           searchInputRef?.blur();
+        }
+      } else if (!inInput && tag !== "img-comparison-slider") {
+        const list = filteredTracks();
+        const current = activeTrack();
+        const idx = current ? list.findIndex((t) => t.id === current.id) : -1;
+        if (event.key === "ArrowLeft" && idx > 0) {
+          event.preventDefault();
+          const prev = list[idx - 1];
+          if (prev) selectTrack(prev.id);
+        } else if (event.key === "ArrowRight" && idx >= 0 && idx < list.length - 1) {
+          event.preventDefault();
+          const next = list[idx + 1];
+          if (next) selectTrack(next.id);
+        } else if (event.key === "p" || event.key === "P") {
+          event.preventDefault();
+          props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }));
+        } else if (
+          (event.key === "z" || event.key === "Z" || event.key === " ") &&
+          !(event.key === " " && (tag === "button" || tag === "a" || role === "tab"))
+        ) {
+          const firstCompare = current?.entries.find((e) => e.kind === "compare");
+          if (firstCompare) {
+            event.preventDefault();
+            openCompareLightbox({
+              entry: firstCompare,
+              mode:
+                event.key === " "
+                  ? "toggle"
+                  : firstCompare.zoom
+                    ? "zoom"
+                    : "slider",
+              split: 50,
+            });
+          }
         }
       }
     };
@@ -218,27 +257,26 @@ export function TracksView(props: {
     <div class="mx-auto max-w-[90rem] px-4 pt-4 pb-16">
       {/* Filter & Search sub-bar */}
       <div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <div class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter tracks by category">
-          <For each={visibleCategories()}>
-            {(tab) => {
-              const active = () => props.urlState.cat === tab;
-              return (
-                <button
-                  type="button"
-                  role="tab"
-                  class="btn px-2 py-0.5 text-xs"
-                  aria-selected={active()}
-                  aria-pressed={active()}
-                  onClick={() => props.onUpdateUrl({ view: "tracks", cat: tab, track: null })}
-                >
-                  <span>{tab}</span>
-                  <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
-                    {counts()[tab]}
-                  </span>
-                </button>
-              );
-            }}
-          </For>
+        <div class="flex flex-wrap items-center gap-1">
+          <Tabs
+            value={props.urlState.cat}
+            onChange={(val) =>
+              props.onUpdateUrl({ view: "tracks", cat: val as PreviewCategory, track: null })
+            }
+          >
+            <Tabs.List class="flex flex-wrap items-center gap-1" aria-label="Filter tracks by category">
+              <For each={visibleCategories()}>
+                {(tab) => (
+                  <Tabs.Trigger value={tab} class="btn px-2 py-0.5 text-xs">
+                    <span>{tab}</span>
+                    <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
+                      {counts()[tab]}
+                    </span>
+                  </Tabs.Trigger>
+                )}
+              </For>
+            </Tabs.List>
+          </Tabs>
           <Show when={archivedTracks().length > 0}>
             <button
               type="button"
@@ -418,6 +456,7 @@ export function TracksView(props: {
                   </div>
 
                   <div class="flex flex-wrap items-center gap-1.5">
+                    <RunInGamePopover snippet={buildTrackRepro(track())} />
                     <button
                       type="button"
                       class="btn-icon"

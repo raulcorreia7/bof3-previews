@@ -1,3 +1,4 @@
+import { Dialog } from "@kobalte/core/dialog";
 import Panzoom, { type PanzoomObject } from "@panzoom/panzoom";
 import "img-comparison-slider";
 import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
@@ -145,15 +146,6 @@ export function LightboxModal(props: LightboxProps) {
     if (v) v.playbackRate = videoSpeed();
   });
 
-  // Lock body scroll while open
-  createEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    onCleanup(() => {
-      document.body.style.overflow = prevOverflow;
-    });
-  });
-
   // Initialize @panzoom/panzoom whenever stage / mode / entry changes
   createEffect(() => {
     // Track reactive dependencies
@@ -224,16 +216,11 @@ export function LightboxModal(props: LightboxProps) {
   // Global keyboard shortcuts inside Lightbox
   createEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
+      const target = event.target instanceof Element ? event.target : null;
+      const tag = target?.tagName.toLowerCase();
       const inInput = tag === "input" || tag === "textarea" || tag === "select";
       const inSlider = tag === "img-comparison-slider";
 
-      if (event.key === "Escape") {
-        event.preventDefault();
-        props.onClose();
-        return;
-      }
       if (inInput) return;
 
       if (event.key === "ArrowLeft" && !inSlider) {
@@ -249,6 +236,21 @@ export function LightboxModal(props: LightboxProps) {
       if (event.key === "p" || event.key === "P") {
         event.preventDefault();
         props.onTogglePixel();
+        return;
+      }
+      if (event.key === "z" || event.key === "Z") {
+        event.preventDefault();
+        if (hasZoomCrop() && isCompare()) {
+          props.onChangeMode(effectiveMode() === "zoom" ? "slider" : "zoom");
+        } else if (panzoomInstance) {
+          if (zoomScale() > 1.2) {
+            panzoomInstance.reset();
+            setZoomScale(1);
+          } else {
+            panzoomInstance.zoom(2);
+            setZoomScale(2);
+          }
+        }
         return;
       }
       if (event.key === "0") {
@@ -329,13 +331,19 @@ export function LightboxModal(props: LightboxProps) {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Inspect ${props.entry.title}`}
-      class="fixed inset-0 z-40 flex flex-col bg-bg/96 backdrop-blur-md"
+    <Dialog
+      open={true}
+      onOpenChange={(open) => {
+        if (!open) props.onClose();
+      }}
     >
-      {/* Top toolbar */}
+      <Dialog.Portal>
+        <Dialog.Overlay class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs" />
+        <Dialog.Content
+          aria-label={`Inspect ${props.entry.title}`}
+          class="fixed inset-0 z-40 flex flex-col bg-bg/96 backdrop-blur-md outline-none"
+        >
+          {/* Top toolbar */}
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card/90 px-4 py-2.5">
         <div class="flex min-w-0 items-center gap-2.5">
           <div class="flex items-center gap-1">
@@ -367,9 +375,9 @@ export function LightboxModal(props: LightboxProps) {
           </div>
 
           <div class="min-w-0">
-            <h2 class="truncate text-sm font-semibold text-ink sm:text-base">
+            <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
               {isViewerRender() ? `${props.entry.title} - ${activeRender()?.title ?? ""}` : props.entry.title}
-            </h2>
+            </Dialog.Title>
             <div class="flex flex-wrap items-center gap-1.5 text-xs text-mute">
               <span>{props.track.title}</span>
               <Show when={props.entry.scene}>
@@ -499,15 +507,13 @@ export function LightboxModal(props: LightboxProps) {
             <span class="max-sm:hidden">Copy link</span>
           </button>
 
-          <button
-            type="button"
+          <Dialog.CloseButton
             class="btn-icon px-2"
-            onClick={() => props.onClose()}
             title="Close (Esc)"
             aria-label="Close Lightbox"
           >
             <X class="size-4" />
-          </button>
+          </Dialog.CloseButton>
         </div>
       </div>
 
@@ -847,7 +853,7 @@ export function LightboxModal(props: LightboxProps) {
 
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="hidden text-[11px] text-mute xl:inline">
-            Shortcuts: ←/→ nav · 1-5 modes · Space toggle · P pixel · Wheel zoom · Esc close
+            Shortcuts: ←/→ nav · 1-5 modes · Space toggle · Z zoom · P pixel · Wheel zoom · Esc close
           </span>
           <Show when={activeRawAssetSrc()}>
             {(rawSrc) => (
@@ -874,6 +880,8 @@ export function LightboxModal(props: LightboxProps) {
           </Show>
         </div>
       </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog>
   );
 }
