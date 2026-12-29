@@ -157,6 +157,14 @@
       "summary": "Restores outdoor daylight on exposed balconies, roofs, courtyards, and ramps (Wyndia Castle 039, Honey balcony 047, Lighthouse roof 077, Mount Boumore 099, Relay Point A 111, Factory east trail 139) while sheltering both covered Factory machine rooms (commit 9b718f4b on e8b0ac2e): 8 lossless 1280x720 before/after pairs with 2x crops, 109 real-disc camera pairs, 162/162 Vanilla controls pixel-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (0 VUIDs)."
     },
     {
+      "id": "mount-lighting",
+      "title": "Projected Lamp Mounts & False-Emitter Cleanup",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "mount-lighting/manifest.json",
+      "summary": "Covers all 21 unique (area, palette, UV cell) projected lamp mounts across 18 distinct areas (17 new plus unchanged Wyndia Basement candle) while eliminating false indoor/prop emitters on blankets, hay, signs, levers, flowers, and orbital trim (commit 2ebef24d on 59bc99d7): 14 lossless 1280x720 before/after pairs with 2x crops, 216/216 Vanilla motion frames byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,786 lighting assertions each, 0 VUIDs)."
+    },
+    {
       "id": "gaist-contours",
       "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
       "category": "Bugfixes",
