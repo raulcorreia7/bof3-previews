@@ -61,6 +61,14 @@
       "summary": "Steers indoor directional shadows toward distant windows and lamps with near-wall occlusion (commit acb6ecd5 on 1b3fce87): Cedar Woods #005 window steers down-left (-0.21, +0.40) and Wyndia #041 candle steers up-right (+0.38, -0.44) with zero new passes, samplers, or rays and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,689 lighting assertions each, 0 VUIDs)."
     },
     {
+      "id": "cinematic-atmosphere",
+      "title": "Cinematic Atmosphere, Weather & Materials",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "cinematic-atmosphere/manifest.json",
+      "summary": "Filmic Neutral grading with cool shade, warm paper highlights, continuous sun path across all sky modes, weather/storm wet-stone cooling, depth haze, and material fixes (commit eb599744 on b110de03): 9,000-tick sweep zero wrap/black drift (max step 1/255), Radeon field pass 1.95-1.98 -> 1.30-1.32 ms, 4,241,852 actor samples unchanged before grade, 96/96 Vanilla byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,814 lighting assertions each, 0 VUIDs)."
+    },
+    {
       "id": "camera-interp",
       "title": "High-Refresh Camera Interpolation",
       "category": "Lighting & Shadows",
