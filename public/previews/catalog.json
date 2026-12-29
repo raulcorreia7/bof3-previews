@@ -274,6 +274,15 @@
       "manifest": "modern-font/manifest.json",
       "summary": "Built-in BOF3 Modern Regular and Bold typeface (218 glyphs, 299 kerning pairs) verified at 1440p and 720p/200% across Settings and Mods overlays with 0 VUIDs.",
       "project": "enhanced"
+    },
+    {
+      "id": "steam-deck-updater",
+      "project": "enhanced",
+      "title": "Steam Deck (1280x800) & Desktop Updater UI",
+      "category": "UI, Fonts & Native Layouts",
+      "kind": "manifest",
+      "manifest": "steam-deck-updater/manifest.json",
+      "summary": "Real-disc Vulkan synchronized live-motion pairs and lossless stills for the native 1280x800 16:10 Steam Deck and 1280x720 desktop updater overlay with focus states, release notes, and download progress (0 VUIDs)."
     }
   ]
 }

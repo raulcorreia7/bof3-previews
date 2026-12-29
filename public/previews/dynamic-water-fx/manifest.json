@@ -5,6 +5,122 @@
   "base_commit": "eb599744",
   "entries": [
     {
+      "id": "v0150-ocean-live",
+      "title": "Middle Sea Crossing Water FX (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4000-4250",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-ocean-after.mp4",
+      "before_video": "../shorts/v0150-ocean-before.mp4",
+      "after_video": "../shorts/v0150-ocean-after.mp4",
+      "before_label": "Water FX Off",
+      "after_label": "Water FX Strong",
+      "poster": "../shorts/v0150-ocean-poster.webp",
+      "gif": "../shorts/v0150-ocean.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-river-live",
+      "title": "Maekyss Gorge River & Rain (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/67",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4020-4270",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-river-after.mp4",
+      "before_video": "../shorts/v0150-river-before.mp4",
+      "after_video": "../shorts/v0150-river-after.mp4",
+      "before_label": "Clear / Water FX Off",
+      "after_label": "Rain / Water FX Strong",
+      "poster": "../shorts/v0150-river-poster.webp",
+      "gif": "../shorts/v0150-river.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-fishing-live",
+      "title": "Yraall Fishing Water FX (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/30",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "3980-4230",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-fishing-after.mp4",
+      "before_video": "../shorts/v0150-fishing-before.mp4",
+      "after_video": "../shorts/v0150-fishing-after.mp4",
+      "before_label": "Water FX Off",
+      "after_label": "Water FX Strong",
+      "poster": "../shorts/v0150-fishing-poster.webp",
+      "gif": "../shorts/v0150-fishing.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-rain-live",
+      "title": "Cedar Woods Rain & Encounter Entry (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/9",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4020-4210",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-rain-after.mp4",
+      "before_video": "../shorts/v0150-rain-before.mp4",
+      "after_video": "../shorts/v0150-rain-after.mp4",
+      "before_label": "Clear / Weather Off",
+      "after_label": "Rain / Water FX Strong",
+      "poster": "../shorts/v0150-rain-poster.webp",
+      "gif": "../shorts/v0150-rain.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "comparison-overview",
       "title": "Six-scene overview board (BASE #289 vs PATCHED)",
       "category": "Water & Atmosphere",

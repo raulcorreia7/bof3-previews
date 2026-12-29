@@ -6,6 +6,35 @@
   "commit": "cb5bfc6a01abc1f3bd95b40d3f839a934d8d6cab",
   "entries": [
     {
+      "id": "v0150-unlit-lanterns-live",
+      "title": "Dauna Mine Unlit Lanterns (v0.15.0 Live Motion)",
+      "category": "Bug Fixes",
+      "scene": "area/34",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4000-4190",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-unlit-lanterns-after.mp4",
+      "before_video": "../shorts/v0150-unlit-lanterns-before.mp4",
+      "after_video": "../shorts/v0150-unlit-lanterns-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (Culled Lanterns)",
+      "poster": "../shorts/v0150-unlit-lanterns-poster.webp",
+      "gif": "../shorts/v0150-unlit-lanterns.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "area-032-111-9-unlit-lanterns",
       "title": "Garr at the first gantry / 032",
       "category": "Bugfixes",
@@ -36,7 +65,7 @@
         "vblank": 4250,
         "changed_px": 45993,
         "peak_luma_drop": 28.9,
-        "peak_luma_gain": 4.0,
+        "peak_luma_gain": 4,
         "detail_changed_px": 38264,
         "chapter": 8,
         "camera_x": 111,
@@ -75,8 +104,8 @@
       "metrics": {
         "vblank": 4250,
         "changed_px": 0,
-        "peak_luma_drop": 0.0,
-        "peak_luma_gain": 0.0,
+        "peak_luma_drop": 0,
+        "peak_luma_gain": 0,
         "detail_changed_px": 0,
         "chapter": 0,
         "camera_x": 111,
@@ -155,8 +184,8 @@
       "metrics": {
         "vblank": 4250,
         "changed_px": 0,
-        "peak_luma_drop": 0.0,
-        "peak_luma_gain": 0.0,
+        "peak_luma_drop": 0,
+        "peak_luma_gain": 0,
         "detail_changed_px": 0,
         "chapter": 0,
         "camera_x": 17,
@@ -235,8 +264,8 @@
       "metrics": {
         "vblank": 4250,
         "changed_px": 0,
-        "peak_luma_drop": 0.0,
-        "peak_luma_gain": 0.0,
+        "peak_luma_drop": 0,
+        "peak_luma_gain": 0,
         "detail_changed_px": 0,
         "chapter": 0,
         "camera_x": 195,

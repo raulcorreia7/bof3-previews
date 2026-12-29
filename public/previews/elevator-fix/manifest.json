@@ -6,6 +6,64 @@
   "commit": "70a6e693",
   "entries": [
     {
+      "id": "v0150-dauna-lift-live",
+      "title": "Dauna Mine #031 Cage Lift Shimmer Fix (v0.15.0 Live Motion)",
+      "category": "Bug Fixes",
+      "scene": "area/31",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "3980-4170",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/dauna-elevator-fix-after.mp4",
+      "before_video": "../shorts/dauna-elevator-fix-before.mp4",
+      "after_video": "../shorts/dauna-elevator-fix-after.mp4",
+      "before_label": "Vanilla (Precise Off)",
+      "after_label": "Diorama (Fixed Lift)",
+      "poster": "../shorts/dauna-elevator-fix-poster.webp",
+      "gif": "../shorts/dauna-elevator-fix.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-myria-lift-live",
+      "title": "Myria Station #186 Lift Shimmer Fix (v0.15.0 Live Motion)",
+      "category": "Bug Fixes",
+      "scene": "area/186",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4270-4430",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/myria-elevator-fix-after.mp4",
+      "before_video": "../shorts/myria-elevator-fix-before.mp4",
+      "after_video": "../shorts/myria-elevator-fix-after.mp4",
+      "before_label": "Vanilla (Precise Off)",
+      "after_label": "Diorama (Fixed Lift)",
+      "poster": "../shorts/myria-elevator-fix-poster.webp",
+      "gif": "../shorts/myria-elevator-fix.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 2.5,
+        "frames": 75,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "area-186-myria",
       "title": "Area 186 Myria Station elevator deck edge (Diorama 4x 16:9)",
       "category": "Bugfixes",

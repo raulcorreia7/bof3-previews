@@ -4,6 +4,35 @@
   "title": "Luminous Materials Live Motion (Chrysm, Angel Tower & Hall of Fire)",
   "entries": [
     {
+      "id": "v0150-crystal-live",
+      "title": "Dauna Mine Opening Crystal (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4530-4780",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-crystal-after.mp4",
+      "before_video": "../shorts/v0150-crystal-before.mp4",
+      "after_video": "../shorts/v0150-crystal-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-crystal-poster.webp",
+      "gif": "../shorts/v0150-crystal.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "chrysm-fracture",
       "title": "Dauna Mine Crystal Fracture (Luminous Chrysm)",
       "category": "Lighting & Shadows",

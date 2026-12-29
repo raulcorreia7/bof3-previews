@@ -4,6 +4,35 @@
   "title": "Seamless Scene & Battle Transitions",
   "entries": [
     {
+      "id": "v0150-transitions-live",
+      "title": "Seamless 33s Field, Battle, Burn, Menu & Return (v0.15.0)",
+      "category": "Transitions, Motion & Audio",
+      "scene": "area/29",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "60520-62510",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-transitions-after.mp4",
+      "before_video": "../shorts/v0150-transitions-before.mp4",
+      "after_video": "../shorts/v0150-transitions-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-transitions-poster.webp",
+      "gif": "../shorts/v0150-transitions.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 33,
+        "frames": 990,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "comparison-overview",
       "title": "Four-strip overview sheet (Dauna, Yraall, Cedar Woods, McNeil)",
       "category": "Transitions, Motion & Audio",

@@ -6,14 +6,110 @@
   "commit": "bcf572977cd9a14012670e1afdb7e851fd7da951519e85430cae5c2bd9ddc5fe",
   "entries": [
     {
+      "id": "v0150-whelp-breath-live",
+      "title": "Whelp Breath Battle Shadows (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "7370-7740",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-whelp-breath-after.mp4",
+      "before_video": "../shorts/v0150-whelp-breath-before.mp4",
+      "after_video": "../shorts/v0150-whelp-breath-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-whelp-breath-poster.webp",
+      "gif": "../shorts/v0150-whelp-breath.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 6,
+        "frames": 180,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-momo-live",
+      "title": "Momo Cannon Battle Shadows (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/29",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "60982-61172",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-momo-after.mp4",
+      "before_video": "../shorts/v0150-momo-before.mp4",
+      "after_video": "../shorts/v0150-momo-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-momo-poster.webp",
+      "gif": "../shorts/v0150-momo.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-mage-goo-live",
+      "title": "Mage Goo Casts Burn (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/29",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "61210-61460",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-mage-goo-after.mp4",
+      "before_video": "../shorts/v0150-mage-goo-before.mp4",
+      "after_video": "../shorts/v0150-mage-goo-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-mage-goo-poster.webp",
+      "gif": "../shorts/v0150-mage-goo.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "shadow-sovereignty-overview",
       "title": "2x4 overview board (161/161 samples retain shadow response)",
       "category": "Lighting & Shadows",
       "scene": "overview",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "resolution": "854x480", "shadow_strength": 140 },
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "854x480",
+        "shadow_strength": 140
+      },
       "clip": "comparison.webp",
-      "metrics": { "samples": 161, "empty_to_nonzero": 7, "nonzero_to_empty": 0, "vuid_count": 0 }
+      "metrics": {
+        "samples": 161,
+        "empty_to_nonzero": 7,
+        "nonzero_to_empty": 0,
+        "vuid_count": 0
+      }
     },
     {
       "id": "01-whelp",
@@ -21,9 +117,15 @@
       "category": "Lighting & Shadows",
       "scene": "dauna-whelp",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "01-whelp.webp",
-      "metrics": { "vblank_7560_before_px": 0, "vblank_7560_after_px": 1924 }
+      "metrics": {
+        "vblank_7560_before_px": 0,
+        "vblank_7560_after_px": 1924
+      }
     },
     {
       "id": "02-momo",
@@ -31,9 +133,17 @@
       "category": "Lighting & Shadows",
       "scene": "yraall-momo-mage-goo",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "02-momo.webp",
-      "metrics": { "momo_61180_before_px": 1070, "momo_61180_after_px": 1280, "burn_61200_before_px": 0, "burn_61200_after_px": 662 }
+      "metrics": {
+        "momo_61180_before_px": 1070,
+        "momo_61180_after_px": 1280,
+        "burn_61200_before_px": 0,
+        "burn_61200_after_px": 662
+      }
     },
     {
       "id": "03-angler",
@@ -41,9 +151,17 @@
       "category": "Lighting & Shadows",
       "scene": "angler-encounter-36",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "03-angler.webp",
-      "metrics": { "thunder_strike_7230_before_px": 1838, "thunder_strike_7230_after_px": 1964, "thunder_clap_8620_before_px": 1014, "thunder_clap_8620_after_px": 1084 }
+      "metrics": {
+        "thunder_strike_7230_before_px": 1838,
+        "thunder_strike_7230_after_px": 1964,
+        "thunder_clap_8620_before_px": 1014,
+        "thunder_clap_8620_after_px": 1084
+      }
     },
     {
       "id": "04-spells",
@@ -51,9 +169,15 @@
       "category": "Lighting & Shadows",
       "scene": "spell-overlays",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "04-spells.webp",
-      "metrics": { "iceblast_61390_before_px": 0, "iceblast_61390_after_px": 1376 }
+      "metrics": {
+        "iceblast_61390_before_px": 0,
+        "iceblast_61390_after_px": 1376
+      }
     },
     {
       "id": "05-transitions",
@@ -61,9 +185,15 @@
       "category": "Lighting & Shadows",
       "scene": "transitions",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "05-transitions.webp",
-      "metrics": { "vanilla_diff_lsb": 0, "vanilla_frames": 14 }
+      "metrics": {
+        "vanilla_diff_lsb": 0,
+        "vanilla_frames": 14
+      }
     },
     {
       "id": "06-auras",
@@ -71,9 +201,14 @@
       "category": "Lighting & Shadows",
       "scene": "focus-and-spell-auras",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "06-auras.webp",
-      "metrics": { "focus_counter": 2 }
+      "metrics": {
+        "focus_counter": 2
+      }
     },
     {
       "id": "07-washes",
@@ -81,9 +216,14 @@
       "category": "Lighting & Shadows",
       "scene": "split-flashes",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "transition base above patch"
+      },
       "clip": "07-washes.webp",
-      "metrics": { "vblanks": "61210, 61270, 61330" }
+      "metrics": {
+        "vblanks": "61210, 61270, 61330"
+      }
     },
     {
       "id": "08-drivers",
@@ -91,9 +231,15 @@
       "category": "Lighting & Shadows",
       "scene": "driver-parity",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "validation": "VK_LAYER_KHRONOS_validation" },
+      "settings": {
+        "renderer": "Vulkan",
+        "validation": "VK_LAYER_KHRONOS_validation"
+      },
       "clip": "08-drivers.webp",
-      "metrics": { "drivers": "NVIDIA RTX 5090, RADV Raphael, SwiftShader Subzero", "vuid_count": 0 }
+      "metrics": {
+        "drivers": "NVIDIA RTX 5090, RADV Raphael, SwiftShader Subzero",
+        "vuid_count": 0
+      }
     }
   ]
 }

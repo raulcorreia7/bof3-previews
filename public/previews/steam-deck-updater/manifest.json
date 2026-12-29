@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "track": "steam-deck-updater",
+  "title": "Steam Deck (1280x800) & Desktop In-App Updater UI",
+  "commit": "232efaf8b478dc16f2bde55008ba14a9ab6d7237",
+  "entries": [
+    {
+      "id": "steam-deck-updater-live",
+      "title": "Steam Deck Updater 1280x800 (v0.15.0 Live Motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x800",
+        "fps": 30,
+        "vblank_range": "4530-4840",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-steam-deck-updater-after.mp4",
+      "before_video": "../shorts/v0150-steam-deck-updater-before.mp4",
+      "after_video": "../shorts/v0150-steam-deck-updater-after.mp4",
+      "before_label": "Vanilla (1280x800)",
+      "after_label": "Diorama + Progress (1280x800)",
+      "poster": "../shorts/v0150-steam-deck-updater-poster.webp",
+      "gif": "../shorts/v0150-steam-deck-updater.gif",
+      "resolution": "1280x800",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 5,
+        "frames": 150,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "updater-720p-live",
+      "title": "Desktop Updater 1280x720 (v0.15.0 Live Motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4530-4840",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-updater-720p-after.mp4",
+      "before_video": "../shorts/v0150-updater-720p-before.mp4",
+      "after_video": "../shorts/v0150-updater-720p-after.mp4",
+      "before_label": "Vanilla (1280x720)",
+      "after_label": "Diorama + Progress (1280x720)",
+      "poster": "../shorts/v0150-updater-720p-poster.webp",
+      "gif": "../shorts/v0150-updater-720p.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 5,
+        "frames": 150,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "steam-deck-updater-still",
+      "title": "Steam Deck Updater 1280x800 (Lossless Still Compare)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x800",
+        "vblank": 4680
+      },
+      "before": "steam-deck-before.webp",
+      "after": "steam-deck-after.webp",
+      "before_label": "Vanilla (1280x800)",
+      "after_label": "Diorama + Progress (1280x800)"
+    },
+    {
+      "id": "updater-720p-still",
+      "title": "Desktop Updater 1280x720 (Lossless Still Compare)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "vblank": 4680
+      },
+      "before": "updater-before.webp",
+      "after": "updater-after.webp",
+      "before_label": "Vanilla (1280x720)",
+      "after_label": "Diorama + Progress (1280x720)"
+    }
+  ]
+}

@@ -642,8 +642,8 @@
       "id": "aspect-ratios",
       "project": "enhanced",
       "compare_kind": "aspect-ratio",
-      "title": "Multi-Aspect Framing (4:3 to 4:1)",
-      "summary": "True-proportion aspect-ratio comparison across 4:3, 3:2, 16:10, 16:9, 21:9, and 4:1 without stretching.",
+      "title": "Multi-Aspect Framing (4:3 to 32:9)",
+      "summary": "Full 6-aspect-ratio x 4-scene (24 lossless Vulkan Diorama renders) true-proportion comparison across 4:3, 3:2, 16:10, 16:9, 21:9, and 32:9 without stretching.",
       "default_a": "4x3",
       "default_b": "16x9",
       "default_multi": [
@@ -651,7 +651,8 @@
         "3x2",
         "16x10",
         "16x9",
-        "4x1"
+        "21x9",
+        "32x9"
       ],
       "scales": [
         "1x"
@@ -675,36 +676,71 @@
         },
         {
           "id": "21x9",
-          "label": "21:9 Ultrawide"
+          "label": "21:9 (1680x720)"
         },
         {
-          "id": "4x1",
-          "label": "4:1 (1600x400)"
+          "id": "32x9",
+          "label": "32:9 (1920x540)"
         }
       ],
       "scenes": [
         {
-          "id": "sample9-guardian",
-          "label": "Sample 9 Guardian Party HUD",
-          "subtitle": "Fight 47 (4:3, 3:2, 16:10, 16:9, 4:1)",
+          "id": "crystal",
+          "label": "Dauna Mine Crystal",
+          "subtitle": "area/24 - Diorama (vblank 4700)",
           "scales": {
             "1x": {
-              "4x3": "guardian-party/after/battle-47-original.webp",
-              "3x2": "guardian-party/after/battle-47-1080x720.webp",
-              "16x10": "guardian-party/after/battle-47-1152x720.webp",
-              "16x9": "guardian-party/after/battle-47-command.webp",
-              "4x1": "guardian-party/after/battle-47-1600x400.webp"
+              "4x3": "aspect-ratios/crystal/4x3.webp",
+              "3x2": "aspect-ratios/crystal/3x2.webp",
+              "16x10": "aspect-ratios/crystal/16x10.webp",
+              "16x9": "aspect-ratios/crystal/16x9.webp",
+              "21x9": "aspect-ratios/crystal/21x9.webp",
+              "32x9": "aspect-ratios/crystal/32x9.webp"
             }
           }
         },
         {
-          "id": "gaist-wings-aspect",
-          "label": "Gaist Wing Contours (16:9 vs 21:9)",
-          "subtitle": "Fight 35 Wide Boss Framing",
+          "id": "cedar-woods",
+          "label": "Cedar Woods",
+          "subtitle": "area/9 - Diorama (vblank 4060)",
           "scales": {
             "1x": {
-              "16x9": "gaist-contours/live-pack-gaist-16x9-after.webp",
-              "21x9": "gaist-contours/gaist-21x9-after.webp"
+              "4x3": "aspect-ratios/cedar-woods/4x3.webp",
+              "3x2": "aspect-ratios/cedar-woods/3x2.webp",
+              "16x10": "aspect-ratios/cedar-woods/16x10.webp",
+              "16x9": "aspect-ratios/cedar-woods/16x9.webp",
+              "21x9": "aspect-ratios/cedar-woods/21x9.webp",
+              "32x9": "aspect-ratios/cedar-woods/32x9.webp"
+            }
+          }
+        },
+        {
+          "id": "black-ship",
+          "label": "Black Ship #136",
+          "subtitle": "area/136 - Diorama (vblank 4104)",
+          "scales": {
+            "1x": {
+              "4x3": "aspect-ratios/black-ship/4x3.webp",
+              "3x2": "aspect-ratios/black-ship/3x2.webp",
+              "16x10": "aspect-ratios/black-ship/16x10.webp",
+              "16x9": "aspect-ratios/black-ship/16x9.webp",
+              "21x9": "aspect-ratios/black-ship/21x9.webp",
+              "32x9": "aspect-ratios/black-ship/32x9.webp"
+            }
+          }
+        },
+        {
+          "id": "sample-9",
+          "label": "Sample 9 Battle",
+          "subtitle": "fight/47 - Diorama (vblank 4494)",
+          "scales": {
+            "1x": {
+              "4x3": "aspect-ratios/sample-9/4x3.webp",
+              "3x2": "aspect-ratios/sample-9/3x2.webp",
+              "16x10": "aspect-ratios/sample-9/16x10.webp",
+              "16x9": "aspect-ratios/sample-9/16x9.webp",
+              "21x9": "aspect-ratios/sample-9/21x9.webp",
+              "32x9": "aspect-ratios/sample-9/32x9.webp"
             }
           }
         }

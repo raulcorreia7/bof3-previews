@@ -6,6 +6,66 @@
   "commit": "eb599744239c47af6151a2b8afe5ac05670ec670",
   "entries": [
     {
+      "id": "v0150-cedar-woods-live",
+      "title": "Cedar Woods Atmosphere & Encounter (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/9",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "color_grade": "filmic_neutral",
+        "vblank_range": "4020-4210",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-cedar-woods-after.mp4",
+      "before_video": "../shorts/v0150-cedar-woods-before.mp4",
+      "after_video": "../shorts/v0150-cedar-woods-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-cedar-woods-poster.webp",
+      "gif": "../shorts/v0150-cedar-woods.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-wyndia-live",
+      "title": "Lower Wyndia Fountain Walk (v0.15.0 Live Motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area/37",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "color_grade": "filmic_neutral",
+        "vblank_range": "4030-4280",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-wyndia-after.mp4",
+      "before_video": "../shorts/v0150-wyndia-before.mp4",
+      "after_video": "../shorts/v0150-wyndia-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (130% Light)",
+      "poster": "../shorts/v0150-wyndia-poster.webp",
+      "gif": "../shorts/v0150-wyndia.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "area-013-film-golden",
       "title": "Farm   /   Late sun through the grass",
       "category": "Lighting & Shadows",

@@ -6,6 +6,64 @@
   "commit": "2ebef24d76875b7c3e0fe5930c5f142979faf367",
   "entries": [
     {
+      "id": "v0150-black-ship-live",
+      "title": "Black Ship #136 Console Lighting (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/136",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4030-4280",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-black-ship-after.mp4",
+      "before_video": "../shorts/v0150-black-ship-before.mp4",
+      "after_video": "../shorts/v0150-black-ship-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (130% Light)",
+      "poster": "../shorts/v0150-black-ship-poster.webp",
+      "gif": "../shorts/v0150-black-ship.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0150-lit-lanterns-live",
+      "title": "Dauna Mine Working Lamps (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/2",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4000-4190",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-lit-lanterns-after.mp4",
+      "before_video": "../shorts/v0150-lit-lanterns-before.mp4",
+      "after_video": "../shorts/v0150-lit-lanterns-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (130% Light)",
+      "poster": "../shorts/v0150-lit-lanterns-poster.webp",
+      "gif": "../shorts/v0150-lit-lanterns.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3,
+        "frames": 90,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "area-039-90-67-mount-lighting",
       "title": "Wyndia Castle / 039",
       "category": "Bugfixes",
@@ -155,7 +213,7 @@
       "metrics": {
         "vblank": 4250,
         "changed_px": 211173,
-        "peak_luma_drop": 37.0,
+        "peak_luma_drop": 37,
         "peak_luma_gain": 15.2,
         "detail_changed_px": 108010,
         "chapter": 5,
@@ -315,7 +373,7 @@
       "metrics": {
         "vblank": 4250,
         "changed_px": 141146,
-        "peak_luma_drop": 64.0,
+        "peak_luma_drop": 64,
         "peak_luma_gain": 29.9,
         "detail_changed_px": 79097,
         "chapter": 3,
