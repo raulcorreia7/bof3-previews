@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "track": "shadow-sovereignty",
+  "title": "Battle Shadows & Grounded Auras",
+  "base_commit": "74555a7797508ac4dda48b08381014fa9cca3013",
+  "commit": "bcf572977cd9a14012670e1afdb7e851fd7da951519e85430cae5c2bd9ddc5fe",
+  "entries": [
+    {
+      "id": "shadow-sovereignty-overview",
+      "title": "2x4 overview board (161/161 samples retain shadow response)",
+      "category": "Lighting & Shadows",
+      "scene": "overview",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "resolution": "854x480", "shadow_strength": 140 },
+      "clip": "comparison.webp",
+      "metrics": { "samples": 161, "empty_to_nonzero": 7, "nonzero_to_empty": 0, "vuid_count": 0 }
+    },
+    {
+      "id": "01-whelp",
+      "title": "01 Dauna Whelp Breath (7355, 7440, 7505, 7530, 7560, 7610)",
+      "category": "Lighting & Shadows",
+      "scene": "dauna-whelp",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "01-whelp.webp",
+      "metrics": { "vblank_7560_before_px": 0, "vblank_7560_after_px": 1924 }
+    },
+    {
+      "id": "02-momo",
+      "title": "02 Momo cannon and Mage Goo Burn (61150-61225)",
+      "category": "Lighting & Shadows",
+      "scene": "yraall-momo-mage-goo",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "02-momo.webp",
+      "metrics": { "momo_61180_before_px": 1070, "momo_61180_after_px": 1280, "burn_61200_before_px": 0, "burn_61200_after_px": 662 }
+    },
+    {
+      "id": "03-angler",
+      "title": "03 Angler Thunder Strike and Thunder Clap (7140-8620)",
+      "category": "Lighting & Shadows",
+      "scene": "angler-encounter-36",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "03-angler.webp",
+      "metrics": { "thunder_strike_7230_before_px": 1838, "thunder_strike_7230_after_px": 1964, "thunder_clap_8620_before_px": 1014, "thunder_clap_8620_after_px": 1084 }
+    },
+    {
+      "id": "04-spells",
+      "title": "04 Spell overlays (Inferno, Iceblast, Lightning, Burn)",
+      "category": "Lighting & Shadows",
+      "scene": "spell-overlays",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "04-spells.webp",
+      "metrics": { "iceblast_61390_before_px": 0, "iceblast_61390_after_px": 1376 }
+    },
+    {
+      "id": "05-transitions",
+      "title": "05 Transitions (camp, menu, field, battle)",
+      "category": "Lighting & Shadows",
+      "scene": "transitions",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "05-transitions.webp",
+      "metrics": { "vanilla_diff_lsb": 0, "vanilla_frames": 14 }
+    },
+    {
+      "id": "06-auras",
+      "title": "06 Focus and grounded spell auras (7140-7580)",
+      "category": "Lighting & Shadows",
+      "scene": "focus-and-spell-auras",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "06-auras.webp",
+      "metrics": { "focus_counter": 2 }
+    },
+    {
+      "id": "07-washes",
+      "title": "07 Split flashes (Blind magic008, Bonebreak magic021)",
+      "category": "Lighting & Shadows",
+      "scene": "split-flashes",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "capture": "transition base above patch" },
+      "clip": "07-washes.webp",
+      "metrics": { "vblanks": "61210, 61270, 61330" }
+    },
+    {
+      "id": "08-drivers",
+      "title": "08 Patched drivers (NVIDIA, RADV, SwiftShader)",
+      "category": "Lighting & Shadows",
+      "scene": "driver-parity",
+      "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "validation": "VK_LAYER_KHRONOS_validation" },
+      "clip": "08-drivers.webp",
+      "metrics": { "drivers": "NVIDIA RTX 5090, RADV Raphael, SwiftShader Subzero", "vuid_count": 0 }
+    }
+  ]
+}

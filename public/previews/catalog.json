@@ -19,6 +19,14 @@
       "summary": "Real-disc Vulkan before/after captures (v1.2.0 vs v1.3.0) across Dauna Mine, Deis Room (21:9), Cedar Woods, and Battle (Guardian 2+1 HUD + Okabe-Ito palette), plus byte-identical Classic and Vanilla controls and a 48-frame walking/lighting motion clip (0 Vulkan VUIDs)."
     },
     {
+      "id": "shadow-sovereignty",
+      "title": "Battle Shadows & Grounded Auras",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "shadow-sovereignty/manifest.json",
+      "summary": "Preserves battle cast shadows and grounded aura washes through additive attacks and split-screen flashes (161/161 matched Vulkan samples retain shadow response, 7 empty-to-nonzero crops, 0 regressions): Whelp Breath 0 -> 1924 px, Mage Goo Burn 0 -> 662 px, Iceblast 0 -> 1376 px, Vanilla 14/14 byte-exact (0 LSB), 55/55 CTests, and NVIDIA/RADV/SwiftShader validation (0 VUIDs)."
+    },
+    {
       "id": "cinematic-atmosphere",
       "title": "Cinematic Atmosphere, Weather & Materials",
       "category": "Water & Atmosphere",
