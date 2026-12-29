@@ -107,6 +107,15 @@
       "summary": "Dynamic modern lighting across the Dark Chrysm Lab hub and observatory under Vanilla, 2D HD, and Diorama presets with colored obelisk GI bounce, multidirectional shadows, and illuminated console art (0 VUIDs)."
     },
     {
+      "id": "battle-reveals",
+      "title": "Battle Occlusion: Fresnel Glass & Chrysm Echo",
+      "category": "Spells & VFX",
+      "kind": "manifest",
+      "pr": "#308",
+      "manifest": "battle-reveals/manifest.json",
+      "summary": "Occluded battle actor reveals that keep occluders readable (commit aef40748 on 74555a77): Fresnel Glass depth-aware frost edge and Chrysm Echo rising glints across 11 lossless 1280x720 before/after pairs with zoom crops (Beyd & Zig, Pooch at McNeil Manor, Dragon Lord, Hall of Fire, Sample 2, and unchanged Sample 9 control). 0 off-control and 0 outside-crop pixels changed, 55/55 CTests, 5/5 NVIDIA/RADV GPU conformance (0 VUIDs), and 76/76 controls byte-identical."
+    },
+    {
       "id": "spell-vfx",
       "title": "Modern Spell & Battle VFX",
       "category": "Spells & VFX",

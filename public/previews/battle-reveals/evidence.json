@@ -1,0 +1,603 @@
+{
+  "schema": 1,
+  "track": "battle-reveals",
+  "title": "Battle visibility / Fresnel Glass and Chrysm Echo",
+  "base_commit": "74555a7797508ac4dda48b08381014fa9cca3013",
+  "commit": "aef4074879c13d684be7c9eb17e081dd53a6adf6",
+  "entries": [
+    {
+      "id": "battle-27-fresnel-glass-battle-reveals",
+      "title": "Beyd and Zig / Fresnel Glass",
+      "category": "setting_comparison",
+      "scene": "fight_27",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "fresnel_glass"
+      },
+      "before": {
+        "src": "before/battle-27-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "c4b6ec68ed881bc40b0f42e2c0abfda5b08a21719ca3cf3503e0230e15c42593"
+      },
+      "after": {
+        "src": "after/battle-27-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "d9b6acf77636820038fd883768dca254dfd20080827a3ca79d54f2ccd68edbc4"
+      },
+      "zoom": {
+        "src": "zoom/battle-27-fresnel-glass.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "f55f01e68523557afa5a1388f86fa9e7f59d0c338b460c3efc377315a2be461e"
+      },
+      "before_label": "Off",
+      "after_label": "Fresnel Glass",
+      "metrics": {
+        "changed_px": 4636,
+        "zoom_changed_px": 4636,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 81,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-15-chrysm-echo-battle-reveals",
+      "title": "Pooch at McNeil Manor / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_15",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-15-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "246d7c415c15739514f34e5e0529a160165d927f9a10ecef7827e39b756de2ef"
+      },
+      "after": {
+        "src": "after/battle-15-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "f5b01027f024d5ccfccef855f576f6275ca1a8e72c070f7f66a08e6ca56a590c"
+      },
+      "zoom": {
+        "src": "zoom/battle-15-chrysm-echo.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "9a42a7dd1575d66ecbe121f2dc4656ab8b652ae11506185dd7e960dd4493320f"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 1476,
+        "zoom_changed_px": 1476,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 206,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-52-chrysm-echo-battle-reveals",
+      "title": "Dragon Lord / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-52-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "e69407c45d737c8a1daac18b72fbc325c576260974da05a76b93718dccb54e6f"
+      },
+      "after": {
+        "src": "after/battle-52-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "1980f2c6c8cde9303980aa87144030308e99dcaf4f03519d25864b08b2403eda"
+      },
+      "zoom": {
+        "src": "zoom/battle-52-chrysm-echo.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "3ab29a2988602c8b7f9584175b9f1bfc7e5724403d3bba10f450aca3f2d9553d"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 6804,
+        "zoom_changed_px": 6804,
+        "vblank": 8050,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 205,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-27-chrysm-echo-battle-reveals",
+      "title": "Beyd and Zig / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_27",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-27-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "c4b6ec68ed881bc40b0f42e2c0abfda5b08a21719ca3cf3503e0230e15c42593"
+      },
+      "after": {
+        "src": "after/battle-27-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "5949f11d26166faf5329c2815ecc892610826490ac3233ed45e2837394116f19"
+      },
+      "zoom": {
+        "src": "zoom/battle-27-chrysm-echo.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "c535627f61e2fca2cfe66612abbb38d8c6a0258f59ff5001e5aed15894cf1f47"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 4702,
+        "zoom_changed_px": 4702,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 142,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-52-fresnel-glass-battle-reveals",
+      "title": "Dragon Lord / Fresnel Glass",
+      "category": "setting_comparison",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "fresnel_glass"
+      },
+      "before": {
+        "src": "before/battle-52-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "e69407c45d737c8a1daac18b72fbc325c576260974da05a76b93718dccb54e6f"
+      },
+      "after": {
+        "src": "after/battle-52-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "83e732f35babb7871d22456a1061b9e248ab0eb55c8b0b03d5b892d0bfe54274"
+      },
+      "zoom": {
+        "src": "zoom/battle-52-fresnel-glass.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "3e23d8061e4156c9598ec525bfabec05a8c3a9b6fa5f7541ba41e7da7a2708f7"
+      },
+      "before_label": "Off",
+      "after_label": "Fresnel Glass",
+      "metrics": {
+        "changed_px": 6804,
+        "zoom_changed_px": 6804,
+        "vblank": 8050,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 152,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-15-fresnel-glass-battle-reveals",
+      "title": "Pooch at McNeil Manor / Fresnel Glass",
+      "category": "setting_comparison",
+      "scene": "fight_15",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "fresnel_glass"
+      },
+      "before": {
+        "src": "before/battle-15-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "246d7c415c15739514f34e5e0529a160165d927f9a10ecef7827e39b756de2ef"
+      },
+      "after": {
+        "src": "after/battle-15-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "4f483cfe15b6adbcae5b766385d5c151d32c9ee526432352fda3c04f973a3e84"
+      },
+      "zoom": {
+        "src": "zoom/battle-15-fresnel-glass.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "f89f457cf7a64fd14b20e042957c4758e8a57758c0eb3f7d29726f1b88ae3c26"
+      },
+      "before_label": "Off",
+      "after_label": "Fresnel Glass",
+      "metrics": {
+        "changed_px": 1476,
+        "zoom_changed_px": 1476,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 159,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-18-fresnel-glass-battle-reveals",
+      "title": "Hall of Fire / Fresnel Glass",
+      "category": "setting_comparison",
+      "scene": "fight_18",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "fresnel_glass"
+      },
+      "before": {
+        "src": "before/battle-18-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "74a0a317c2a1e90465b91460bf7b2e247b3706490377d05059d4a77f27371d93"
+      },
+      "after": {
+        "src": "after/battle-18-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "d391beee828142b58ee8726109738831b2ce14f8ae3004623c3ac38e51026410"
+      },
+      "zoom": {
+        "src": "zoom/battle-18-fresnel-glass.webp",
+        "width": 480,
+        "height": 360,
+        "sha256": "d060003da0b9dc34f7be4a31afbfab7b43d581189123e588f22208bb4e121f60"
+      },
+      "before_label": "Off",
+      "after_label": "Fresnel Glass",
+      "metrics": {
+        "changed_px": 3570,
+        "zoom_changed_px": 3570,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 111,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-18-chrysm-echo-battle-reveals",
+      "title": "Hall of Fire / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_18",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-18-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "74a0a317c2a1e90465b91460bf7b2e247b3706490377d05059d4a77f27371d93"
+      },
+      "after": {
+        "src": "after/battle-18-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "52b67a2da3dddf0dd8ca184976f5746869eb72f3cfff4652d250875642108866"
+      },
+      "zoom": {
+        "src": "zoom/battle-18-chrysm-echo.webp",
+        "width": 480,
+        "height": 360,
+        "sha256": "b137d663244937d16c16b6ac4264de905d99db24b35fe59a9771a73f1c32dfbc"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 3570,
+        "zoom_changed_px": 3570,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 162,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-40-fresnel-glass-battle-reveals",
+      "title": "Sample 2 / Fresnel Glass",
+      "category": "setting_comparison",
+      "scene": "fight_40",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "fresnel_glass"
+      },
+      "before": {
+        "src": "before/battle-40-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "3d8d2a3681074235ae4eae8bd6c512eb7fcc592f0ef8a4c733257ce736e5642e"
+      },
+      "after": {
+        "src": "after/battle-40-fresnel-glass.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "0a0165f2d44a2a4d88bb07b70747ec4e37a4c563e0250d98a06c04b3cad29b8d"
+      },
+      "zoom": {
+        "src": "zoom/battle-40-fresnel-glass.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "906ec76fa6300e33bcaf41a83d28ac7bf26a0259adaead2f19c86b9bef1eb9e4"
+      },
+      "before_label": "Off",
+      "after_label": "Fresnel Glass",
+      "metrics": {
+        "changed_px": 1713,
+        "zoom_changed_px": 1713,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 130,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-40-chrysm-echo-battle-reveals",
+      "title": "Sample 2 / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_40",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-40-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "3d8d2a3681074235ae4eae8bd6c512eb7fcc592f0ef8a4c733257ce736e5642e"
+      },
+      "after": {
+        "src": "after/battle-40-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "35e20088d315970efd5c8c05995966df50e0e069bb88ce6427b52bcc3fdf23f6"
+      },
+      "zoom": {
+        "src": "zoom/battle-40-chrysm-echo.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "d2af2f7191f2248c6050c74c20432bf4e52cc2e8c16387416900606050e55629"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 1713,
+        "zoom_changed_px": 1713,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 179,
+        "outside_crop_changed_px": 0
+      }
+    },
+    {
+      "id": "battle-47-chrysm-echo-battle-reveals",
+      "title": "Sample 9 - fully visible / Chrysm Echo",
+      "category": "setting_comparison",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "battle_occlusion_reveal": "chrysm_echo"
+      },
+      "before": {
+        "src": "before/battle-47-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "af31d131cb51a56eaf47b6e65c30666c837a5e5e69e69c8ede138dccc04150f1"
+      },
+      "after": {
+        "src": "after/battle-47-chrysm-echo.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "af31d131cb51a56eaf47b6e65c30666c837a5e5e69e69c8ede138dccc04150f1"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-chrysm-echo.webp",
+        "width": 480,
+        "height": 344,
+        "sha256": "cf63d3ba2b21f4b701e2c2b47cf00a09ad8c498e0e05b94cf0cf5b7a7ed1a62a"
+      },
+      "before_label": "Off",
+      "after_label": "Chrysm Echo",
+      "metrics": {
+        "changed_px": 0,
+        "zoom_changed_px": 0,
+        "vblank": 4494,
+        "off_control_changed_px": 0,
+        "peak_channel_delta": 0,
+        "outside_crop_changed_px": 0
+      }
+    }
+  ]
+}

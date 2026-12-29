@@ -47,7 +47,7 @@ export const VISUAL_PR_LEDGER: PrLedgerEntry[] = [
   { pr: "#302", title: "Live Preview Apply & Split Compare", domain: "UI, Fonts & Native Layouts", status: "Layout Lab", target: { href: "./layout-lab/" } },
   { pr: "#306", title: "Modern Native UI Options (20 Layouts)", domain: "UI, Fonts & Native Layouts", status: "Layout Lab", target: { href: "./layout-lab/" } },
   { pr: "#307", title: "Dynamic Water FX & Auras", domain: "Water & Atmosphere", status: "Live proof", target: { view: "tracks", track: "dynamic-water-fx" } },
-  { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Pending handoff", note: "Matched WebPs pending handoff" },
+  { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Live proof", target: { view: "tracks", track: "battle-reveals" } },
   { pr: "#309", title: "Seamless Transitions", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "tracks", track: "seamless-transitions" } },
 ];
 

@@ -54,6 +54,7 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
     "unlit-lanterns",
     "sky-bounds",
     "mods-ui",
+    "battle-reveals",
   ]) {
     assert.ok(ids.has(required), `missing required track ${required}`);
   }
@@ -293,7 +294,7 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
   assert.ok(badges.includes("0-LSB Vanilla"));
   assert.ok(badges.includes("0 VUIDs"));
   assert.ok(badges.includes("3-GPU Verified"));
-  assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Pending handoff"));
+  assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Live proof"));
 });
 
 test("spells manifest parses with valid before/after WebPs, looping GIFs, and filters", () => {
