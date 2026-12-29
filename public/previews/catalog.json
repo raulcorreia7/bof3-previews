@@ -165,6 +165,14 @@
       "summary": "Covers all 21 unique (area, palette, UV cell) projected lamp mounts across 18 distinct areas (17 new plus unchanged Wyndia Basement candle) while eliminating false indoor/prop emitters on blankets, hay, signs, levers, flowers, and orbital trim (commit 2ebef24d on 59bc99d7): 14 lossless 1280x720 before/after pairs with 2x crops, 216/216 Vanilla motion frames byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,786 lighting assertions each, 0 VUIDs)."
     },
     {
+      "id": "unlit-lanterns",
+      "title": "Dauna Unlit Lantern Culling & Pack Mask Precedence",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "unlit-lanterns/manifest.json",
+      "summary": "Requires active flame indices inside 4-bit cage lantern faces so extinguished Dauna lanterns (areas 032 and 034, 0/108 flame texels) no longer emit phantom amber light while lit controls (Whelp 024 and Opening 002, 18/108 flame texels) remain byte-exact, and unifies mask > whole-cell rule > native precedence on 4/8-bit panels (commit cb5bfc6a on 2ebef24d): 6 lossless 1280x720 before/after pairs with 2x crops, 202/202 fixture assertions, 55/55 CTests, and 5/5 NVIDIA + RADV validation (0 VUIDs)."
+    },
+    {
       "id": "gaist-contours",
       "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
       "category": "Bugfixes",
