@@ -2,6 +2,17 @@
   "schema": 1,
   "shorts": [
     {
+      "id": "openbof3-v130-craft-feel",
+      "title": "OpenBOF3 v1.3.0 Smooth Shadow & Walking Loop (16:9 Balanced)",
+      "tag": "Lighting & Shadows",
+      "summary": "Silent 24 fps real-disc Vulkan capture in Dauna Mine showcasing temporally smoothed feathered shadows with zero walking pop-in and 16-light priority sovereignty (0 VUIDs).",
+      "video": "shorts/openbof3-v130-craft-feel.mp4",
+      "poster": "shorts/openbof3-v130-craft-feel-poster.webp",
+      "duration": 2.0,
+      "size_kb": 552,
+      "related_track": "openbof3-v130-craft-feel"
+    },
+    {
       "id": "dynamic-water-fx",
       "title": "Dynamic Water, Atmosphere & Auras (Stacked on #289)",
       "tag": "Water & Atmosphere",

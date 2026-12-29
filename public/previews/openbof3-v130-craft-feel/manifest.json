@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "track": "openbof3-v130-craft-feel",
+  "title": "OpenBOF3 v1.3.0 Shadows, Lighting, Widescreen Veil & Game Feel",
+  "base_commit": "de7c7661fb3e846a6d6eefce7028c0363bc6c6c6",
+  "commit": "0c5ad77a15e02739627d4a573dac990c40b39a09",
+  "entries": [
+    {
+      "id": "dauna-16x9-balanced",
+      "title": "Dauna Mine 16:9 Balanced (Feathered Shadows & 16-Light Priority)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-16x9-balanced.webp",
+      "after": "after/dauna-16x9-balanced.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/dauna-16x9-balanced.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "vanilla_control": "unchanged"
+      }
+    },
+    {
+      "id": "dauna-4x3-diorama",
+      "title": "Dauna Mine 4:3 Diorama (Smooth Contact & Cast Shadows)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "4:3",
+        "resolution": "1280x720",
+        "preset": "diorama"
+      },
+      "before": "before/dauna-4x3-diorama.webp",
+      "after": "after/dauna-4x3-diorama.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/dauna-4x3-diorama.webp",
+      "metrics": {
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "deis-21x9-balanced",
+      "title": "Deis Room 21:9 Balanced (Widescreen Wing Reveal & Grounded Shadow)",
+      "category": "Lighting & Shadows",
+      "scene": "area/98",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "21:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/deis-21x9-balanced.webp",
+      "after": "after/deis-21x9-balanced.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/deis-21x9-balanced.webp",
+      "metrics": {
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "cedar-16x9-diorama",
+      "title": "Cedar Woods 16:9 Diorama (Feathered Grounded Shadow)",
+      "category": "Lighting & Shadows",
+      "scene": "area/5",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "diorama"
+      },
+      "before": "before/cedar-16x9-diorama.webp",
+      "after": "after/cedar-16x9-diorama.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/cedar-16x9-diorama.webp",
+      "metrics": {
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "battle-16x9-balanced",
+      "title": "Dauna Battle 16:9 Balanced (Guardian 2+1 HUD & Okabe-Ito Palette)",
+      "category": "UI & Fonts",
+      "scene": "battle/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/battle-16x9-balanced.webp",
+      "after": "after/battle-16x9-balanced.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/battle-16x9-balanced.webp",
+      "metrics": {
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "dauna-4x3-classic",
+      "title": "Dauna Mine 4:3 Classic Control (Byte-Identical Baseline)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "classic",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "4:3",
+        "resolution": "1280x720",
+        "preset": "classic"
+      },
+      "before": "before/dauna-4x3-classic.webp",
+      "after": "after/dauna-4x3-classic.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/dauna-4x3-classic.webp",
+      "metrics": {
+        "byte_identical": true,
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "title-4x3-vanilla",
+      "title": "Title Screen 4:3 Vanilla Control (Byte-Identical Baseline)",
+      "category": "Lighting & Shadows",
+      "scene": "title",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "4:3",
+        "resolution": "1280x720",
+        "vanilla": true
+      },
+      "before": "before/title-4x3-vanilla.webp",
+      "after": "after/title-4x3-vanilla.webp",
+      "before_label": "OpenBOF3 v1.2.0",
+      "after_label": "OpenBOF3 v1.3.0",
+      "zoom": "zoom/title-4x3-vanilla.webp",
+      "metrics": {
+        "byte_identical": true,
+        "vulkan_vuids": 0
+      }
+    }
+  ]
+}
