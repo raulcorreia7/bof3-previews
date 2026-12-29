@@ -149,6 +149,14 @@
       "summary": "Preview-only terrain-drop follower clearance in ResolveFieldLine plus explicit scenic overlooks for McNeil, Dauna Bais (034), Lighthouse Outside (076), and Hall of Fire (079) (commit 2cba2a82 on e8b0ac2e): 12 lossless 1280x720 before/after pairs with 2x crops, 534/534 fresh disc captures at 16:9 and 4:1, and all 55 encounters (including Dodai 18-20) and 12 Sanctuary rooms unchanged."
     },
     {
+      "id": "sky-bounds",
+      "title": "Outdoor Sky-Key & Sheltered Room Boundaries",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "sky-bounds/manifest.json",
+      "summary": "Restores outdoor daylight on exposed balconies, roofs, courtyards, and ramps (Wyndia Castle 039, Honey balcony 047, Lighthouse roof 077, Mount Boumore 099, Relay Point A 111, Factory east trail 139) while sheltering both covered Factory machine rooms (commit 9b718f4b on e8b0ac2e): 8 lossless 1280x720 before/after pairs with 2x crops, 109 real-disc camera pairs, 162/162 Vanilla controls pixel-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (0 VUIDs)."
+    },
+    {
       "id": "gaist-contours",
       "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
       "category": "Bugfixes",
