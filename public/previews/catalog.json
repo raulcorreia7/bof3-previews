@@ -2,13 +2,23 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "luminous-materials",
+      "project": "enhanced",
+      "title": "Luminous Materials Live Motion (Chrysm, Angel Tower & Hall of Fire)",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "luminous-materials/manifest.json",
+      "summary": "Real-disc Vulkan synchronized before/after live-motion captures of Dauna Mine Crystal Fracture, Angel Tower Deis Pyramid, and Hall of Fire Lava with original procedural ambient audio (zero retail audio, 0 VUIDs)."
+    },
+    {
       "id": "dynamic-water-fx",
       "title": "Dynamic Water, Atmosphere & Auras",
       "category": "Water & Atmosphere",
       "kind": "manifest",
       "pr": "#307",
       "manifest": "dynamic-water-fx/manifest.json",
-      "summary": "Periodic ocean current, caustics, refraction, night sky glints, translucent fishing sheets, drifting forest mist, and rain sheets (stacked on #289, real USA disc SLUS-00422, 2x Vulkan): 9 lossless comparison boards + animated wipe short with original ambient audio, 24/24 Vanilla (0 LSB), 55/55 CTest, 3x5/5 Vulkan validation (0 VUIDs), 2-CU RADV 720p mean 10.230 ms (+0.038 ms)."
+      "summary": "Periodic ocean current, caustics, refraction, night sky glints, translucent fishing sheets, drifting forest mist, and rain sheets (stacked on #289, real USA disc SLUS-00422, 2x Vulkan): 9 lossless comparison boards + animated wipe short with original ambient audio, 24/24 Vanilla (0 LSB), 55/55 CTest, 3x5/5 Vulkan validation (0 VUIDs), 2-CU RADV 720p mean 10.230 ms (+0.038 ms).",
+      "project": "enhanced"
     },
     {
       "id": "openbof3-v130-craft-feel",
@@ -16,7 +26,18 @@
       "category": "Lighting & Shadows",
       "kind": "manifest",
       "manifest": "openbof3-v130-craft-feel/manifest.json",
-      "summary": "Real-disc Vulkan before/after captures (v1.2.0 vs v1.3.0) across Dauna Mine, Deis Room (21:9), Cedar Woods, and Battle (Guardian 2+1 HUD + Okabe-Ito palette), plus byte-identical Classic and Vanilla controls and a 48-frame walking/lighting motion clip (0 Vulkan VUIDs)."
+      "summary": "Real-disc Vulkan before/after captures (v1.2.0 vs v1.3.0) across Dauna Mine, Deis Room (21:9), Cedar Woods, and Battle (Guardian 2+1 HUD + Okabe-Ito palette), plus byte-identical Classic and Vanilla controls and a 48-frame walking/lighting motion clip (0 Vulkan VUIDs).",
+      "project": "openbof3"
+    },
+    {
+      "id": "angler-thunder",
+      "project": "enhanced",
+      "title": "Angler Thunder, Ragnarok & Timed Blow Fix",
+      "category": "Bug Fixes",
+      "kind": "manifest",
+      "pr": "#310 / decomp#4126",
+      "manifest": "angler-thunder/manifest.json",
+      "summary": "Fixes Angler Thunder Clap, Thunder Strike, Ragnarok beam, and Timed Blow battle effect rendering parity with real-disc Vulkan before/after captures (0 VUIDs)."
     },
     {
       "id": "shadow-sovereignty",
@@ -24,7 +45,8 @@
       "category": "Lighting & Shadows",
       "kind": "manifest",
       "manifest": "shadow-sovereignty/manifest.json",
-      "summary": "Preserves battle cast shadows and grounded aura washes through additive attacks and split-screen flashes (161/161 matched Vulkan samples retain shadow response, 7 empty-to-nonzero crops, 0 regressions): Whelp Breath 0 -> 1924 px, Mage Goo Burn 0 -> 662 px, Iceblast 0 -> 1376 px, Vanilla 14/14 byte-exact (0 LSB), 55/55 CTests, and NVIDIA/RADV/SwiftShader validation (0 VUIDs)."
+      "summary": "Preserves battle cast shadows and grounded aura washes through additive attacks and split-screen flashes (161/161 matched Vulkan samples retain shadow response, 7 empty-to-nonzero crops, 0 regressions): Whelp Breath 0 -> 1924 px, Mage Goo Burn 0 -> 662 px, Iceblast 0 -> 1376 px, Vanilla 14/14 byte-exact (0 LSB), 55/55 CTests, and NVIDIA/RADV/SwiftShader validation (0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "cinematic-atmosphere",
@@ -33,7 +55,8 @@
       "kind": "manifest",
       "pr": "#289",
       "manifest": "cinematic-atmosphere/manifest.json",
-      "summary": "Filmic Neutral grading with cool shade, warm paper highlights, continuous sun path across all sky modes, weather/storm wet-stone cooling, depth haze, and material fixes (commit eb599744 on b110de03): 9,000-tick sweep zero wrap/black drift (max step 1/255), Radeon field pass 1.95-1.98 -> 1.30-1.32 ms, 4,241,852 actor samples unchanged before grade, 96/96 Vanilla byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,814 lighting assertions each, 0 VUIDs)."
+      "summary": "Filmic Neutral grading with cool shade, warm paper highlights, continuous sun path across all sky modes, weather/storm wet-stone cooling, depth haze, and material fixes (commit eb599744 on b110de03): 9,000-tick sweep zero wrap/black drift (max step 1/255), Radeon field pass 1.95-1.98 -> 1.30-1.32 ms, 4,241,852 actor samples unchanged before grade, 96/96 Vanilla byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,814 lighting assertions each, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "modern-assets",
@@ -42,7 +65,8 @@
       "kind": "manifest",
       "pr": "bof3#571",
       "manifest": "modern-assets/manifest.json",
-      "summary": "Canonical Wave 4 across 16 verified scenes including Area 136 Black Ship (504 packs in one folder): 94,251 2D-native 4x sprite keys, 142,394 normal/ORM pairs, 24-category minimal JRPG inventory icons, and restrained 0.65 / 0.12 / 0 actor lighting profile."
+      "summary": "Canonical Wave 4 across 16 verified scenes including Area 136 Black Ship (504 packs in one folder): 94,251 2D-native 4x sprite keys, 142,394 normal/ORM pairs, 24-category minimal JRPG inventory icons, and restrained 0.65 / 0.12 / 0 actor lighting profile.",
+      "project": "assets"
     },
     {
       "id": "mount-lighting",
@@ -51,16 +75,18 @@
       "kind": "manifest",
       "pr": "#297",
       "manifest": "mount-lighting/manifest.json",
-      "summary": "Covers all 21 unique (area, palette, UV cell) projected lamp mounts across 18 distinct areas (17 new plus unchanged Wyndia Basement candle) while eliminating false indoor/prop emitters on blankets, hay, signs, levers, flowers, and orbital trim (commit 2ebef24d on 59bc99d7): 14 lossless 1280x720 before/after pairs with 2x crops, 216/216 Vanilla motion frames byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,786 lighting assertions each, 0 VUIDs)."
+      "summary": "Covers all 21 unique (area, palette, UV cell) projected lamp mounts across 18 distinct areas (17 new plus unchanged Wyndia Basement candle) while eliminating false indoor/prop emitters on blankets, hay, signs, levers, flowers, and orbital trim (commit 2ebef24d on 59bc99d7): 14 lossless 1280x720 before/after pairs with 2x crops, 216/216 Vanilla motion frames byte-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,786 lighting assertions each, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "unlit-lanterns",
       "title": "Dauna Unlit Lantern Culling & Pack Mask Precedence",
-      "category": "Lighting & Shadows",
+      "category": "Bug Fixes",
       "kind": "manifest",
       "pr": "#298",
       "manifest": "unlit-lanterns/manifest.json",
-      "summary": "Requires active flame indices inside 4-bit cage lantern faces so extinguished Dauna lanterns (areas 032 and 034, 0/108 flame texels) no longer emit phantom amber light while lit controls (Whelp 024 and Opening 002, 18/108 flame texels) remain byte-exact, and unifies mask > whole-cell rule > native precedence on 4/8-bit panels (commit cb5bfc6a on 2ebef24d): 6 lossless 1280x720 before/after pairs with 2x crops, 202/202 fixture assertions, 55/55 CTests, and 5/5 NVIDIA + RADV validation (0 VUIDs)."
+      "summary": "Requires active flame indices inside 4-bit cage lantern faces so extinguished Dauna lanterns (areas 032 and 034, 0/108 flame texels) no longer emit phantom amber light while lit controls (Whelp 024 and Opening 002, 18/108 flame texels) remain byte-exact, and unifies mask > whole-cell rule > native precedence on 4/8-bit panels (commit cb5bfc6a on 2ebef24d): 6 lossless 1280x720 before/after pairs with 2x crops, 202/202 fixture assertions, 55/55 CTests, and 5/5 NVIDIA + RADV validation (0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "sky-bounds",
@@ -69,7 +95,8 @@
       "kind": "manifest",
       "pr": "#295",
       "manifest": "sky-bounds/manifest.json",
-      "summary": "Restores outdoor daylight on exposed balconies, roofs, courtyards, and ramps (Wyndia Castle 039, Honey balcony 047, Lighthouse roof 077, Mount Boumore 099, Relay Point A 111, Factory east trail 139) while sheltering both covered Factory machine rooms (commit 9b718f4b on e8b0ac2e): 8 lossless 1280x720 before/after pairs with 2x crops, 109 real-disc camera pairs, 162/162 Vanilla controls pixel-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (0 VUIDs)."
+      "summary": "Restores outdoor daylight on exposed balconies, roofs, courtyards, and ramps (Wyndia Castle 039, Honey balcony 047, Lighthouse roof 077, Mount Boumore 099, Relay Point A 111, Factory east trail 139) while sheltering both covered Factory machine rooms (commit 9b718f4b on e8b0ac2e): 8 lossless 1280x720 before/after pairs with 2x crops, 109 real-disc camera pairs, 162/162 Vanilla controls pixel-exact, and 5/5 NVIDIA, RADV, and SwiftShader validation (0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "actor-pigment",
@@ -78,7 +105,8 @@
       "kind": "manifest",
       "pr": "#288",
       "manifest": "actor-pigment/manifest.json",
-      "summary": "Enforces a strict single per-channel linear pigment cap on actors while preserving world coverage alpha through weather particles, SSAA, Deband, DoF, Bloom, and Selective Glow (commit b110de03 on ced8a9e4): 4,241,852 replayed actor samples drop 479,814 over-cap pixels to 0 with non-actor RGB unchanged, 96/96 Vanilla controls byte-identical, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,784 lighting assertions each, 0 VUIDs)."
+      "summary": "Enforces a strict single per-channel linear pigment cap on actors while preserving world coverage alpha through weather particles, SSAA, Deband, DoF, Bloom, and Selective Glow (commit b110de03 on ced8a9e4): 4,241,852 replayed actor samples drop 479,814 over-cap pixels to 0 with non-actor RGB unchanged, 96/96 Vanilla controls byte-identical, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,784 lighting assertions each, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "room-key",
@@ -87,7 +115,8 @@
       "kind": "manifest",
       "pr": "#285",
       "manifest": "room-key/manifest.json",
-      "summary": "Steers indoor directional shadows toward distant windows and lamps with near-wall occlusion (commit acb6ecd5 on 1b3fce87): Cedar Woods #005 window steers down-left (-0.21, +0.40) and Wyndia #041 candle steers up-right (+0.38, -0.44) with zero new passes, samplers, or rays and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,689 lighting assertions each, 0 VUIDs)."
+      "summary": "Steers indoor directional shadows toward distant windows and lamps with near-wall occlusion (commit acb6ecd5 on 1b3fce87): Cedar Woods #005 window steers down-left (-0.21, +0.40) and Wyndia #041 candle steers up-right (+0.38, -0.44) with zero new passes, samplers, or rays and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,689 lighting assertions each, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "carrier-surfaces",
@@ -96,15 +125,17 @@
       "kind": "manifest",
       "pr": "#284",
       "manifest": "carrier-surfaces/manifest.json",
-      "summary": "Self-delimiting projected carrier support records for Hall of Fire Dodai fights 18, 19, and 20 (commit 81f184a2 on 1b3fce87): promotes 2,256 / 1,807 / 1,827 stone texels to shadow receivers and removes the rider self-reveal halo, with fight 21 pixel-identical and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,681 lighting assertions each, 0 VUIDs)."
+      "summary": "Self-delimiting projected carrier support records for Hall of Fire Dodai fights 18, 19, and 20 (commit 81f184a2 on 1b3fce87): promotes 2,256 / 1,807 / 1,827 stone texels to shadow receivers and removes the rider self-reveal halo, with fight 21 pixel-identical and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,681 lighting assertions each, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "radiance-bleed",
       "title": "Radiance Cascade Bleed Fix",
-      "category": "Lighting & Shadows",
+      "category": "Bug Fixes",
       "kind": "manifest",
       "manifest": "radiance-bleed/manifest.json",
-      "summary": "Eliminates radiance cascade light bleed across sprite silhouettes (17,046 to 0 outside changed pixels at 4x) with lossless before/after comparisons and preset progressions."
+      "summary": "Eliminates radiance cascade light bleed across sprite silhouettes (17,046 to 0 outside changed pixels at 4x) with lossless before/after comparisons and preset progressions.",
+      "project": "enhanced"
     },
     {
       "id": "dark-lab-dev-room",
@@ -112,7 +143,8 @@
       "category": "Lighting & Shadows",
       "kind": "manifest",
       "manifest": "dark-lab-dev-room/manifest.json",
-      "summary": "Dynamic modern lighting across the Dark Chrysm Lab hub and observatory under Vanilla, 2D HD, and Diorama presets with colored obelisk GI bounce, multidirectional shadows, and illuminated console art (0 VUIDs)."
+      "summary": "Dynamic modern lighting across the Dark Chrysm Lab hub and observatory under Vanilla, 2D HD, and Diorama presets with colored obelisk GI bounce, multidirectional shadows, and illuminated console art (0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "battle-reveals",
@@ -121,7 +153,8 @@
       "kind": "manifest",
       "pr": "#308",
       "manifest": "battle-reveals/manifest.json",
-      "summary": "Occluded battle actor reveals that keep occluders readable (commit aef40748 on 74555a77): Fresnel Glass depth-aware frost edge and Chrysm Echo rising glints across 11 lossless 1280x720 before/after pairs with zoom crops (Beyd & Zig, Pooch at McNeil Manor, Dragon Lord, Hall of Fire, Sample 2, and unchanged Sample 9 control). 0 off-control and 0 outside-crop pixels changed, 55/55 CTests, 5/5 NVIDIA/RADV GPU conformance (0 VUIDs), and 76/76 controls byte-identical."
+      "summary": "Occluded battle actor reveals that keep occluders readable (commit aef40748 on 74555a77): Fresnel Glass depth-aware frost edge and Chrysm Echo rising glints across 11 lossless 1280x720 before/after pairs with zoom crops (Beyd & Zig, Pooch at McNeil Manor, Dragon Lord, Hall of Fire, Sample 2, and unchanged Sample 9 control). 0 off-control and 0 outside-crop pixels changed, 55/55 CTests, 5/5 NVIDIA/RADV GPU conformance (0 VUIDs), and 76/76 controls byte-identical.",
+      "project": "enhanced"
     },
     {
       "id": "spell-vfx",
@@ -130,7 +163,8 @@
       "kind": "manifest",
       "pr": "#282",
       "manifest": "spell-vfx/manifest.json",
-      "summary": "Integrated modern spell and battle VFX for Inferno, Blizzard, Lightning, Kyrie, Whelp Breath, Firebreath, Icebreath, and Poison status aura (46/46 SPIR-V validated, 0 VUIDs)."
+      "summary": "Integrated modern spell and battle VFX for Inferno, Blizzard, Lightning, Kyrie, Whelp Breath, Firebreath, Icebreath, and Poison status aura (46/46 SPIR-V validated, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "spell-vfx-all",
@@ -139,7 +173,8 @@
       "kind": "manifest",
       "pr": "#282",
       "manifest": "spell-vfx-all/manifest.json",
-      "summary": "Full-roster modern spell and battle VFX coverage across 212 action IDs, 18 dragon breaths, and 47 four-tier sets with actor-spill capped and 0 VUIDs."
+      "summary": "Full-roster modern spell and battle VFX coverage across 212 action IDs, 18 dragon breaths, and 47 four-tier sets with actor-spill capped and 0 VUIDs.",
+      "project": "enhanced"
     },
     {
       "id": "gaist-contours",
@@ -148,7 +183,8 @@
       "kind": "manifest",
       "pr": "#281",
       "manifest": "gaist-contours/manifest.json",
-      "summary": "Joint-relative full-wing contours for Gaist (fight 35) and Sample 9 (fight 47) with 41 shared wing poses reconstructed from the mounted retail sheet and palette with zero external artwork, plus Dragon Lord folded donor and 16:10/16:9 lateral space; works independently of Diorama Details across 176 validated Vulkan runs (0 VUIDs)."
+      "summary": "Joint-relative full-wing contours for Gaist (fight 35) and Sample 9 (fight 47) with 41 shared wing poses reconstructed from the mounted retail sheet and palette with zero external artwork, plus Dragon Lord folded donor and 16:10/16:9 lateral space; works independently of Diorama Details across 176 validated Vulkan runs (0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "guardian-party",
@@ -157,7 +193,8 @@
       "kind": "manifest",
       "pr": "#281",
       "manifest": "guardian-party/manifest.json",
-      "summary": "Native 2+1 party gauge and command-menu layout for Sample 9 (fight 47) on top of curved wing contours (commit 8b38ce86 on ef4cfc62): 11 lossless before/after pairs with 2x zoom crops across 16:9, 3:2, 16:10, and 4:1 plus exact 4:3, Wide Boss Framing off, Gaist, and Dragon Lord controls (0 outside-panel pixels)."
+      "summary": "Native 2+1 party gauge and command-menu layout for Sample 9 (fight 47) on top of curved wing contours (commit 8b38ce86 on ef4cfc62): 11 lossless before/after pairs with 2x zoom crops across 16:9, 3:2, 16:10, and 4:1 plus exact 4:3, Wide Boss Framing off, Gaist, and Dragon Lord controls (0 outside-panel pixels).",
+      "project": "enhanced"
     },
     {
       "id": "gaist-widescreen",
@@ -167,7 +204,8 @@
       "archived": true,
       "pr": "#281",
       "manifest": "gaist-widescreen/manifest.json",
-      "summary": "Foundational typed boss SpriteCompletion and widescreen edge-anchor framing (commit 27df10cd): all 200 areas and 55 scripted encounters audited (69,754 pose entries), 688 Vulkan runs with 0 VUIDs. Consolidated under #281 Gaist Wing Contours; archived to keep top-level navigation crisp while preserving all PR embed URLs."
+      "summary": "Foundational typed boss SpriteCompletion and widescreen edge-anchor framing (commit 27df10cd): all 200 areas and 55 scripted encounters audited (69,754 pose entries), 688 Vulkan runs with 0 VUIDs. Consolidated under #281 Gaist Wing Contours; archived to keep top-level navigation crisp while preserving all PR embed URLs.",
+      "project": "enhanced"
     },
     {
       "id": "gaist-fix",
@@ -176,7 +214,8 @@
       "kind": "manifest",
       "archived": true,
       "manifest": "gaist-fix/manifest.json",
-      "summary": "Earlier duel torch flames and Cliff Gaist zone fix across Vanilla, Enhanced, HD-2D, and Diorama presets. Archived to reduce top-level clutter while preserving all raw image URLs."
+      "summary": "Earlier duel torch flames and Cliff Gaist zone fix across Vanilla, Enhanced, HD-2D, and Diorama presets. Archived to reduce top-level clutter while preserving all raw image URLs.",
+      "project": "enhanced"
     },
     {
       "id": "seamless-transitions",
@@ -185,7 +224,8 @@
       "kind": "manifest",
       "pr": "#309",
       "manifest": "seamless-transitions/manifest.json",
-      "summary": "Four lossless frame-by-frame transition strips covering Dauna Mine battle and Whelp Breath, Yraall Momo and Mage Goo, Cedar Woods and McNeil rooms/world map/party menu, and Yraall camp/encounter/victory return, plus an animated showcase reel with original ambient audio."
+      "summary": "Four lossless frame-by-frame transition strips covering Dauna Mine battle and Whelp Breath, Yraall Momo and Mage Goo, Cedar Woods and McNeil rooms/world map/party menu, and Yraall camp/encounter/victory return, plus an animated showcase reel with original ambient audio.",
+      "project": "enhanced"
     },
     {
       "id": "camera-interp",
@@ -194,15 +234,17 @@
       "kind": "manifest",
       "pr": "#299",
       "manifest": "camera-interp/manifest.json",
-      "summary": "Zero-Judder pacing proof strip plus smooth 60 Hz and 120 Hz camera interpolation with -72% World Map 60 Hz variation (0.41609 -> 0.11468, 94-frame animated preview) across 4:3, 16:9, 21:9, and 32:9 aspects (0 px pivot drift, 0 VUIDs)."
+      "summary": "Zero-Judder pacing proof strip plus smooth 60 Hz and 120 Hz camera interpolation with -72% World Map 60 Hz variation (0.41609 -> 0.11468, 94-frame animated preview) across 4:3, 16:9, 21:9, and 32:9 aspects (0 px pivot drift, 0 VUIDs).",
+      "project": "enhanced"
     },
     {
       "id": "elevator-fix",
       "title": "Elevator Shimmer & Texture Fix",
-      "category": "Transitions, Motion & Audio",
+      "category": "Bug Fixes",
       "kind": "manifest",
       "manifest": "elevator-fix/manifest.json",
-      "summary": "Eliminates field elevator shimmer and texture flicker (commit 70a6e693): Area 031 Dauna roof jitter 0.2256 -> 0.00855 px, Area 186 Myria deck edge every-VBlank peak RGB flicker 73 -> 3 across 17 frames in all 30 enhanced combinations, 156/156 Vanilla frames byte-identical, 0 VUIDs."
+      "summary": "Eliminates field elevator shimmer and texture flicker (commit 70a6e693): Area 031 Dauna roof jitter 0.2256 -> 0.00855 px, Area 186 Myria deck edge every-VBlank peak RGB flicker 73 -> 3 across 17 frames in all 30 enhanced combinations, 156/156 Vanilla frames byte-identical, 0 VUIDs.",
+      "project": "enhanced"
     },
     {
       "id": "stage-landings",
@@ -211,7 +253,8 @@
       "kind": "manifest",
       "pr": "#293",
       "manifest": "stage-landings/manifest.json",
-      "summary": "Preview-only terrain-drop follower clearance in ResolveFieldLine plus explicit scenic overlooks for McNeil, Dauna Bais (034), Lighthouse Outside (076), and Hall of Fire (079) (commit 2cba2a82 on e8b0ac2e): 12 lossless 1280x720 before/after pairs with 2x crops, 534/534 fresh disc captures at 16:9 and 4:1, and all 55 encounters (including Dodai 18-20) and 12 Sanctuary rooms unchanged."
+      "summary": "Preview-only terrain-drop follower clearance in ResolveFieldLine plus explicit scenic overlooks for McNeil, Dauna Bais (034), Lighthouse Outside (076), and Hall of Fire (079) (commit 2cba2a82 on e8b0ac2e): 12 lossless 1280x720 before/after pairs with 2x crops, 534/534 fresh disc captures at 16:9 and 4:1, and all 55 encounters (including Dodai 18-20) and 12 Sanctuary rooms unchanged.",
+      "project": "enhanced"
     },
     {
       "id": "mods-ui",
@@ -220,7 +263,8 @@
       "kind": "manifest",
       "pr": "#302",
       "manifest": "mods-ui/manifest.json",
-      "summary": "Redesigned Mods manager, Display, Atmosphere, and Visual FX overlays with bulk controls, Live Preview Peek docks, and 200% scale polish across 12 Vulkan captures (0 VUIDs). Explore all 20 native layout permutations in Layout Lab (#302 / #306)."
+      "summary": "Redesigned Mods manager, Display, Atmosphere, and Visual FX overlays with bulk controls, Live Preview Peek docks, and 200% scale polish across 12 Vulkan captures (0 VUIDs). Explore all 20 native layout permutations in Layout Lab (#302 / #306).",
+      "project": "enhanced"
     },
     {
       "id": "modern-font",
@@ -228,7 +272,8 @@
       "category": "UI, Fonts & Native Layouts",
       "kind": "manifest",
       "manifest": "modern-font/manifest.json",
-      "summary": "Built-in BOF3 Modern Regular and Bold typeface (218 glyphs, 299 kerning pairs) verified at 1440p and 720p/200% across Settings and Mods overlays with 0 VUIDs."
+      "summary": "Built-in BOF3 Modern Regular and Bold typeface (218 glyphs, 299 kerning pairs) verified at 1440p and 720p/200% across Settings and Mods overlays with 0 VUIDs.",
+      "project": "enhanced"
     }
   ]
 }

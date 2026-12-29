@@ -1,10 +1,9 @@
 import { Collapsible } from "@kobalte/core/collapsible";
-import "img-comparison-slider";
-import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
 import {
   AlertTriangle,
   CheckCircle2,
   ChevronDown,
+  Columns2,
   Diff,
   Maximize2,
   MoveHorizontal,
@@ -14,7 +13,7 @@ import {
   X,
   XCircle,
 } from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import {
   filterSpells,
   type PreviewEntry,
@@ -28,7 +27,7 @@ import { RunInGamePopover } from "./RunInGamePopover.tsx";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { clampSplit, type ViewMode } from "./urlState.ts";
 
-type SpellViewMode = "gif" | "slider" | "diff";
+type SpellViewMode = "gif" | "side" | "slider" | "diff";
 
 const DIFF_GAINS = [1, 4, 8] as const;
 
@@ -45,8 +44,9 @@ export function SpellsExplorer(props: {
   const [inspectMode, setInspectMode] = createSignal<SpellViewMode>("gif");
   const [diffGain, setDiffGain] = createSignal<number>(4);
   const [split, setSplit] = createSignal(50);
+  const [dragging, setDragging] = createSignal(false);
   const [pendingOpen, setPendingOpen] = createSignal(false);
-  let sliderRef: HTMLImgComparisonSliderElement | undefined;
+  let wipeStageRef: HTMLDivElement | undefined;
 
   const families = createMemo(() => {
     const set = new Set<string>(["All"]);
@@ -82,10 +82,32 @@ export function SpellsExplorer(props: {
     };
   });
 
-  createEffect(() => {
-    const el = sliderRef;
-    if (el && Number(el.value) !== split()) el.value = split();
-  });
+  const updateSplitFromClientX = (clientX: number) => {
+    const el = wipeStageRef;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplit(clampSplit(Math.round(pct * 10) / 10));
+  };
+
+  const onWipePointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    (e.currentTarget as HTMLDivElement).setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const onWipePointerMove = (e: PointerEvent) => {
+    if (dragging()) updateSplitFromClientX(e.clientX);
+  };
+
+  const onWipePointerUp = (e: PointerEvent) => {
+    const el = e.currentTarget as HTMLDivElement;
+    if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    setDragging(false);
+  };
 
   const toPreviewEntry = (spell: SpellItem): PreviewEntry => ({
     id: spell.entryId ?? spell.id,
@@ -235,7 +257,7 @@ export function SpellsExplorer(props: {
       {/* Main Master/Detail Grid */}
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Individual Spell Selector List */}
-        <div class="flex flex-col gap-1.5 lg:col-span-4">
+        <div class="toc-scroll flex max-h-[44rem] flex-col gap-1.5 overflow-y-auto pr-1 lg:col-span-3">
           <Show
             when={filtered().length > 0}
             fallback={
@@ -298,16 +320,15 @@ export function SpellsExplorer(props: {
           </Show>
         </div>
 
-        {/* Selected Spell Rich Inspector */}
-        <div class="lg:col-span-8">
+        {/* Selected Spell Large Cinema Inspector Stage */}
+        <div class="lg:col-span-9">
           <Show when={activeSpell()}>
             {(sp) => {
               const repro = () => buildSpellRepro(sp());
               const entry = () => toPreviewEntry(sp());
               const shareUrlState = () => ({
-                view: "tracks" as const,
-                cat: "Spells & VFX" as const,
-                track: sp().trackId ?? "spell-vfx",
+                project: "enhanced" as const,
+                view: "spells" as const,
                 spell: sp().id,
               });
 
@@ -340,6 +361,15 @@ export function SpellsExplorer(props: {
                       >
                         <Sparkles class="size-3.5" />
                         <span>Loop</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon shrink-0"
+                        aria-pressed={inspectMode() === "side"}
+                        onClick={() => setInspectMode("side")}
+                      >
+                        <Columns2 class="size-3.5" />
+                        <span>Side-by-Side</span>
                       </button>
                       <button
                         type="button"
@@ -394,39 +424,89 @@ export function SpellsExplorer(props: {
                     </div>
                   </div>
 
-                  {/* Animated Loop / Slider / Diff Viewport */}
-                  <div class="relative overflow-hidden rounded-xl border border-line bg-black">
+                  {/* Animated Loop / Side-by-Side / Slider / Diff Cinema Viewport */}
+                  <div class="relative overflow-hidden rounded-xl border border-line bg-[#06090f]">
                     <Show when={inspectMode() === "gif"}>
                       <img
                         src={sp().gifSrc ?? sp().afterSrc}
                         alt={`${sp().name} animated before/after loop`}
-                        class="block h-auto w-full object-contain"
+                        class="pixel-crisp block h-auto w-full object-contain"
                       />
                       <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/78 px-2.5 py-0.5 text-[10px] font-medium text-white">
                         {sp().gifSrc
                           ? sp().gifSrc!.endsWith(".webp")
-                            ? "Animated Loop (WebP)"
-                            : "Animated Wipe Loop (GIF)"
+                            ? "Crisp Animated Loop (WebP)"
+                            : "Crisp HD Loop (GIF)"
                           : "Still Frame (Modern)"}
                       </span>
                     </Show>
 
+                    <Show when={inspectMode() === "side"}>
+                      <div class="grid grid-cols-1 gap-2 p-2 md:grid-cols-2">
+                        <div class="relative overflow-hidden rounded-lg border border-line bg-black">
+                          <img
+                            src={sp().beforeSrc}
+                            alt={`${sp().name} before`}
+                            class="pixel-crisp block h-auto w-full object-contain"
+                            draggable={false}
+                          />
+                          <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-medium text-white">
+                            {sp().beforeLabel}
+                          </span>
+                        </div>
+                        <div class="relative overflow-hidden rounded-lg border border-line bg-black">
+                          <img
+                            src={sp().gifSrc ?? sp().afterSrc}
+                            alt={`${sp().name} after`}
+                            class="pixel-crisp block h-auto w-full object-contain"
+                            draggable={false}
+                          />
+                          <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                            {sp().afterLabel}
+                          </span>
+                        </div>
+                      </div>
+                    </Show>
+
                     <Show when={inspectMode() === "slider"}>
-                      <img-comparison-slider
-                        ref={sliderRef}
-                        class="bof3-slider"
-                        value={split()}
-                        on:slide={(e: Event & { currentTarget: HTMLImgComparisonSliderElement }) =>
-                          setSplit(clampSplit(Number(e.currentTarget.value)))
-                        }
+                      <div
+                        ref={wipeStageRef}
+                        role="slider"
+                        tabIndex={0}
                         aria-label={`Compare ${sp().name}`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Math.round(split())}
+                        data-dragging={dragging() ? "true" : "false"}
+                        onPointerDown={onWipePointerDown}
+                        onPointerMove={onWipePointerMove}
+                        onPointerUp={onWipePointerUp}
+                        onPointerCancel={onWipePointerUp}
+                        onDblClick={() => setSplit(50)}
+                        class="bof3-wipe-stage relative w-full"
                       >
-                        <img slot="first" src={sp().beforeSrc} alt={`${sp().name} before`} class="block h-auto w-full object-contain" draggable={false} />
-                        <img slot="second" src={sp().afterSrc} alt={`${sp().name} after`} class="block h-auto w-full object-contain" draggable={false} />
-                        <div slot="handle" class="bof3-handle" aria-hidden="true">
+                        <img
+                          src={sp().beforeSrc}
+                          alt={`${sp().name} before`}
+                          class="pixel-crisp pointer-events-none block h-auto w-full object-contain"
+                          draggable={false}
+                        />
+                        <img
+                          src={sp().afterSrc}
+                          alt={`${sp().name} after`}
+                          class="pixel-crisp pointer-events-none absolute inset-0 block h-full w-full object-contain"
+                          style={{ "clip-path": `inset(0 0 0 ${split()}%)` }}
+                          draggable={false}
+                        />
+                        <div class="bof3-wipe-line z-10" style={{ left: `${split()}%` }} />
+                        <div
+                          class="bof3-handle pointer-events-none absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+                          style={{ left: `${split()}%` }}
+                          aria-hidden="true"
+                        >
                           <MoveHorizontal class="size-4" />
                         </div>
-                      </img-comparison-slider>
+                      </div>
                     </Show>
 
                     <Show when={inspectMode() === "diff"}>
@@ -439,11 +519,11 @@ export function SpellsExplorer(props: {
                               : undefined,
                         }}
                       >
-                        <img src={sp().beforeSrc} alt={`${sp().name} before`} class="block h-auto w-full object-contain" draggable={false} />
+                        <img src={sp().beforeSrc} alt={`${sp().name} before`} class="pixel-crisp block h-auto w-full object-contain" draggable={false} />
                         <img
                           src={sp().afterSrc}
                           alt={`${sp().name} after`}
-                          class="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+                          class="pixel-crisp pointer-events-none absolute inset-0 block h-full w-full object-contain"
                           style={{ "mix-blend-mode": "difference" }}
                           draggable={false}
                         />

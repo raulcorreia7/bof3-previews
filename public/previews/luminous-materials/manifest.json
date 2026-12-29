@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "track": "luminous-materials",
+  "title": "Luminous Materials Live Motion (Chrysm, Angel Tower & Hall of Fire)",
+  "entries": [
+    {
+      "id": "chrysm-fracture",
+      "title": "Dauna Mine Crystal Fracture (Luminous Chrysm)",
+      "category": "Lighting & Shadows",
+      "scene": "area/dauna-mine",
+      "preset": "modern-hd",
+      "clip": "../shorts/luminous-chrysm-fracture-after.mp4",
+      "before_video": "../shorts/luminous-chrysm-fracture-before.mp4",
+      "after_video": "../shorts/luminous-chrysm-fracture-after.mp4",
+      "before_label": "Before (Base)",
+      "after_label": "Luminous Materials (After)",
+      "poster": "../shorts/luminous-chrysm-fracture-poster.webp",
+      "gif": "../shorts/luminous-chrysm-fracture.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio"
+    },
+    {
+      "id": "angel-tower",
+      "title": "Angel Tower Deis Pyramid (Luminous Material)",
+      "category": "Lighting & Shadows",
+      "scene": "area/angel-tower",
+      "preset": "modern-hd",
+      "clip": "../shorts/luminous-angel-tower-after.mp4",
+      "before_video": "../shorts/luminous-angel-tower-before.mp4",
+      "after_video": "../shorts/luminous-angel-tower-after.mp4",
+      "before_label": "Before (Base)",
+      "after_label": "Luminous Materials (After)",
+      "poster": "../shorts/luminous-angel-tower-poster.webp",
+      "gif": "../shorts/luminous-angel-tower.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio"
+    },
+    {
+      "id": "hall-of-fire",
+      "title": "Hall of Fire Lava (Luminous Emissive Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/hall-of-fire",
+      "preset": "modern-hd",
+      "clip": "../shorts/luminous-hall-of-fire-after.mp4",
+      "before_video": "../shorts/luminous-hall-of-fire-before.mp4",
+      "after_video": "../shorts/luminous-hall-of-fire-after.mp4",
+      "before_label": "Before (Base)",
+      "after_label": "Luminous Materials (After)",
+      "poster": "../shorts/luminous-hall-of-fire-poster.webp",
+      "gif": "../shorts/luminous-hall-of-fire.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio"
+    }
+  ]
+}

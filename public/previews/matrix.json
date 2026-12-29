@@ -352,7 +352,8 @@
             }
           }
         }
-      ]
+      ],
+      "project": "assets"
     },
     {
       "id": "shadows",
@@ -496,7 +497,8 @@
             }
           }
         }
-      ]
+      ],
+      "project": "enhanced"
     },
     {
       "id": "aspects",
@@ -545,7 +547,9 @@
             }
           }
         }
-      ]
+      ],
+      "project": "enhanced",
+      "compare_kind": "aspect-ratio"
     },
     {
       "id": "presets",
@@ -628,6 +632,79 @@
               "vanilla": "dark-lab-dev-room/observatory-vanilla-after.webp",
               "hd2d": "dark-lab-dev-room/observatory-hd2d-after.webp",
               "diorama": "dark-lab-dev-room/observatory-diorama-after.webp"
+            }
+          }
+        }
+      ],
+      "project": "enhanced"
+    },
+    {
+      "id": "aspect-ratios",
+      "project": "enhanced",
+      "compare_kind": "aspect-ratio",
+      "title": "Multi-Aspect Framing (4:3 to 4:1)",
+      "summary": "True-proportion aspect-ratio comparison across 4:3, 3:2, 16:10, 16:9, 21:9, and 4:1 without stretching.",
+      "default_a": "4x3",
+      "default_b": "16x9",
+      "default_multi": [
+        "4x3",
+        "3x2",
+        "16x10",
+        "16x9",
+        "4x1"
+      ],
+      "scales": [
+        "1x"
+      ],
+      "permutations": [
+        {
+          "id": "4x3",
+          "label": "4:3 (960x720)"
+        },
+        {
+          "id": "3x2",
+          "label": "3:2 (1080x720)"
+        },
+        {
+          "id": "16x10",
+          "label": "16:10 (1152x720)"
+        },
+        {
+          "id": "16x9",
+          "label": "16:9 (1280x720)"
+        },
+        {
+          "id": "21x9",
+          "label": "21:9 Ultrawide"
+        },
+        {
+          "id": "4x1",
+          "label": "4:1 (1600x400)"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "sample9-guardian",
+          "label": "Sample 9 Guardian Party HUD",
+          "subtitle": "Fight 47 (4:3, 3:2, 16:10, 16:9, 4:1)",
+          "scales": {
+            "1x": {
+              "4x3": "guardian-party/after/battle-47-original.webp",
+              "3x2": "guardian-party/after/battle-47-1080x720.webp",
+              "16x10": "guardian-party/after/battle-47-1152x720.webp",
+              "16x9": "guardian-party/after/battle-47-command.webp",
+              "4x1": "guardian-party/after/battle-47-1600x400.webp"
+            }
+          }
+        },
+        {
+          "id": "gaist-wings-aspect",
+          "label": "Gaist Wing Contours (16:9 vs 21:9)",
+          "subtitle": "Fight 35 Wide Boss Framing",
+          "scales": {
+            "1x": {
+              "16x9": "gaist-contours/live-pack-gaist-16x9-after.webp",
+              "21x9": "gaist-contours/gaist-21x9-after.webp"
             }
           }
         }

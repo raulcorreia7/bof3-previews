@@ -4,28 +4,19 @@
   "title": "Seamless Scene & Battle Transitions",
   "entries": [
     {
-      "id": "seamless-transitions-short",
-      "title": "Transition strip showcase reel (Original ambient audio)",
-      "category": "Transitions, Motion & Audio",
-      "scene": "dauna-yraall-cedar",
-      "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "validation": "0 VUIDs" },
-      "clip": "../shorts/seamless-transitions.mp4",
-      "poster": "../shorts/seamless-transitions-poster.webp",
-      "gif": "../shorts/seamless-transitions.gif",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "metrics": { "strips": 4, "pr": "#309" }
-    },
-    {
       "id": "comparison-overview",
       "title": "Four-strip overview sheet (Dauna, Yraall, Cedar Woods, McNeil)",
       "category": "Transitions, Motion & Audio",
       "scene": "overview",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan" },
+      "settings": {
+        "renderer": "Vulkan"
+      },
       "clip": "comparison.webp",
-      "metrics": { "capture_mode": "Matched VBlank", "pr": "#309" }
+      "metrics": {
+        "capture_mode": "Matched VBlank",
+        "pr": "#309"
+      }
     },
     {
       "id": "01-battle",
@@ -33,9 +24,14 @@
       "category": "Transitions, Motion & Audio",
       "scene": "dauna-mine",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "before vs patched" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "before vs patched"
+      },
       "clip": "01-battle.webp",
-      "metrics": { "rows": "encounter, cast, recovery, field return, crit" }
+      "metrics": {
+        "rows": "encounter, cast, recovery, field return, crit"
+      }
     },
     {
       "id": "02-momo",
@@ -43,9 +39,14 @@
       "category": "Transitions, Motion & Audio",
       "scene": "yraall-momo",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "before vs patched" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "before vs patched"
+      },
       "clip": "02-momo.webp",
-      "metrics": { "rows": "cannon burst, firing, burn, recovery" }
+      "metrics": {
+        "rows": "cannon burst, firing, burn, recovery"
+      }
     },
     {
       "id": "03-field",
@@ -53,9 +54,14 @@
       "category": "Transitions, Motion & Audio",
       "scene": "cedar-mcneil",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "fade cadence" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "fade cadence"
+      },
       "clip": "03-field.webp",
-      "metrics": { "rows": "cabin, stairs, zone change, world map, party menu" }
+      "metrics": {
+        "rows": "cabin, stairs, zone change, world map, party menu"
+      }
     },
     {
       "id": "04-world",
@@ -63,9 +69,14 @@
       "category": "Transitions, Motion & Audio",
       "scene": "yraall-world",
       "preset": "diorama",
-      "settings": { "renderer": "Vulkan", "capture": "camp and battle loop" },
+      "settings": {
+        "renderer": "Vulkan",
+        "capture": "camp and battle loop"
+      },
       "clip": "04-world.webp",
-      "metrics": { "rows": "camp, encounter, attack, victory, walk back" }
+      "metrics": {
+        "rows": "camp, encounter, attack, victory, walk back"
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -44,7 +45,9 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
 
   const ids = new Set(catalog.tracks.map((t) => t.id));
   for (const required of [
+    "luminous-materials",
     "dynamic-water-fx",
+    "angler-thunder",
     "seamless-transitions",
     "camera-interp",
     "guardian-party",
@@ -58,6 +61,12 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
   ]) {
     assert.ok(ids.has(required), `missing required track ${required}`);
   }
+
+  // Strict project separation
+  assert.equal(catalog.tracks.find((t) => t.id === "openbof3-v130-craft-feel")?.project, "openbof3");
+  assert.equal(catalog.tracks.find((t) => t.id === "modern-assets")?.project, "assets");
+  assert.equal(catalog.tracks.find((t) => t.id === "dynamic-water-fx")?.project, "enhanced");
+  assert.equal(catalog.tracks.find((t) => t.id === "angler-thunder")?.project, "enhanced");
 
   const tracks: PreviewTrack[] = catalog.tracks.map((track) => {
     assert.ok(track.manifest, `missing manifest path for ${track.id}`);
@@ -87,16 +96,18 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
   });
 
   const counts = categoryCounts(tracks);
+  assert.ok(counts["Bug Fixes"] >= 10);
   assert.ok(counts["Lighting & Shadows"] >= 10);
   assert.ok(counts["Water & Atmosphere"] >= 10);
   assert.ok(counts["Spells & VFX"] >= 2);
   assert.ok(counts["Boss & Widescreen"] >= 10);
-  assert.ok(counts["Transitions, Motion & Audio"] >= 8);
+  assert.ok(counts["Transitions, Motion & Audio"] >= 6);
   assert.ok(counts["UI, Fonts & Native Layouts"] >= 5);
   assert.ok(counts["Modern Assets"] >= 12);
   assert.equal(
     counts.All,
-    counts["Lighting & Shadows"]
+    counts["Bug Fixes"]
+      + counts["Lighting & Shadows"]
       + counts["Water & Atmosphere"]
       + counts["Spells & VFX"]
       + counts["Boss & Widescreen"]
@@ -114,6 +125,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   const track = parseTrackManifest(
     {
       id: "lighting-shadows",
+      project: "enhanced",
       title: "Lighting & Shadows",
       category: "Lighting & Shadows",
       kind: "manifest",
@@ -169,62 +181,101 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest parses with compact MP4s (<=2.0MB), GIFs (<=1.2MB), audio metadata, and 100% active track coverage", () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB) and crisp GIFs (>=720px, >=15fps, <=3.5MB)", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
-  assert.ok(shorts.length >= 28, `expected >= 28 shorts, got ${shorts.length}`);
+  assert.ok(shorts.length >= 9, `expected >= 9 true live-motion shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
   for (const required of [
-    "dynamic-water-fx",
+    "luminous-chrysm-fracture",
+    "luminous-angel-tower",
+    "luminous-hall-of-fire",
     "gaist-corona-live",
     "gaist-framing-compare",
-    "seamless-transitions",
-    "lighting-shadows-showcase",
+    "openbof3-v130-craft-feel",
+    "world-map-60hz",
   ]) {
-    assert.ok(ids.has(required), `missing required short ${required}`);
+    assert.ok(ids.has(required), `missing required live-motion short ${required}`);
     const item = shorts.find((s) => s.id === required)!;
     assert.ok(item.gifSrc, `${required} must include companion GIF`);
     assert.equal(item.hasAudio, true, `${required} must mark hasAudio: true`);
   }
 
+  let pairedCount = 0;
   for (const item of shorts) {
     assert.ok(assetExists(item.videoSrc), `missing short video ${item.videoSrc}`);
     assert.ok(assetExists(item.posterSrc), `missing short poster ${item.posterSrc}`);
     const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
     const sizeBytes = statSync(videoFile).size;
     assert.ok(
-      sizeBytes > 0 && sizeBytes <= 2.0 * 1024 * 1024,
-      `${item.id} exceeds 2.0MB: ${sizeBytes}`,
+      sizeBytes > 0 && sizeBytes <= 3.5 * 1024 * 1024,
+      `${item.id} exceeds 3.5MB: ${sizeBytes}`,
     );
+    if (item.beforeVideoSrc && item.afterVideoSrc) {
+      pairedCount += 1;
+      assert.ok(assetExists(item.beforeVideoSrc), `missing before video ${item.beforeVideoSrc}`);
+      assert.ok(assetExists(item.afterVideoSrc), `missing after video ${item.afterVideoSrc}`);
+      const bSize = statSync(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, ""))).size;
+      const aSize = statSync(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, ""))).size;
+      assert.ok(bSize > 0 && bSize <= 3.5 * 1024 * 1024, `${item.id} before mp4 exceeds 3.5MB: ${bSize}`);
+      assert.ok(aSize > 0 && aSize <= 3.5 * 1024 * 1024, `${item.id} after mp4 exceeds 3.5MB: ${aSize}`);
+    }
     assert.ok(item.gifSrc, `${item.id} must include companion GIF`);
     assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
     const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
     const gifBytes = statSync(gifFile).size;
     assert.ok(
-      gifBytes > 0 && gifBytes <= 1.2 * 1024 * 1024,
-      `${item.id} gif exceeds 1.2MB: ${gifBytes}`,
+      gifBytes > 0 && gifBytes <= 3.5 * 1024 * 1024,
+      `${item.id} gif exceeds 3.5MB: ${gifBytes}`,
     );
     assert.equal(item.hasAudio, true, `${item.id} must mark hasAudio: true`);
   }
+  assert.ok(pairedCount >= 4, `expected >= 4 synchronized live-motion A/B pairs, got ${pairedCount}`);
 
-  // 100% of active non-archived tracks in catalog.json must resolve to a valid MP4 + GIF
-  const catalog = parseCatalog(readJson("catalog.json"));
-  const activeTracks = catalog.tracks.filter((t) => !t.archived);
-  const byTrack = new Set(shorts.map((s) => s.relatedTrack).filter(Boolean));
-  for (const track of activeTracks) {
-    assert.ok(
-      byTrack.has(track.id),
-      `active track ${track.id} is missing a linked short (MP4 + GIF) in shorts/manifest.json`,
-    );
+  // Shift-left high-res floor gate using ffprobe across all shorts MP4s and GIFs
+  const shortsDir = join(PREVIEWS_DIR, "shorts");
+  for (const name of readdirSync(shortsDir)) {
+    const full = join(shortsDir, name);
+    if (name.endsWith(".mp4")) {
+      const probe = execFileSync("ffprobe", [
+        "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,r_frame_rate",
+        "-of", "csv=p=0", full,
+      ]).toString().trim();
+      const [wStr, , rateStr] = probe.split(",");
+      const w = Number(wStr);
+      const [num, den] = (rateStr ?? "0/1").split("/").map(Number);
+      const fps = den ? num! / den : 0;
+      assert.ok(w >= 1280, `MP4 ${name} width ${w} < 1280px floor`);
+      assert.ok(fps >= 23.9, `MP4 ${name} fps ${fps.toFixed(1)} < 24fps floor`);
+      // Verify faststart (moov atom appears near start of file)
+      const head = readFileSync(full).subarray(0, 65536);
+      assert.ok(head.includes(Buffer.from("moov")), `MP4 ${name} missing +faststart moov atom in header`);
+    } else if (name.endsWith(".gif")) {
+      const probe = execFileSync("ffprobe", [
+        "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height,r_frame_rate",
+        "-of", "csv=p=0", full,
+      ]).toString().trim();
+      const [wStr, , rateStr] = probe.split(",");
+      const w = Number(wStr);
+      const [num, den] = (rateStr ?? "0/1").split("/").map(Number);
+      const fps = den ? num! / den : 0;
+      assert.ok(w >= 720, `GIF ${name} width ${w} < 720px floor`);
+      assert.ok(fps >= 14.9, `GIF ${name} fps ${fps.toFixed(1)} < 15fps floor`);
+    }
   }
 });
 
-test("matrix manifest parses all 4 datasets with verified asset paths", () => {
+test("matrix manifest parses all datasets including aspect-ratios with verified asset paths", () => {
   const datasets = parseMatrixManifest(readJson("matrix.json"));
   const ids = new Set(datasets.map((d) => d.id));
   assert.ok(ids.has("wave4"));
   assert.ok(ids.has("shadows"));
   assert.ok(ids.has("aspects"));
+  assert.ok(ids.has("aspect-ratios"));
   assert.ok(ids.has("presets"));
+  assert.equal(datasets.find((d) => d.id === "wave4")?.project, "assets");
+  assert.equal(datasets.find((d) => d.id === "aspect-ratios")?.compareKind, "aspect-ratio");
 
   for (const ds of datasets) {
     assert.ok(ds.scenes.length >= 1, `dataset ${ds.id} has no scenes`);
@@ -281,7 +332,7 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
     title: "Dynamic Water FX",
     pr: "#307",
     mp4Path: "./shorts/dynamic-water-fx.mp4",
-    urlState: { view: "shorts", short: "dynamic-water-fx" },
+    urlState: { view: "compare", short: "dynamic-water-fx" },
   });
   assert.match(discord, /\*\*#307 \| Dynamic Water FX\*\*/);
   assert.match(discord, /https:\/\/raulcorreia7\.github\.io\/bof3-previews\/shorts\/dynamic-water-fx\.mp4/);
@@ -294,7 +345,7 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
     trackId: "modern-assets",
     pairLabel: "Vanilla vs Modern",
     cli: "bof3-enhanced --preset modern-hd",
-    urlState: { view: "tracks", track: "modern-assets" },
+    urlState: { project: "assets", view: "compare", track: "modern-assets" },
   });
   assert.match(repro, /PR: bof3#571/);
   assert.match(repro, /Domain: Modern Assets/);
@@ -366,29 +417,15 @@ test("spell repro uses --sim-setup effect.toml and never emits --ability-id", ()
   assert.match(buildSpellRepro(poison).toml, /^preview_aura = 5$/m);
 });
 
-test("unified Interactive Lab exists with all 6 domains, 20 layouts, and valid sibling assets", () => {
-  const labPath = join(PREVIEWS_DIR, "layout-lab/index.html");
-  assert.ok(existsSync(labPath), "missing public/previews/layout-lab/index.html");
-  const html = readFileSync(labPath, "utf8");
-  for (const domain of ["layouts", "lighting", "water", "spells", "feel", "widescreen"]) {
-    assert.match(html, new RegExp(`data-domain="${domain}"`), `missing Interactive Lab domain ${domain}`);
-  }
-  for (let id = 1; id <= 20; id += 1) {
-    assert.match(html, new RegExp(`id:\\s*${id},`), `missing layout permutation #${id}`);
-  }
-  const refs = [...html.matchAll(/"\.\.\/([^"]+\.(?:webp|gif))"/g)].map((m) => m[1]!);
-  assert.ok(refs.length >= 25, `expected rich sibling webp/gif references, got ${refs.length}`);
-  for (const rel of new Set(refs)) {
-    assert.ok(existsSync(join(PREVIEWS_DIR, rel)), `missing interactive-lab asset ${rel}`);
-  }
-  assert.doesNotMatch(html, /[—–]/, "prohibited em/en dash in layout-lab HTML");
-  assert.match(html, /viewport-fit=cover/, "layout-lab must declare viewport-fit=cover");
-  assert.match(html, /\.wipe-wrap[^}]*touch-action:\s*none/, "layout-lab wipe handle must isolate touch drag");
-  assert.match(html, /min-height:\s*44px/, "layout-lab must provide >=44px mobile touch targets");
-  assert.match(html, /id="drawerToggle"/, "layout-lab must include collapsible mobile controls toggle");
+test("zero client-side fake layout-lab sandbox exists and mobile touch CSS holds", () => {
+  assert.ok(
+    !existsSync(join(PREVIEWS_DIR, "layout-lab")),
+    "public/previews/layout-lab must be deleted (real engine captures only)",
+  );
 
   const css = readFileSync(fileURLToPath(new URL("../src/styles/app.css", import.meta.url)), "utf8");
   assert.match(css, /img-comparison-slider\.bof3-slider[^}]*touch-action:\s*none/, "slider must isolate touch drag");
+  assert.match(css, /\.bof3-wipe-stage[^}]*touch-action:\s*none/, "wipe stage must isolate touch drag");
   assert.match(css, /min-height:\s*44px/, "app.css must enforce >=44px touch targets on coarse/mobile");
   assert.match(css, /touch-action:\s*pan-y/, "body must keep native vertical scroll");
 });

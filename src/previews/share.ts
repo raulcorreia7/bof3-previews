@@ -24,31 +24,30 @@ export interface PrLedgerEntry {
   pr: string;
   title: string;
   domain: string;
-  status: "Live proof" | "Layout Lab" | "Shorts audio" | "Pending handoff";
-  target?: { view: "tracks"; track: string } | { view: "shorts"; short?: string } | { href: string };
+  status: "Live proof" | "Shorts audio" | "Pending handoff";
+  target?: { view: "compare"; track: string; project?: "enhanced" | "openbof3" | "assets" };
   note?: string;
 }
 
 export const VISUAL_PR_LEDGER: PrLedgerEntry[] = [
-  { pr: "bof3#571", title: "Modern Assets Wave 4 (Black Ship #136)", domain: "Modern Assets", status: "Live proof", target: { view: "tracks", track: "modern-assets" } },
-  { pr: "#281", title: "Gaist, Sample 9 & Guardian Party HUD", domain: "Boss & Widescreen", status: "Live proof", target: { view: "tracks", track: "gaist-contours" } },
-  { pr: "#282", title: "Modern Spell & Battle VFX", domain: "Spells & VFX", status: "Live proof", target: { view: "tracks", track: "spell-vfx" } },
-  { pr: "#284", title: "Hall of Fire Carrier Surfaces", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "carrier-surfaces" } },
-  { pr: "#285", title: "Indoor Room-Key Shadow Steering", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "room-key" } },
-  { pr: "#288", title: "Actor Pigment Protection", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "actor-pigment" } },
-  { pr: "#289", title: "Cinematic Atmosphere & Weather", domain: "Water & Atmosphere", status: "Live proof", target: { view: "tracks", track: "cinematic-atmosphere" } },
-  { pr: "#293", title: "Preview Stage Landings", domain: "UI, Fonts & Native Layouts", status: "Live proof", target: { view: "tracks", track: "stage-landings" } },
-  { pr: "#295", title: "Outdoor Sky-Key Bounds", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "sky-bounds" } },
-  { pr: "#297", title: "Projected Lamp Mounts", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "mount-lighting" } },
-  { pr: "#298", title: "Unlit Lantern Culling", domain: "Lighting & Shadows", status: "Live proof", target: { view: "tracks", track: "unlit-lanterns" } },
-  { pr: "#299", title: "Zero-Judder Pacing & 120 Hz Camera", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "tracks", track: "camera-interp" } },
+  { pr: "bof3#571", title: "Modern Assets Wave 4 (Black Ship #136)", domain: "Modern Assets", status: "Live proof", target: { view: "compare", track: "modern-assets", project: "assets" } },
+  { pr: "#281", title: "Gaist, Sample 9 & Guardian Party HUD", domain: "Boss & Widescreen", status: "Live proof", target: { view: "compare", track: "gaist-contours" } },
+  { pr: "#282", title: "Modern Spell & Battle VFX", domain: "Spells & VFX", status: "Live proof", target: { view: "compare", track: "spell-vfx" } },
+  { pr: "#284", title: "Hall of Fire Carrier Surfaces", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "carrier-surfaces" } },
+  { pr: "#285", title: "Indoor Room-Key Shadow Steering", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "room-key" } },
+  { pr: "#288", title: "Actor Pigment Protection", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "actor-pigment" } },
+  { pr: "#289", title: "Cinematic Atmosphere & Weather", domain: "Water & Atmosphere", status: "Live proof", target: { view: "compare", track: "cinematic-atmosphere" } },
+  { pr: "#293", title: "Preview Stage Landings", domain: "UI, Fonts & Native Layouts", status: "Live proof", target: { view: "compare", track: "stage-landings" } },
+  { pr: "#295", title: "Outdoor Sky-Key Bounds", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "sky-bounds" } },
+  { pr: "#297", title: "Projected Lamp Mounts", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "mount-lighting" } },
+  { pr: "#298", title: "Unlit Lantern Culling", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "unlit-lanterns" } },
+  { pr: "#299", title: "Zero-Judder Pacing & 120 Hz Camera", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "compare", track: "camera-interp" } },
   { pr: "#300", title: "Chrysm Dragon & Battle Feel", domain: "Spells & VFX", status: "Pending handoff", note: "Matched captures pending handoff" },
-  { pr: "#301", title: "Audio Craft (Procedural Shorts Beds)", domain: "Transitions, Motion & Audio", status: "Shorts audio", target: { view: "shorts" }, note: "Original ambient audio only" },
-  { pr: "#302", title: "Live Preview Apply & Split Compare", domain: "UI, Fonts & Native Layouts", status: "Layout Lab", target: { href: "./layout-lab/" } },
-  { pr: "#306", title: "Modern Native UI Options (20 Layouts)", domain: "UI, Fonts & Native Layouts", status: "Layout Lab", target: { href: "./layout-lab/" } },
-  { pr: "#307", title: "Dynamic Water FX & Auras", domain: "Water & Atmosphere", status: "Live proof", target: { view: "tracks", track: "dynamic-water-fx" } },
-  { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Live proof", target: { view: "tracks", track: "battle-reveals" } },
-  { pr: "#309", title: "Seamless Transitions", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "tracks", track: "seamless-transitions" } },
+  { pr: "#301", title: "Audio Craft (Procedural Shorts Beds)", domain: "Transitions, Motion & Audio", status: "Shorts audio", target: { view: "compare", track: "dynamic-water-fx" }, note: "Original ambient audio only" },
+  { pr: "#302", title: "Mods Manager & Live Preview UI", domain: "UI, Fonts & Native Layouts", status: "Live proof", target: { view: "compare", track: "mods-ui" } },
+  { pr: "#307", title: "Dynamic Water FX & Auras", domain: "Water & Atmosphere", status: "Live proof", target: { view: "compare", track: "dynamic-water-fx" } },
+  { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Live proof", target: { view: "compare", track: "battle-reveals" } },
+  { pr: "#309", title: "Seamless Transitions", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "compare", track: "seamless-transitions" } },
 ];
 
 export function extractQaBadges(summary = ""): string[] {

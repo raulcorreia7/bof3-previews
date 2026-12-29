@@ -34,11 +34,12 @@ function loadAllTracks(): PreviewTrack[] {
   });
 }
 
-test("parseUrlState and serializeUrlState round-trip tracks view parameters", () => {
+test("parseUrlState and serializeUrlState round-trip compare view parameters", () => {
   const query =
-    "?view=tracks&cat=Lighting+%26+Shadows&q=wyndia&track=mount-lighting&focus=1&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=side&pair=showcase&split=72&t=14.5&pixel=1";
+    "?cat=Lighting+%26+Shadows&q=wyndia&track=mount-lighting&focus=1&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=side&pair=showcase&split=72&t=14.5&pixel=1";
   const parsed = parseUrlState(query);
-  assert.equal(parsed.view, "tracks");
+  assert.equal(parsed.project, "enhanced");
+  assert.equal(parsed.view, "compare");
   assert.equal(parsed.cat, "Lighting & Shadows");
   assert.equal(parsed.q, "wyndia");
   assert.equal(parsed.track, "mount-lighting");
@@ -54,35 +55,45 @@ test("parseUrlState and serializeUrlState round-trip tracks view parameters", ()
   assert.deepEqual(parseUrlState(serialized), parsed);
 });
 
-test("parseUrlState auto-routes legacy ?track= and ?ds= URLs to their dedicated views", () => {
-  const legacyTrack = parseUrlState("?track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting");
-  assert.equal(legacyTrack.view, "tracks");
+test("parseUrlState auto-routes legacy ?track=, ?short=, ?ds=, and project links cleanly", () => {
+  const legacyTrack = parseUrlState("?view=tracks&track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting");
+  assert.equal(legacyTrack.view, "compare");
+  assert.equal(legacyTrack.project, "enhanced");
   assert.equal(legacyTrack.track, "mount-lighting");
 
+  const openBof3 = parseUrlState("?track=openbof3-v130-craft-feel");
+  assert.equal(openBof3.project, "openbof3");
+  assert.equal(openBof3.view, "compare");
+
+  const wave4Matrix = parseUrlState("?ds=wave4&scene=area-136&a=vanilla&b=modern");
+  assert.equal(wave4Matrix.project, "assets");
+  assert.equal(wave4Matrix.view, "matrix");
+
   const legacyHash = parseUrlState("", "#cinematic-atmosphere");
-  assert.equal(legacyHash.view, "tracks");
+  assert.equal(legacyHash.view, "compare");
   assert.equal(legacyHash.track, "cinematic-atmosphere");
 
   const implicitMatrix = parseUrlState("?ds=shadows&scene=area-136&a=0&b=135");
   assert.equal(implicitMatrix.view, "matrix");
+  assert.equal(implicitMatrix.project, "enhanced");
   assert.equal(implicitMatrix.ds, "shadows");
-  assert.equal(implicitMatrix.a, "0");
-  assert.equal(implicitMatrix.b, "135");
 
   const defaultRoot = parseUrlState("");
-  assert.equal(defaultRoot.view, "shorts");
+  assert.equal(defaultRoot.view, "compare");
+  assert.equal(defaultRoot.project, "enhanced");
 });
 
-test("shorts and matrix views round-trip cleanly", () => {
+test("legacy shorts and matrix views round-trip cleanly", () => {
   const shortsState = parseUrlState("?view=shorts&short=black-ship-lighting&t=2.4");
-  assert.equal(shortsState.view, "shorts");
+  assert.equal(shortsState.view, "compare");
   assert.equal(shortsState.short, "black-ship-lighting");
   assert.equal(shortsState.t, 2.4);
   assert.deepEqual(parseUrlState(serializeUrlState(shortsState)), shortsState);
 
   const matrixSlider = parseUrlState(
-    "?view=matrix&ds=wave4&scene=area-136&a=vanilla&b=modern&scale=2x&split=64&pixel=1",
+    "?project=assets&view=matrix&ds=wave4&scene=area-136&a=vanilla&b=modern&scale=2x&split=64&pixel=1",
   );
+  assert.equal(matrixSlider.project, "assets");
   assert.equal(matrixSlider.view, "matrix");
   assert.equal(matrixSlider.layout, "slider");
   assert.equal(matrixSlider.scale, "2x");
@@ -99,14 +110,14 @@ test("shorts and matrix views round-trip cleanly", () => {
   assert.deepEqual(parseUrlState(serializeUrlState(matrixGrid)), matrixGrid);
 });
 
-test("serializeUrlState omits default values for default shorts state", () => {
+test("serializeUrlState omits default values for default compare state", () => {
   assert.equal(serializeUrlState(DEFAULT_URL_STATE), "");
-  assert.equal(serializeUrlState({ view: "shorts", t: 0 }), "");
+  assert.equal(serializeUrlState({ project: "enhanced", view: "compare", t: 0 }), "");
 });
 
 test("parseUrlState clamps and sanitizes invalid values", () => {
   const sanitized = parseUrlState(
-    "?view=tracks&cat=InvalidCat&mode=bogus&split=999&t=-4&item=no-slash&pixel=0&focus=0",
+    "?cat=InvalidCat&mode=bogus&split=999&t=-4&item=no-slash&pixel=0&focus=0",
   );
   assert.equal(sanitized.cat, "All");
   assert.equal(sanitized.mode, "slider");
@@ -148,6 +159,7 @@ test("formatTimestamp formats seconds cleanly", () => {
 test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   const base = "https://raulcorreia7.github.io/bof3-previews/?old=1#hash";
   const shared = buildShareUrl(base, {
+    project: "assets",
     view: "matrix",
     ds: "wave4",
     scene: "area-136",
@@ -159,6 +171,7 @@ test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   assert.equal(url.origin, "https://raulcorreia7.github.io");
   assert.equal(url.pathname, "/bof3-previews/");
   assert.equal(url.hash, "");
+  assert.equal(url.searchParams.get("project"), "assets");
   assert.equal(url.searchParams.get("view"), "matrix");
   assert.equal(url.searchParams.get("ds"), "wave4");
   assert.equal(url.searchParams.get("scene"), "area-136");
@@ -173,21 +186,25 @@ test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   );
 });
 
-test("parseUrlState round-trips diff inspection mode and spell explorer deep links", () => {
-  const diffState = parseUrlState("?view=tracks&track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=diff");
+test("parseUrlState round-trips diff inspection mode and spells deep links", () => {
+  const diffState = parseUrlState("?track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=diff");
   assert.equal(diffState.mode, "diff");
   assert.deepEqual(parseUrlState(serializeUrlState(diffState)), diffState);
 
-  const spellState = parseUrlState("?view=tracks&domain=spells&spell=098-lightning");
-  assert.equal(spellState.view, "tracks");
-  assert.equal(spellState.cat, "Spells & VFX");
+  const spellState = parseUrlState("?domain=spells&spell=098-lightning");
+  assert.equal(spellState.view, "spells");
   assert.equal(spellState.spell, "098-lightning");
-  assert.deepEqual(parseUrlState(serializeUrlState(spellState)), spellState);
+  assert.deepEqual(parseUrlState(serializeUrlState(spellState)), {
+    ...DEFAULT_URL_STATE,
+    view: "spells",
+    spell: "098-lightning",
+  });
 });
 
 test("fuzzy search matches track titles, PR numbers, scenes, presets, and metrics", () => {
   const tracks = loadAllTracks();
   assert.ok(tracks.some((t) => t.id === "dynamic-water-fx"));
+  assert.ok(tracks.some((t) => t.id === "angler-thunder"));
   assert.ok(!tracks.some((t) => t.id === "ryu-adult-3d"));
 
   const pr309 = searchTracks(tracks, "#309");

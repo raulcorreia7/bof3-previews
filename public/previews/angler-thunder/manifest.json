@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "track": "angler-thunder",
+  "title": "Angler Thunder Clap, Strike & Ragnarok VFX Fix",
+  "entries": [
+    {
+      "id": "thunder-clap",
+      "title": "Thunder Clap (Before vs Fixed)",
+      "category": "Bug Fixes",
+      "scene": "battle/angler",
+      "preset": "modern-hd",
+      "before": "clap-before.webp",
+      "after": "clap-after.webp",
+      "before_label": "Before (Bug)",
+      "after_label": "Fixed (#310)"
+    },
+    {
+      "id": "thunder-strike",
+      "title": "Thunder Strike (Before vs Fixed)",
+      "category": "Bug Fixes",
+      "scene": "battle/angler",
+      "preset": "modern-hd",
+      "before": "strike-before.webp",
+      "after": "strike-after.webp",
+      "before_label": "Before (Bug)",
+      "after_label": "Fixed (#310)"
+    },
+    {
+      "id": "ragnarok",
+      "title": "Ragnarok Beam (Before vs Fixed)",
+      "category": "Bug Fixes",
+      "scene": "battle/angler",
+      "preset": "modern-hd",
+      "before": "ragnarok-before.webp",
+      "after": "ragnarok-after.webp",
+      "before_label": "Before (Bug)",
+      "after_label": "Fixed (#310)"
+    },
+    {
+      "id": "timed-blow",
+      "title": "Timed Blow Hitbox & Flash (Before vs Fixed)",
+      "category": "Bug Fixes",
+      "scene": "battle/angler",
+      "preset": "modern-hd",
+      "before": "timed-blow-before.webp",
+      "after": "timed-blow-after.webp",
+      "before_label": "Before (Bug)",
+      "after_label": "Fixed (#310)"
+    }
+  ]
+}

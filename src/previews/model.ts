@@ -4,6 +4,8 @@ import {
   FrozenManifestSchema,
   MatrixManifestSchema,
   type PreviewCategory,
+  type ProjectId,
+  PROJECTS,
   ShortsManifestSchema,
   SPELL_ELEMENTS,
   SPELL_STATUSES,
@@ -16,10 +18,19 @@ import {
 export {
   CATEGORIES,
   type PreviewCategory,
+  type ProjectId,
+  PROJECTS,
   SPELL_ELEMENTS,
   SPELL_STATUSES,
   type SpellElement,
   type SpellStatus,
+};
+
+export const PROJECT_LABELS: Record<ProjectId, string> = {
+  enhanced: "BOF3 Enhanced",
+  openbof3: "OpenBOF3",
+  assets: "Modern Assets",
+  studio: "Studio",
 };
 
 export type Scalar = string | number | boolean;
@@ -68,6 +79,13 @@ export interface PreviewEntry {
   clipSrc?: string;
   posterSrc?: string;
   gifSrc?: string;
+  beforeVideoSrc?: string;
+  afterVideoSrc?: string;
+  beforeGifSrc?: string;
+  afterGifSrc?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  resolution?: string;
   hasAudio?: boolean;
   audioNote?: string;
   viewerSrc?: string;
@@ -76,6 +94,7 @@ export interface PreviewEntry {
 
 export interface PreviewTrack {
   id: string;
+  project: ProjectId;
   title: string;
   category: PreviewCategory;
   archived?: boolean;
@@ -89,6 +108,7 @@ export interface PreviewTrack {
 
 export interface CatalogTrack {
   id: string;
+  project: ProjectId;
   title: string;
   category: PreviewCategory;
   kind: "manifest" | "viewer";
@@ -108,12 +128,20 @@ export interface Catalog {
 
 export interface ShortItem {
   id: string;
+  project: ProjectId;
   title: string;
   tag: string;
   summary: string;
   videoSrc: string;
   posterSrc: string;
   gifSrc?: string;
+  beforeVideoSrc?: string;
+  afterVideoSrc?: string;
+  beforeGifSrc?: string;
+  afterGifSrc?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  resolution?: string;
   hasAudio?: boolean;
   audioNote?: string;
   pr?: string;
@@ -143,6 +171,8 @@ export interface MatrixScene {
 
 export interface MatrixDataset {
   id: string;
+  project: ProjectId;
+  compareKind: "standard" | "aspect-ratio";
   title: string;
   summary: string;
   defaultA: string;
@@ -158,6 +188,9 @@ const CATEGORY_SET = new Set<string>(CATEGORIES);
 export function normalizeCategory(value: string): PreviewCategory {
   if (CATEGORY_SET.has(value) && value !== "All") return value as PreviewCategory;
   const lower = value.toLowerCase();
+  if (lower.includes("bug") || lower.includes("fix")) {
+    return "Bug Fixes";
+  }
   if (lower.includes("water") || lower.includes("atmosphere") || lower.includes("weather")) {
     return "Water & Atmosphere";
   }
@@ -251,6 +284,7 @@ export function parseCatalog(raw: unknown): Catalog {
     schema: parsed.schema,
     tracks: parsed.tracks.map((track) => ({
       id: track.id,
+      project: track.project ?? "enhanced",
       title: track.title,
       category: normalizeCategory(track.category),
       kind: track.kind,
@@ -272,6 +306,7 @@ export function viewerTrack(track: CatalogTrack): PreviewTrack {
   const viewerSrc = track.viewer ? resolveAsset("", track.viewer) : "";
   return {
     id: track.id,
+    project: track.project,
     title: track.title,
     category: track.category,
     archived: track.archived ?? false,
@@ -348,6 +383,13 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
         clipSrc: entry.clip ? resolveAsset(baseDir, entry.clip) : undefined,
         posterSrc: entry.poster ? resolveAsset(baseDir, entry.poster) : undefined,
         gifSrc: entry.gif ? resolveAsset(baseDir, entry.gif) : undefined,
+        beforeVideoSrc: entry.before_video ? resolveAsset(baseDir, entry.before_video) : undefined,
+        afterVideoSrc: entry.after_video ? resolveAsset(baseDir, entry.after_video) : undefined,
+        beforeGifSrc: entry.before_gif ? resolveAsset(baseDir, entry.before_gif) : undefined,
+        afterGifSrc: entry.after_gif ? resolveAsset(baseDir, entry.after_gif) : undefined,
+        beforeLabel: entry.before_label,
+        afterLabel: entry.after_label,
+        resolution: entry.resolution,
         hasAudio: entry.hasAudio ?? false,
         audioNote: entry.audioNote,
         renders: [],
@@ -355,6 +397,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
     });
     return {
       id: data.track,
+      project: catalogTrack.project,
       title: data.title || catalogTrack.title,
       category: catalogTrack.category,
       archived: catalogTrack.archived ?? false,
@@ -429,6 +472,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
 
   return {
     id: catalogTrack.id,
+    project: catalogTrack.project,
     title: catalogTrack.title,
     category: catalogTrack.category,
     archived: catalogTrack.archived ?? false,
@@ -467,12 +511,20 @@ export function parseShortsManifest(raw: unknown): ShortItem[] {
   const parsed = ShortsManifestSchema.parse(raw);
   return parsed.shorts.map((item) => ({
     id: item.id,
+    project: item.project ?? "enhanced",
     title: item.title,
     tag: item.tag,
     summary: item.summary,
     videoSrc: resolveAsset("", item.video),
     posterSrc: resolveAsset("", item.poster),
     gifSrc: item.gif ? resolveAsset("", item.gif) : undefined,
+    beforeVideoSrc: item.before_video ? resolveAsset("", item.before_video) : undefined,
+    afterVideoSrc: item.after_video ? resolveAsset("", item.after_video) : undefined,
+    beforeGifSrc: item.before_gif ? resolveAsset("", item.before_gif) : undefined,
+    afterGifSrc: item.after_gif ? resolveAsset("", item.after_gif) : undefined,
+    beforeLabel: item.before_label,
+    afterLabel: item.after_label,
+    resolution: item.resolution,
     hasAudio: item.hasAudio ?? false,
     audioNote: item.audioNote,
     pr: item.pr,
@@ -600,6 +652,8 @@ export function parseMatrixManifest(raw: unknown): MatrixDataset[] {
   const parsed = MatrixManifestSchema.parse(raw);
   return parsed.datasets.map((ds) => ({
     id: ds.id,
+    project: ds.project ?? "enhanced",
+    compareKind: ds.compare_kind ?? "standard",
     title: ds.title,
     summary: ds.summary,
     defaultA: ds.default_a,

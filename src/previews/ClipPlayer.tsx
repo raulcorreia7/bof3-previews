@@ -110,7 +110,7 @@ export function ClipPlayer(props: {
   const shareUrl = () =>
     typeof window !== "undefined"
       ? buildShareUrl(window.location.href, {
-          view: "tracks",
+          view: "compare",
           track: props.entry.trackId,
           item: formatItemRef(props.entry.trackId, props.entry.id),
           t: isVideo() && currentTime() > 0 ? currentTime() : null,

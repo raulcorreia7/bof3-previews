@@ -1,7 +1,5 @@
 import { Dialog } from "@kobalte/core/dialog";
 import Panzoom, { type PanzoomObject } from "@panzoom/panzoom";
-import "img-comparison-slider";
-import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
 import {
   ChevronLeft,
   ChevronRight,
@@ -26,6 +24,7 @@ import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "so
 import { isVideoSrc } from "./ClipPlayer.tsx";
 import type { PreviewEntry, PreviewTrack } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
+import { CompareStage } from "./CompareStage.tsx";
 import { clampSplit, formatTimestamp, type ViewMode } from "./urlState.ts";
 
 const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 2] as const;
@@ -55,6 +54,8 @@ export function LightboxModal(props: LightboxProps) {
   const [onionOpacity, setOnionOpacity] = createSignal(50);
   const [diffGain, setDiffGain] = createSignal<number>(4);
   const [zoomScale, setZoomScale] = createSignal(1);
+  const [draggingSplit, setDraggingSplit] = createSignal(false);
+  const [spacePanning, setSpacePanning] = createSignal(false);
   const [videoSpeed, setVideoSpeed] = createSignal<number>(1);
   const [videoTime, setVideoTime] = createSignal(0);
   const [videoMuted, setVideoMuted] = createSignal(true);
@@ -62,14 +63,18 @@ export function LightboxModal(props: LightboxProps) {
 
   let viewportRef: HTMLDivElement | undefined;
   let stageRef: HTMLDivElement | undefined;
+  let wipeStageRef: HTMLDivElement | undefined;
   let sideLeftRef: HTMLImageElement | undefined;
   let sideRightRef: HTMLImageElement | undefined;
-  let sliderRef: HTMLImgComparisonSliderElement | undefined;
   let videoRef: HTMLVideoElement | undefined;
   let panzoomInstance: PanzoomObject | null = null;
+  let panzoomRightInstance: PanzoomObject | null = null;
+  let syncingSide = false;
 
   const isCompare = () => props.entry.kind === "compare" && props.entry.pairs.length > 0;
   const isClip = () => props.entry.kind === "clip";
+  const hasPairedClipVideos = () =>
+    isClip() && Boolean(props.entry.beforeVideoSrc && props.entry.afterVideoSrc);
   const isViewerRender = () =>
     props.entry.kind === "viewer" && props.entry.renders.length > 0;
 
@@ -116,6 +121,9 @@ export function LightboxModal(props: LightboxProps) {
       if (panzoomInstance && panzoomInstance.getScale() <= 1.01) {
         panzoomInstance.pan(0, 0, { force: true });
       }
+      if (panzoomRightInstance && panzoomRightInstance.getScale() <= 1.01) {
+        panzoomRightInstance.pan(0, 0, { force: true });
+      }
     };
     measure();
     if (typeof ResizeObserver !== "undefined") {
@@ -139,8 +147,8 @@ export function LightboxModal(props: LightboxProps) {
   const sideMediaBoxStyle = createMemo(() => {
     const { w, h } = vpSize();
     const isRow = w >= 768;
-    const cellW = isRow ? Math.max(100, Math.floor((w - 12) / 2) - 2) : w - 2;
-    const cellH = isRow ? h - 2 : Math.max(100, Math.floor((h - 12) / 2) - 2);
+    const cellW = isRow ? Math.max(100, Math.floor((w - 10) / 2) - 2) : w - 2;
+    const cellH = isRow ? h - 2 : Math.max(100, Math.floor((h - 10) / 2) - 2);
     return {
       "max-width": `${cellW}px`,
       "max-height": `${cellH}px`,
@@ -182,15 +190,6 @@ export function LightboxModal(props: LightboxProps) {
     };
   });
 
-  // Sync slider element value
-  createEffect(() => {
-    const el = sliderRef;
-    const s = props.split;
-    if (el && Number(el.value) !== s) {
-      el.value = s;
-    }
-  });
-
   // Video playback rate & mute sync
   createEffect(() => {
     const v = videoRef;
@@ -200,7 +199,20 @@ export function LightboxModal(props: LightboxProps) {
     }
   });
 
-  // Initialize @panzoom/panzoom without contain:"outside" clipping bug
+  const setZoomTo = (targetScale: number) => {
+    if (!panzoomInstance) return;
+    if (targetScale <= 1.01) {
+      panzoomInstance.reset({ animate: true });
+      panzoomRightInstance?.reset({ animate: true });
+      setZoomScale(1);
+      return;
+    }
+    panzoomInstance.zoom(targetScale, { animate: true });
+    panzoomRightInstance?.zoom(targetScale, { animate: true });
+    setZoomScale(targetScale);
+  };
+
+  // Initialize @panzoom/panzoom with zero-conflict Slider & synchronized Side-by-Side (BOTH panes!)
   createEffect(() => {
     const mode = effectiveMode();
     const entryId = props.entry.id;
@@ -211,13 +223,77 @@ export function LightboxModal(props: LightboxProps) {
 
     panzoomInstance?.destroy();
     panzoomInstance = null;
+    panzoomRightInstance?.destroy();
+    panzoomRightInstance = null;
     setZoomScale(1);
 
     if (video) return;
-
-    const target = mode === "side" && isCompare() ? sideLeftRef : stageRef;
     const viewport = viewportRef;
-    if (!target || !viewport) return;
+    if (!viewport) return;
+
+    if (mode === "side" && isCompare()) {
+      const left = sideLeftRef;
+      const right = sideRightRef;
+      if (!left || !right) return;
+
+      const pzLeft = Panzoom(left, {
+        minScale: 1,
+        maxScale: 8,
+        step: 0.35,
+        excludeClass: "no-panzoom",
+      });
+      const pzRight = Panzoom(right, {
+        minScale: 1,
+        maxScale: 8,
+        step: 0.35,
+        excludeClass: "no-panzoom",
+      });
+      panzoomInstance = pzLeft;
+      panzoomRightInstance = pzRight;
+      pzLeft.reset({ animate: false });
+      pzRight.reset({ animate: false });
+
+      const mirror = (from: PanzoomObject, to: PanzoomObject) => {
+        if (syncingSide) return;
+        syncingSide = true;
+        try {
+          const s = from.getScale();
+          const p = from.getPan();
+          setZoomScale(s);
+          to.zoom(s, { animate: false, silent: true });
+          to.pan(p.x, p.y, { animate: false, force: true, silent: true });
+        } finally {
+          syncingSide = false;
+        }
+      };
+
+      const onLeftChange = () => mirror(pzLeft, pzRight);
+      const onRightChange = () => mirror(pzRight, pzLeft);
+
+      const onWheel = (event: WheelEvent) => {
+        event.preventDefault();
+        pzLeft.zoomWithWheel(event);
+        mirror(pzLeft, pzRight);
+      };
+
+      left.addEventListener("panzoomchange", onLeftChange);
+      right.addEventListener("panzoomchange", onRightChange);
+      viewport.addEventListener("wheel", onWheel, { passive: false });
+
+      onCleanup(() => {
+        left.removeEventListener("panzoomchange", onLeftChange);
+        right.removeEventListener("panzoomchange", onRightChange);
+        viewport.removeEventListener("wheel", onWheel);
+        pzLeft.destroy();
+        pzRight.destroy();
+        if (panzoomInstance === pzLeft) panzoomInstance = null;
+        if (panzoomRightInstance === pzRight) panzoomRightInstance = null;
+      });
+      return;
+    }
+
+    const target = stageRef;
+    if (!target) return;
 
     const pz = Panzoom(target, {
       minScale: 1,
@@ -237,14 +313,7 @@ export function LightboxModal(props: LightboxProps) {
         pz.pan(0, 0, { force: true });
       }
       if (mode === "slider" && isCompare()) {
-        pz.setOptions({ disablePan: nextScale <= 1.02 });
-      }
-    };
-
-    const onChange = () => {
-      if (mode === "side" && sideRightRef && sideLeftRef) {
-        sideRightRef.style.transform = sideLeftRef.style.transform;
-        sideRightRef.style.transformOrigin = sideLeftRef.style.transformOrigin;
+        pz.setOptions({ disablePan: !spacePanning() && nextScale <= 1.02 });
       }
     };
 
@@ -254,37 +323,47 @@ export function LightboxModal(props: LightboxProps) {
     };
 
     target.addEventListener("panzoomzoom", onZoom);
-    target.addEventListener("panzoomchange", onChange);
     viewport.addEventListener("wheel", onWheel, { passive: false });
 
     onCleanup(() => {
       target.removeEventListener("panzoomzoom", onZoom);
-      target.removeEventListener("panzoomchange", onChange);
       viewport.removeEventListener("wheel", onWheel);
-      if (sideRightRef) {
-        sideRightRef.style.transform = "";
-      }
       pz.destroy();
       if (panzoomInstance === pz) panzoomInstance = null;
     });
   });
 
-  // Global keyboard shortcuts inside Lightbox
+  // Update panzoom disablePan when Space-drag panning is held in slider mode
+  createEffect(() => {
+    const mode = effectiveMode();
+    if (mode === "slider" && isCompare() && panzoomInstance) {
+      panzoomInstance.setOptions({
+        disablePan: !spacePanning() && zoomScale() <= 1.02,
+      });
+    }
+  });
+
+  // Global keyboard shortcuts inside Lightbox (including Space hold to pan when zoomed)
   createEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
       const tag = target?.tagName.toLowerCase();
       const inInput = tag === "input" || tag === "textarea" || tag === "select";
-      const inSlider = tag === "img-comparison-slider";
 
       if (inInput) return;
 
-      if (event.key === "ArrowLeft" && !inSlider) {
+      if (event.key === " " && effectiveMode() === "slider" && zoomScale() > 1.02) {
+        event.preventDefault();
+        setSpacePanning(true);
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
         event.preventDefault();
         navInfo().goPrev();
         return;
       }
-      if (event.key === "ArrowRight" && !inSlider) {
+      if (event.key === "ArrowRight") {
         event.preventDefault();
         navInfo().goNext();
         return;
@@ -299,20 +378,13 @@ export function LightboxModal(props: LightboxProps) {
         if (hasZoomCrop() && isCompare()) {
           props.onChangeMode(effectiveMode() === "zoom" ? "slider" : "zoom");
         } else if (panzoomInstance) {
-          if (zoomScale() > 1.2) {
-            panzoomInstance.reset();
-            setZoomScale(1);
-          } else {
-            panzoomInstance.zoom(2);
-            setZoomScale(2);
-          }
+          setZoomTo(zoomScale() > 1.2 ? 1 : 2);
         }
         return;
       }
       if (event.key === "0") {
         event.preventDefault();
-        panzoomInstance?.reset();
-        setZoomScale(1);
+        setZoomTo(1);
         return;
       }
       if (event.key === "+" || event.key === "=") {
@@ -364,9 +436,72 @@ export function LightboxModal(props: LightboxProps) {
       }
     };
 
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (event.key === " ") setSpacePanning(false);
+    };
+
     window.addEventListener("keydown", onKeyDown);
-    onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+    window.addEventListener("keyup", onKeyUp);
+    onCleanup(() => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    });
   });
+
+  // Pointer-captured wipe drag inside Lightbox:
+  // - At 1.0x (not zoomed): dragging anywhere drags the wipe divider.
+  // - When zoomed (> 1.02x): dragging the 48px divider hit-zone moves the wipe; dragging elsewhere pans!
+  const updateSplitFromClientX = (clientX: number) => {
+    const el = wipeStageRef;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    const next = clampSplit(Math.round(pct * 10) / 10);
+    if (next !== props.split) props.onChangeSplit(next);
+  };
+
+  const startSplitDrag = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (spacePanning()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture?.(e.pointerId);
+    setDraggingSplit(true);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const moveSplitDrag = (e: PointerEvent) => {
+    if (!draggingSplit()) return;
+    e.stopPropagation();
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const endSplitDrag = (e: PointerEvent) => {
+    if (!draggingSplit()) return;
+    e.stopPropagation();
+    const el = e.currentTarget as HTMLElement;
+    if (el.hasPointerCapture?.(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    setDraggingSplit(false);
+  };
+
+  const onStagePointerDown = (e: PointerEvent) => {
+    if (zoomScale() <= 1.02 && !spacePanning()) {
+      startSplitDrag(e);
+    }
+  };
+
+  const onStageDblClick = () => {
+    if (!panzoomInstance) return;
+    if (zoomScale() > 1.15) {
+      setZoomTo(1);
+    } else {
+      setZoomTo(2);
+    }
+  };
 
   const activeRawAssetSrc = createMemo(() => {
     if (isViewerRender()) return activeRender()?.src ?? "";
@@ -388,11 +523,6 @@ export function LightboxModal(props: LightboxProps) {
       "transform-origin": `${(z.x * 100).toFixed(1)}% ${(z.y * 100).toFixed(1)}%`,
     };
   });
-
-  const handleSlide = (event: Event & { currentTarget: HTMLImgComparisonSliderElement }) => {
-    const next = clampSplit(Number(event.currentTarget.value));
-    if (next !== props.split) props.onChangeSplit(next);
-  };
 
   return (
     <Dialog
@@ -464,7 +594,7 @@ export function LightboxModal(props: LightboxProps) {
               </Dialog.CloseButton>
             </div>
 
-            {/* Mode, Zoom, Share, Close */}
+            {/* Mode, Zoom (Fit | 1:1 | 2x | 4x), Share, Close */}
             <div class="strip-scroll items-center gap-1">
               <Show when={isCompare()}>
                 <div class="flex shrink-0 flex-nowrap items-center gap-1" role="group" aria-label="Inspection mode">
@@ -527,7 +657,7 @@ export function LightboxModal(props: LightboxProps) {
                       title="2x Zoom Crop (6)"
                     >
                       <ZoomIn class="size-3.5" />
-                      <span class="max-md:hidden">2x</span>
+                      <span class="max-md:hidden">2x Crop</span>
                     </button>
                   </Show>
                 </div>
@@ -544,7 +674,7 @@ export function LightboxModal(props: LightboxProps) {
                   >
                     <ZoomOut class="size-3.5" />
                   </button>
-                  <span class="min-w-[2.6rem] text-center text-xs text-ink tabular-nums">
+                  <span class="min-w-[2.5rem] text-center text-xs text-ink tabular-nums">
                     {zoomScale().toFixed(1)}x
                   </span>
                   <button
@@ -556,13 +686,48 @@ export function LightboxModal(props: LightboxProps) {
                   >
                     <ZoomIn class="size-3.5" />
                   </button>
+                  <div class="hidden items-center gap-0.5 lg:flex" role="group" aria-label="Quick zoom presets">
+                    <button
+                      type="button"
+                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                      aria-pressed={zoomScale() <= 1.05}
+                      onClick={() => setZoomTo(1)}
+                      title="Fit to viewport (0)"
+                    >
+                      Fit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                      aria-pressed={Math.abs(zoomScale() - 1.5) < 0.15}
+                      onClick={() => setZoomTo(1.5)}
+                      title="1:1 native detail"
+                    >
+                      1:1
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                      aria-pressed={Math.abs(zoomScale() - 2) < 0.15}
+                      onClick={() => setZoomTo(2)}
+                      title="2x zoom"
+                    >
+                      2x
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                      aria-pressed={Math.abs(zoomScale() - 4) < 0.2}
+                      onClick={() => setZoomTo(4)}
+                      title="4x pixel inspection"
+                    >
+                      4x
+                    </button>
+                  </div>
                   <button
                     type="button"
                     class="btn-icon px-1.5"
-                    onClick={() => {
-                      panzoomInstance?.reset();
-                      setZoomScale(1);
-                    }}
+                    onClick={() => setZoomTo(1)}
                     title="Reset zoom (0)"
                     aria-label="Reset zoom"
                   >
@@ -576,7 +741,7 @@ export function LightboxModal(props: LightboxProps) {
                     title="Toggle nearest-neighbor crisp pixels (P)"
                   >
                     <Grid2x2 class="size-3.5" />
-                    <span class="max-lg:hidden">Pixel</span>
+                    <span class="max-xl:hidden">Pixel</span>
                   </button>
                 </div>
               </Show>
@@ -615,7 +780,7 @@ export function LightboxModal(props: LightboxProps) {
                   effectiveMode() === "toggle" ||
                   effectiveMode() === "onion" ||
                   effectiveMode() === "diff")) ||
-              clipIsVideo()
+              (clipIsVideo() && !hasPairedClipVideos())
             }
           >
             <div class="shrink-0 flex flex-wrap items-center justify-center gap-2 border-b border-line bg-bg/85 px-3 py-1.5 text-xs sm:px-4">
@@ -683,7 +848,7 @@ export function LightboxModal(props: LightboxProps) {
 
               <Show when={isCompare() && effectiveMode() === "diff"}>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-rose-300 font-medium">Diff Boost:</span>
+                  <span class="font-medium text-rose-300">Diff Boost:</span>
                   <For each={DIFF_GAINS}>
                     {(gain) => (
                       <button
@@ -700,7 +865,7 @@ export function LightboxModal(props: LightboxProps) {
                 </div>
               </Show>
 
-              <Show when={clipIsVideo()}>
+              <Show when={clipIsVideo() && !hasPairedClipVideos()}>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-mute">Speed:</span>
                   <For each={PLAYBACK_SPEEDS}>
@@ -742,68 +907,104 @@ export function LightboxModal(props: LightboxProps) {
             </div>
           </Show>
 
-          {/* Main inspection viewport — strictly constrained to measured inner pixels */}
+          {/* Main inspection viewport — maximized fill (p-1 sm:p-2) */}
           <div
             ref={viewportRef}
-            class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black/92 p-3 select-none sm:p-4"
+            class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black/94 p-1 select-none sm:p-2"
           >
             {/* COMPARE MODES */}
             <Show when={isCompare() && activePair()}>
               {(pair) => (
                 <>
-                  {/* Slider */}
+                  {/* Zero-Conflict Slider + Panzoom */}
                   <Show when={effectiveMode() === "slider"}>
                     <div
                       ref={stageRef}
+                      onDblClick={onStageDblClick}
                       class="relative flex max-h-full max-w-full items-center justify-center overflow-hidden"
+                      classList={{
+                        "cursor-grab active:cursor-grabbing": zoomScale() > 1.02 || spacePanning(),
+                        "cursor-ew-resize": zoomScale() <= 1.02 && !spacePanning(),
+                      }}
                       style={mediaBoxStyle()}
                     >
-                      <img-comparison-slider
-                        ref={sliderRef}
-                        class="bof3-slider"
-                        style={{ width: "auto", height: "auto", ...mediaBoxStyle() }}
-                        value={props.split}
-                        on:slide={handleSlide}
+                      <div
+                        ref={wipeStageRef}
+                        data-dragging={draggingSplit() ? "true" : "false"}
+                        data-split={Math.round(props.split)}
+                        onPointerDown={onStagePointerDown}
+                        onPointerMove={moveSplitDrag}
+                        onPointerUp={endSplitDrag}
+                        onPointerCancel={endSplitDrag}
+                        class="relative flex items-center justify-center touch-none"
+                        style={mediaBoxStyle()}
                         aria-label={`Compare ${props.entry.title}: ${pair().beforeLabel} versus ${pair().afterLabel}`}
                       >
                         <img
-                          slot="first"
                           src={pair().beforeSrc}
                           alt={`${props.entry.title} (${pair().beforeLabel})`}
-                          class="block h-auto w-auto object-contain"
+                          class="pointer-events-none block h-auto w-auto object-contain"
                           style={mediaBoxStyle()}
                           classList={{ "pixel-crisp": props.pixel }}
                           draggable={false}
                         />
                         <img
-                          slot="second"
                           src={pair().afterSrc}
                           alt={`${props.entry.title} (${pair().afterLabel})`}
-                          class="block h-auto w-auto object-contain"
-                          style={mediaBoxStyle()}
+                          class="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+                          style={{
+                            ...mediaBoxStyle(),
+                            "clip-path": `inset(0 0 0 ${props.split}%)`,
+                          }}
                           classList={{ "pixel-crisp": props.pixel }}
                           draggable={false}
                         />
-                        <div slot="handle" class="bof3-handle no-panzoom" aria-hidden="true">
-                          <MoveHorizontal class="size-4" />
+
+                        {/* 48px-wide divider & handle hit-zone: ALWAYS drags split without fighting panzoom */}
+                        <div
+                          class="no-panzoom absolute top-0 bottom-0 z-20 w-12 -translate-x-1/2 cursor-ew-resize touch-none"
+                          style={{ left: `${props.split}%` }}
+                          onPointerDown={startSplitDrag}
+                          onPointerMove={moveSplitDrag}
+                          onPointerUp={endSplitDrag}
+                          onPointerCancel={endSplitDrag}
+                        >
+                          <div class="bof3-wipe-line left-1/2" />
+                          <div
+                            class="bof3-handle pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                            aria-hidden="true"
+                          >
+                            <MoveHorizontal class="size-4" />
+                          </div>
                         </div>
-                      </img-comparison-slider>
-                      <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-medium text-white sm:px-2.5 sm:text-xs">
-                        {pair().beforeLabel}
-                      </span>
-                      <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-medium text-white sm:px-2.5 sm:text-xs">
-                        {pair().afterLabel}
-                      </span>
+
+                        <span
+                          class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-medium text-white transition-opacity duration-150 sm:px-2.5 sm:text-xs"
+                          classList={{ "opacity-25": draggingSplit() }}
+                        >
+                          {pair().beforeLabel}
+                        </span>
+                        <span
+                          class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-semibold text-accent transition-opacity duration-150 sm:px-2.5 sm:text-xs"
+                          classList={{ "opacity-25": draggingSplit() }}
+                        >
+                          {pair().afterLabel}
+                        </span>
+                      </div>
                     </div>
                   </Show>
 
-                  {/* Side-by-Side (synchronized pan & zoom) */}
+                  {/* Side-by-Side (BOTH panes synchronized for pan & zoom!) */}
                   <Show when={effectiveMode() === "side"}>
                     <div
-                      class="grid max-h-full max-w-full grid-cols-1 gap-3 md:grid-cols-2"
+                      class="grid max-h-full max-w-full grid-cols-1 gap-2 md:grid-cols-2"
                       style={mediaBoxStyle()}
                     >
-                      <div class="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-black">
+                      <div
+                        data-side-pane="left"
+                        onDblClick={onStageDblClick}
+                        class="relative flex min-h-0 min-w-0 cursor-grab items-center justify-center overflow-hidden rounded-lg border border-line bg-black active:cursor-grabbing"
+                      >
                         <img
                           ref={sideLeftRef}
                           src={pair().beforeSrc}
@@ -817,7 +1018,11 @@ export function LightboxModal(props: LightboxProps) {
                           {pair().beforeLabel}
                         </span>
                       </div>
-                      <div class="relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-black">
+                      <div
+                        data-side-pane="right"
+                        onDblClick={onStageDblClick}
+                        class="relative flex min-h-0 min-w-0 cursor-grab items-center justify-center overflow-hidden rounded-lg border border-line bg-black active:cursor-grabbing"
+                      >
                         <img
                           ref={sideRightRef}
                           src={pair().afterSrc}
@@ -827,7 +1032,7 @@ export function LightboxModal(props: LightboxProps) {
                           classList={{ "pixel-crisp": props.pixel }}
                           draggable={false}
                         />
-                        <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/78 px-2.5 py-0.5 text-xs font-medium text-white">
+                        <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/78 px-2.5 py-0.5 text-xs font-semibold text-accent">
                           {pair().afterLabel}
                         </span>
                       </div>
@@ -860,7 +1065,8 @@ export function LightboxModal(props: LightboxProps) {
                   <Show when={effectiveMode() === "onion"}>
                     <div
                       ref={stageRef}
-                      class="relative flex items-center justify-center overflow-hidden"
+                      onDblClick={onStageDblClick}
+                      class="relative flex cursor-grab items-center justify-center overflow-hidden active:cursor-grabbing"
                       style={mediaBoxStyle()}
                     >
                       <img
@@ -889,7 +1095,8 @@ export function LightboxModal(props: LightboxProps) {
                   <Show when={effectiveMode() === "diff"}>
                     <div
                       ref={stageRef}
-                      class="relative flex items-center justify-center overflow-hidden rounded-lg border border-rose-500/40 bg-black"
+                      onDblClick={onStageDblClick}
+                      class="relative flex cursor-grab items-center justify-center overflow-hidden rounded-lg border border-rose-500/40 bg-black active:cursor-grabbing"
                       style={mediaBoxStyle()}
                     >
                       <div
@@ -928,7 +1135,8 @@ export function LightboxModal(props: LightboxProps) {
                   <Show when={effectiveMode() === "zoom"}>
                     <div
                       ref={stageRef}
-                      class="relative flex items-center justify-center overflow-hidden"
+                      onDblClick={onStageDblClick}
+                      class="relative flex cursor-grab items-center justify-center overflow-hidden active:cursor-grabbing"
                       style={mediaBoxStyle()}
                     >
                       <Show
@@ -962,48 +1170,72 @@ export function LightboxModal(props: LightboxProps) {
               )}
             </Show>
 
-            {/* CLIP MODE */}
+            {/* CLIP MODE (Supports SyncMediaCompare when paired videos exist!) */}
             <Show when={isClip()}>
               <Show
-                when={clipIsVideo()}
+                when={hasPairedClipVideos()}
                 fallback={
-                  <div
-                    ref={stageRef}
-                    class="relative flex items-center justify-center overflow-hidden"
-                    style={mediaBoxStyle()}
+                  <Show
+                    when={clipIsVideo()}
+                    fallback={
+                      <div
+                        ref={stageRef}
+                        onDblClick={onStageDblClick}
+                        class="relative flex cursor-grab items-center justify-center overflow-hidden active:cursor-grabbing"
+                        style={mediaBoxStyle()}
+                      >
+                        <img
+                          src={props.entry.clipSrc}
+                          alt={props.entry.title}
+                          class="block h-auto w-auto object-contain"
+                          style={mediaBoxStyle()}
+                          classList={{ "pixel-crisp": props.pixel }}
+                          draggable={false}
+                        />
+                      </div>
+                    }
                   >
-                    <img
+                    <video
+                      ref={videoRef}
                       src={props.entry.clipSrc}
-                      alt={props.entry.title}
-                      class="block h-auto w-auto object-contain"
+                      poster={props.entry.posterSrc}
+                      controls
+                      autoplay
+                      loop
+                      muted={videoMuted()}
+                      playsinline
+                      class="rounded-lg border border-line bg-black object-contain"
                       style={mediaBoxStyle()}
-                      classList={{ "pixel-crisp": props.pixel }}
-                      draggable={false}
+                      onLoadedMetadata={(e) => {
+                        e.currentTarget.playbackRate = videoSpeed();
+                        if (props.initialTime && props.initialTime > 0) {
+                          e.currentTarget.currentTime = props.initialTime;
+                          setVideoTime(props.initialTime);
+                        }
+                      }}
+                      onVolumeChange={(e) => setVideoMuted(e.currentTarget.muted)}
+                      onTimeUpdate={(e) => setVideoTime(e.currentTarget.currentTime)}
                     />
-                  </div>
+                  </Show>
                 }
               >
-                <video
-                  ref={videoRef}
-                  src={props.entry.clipSrc}
-                  poster={props.entry.posterSrc}
-                  controls
-                  autoplay
-                  loop
-                  muted={videoMuted()}
-                  playsinline
-                  class="rounded-lg border border-line bg-black object-contain"
-                  style={mediaBoxStyle()}
-                  onLoadedMetadata={(e) => {
-                    e.currentTarget.playbackRate = videoSpeed();
-                    if (props.initialTime && props.initialTime > 0) {
-                      e.currentTarget.currentTime = props.initialTime;
-                      setVideoTime(props.initialTime);
-                    }
-                  }}
-                  onVolumeChange={(e) => setVideoMuted(e.currentTarget.muted)}
-                  onTimeUpdate={(e) => setVideoTime(e.currentTarget.currentTime)}
-                />
+                <div class="w-full max-w-[110rem] p-2">
+                  <CompareStage
+                    title={props.entry.title}
+                    beforeVideoSrc={props.entry.beforeVideoSrc}
+                    afterVideoSrc={props.entry.afterVideoSrc}
+                    videoSrc={props.entry.clipSrc}
+                    posterSrc={props.entry.posterSrc}
+                    gifSrc={props.entry.gifSrc}
+                    beforeLabel={props.entry.beforeLabel}
+                    afterLabel={props.entry.afterLabel}
+                    hasAudio={props.entry.hasAudio}
+                    audioNote={props.entry.audioNote}
+                    autoplayInView={true}
+                    initialTime={props.initialTime}
+                    onCopyTimestamp={(t) => props.onCopyExactLink(t)}
+                  />
+                </div>
               </Show>
             </Show>
 
@@ -1012,7 +1244,8 @@ export function LightboxModal(props: LightboxProps) {
               {(render) => (
                 <div
                   ref={stageRef}
-                  class="relative flex items-center justify-center overflow-hidden"
+                  onDblClick={onStageDblClick}
+                  class="relative flex cursor-grab items-center justify-center overflow-hidden active:cursor-grabbing"
                   style={mediaBoxStyle()}
                 >
                   <img
@@ -1028,7 +1261,7 @@ export function LightboxModal(props: LightboxProps) {
             </Show>
           </div>
 
-          {/* Bottom metrics, shortcuts & raw asset actions - compact single row on mobile */}
+          {/* Bottom metrics, shortcuts & raw asset actions */}
           <div class="shrink-0 flex items-center justify-between gap-2 border-t border-line bg-card/95 px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs sm:flex-wrap sm:px-4">
             <div class="strip-scroll min-w-0 flex-1 items-center gap-1.5">
               <For each={props.entry.metrics.slice(0, 4)}>
@@ -1052,7 +1285,7 @@ export function LightboxModal(props: LightboxProps) {
 
             <div class="flex shrink-0 items-center gap-1.5">
               <span class="hidden text-[11px] text-mute xl:inline">
-                Keys: ←/→ nav · 1-6 modes · D diff · Space blink · Z zoom · P pixel · Esc close
+                Keys: ←/→ nav · 1-6 modes · D diff · Space blink/pan · Z zoom · P pixel · Esc close
               </span>
               <Show when={activeRawAssetSrc()}>
                 {(rawSrc) => (

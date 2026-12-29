@@ -1,7 +1,14 @@
 import Fuse from "fuse.js";
-import { CATEGORIES, type PreviewCategory, type PreviewEntry, type PreviewTrack } from "./model.ts";
+import {
+  CATEGORIES,
+  type PreviewCategory,
+  type PreviewEntry,
+  type PreviewTrack,
+  type ProjectId,
+  PROJECTS,
+} from "./model.ts";
 
-export const APP_VIEWS = ["shorts", "matrix", "tracks"] as const;
+export const APP_VIEWS = ["compare", "matrix", "spells"] as const;
 export type AppView = (typeof APP_VIEWS)[number];
 
 export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
@@ -11,13 +18,15 @@ export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom"] 
 export type ViewMode = (typeof VIEW_MODES)[number];
 
 const APP_VIEW_SET = new Set<string>(APP_VIEWS);
+const PROJECT_SET = new Set<string>(PROJECTS);
 const MATRIX_LAYOUT_SET = new Set<string>(MATRIX_LAYOUTS);
 const VIEW_MODE_SET = new Set<string>(VIEW_MODES);
 const CATEGORY_SET = new Set<string>(CATEGORIES);
 
 export interface UrlState {
+  project: ProjectId;
   view: AppView;
-  // Shorts view params
+  // Legacy short deep-link parameter (auto-resolved to owning track/project)
   short: string | null;
   // Matrix view params
   ds: string | null;
@@ -27,7 +36,7 @@ export interface UrlState {
   scale: string | null;
   layout: MatrixLayout;
   multi: string[];
-  // Tracks view + shared inspection params
+  // Compare & Spells view params
   cat: PreviewCategory;
   q: string;
   track: string | null;
@@ -42,7 +51,8 @@ export interface UrlState {
 }
 
 export const DEFAULT_URL_STATE: UrlState = {
-  view: "shorts",
+  project: "enhanced",
+  view: "compare",
   short: null,
   ds: null,
   scene: null,
@@ -111,6 +121,22 @@ export function formatTimestamp(seconds: number): string {
   return `${mins}:${pad(secs)}`;
 }
 
+function inferProjectFromParams(
+  explicit: string | null,
+  track: string | null,
+  short: string | null,
+  ds: string | null,
+): ProjectId {
+  if (explicit && PROJECT_SET.has(explicit)) return explicit as ProjectId;
+  if (track === "openbof3-v130-craft-feel" || short === "openbof3-v130-craft-feel") {
+    return "openbof3";
+  }
+  if (track === "modern-assets" || short === "wave4-materials" || ds === "wave4") {
+    return "assets";
+  }
+  return "enhanced";
+}
+
 export function parseUrlState(search: string, hash = ""): UrlState {
   const params = new URLSearchParams(search);
 
@@ -174,20 +200,25 @@ export function parseUrlState(search: string, hash = ""): UrlState {
     ? rawMulti.split(",").map((s) => s.trim()).filter(Boolean)
     : [];
 
-  // Determine view with 100% backwards-compatibility for legacy ?track= / ?item= / ?ds= URLs
+  const project = inferProjectFromParams(params.get("project"), track, short, ds);
+
+  // Determine view with 100% backwards-compatibility for legacy ?view=shorts / ?view=tracks / ?ds= / ?spell=
   const rawView = params.get("view");
   let view: AppView;
   if (rawView && APP_VIEW_SET.has(rawView)) {
     view = rawView as AppView;
-  } else if (track || item || spell || rawDomain === "spells" || cat !== "All" || q.trim() !== "") {
-    view = "tracks";
+  } else if (rawView === "shorts" || rawView === "tracks") {
+    view = spell || rawDomain === "spells" ? "spells" : "compare";
+  } else if (spell || rawDomain === "spells") {
+    view = "spells";
   } else if (ds || scene || a || b) {
     view = "matrix";
   } else {
-    view = "shorts";
+    view = "compare";
   }
 
   return {
+    project,
     view,
     short,
     ds,
@@ -215,14 +246,10 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
   const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
   const params = new URLSearchParams();
 
-  if (state.view !== "shorts") params.set("view", state.view);
+  if (state.project !== "enhanced") params.set("project", state.project);
+  if (state.view !== "compare") params.set("view", state.view);
 
-  if (state.view === "shorts") {
-    if (state.short) params.set("short", state.short);
-    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
-      params.set("t", String(Math.round(state.t * 10) / 10));
-    }
-  } else if (state.view === "matrix") {
+  if (state.view === "matrix") {
     if (state.ds) params.set("ds", state.ds);
     if (state.scene) params.set("scene", state.scene);
     if (state.layout !== "slider") params.set("layout", state.layout);
@@ -236,12 +263,17 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
     }
     if (state.scale && state.scale !== "1x") params.set("scale", state.scale);
     if (state.pixel) params.set("pixel", "1");
+  } else if (state.view === "spells") {
+    if (state.spell) params.set("spell", state.spell);
+    if (state.item) params.set("item", state.item);
+    if (state.mode !== "slider") params.set("mode", state.mode);
+    if (state.pixel) params.set("pixel", "1");
   } else {
-    // tracks view
+    // compare view
     if (state.cat !== "All") params.set("cat", state.cat);
     if (state.q.trim() !== "") params.set("q", state.q.trim());
     if (state.track) params.set("track", state.track);
-    if (state.spell) params.set("spell", state.spell);
+    if (state.short) params.set("short", state.short);
     if (state.focus && state.track) params.set("focus", "1");
     if (state.item) params.set("item", state.item);
     if (state.mode !== "slider") params.set("mode", state.mode);

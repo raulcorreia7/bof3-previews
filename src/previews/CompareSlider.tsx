@@ -1,7 +1,14 @@
-import "img-comparison-slider";
-import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
-import { Diff, Maximize2, MoveHorizontal, ZoomIn, ZoomOut } from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import {
+  Columns2,
+  Diff,
+  Maximize2,
+  MousePointer2,
+  MoveHorizontal,
+  SlidersHorizontal,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-solid";
+import { createMemo, createSignal, For, Show } from "solid-js";
 import type { PreviewEntry } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { buildShareUrl, clampSplit, formatItemRef, type ViewMode } from "./urlState.ts";
@@ -12,6 +19,8 @@ export interface CompareActionPayload {
   pairId?: string;
   split: number;
 }
+
+type CardCompareMode = "slider" | "side" | "diff";
 
 const DIFF_GAINS = [1, 4, 8] as const;
 
@@ -24,29 +33,81 @@ export function CompareSlider(props: {
   onCopyLink?: (payload: CompareActionPayload) => void;
 }) {
   const [split, setSplit] = createSignal(50);
+  const [dragging, setDragging] = createSignal(false);
+  const [hoverScrub, setHoverScrub] = createSignal(false);
   const [pairIndex, setPairIndex] = createSignal(0);
   const [zoomed, setZoomed] = createSignal(false);
-  const [diffMode, setDiffMode] = createSignal(false);
+  const [cardMode, setCardMode] = createSignal<CardCompareMode>("slider");
   const [diffGain, setDiffGain] = createSignal<number>(4);
-  let sliderRef: HTMLImgComparisonSliderElement | undefined;
+
+  let wipeRef: HTMLDivElement | undefined;
+  let downX = 0;
+  let downY = 0;
 
   const activePair = createMemo(() => props.entry.pairs[pairIndex()] ?? props.entry.pairs[0]);
 
-  createEffect(() => {
-    const el = sliderRef;
-    if (el && Number(el.value) !== split()) {
-      el.value = split();
-    }
-  });
+  const updateSplitFromClientX = (clientX: number) => {
+    const el = wipeRef;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setSplit(clampSplit(Math.round(pct * 10) / 10));
+  };
 
-  const handleSlide = (event: Event & { currentTarget: HTMLImgComparisonSliderElement }) => {
-    const next = clampSplit(Number(event.currentTarget.value));
-    if (next !== split()) setSplit(next);
+  const onWipePointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    const el = e.currentTarget as HTMLDivElement;
+    el.setPointerCapture?.(e.pointerId);
+    downX = e.clientX;
+    downY = e.clientY;
+    setDragging(true);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const onWipePointerMove = (e: PointerEvent) => {
+    if (dragging()) {
+      updateSplitFromClientX(e.clientX);
+    } else if (hoverScrub() && e.pointerType === "mouse") {
+      updateSplitFromClientX(e.clientX);
+    }
+  };
+
+  const onWipePointerUp = (e: PointerEvent) => {
+    const el = e.currentTarget as HTMLDivElement;
+    if (el.hasPointerCapture?.(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    const travel = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (travel <= 5) {
+      updateSplitFromClientX(e.clientX);
+    }
+    setDragging(false);
+  };
+
+  const onStageClickOpenLightbox = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    downX = e.clientX;
+    downY = e.clientY;
+  };
+
+  const onStageUpOpenLightbox = (e: PointerEvent) => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 5) {
+      props.onOpenLightbox(currentPayload());
+    }
   };
 
   const currentPayload = (): CompareActionPayload => ({
     entry: props.entry,
-    mode: diffMode() ? "diff" : zoomed() && props.entry.zoom ? "zoom" : "slider",
+    mode:
+      cardMode() === "diff"
+        ? "diff"
+        : cardMode() === "side"
+          ? "side"
+          : zoomed() && props.entry.zoom
+            ? "zoom"
+            : "slider",
     pairId: activePair()?.id !== "default" ? activePair()?.id : undefined,
     split: split(),
   });
@@ -64,7 +125,7 @@ export function CompareSlider(props: {
     if (typeof window === "undefined") return undefined;
     const p = currentPayload();
     return buildShareUrl(window.location.href, {
-      view: "tracks",
+      view: "compare",
       track: props.entry.trackId,
       item: formatItemRef(props.entry.trackId, props.entry.id),
       mode: p.mode,
@@ -118,18 +179,58 @@ export function CompareSlider(props: {
             </div>
           </Show>
 
-          <button
-            type="button"
-            class="btn-icon"
-            aria-pressed={diffMode()}
-            onClick={() => setDiffMode((v) => !v)}
-            title="Toggle pixel-diff bug-hunting mode (mix-blend-mode: difference)"
+          {/* Compact inline mode pills: Slider | Side-by-Side | Diff */}
+          <div
+            class="inline-flex items-center gap-0.5 rounded-lg border border-line bg-bg/80 p-0.5"
+            role="group"
+            aria-label="Compare mode"
           >
-            <Diff class="size-3.5" />
-            <span class="max-sm:hidden">Diff</span>
-          </button>
+            <button
+              type="button"
+              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
+              aria-pressed={cardMode() === "slider"}
+              onClick={() => setCardMode("slider")}
+              title="Interactive wipe slider"
+            >
+              <SlidersHorizontal class="size-3" />
+              <span class="max-sm:hidden">Slider</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
+              aria-pressed={cardMode() === "side"}
+              onClick={() => setCardMode("side")}
+              title="Side-by-Side view"
+            >
+              <Columns2 class="size-3" />
+              <span class="max-sm:hidden">Side-by-Side</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
+              aria-pressed={cardMode() === "diff"}
+              onClick={() => setCardMode("diff")}
+              title="Pixel-diff bug-hunting mode"
+            >
+              <Diff class="size-3" />
+              <span class="max-sm:hidden">Diff</span>
+            </button>
+          </div>
 
-          <Show when={diffMode()}>
+          <Show when={cardMode() === "slider" && !zoomed()}>
+            <button
+              type="button"
+              class="btn-icon"
+              aria-pressed={hoverScrub()}
+              onClick={() => setHoverScrub((v) => !v)}
+              title="Hover-Scrub: move cursor to glide wipe without clicking (H)"
+            >
+              <MousePointer2 class="size-3.5" />
+              <span class="max-lg:hidden">Hover</span>
+            </button>
+          </Show>
+
+          <Show when={cardMode() === "diff"}>
             <div class="flex items-center gap-0.5" role="group" aria-label="Diff amplification">
               <For each={DIFF_GAINS}>
                 {(gain) => (
@@ -146,7 +247,7 @@ export function CompareSlider(props: {
             </div>
           </Show>
 
-          <Show when={!diffMode() ? props.entry.zoom : undefined}>
+          <Show when={cardMode() === "slider" ? props.entry.zoom : undefined}>
             {(zoom) => (
               <button
                 type="button"
@@ -192,10 +293,14 @@ export function CompareSlider(props: {
 
       <Show when={activePair()}>
         {(pair) => (
-          <Show
-            when={!diffMode()}
-            fallback={
-              <div class="relative w-full overflow-hidden rounded-xl border border-rose-500/40 bg-black">
+          <>
+            {/* DIFF MODE */}
+            <Show when={cardMode() === "diff"}>
+              <div
+                onPointerDown={onStageClickOpenLightbox}
+                onPointerUp={onStageUpOpenLightbox}
+                class="relative w-full cursor-zoom-in overflow-hidden rounded-xl border border-rose-500/40 bg-[#06090f] select-none"
+              >
                 <div
                   class="relative w-full"
                   style={{
@@ -226,70 +331,144 @@ export function CompareSlider(props: {
                   Black = identical (0 LSB)
                 </span>
               </div>
-            }
-          >
-            <Show
-              when={!(zoomed() && props.entry.zoom?.kind === "image" && props.entry.zoom.src)}
-              fallback={
-                <div class="relative overflow-hidden rounded-xl border border-line bg-black">
+            </Show>
+
+            {/* SIDE-BY-SIDE MODE */}
+            <Show when={cardMode() === "side"}>
+              <div
+                onPointerDown={onStageClickOpenLightbox}
+                onPointerUp={onStageUpOpenLightbox}
+                class="grid cursor-zoom-in grid-cols-1 gap-2 select-none md:grid-cols-2"
+              >
+                <div class="relative overflow-hidden rounded-xl border border-line bg-[#06090f]">
                   <img
-                    src={props.entry.zoom?.src}
-                    alt={`${props.entry.title} zoom crop`}
-                    class="block w-full cursor-zoom-in object-contain"
-                    loading="lazy"
-                    onClick={() => props.onOpenLightbox(currentPayload())}
-                  />
-                  <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
-                    {props.entry.zoom?.label}
-                  </span>
-                </div>
-              }
-            >
-              <div class="relative w-full overflow-hidden rounded-xl border border-line bg-black">
-                <img-comparison-slider
-                  ref={sliderRef}
-                  class="bof3-slider"
-                  value={split()}
-                  on:slide={handleSlide}
-                  aria-label={`Compare ${props.entry.title}: ${pair().beforeLabel} versus ${pair().afterLabel}`}
-                >
-                  <img
-                    slot="first"
                     src={pair().beforeSrc}
                     alt={`${props.entry.title} (${pair().beforeLabel})`}
-                    class="block h-auto w-full object-contain transition-transform duration-200"
+                    class="block h-auto w-full object-contain"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                    {pair().beforeLabel}
+                  </span>
+                </div>
+                <div class="relative overflow-hidden rounded-xl border border-line bg-[#06090f]">
+                  <img
+                    src={pair().afterSrc}
+                    alt={`${props.entry.title} (${pair().afterLabel})`}
+                    class="block h-auto w-full object-contain"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-accent backdrop-blur-xs">
+                    {pair().afterLabel}
+                  </span>
+                </div>
+              </div>
+            </Show>
+
+            {/* SLIDER MODE (Pointer-Captured Silky Wipe + Zoom Crop) */}
+            <Show when={cardMode() === "slider"}>
+              <Show
+                when={!(zoomed() && props.entry.zoom?.kind === "image" && props.entry.zoom.src)}
+                fallback={
+                  <div
+                    onPointerDown={onStageClickOpenLightbox}
+                    onPointerUp={onStageUpOpenLightbox}
+                    class="relative cursor-zoom-in overflow-hidden rounded-xl border border-line bg-[#06090f] select-none"
+                  >
+                    <img
+                      src={props.entry.zoom?.src}
+                      alt={`${props.entry.title} zoom crop`}
+                      class="block w-full object-contain"
+                      loading="lazy"
+                      draggable={false}
+                    />
+                    <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
+                      {props.entry.zoom?.label}
+                    </span>
+                  </div>
+                }
+              >
+                <div
+                  ref={wipeRef}
+                  role="slider"
+                  tabIndex={0}
+                  aria-label={`Compare ${props.entry.title}: ${pair().beforeLabel} versus ${pair().afterLabel}`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(split())}
+                  data-dragging={dragging() ? "true" : "false"}
+                  data-split={Math.round(split())}
+                  onPointerDown={onWipePointerDown}
+                  onPointerMove={onWipePointerMove}
+                  onPointerUp={onWipePointerUp}
+                  onPointerCancel={onWipePointerUp}
+                  onDblClick={() => setSplit(50)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      setSplit((v) => clampSplit(v - 5));
+                    } else if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      setSplit((v) => clampSplit(v + 5));
+                    } else if (e.key === "h" || e.key === "H") {
+                      e.preventDefault();
+                      setHoverScrub((v) => !v);
+                    }
+                  }}
+                  class="bof3-wipe-stage relative w-full overflow-hidden rounded-xl border border-line bg-[#06090f] focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  <img
+                    src={pair().beforeSrc}
+                    alt={`${props.entry.title} (${pair().beforeLabel})`}
+                    class="pointer-events-none block h-auto w-full object-contain transition-transform duration-200"
                     style={zoomStyle()}
                     loading="lazy"
                     draggable={false}
                   />
                   <img
-                    slot="second"
                     src={pair().afterSrc}
                     alt={`${props.entry.title} (${pair().afterLabel})`}
-                    class="block h-auto w-full object-contain transition-transform duration-200"
-                    style={zoomStyle()}
+                    class="pointer-events-none absolute inset-0 block h-full w-full object-contain transition-transform duration-200"
+                    style={{
+                      ...zoomStyle(),
+                      "clip-path": `inset(0 0 0 ${split()}%)`,
+                    }}
                     loading="lazy"
                     draggable={false}
                   />
-                  <div slot="handle" class="bof3-handle" aria-hidden="true">
+
+                  <div class="bof3-wipe-line z-10" style={{ left: `${split()}%` }} />
+                  <div
+                    class="bof3-handle pointer-events-none absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+                    style={{ left: `${split()}%` }}
+                    aria-hidden="true"
+                  >
                     <MoveHorizontal class="size-4" />
                   </div>
-                </img-comparison-slider>
 
-                <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                  {pair().beforeLabel}
-                </span>
-                <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                  {pair().afterLabel}
-                </span>
-                <Show when={zoomed()}>
-                  <span class="pointer-events-none absolute bottom-2 left-2 z-10 rounded-full bg-accent/90 px-2.5 py-0.5 text-xs font-semibold text-[#061321]">
-                    {props.entry.zoom?.scale ?? 2}x zoom
+                  <span
+                    class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs transition-opacity duration-150"
+                    classList={{ "opacity-25": dragging() }}
+                  >
+                    {pair().beforeLabel}
                   </span>
-                </Show>
-              </div>
+                  <span
+                    class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2.5 py-0.5 text-[11px] font-semibold text-accent backdrop-blur-xs transition-opacity duration-150"
+                    classList={{ "opacity-25": dragging() }}
+                  >
+                    {pair().afterLabel}
+                  </span>
+                  <Show when={zoomed()}>
+                    <span class="pointer-events-none absolute bottom-2 left-2 z-10 rounded-full bg-accent/90 px-2.5 py-0.5 text-xs font-semibold text-[#061321]">
+                      {props.entry.zoom?.scale ?? 2}x zoom
+                    </span>
+                  </Show>
+                </div>
+              </Show>
             </Show>
-          </Show>
+          </>
         )}
       </Show>
 

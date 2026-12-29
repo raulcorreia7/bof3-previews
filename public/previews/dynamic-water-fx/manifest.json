@@ -5,28 +5,6 @@
   "base_commit": "eb599744",
   "entries": [
     {
-      "id": "water-fx-short",
-      "title": "Six-scene animated wipe reel (Original ambient audio)",
-      "category": "Water & Atmosphere",
-      "scene": "areas 9/106/121/129/131/134",
-      "preset": "diorama",
-      "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "validation": "0 VUIDs"
-      },
-      "clip": "../shorts/dynamic-water-fx.mp4",
-      "poster": "../shorts/dynamic-water-fx-poster.webp",
-      "gif": "../shorts/dynamic-water-fx.gif",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "metrics": {
-        "vanilla_control": "24/24 (0 LSB)",
-        "ctest": "55/55",
-        "radv_720p_mean": "10.230 ms (+0.038 ms)"
-      }
-    },
-    {
       "id": "comparison-overview",
       "title": "Six-scene overview board (BASE #289 vs PATCHED)",
       "category": "Water & Atmosphere",
@@ -49,9 +27,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/131",
       "preset": "diorama",
-      "settings": { "vblank": 2128, "internal_res": 2 },
+      "settings": {
+        "vblank": 2128,
+        "internal_res": 2
+      },
       "clip": "01-zig-boat.webp",
-      "metrics": { "mean_lsb": 3.2, "peak_lsb": 48, "changed_px": "136k" }
+      "metrics": {
+        "mean_lsb": 3.2,
+        "peak_lsb": 48,
+        "changed_px": "136k"
+      }
     },
     {
       "id": "02-middle-sea",
@@ -59,9 +44,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/121",
       "preset": "diorama",
-      "settings": { "vblank": 2128, "internal_res": 2 },
+      "settings": {
+        "vblank": 2128,
+        "internal_res": 2
+      },
       "clip": "02-middle-sea.webp",
-      "metrics": { "mean_lsb": 4.71, "peak_lsb": 51, "changed_px": "223k" }
+      "metrics": {
+        "mean_lsb": 4.71,
+        "peak_lsb": 51,
+        "changed_px": "223k"
+      }
     },
     {
       "id": "03-fishing-dauna",
@@ -69,9 +61,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/129",
       "preset": "diorama",
-      "settings": { "vblank": 2152, "internal_res": 2 },
+      "settings": {
+        "vblank": 2152,
+        "internal_res": 2
+      },
       "clip": "03-fishing-dauna.webp",
-      "metrics": { "mean_lsb": 2.06, "peak_lsb": 22, "changed_px": "234k" }
+      "metrics": {
+        "mean_lsb": 2.06,
+        "peak_lsb": 22,
+        "changed_px": "234k"
+      }
     },
     {
       "id": "07-rhapala-storm",
@@ -79,9 +78,14 @@
       "category": "Water & Atmosphere",
       "scene": "rhapala-storm",
       "preset": "diorama",
-      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "settings": {
+        "internal_res": 2,
+        "renderer": "Vulkan"
+      },
       "clip": "07-rhapala-storm.webp",
-      "metrics": { "validation": "0 VUIDs" }
+      "metrics": {
+        "validation": "0 VUIDs"
+      }
     },
     {
       "id": "08-cedar-rain",
@@ -89,9 +93,14 @@
       "category": "Water & Atmosphere",
       "scene": "cedar-rain",
       "preset": "diorama",
-      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "settings": {
+        "internal_res": 2,
+        "renderer": "Vulkan"
+      },
       "clip": "08-cedar-rain.webp",
-      "metrics": { "validation": "0 VUIDs" }
+      "metrics": {
+        "validation": "0 VUIDs"
+      }
     },
     {
       "id": "09-forest-mist",
@@ -99,9 +108,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/9",
       "preset": "diorama",
-      "settings": { "vblank": 2128, "internal_res": 2 },
+      "settings": {
+        "vblank": 2128,
+        "internal_res": 2
+      },
       "clip": "09-forest-mist.webp",
-      "metrics": { "mean_lsb": 1.91, "peak_lsb": 40, "changed_px": "279k" }
+      "metrics": {
+        "mean_lsb": 1.91,
+        "peak_lsb": 40,
+        "changed_px": "279k"
+      }
     },
     {
       "id": "10-tidal-caves",
@@ -109,9 +125,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/106",
       "preset": "diorama",
-      "settings": { "vblank": 2152, "internal_res": 2 },
+      "settings": {
+        "vblank": 2152,
+        "internal_res": 2
+      },
       "clip": "10-tidal-caves.webp",
-      "metrics": { "mean_lsb": 0.73, "peak_lsb": 53, "changed_px": "106k" }
+      "metrics": {
+        "mean_lsb": 0.73,
+        "peak_lsb": 53,
+        "changed_px": "106k"
+      }
     },
     {
       "id": "14-black-ship",
@@ -119,9 +142,16 @@
       "category": "Water & Atmosphere",
       "scene": "area/134",
       "preset": "diorama",
-      "settings": { "vblank": 2152, "internal_res": 2 },
+      "settings": {
+        "vblank": 2152,
+        "internal_res": 2
+      },
       "clip": "14-black-ship.webp",
-      "metrics": { "mean_lsb": 2.53, "peak_lsb": 57, "changed_px": "108k" }
+      "metrics": {
+        "mean_lsb": 2.53,
+        "peak_lsb": 57,
+        "changed_px": "108k"
+      }
     },
     {
       "id": "middle-sea-skies",
@@ -129,9 +159,14 @@
       "category": "Water & Atmosphere",
       "scene": "area/121",
       "preset": "diorama",
-      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "settings": {
+        "internal_res": 2,
+        "renderer": "Vulkan"
+      },
       "clip": "middle-sea-skies.webp",
-      "metrics": { "validation": "0 VUIDs" }
+      "metrics": {
+        "validation": "0 VUIDs"
+      }
     }
   ]
 }

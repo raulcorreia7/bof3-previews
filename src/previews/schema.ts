@@ -1,7 +1,12 @@
 import * as z from "zod/mini";
 
+export const PROJECTS = ["enhanced", "openbof3", "assets", "studio"] as const;
+export type ProjectId = (typeof PROJECTS)[number];
+export const ProjectIdSchema = z.enum(PROJECTS);
+
 export const CATEGORIES = [
   "All",
+  "Bug Fixes",
   "Lighting & Shadows",
   "Water & Atmosphere",
   "Spells & VFX",
@@ -40,6 +45,11 @@ export const ManifestEntrySchema = z.object({
   clip: z.optional(z.string()),
   poster: z.optional(z.string()),
   gif: z.optional(z.string()),
+  before_video: z.optional(z.string()),
+  after_video: z.optional(z.string()),
+  before_gif: z.optional(z.string()),
+  after_gif: z.optional(z.string()),
+  resolution: z.optional(z.string()),
   hasAudio: z.optional(z.boolean()),
   audioNote: z.optional(z.string()),
   metrics: z.optional(ScalarRecord),
@@ -81,6 +91,7 @@ const RenderBoardSchema = z.object({
 
 export const CatalogTrackSchema = z.object({
   id: z.string(),
+  project: z.optional(ProjectIdSchema),
   title: z.string(),
   category: z.string(),
   kind: z.enum(["manifest", "viewer"]),
@@ -100,12 +111,20 @@ export const CatalogSchema = z.object({
 
 export const ShortItemSchema = z.object({
   id: z.string(),
+  project: z.optional(ProjectIdSchema),
   title: z.string(),
   tag: z.string(),
   summary: z.string(),
   video: z.string(),
   poster: z.string(),
   gif: z.optional(z.string()),
+  before_video: z.optional(z.string()),
+  after_video: z.optional(z.string()),
+  before_gif: z.optional(z.string()),
+  after_gif: z.optional(z.string()),
+  before_label: z.optional(z.string()),
+  after_label: z.optional(z.string()),
+  resolution: z.optional(z.string()),
   hasAudio: z.optional(z.boolean()),
   audioNote: z.optional(z.string()),
   pr: z.optional(z.string()),
@@ -142,6 +161,8 @@ export const MatrixSceneSchema = z.object({
 
 export const MatrixDatasetSchema = z.object({
   id: z.string(),
+  project: z.optional(ProjectIdSchema),
+  compare_kind: z.optional(z.enum(["standard", "aspect-ratio"])),
   title: z.string(),
   summary: z.string(),
   default_a: z.string(),

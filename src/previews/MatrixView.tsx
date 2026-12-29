@@ -1,7 +1,5 @@
 import { Select } from "@kobalte/core/select";
 import { Tabs } from "@kobalte/core/tabs";
-import "img-comparison-slider";
-import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
 import {
   ArrowLeftRight,
   Check,
@@ -13,6 +11,7 @@ import {
   Grid2x2,
   LayoutGrid,
   Maximize2,
+  MousePointer2,
   MoveHorizontal,
   SlidersHorizontal,
 } from "lucide-solid";
@@ -38,11 +37,45 @@ export function MatrixView(props: {
 }) {
   const [lightboxOpen, setLightboxOpen] = createSignal(false);
   const [lightboxMode, setLightboxMode] = createSignal<ViewMode>("slider");
-  let sliderRef: HTMLImgComparisonSliderElement | undefined;
+  const [dragging, setDragging] = createSignal(false);
+  const [hoverScrub, setHoverScrub] = createSignal(false);
+  const [dimsA, setDimsA] = createSignal<{ w: number; h: number } | null>(null);
+  const [dimsB, setDimsB] = createSignal<{ w: number; h: number } | null>(null);
+  let wipeStageRef: HTMLDivElement | undefined;
+
+  const formatRatio = (d: { w: number; h: number } | null) => {
+    if (!d || d.h <= 0) return "";
+    const ratio = d.w / d.h;
+    const known: [number, string][] = [
+      [4 / 3, "4:3"],
+      [3 / 2, "3:2"],
+      [16 / 10, "16:10"],
+      [16 / 9, "16:9"],
+      [21 / 9, "21:9"],
+      [32 / 9, "32:9"],
+      [4, "4:1"],
+    ];
+    let best = `${ratio.toFixed(2)}:1`;
+    for (const [val, label] of known) {
+      if (Math.abs(ratio - val) < 0.08) {
+        best = label;
+        break;
+      }
+    }
+    return `${d.w}x${d.h} (${best})`;
+  };
 
   const activeDataset = createMemo<MatrixDataset | undefined>(() => {
     const id = props.urlState.ds;
     return props.datasets.find((d) => d.id === id) ?? props.datasets[0];
+  });
+
+  const isAspectRatioCompare = createMemo(() => {
+    if (activeDataset()?.compareKind === "aspect-ratio") return true;
+    const a = dimsA();
+    const b = dimsB();
+    if (!a || !b || a.h <= 0 || b.h <= 0) return false;
+    return Math.abs(a.w / a.h - b.w / b.h) > 0.05;
   });
 
   const activeSceneIndex = createMemo(() => {
@@ -110,12 +143,42 @@ export function MatrixView(props: {
     return activeScene()?.scales[activeScale()]?.[id] ?? "";
   };
 
-  // Sync slider element value
-  createEffect(() => {
-    const el = sliderRef;
-    const s = props.urlState.split;
-    if (el && Number(el.value) !== s) el.value = s;
-  });
+  const updateSplitFromClientX = (clientX: number) => {
+    const el = wipeStageRef;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    const next = clampSplit(Math.round(pct * 10) / 10);
+    if (next !== props.urlState.split) {
+      props.onUpdateUrl({ split: next });
+    }
+  };
+
+  const onWipePointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    e.preventDefault();
+    const el = e.currentTarget as HTMLDivElement;
+    el.setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const onWipePointerMove = (e: PointerEvent) => {
+    if (dragging()) {
+      updateSplitFromClientX(e.clientX);
+    } else if (hoverScrub() && e.pointerType === "mouse") {
+      updateSplitFromClientX(e.clientX);
+    }
+  };
+
+  const onWipePointerUp = (e: PointerEvent) => {
+    const el = e.currentTarget as HTMLDivElement;
+    if (el.hasPointerCapture?.(e.pointerId)) {
+      el.releasePointerCapture(e.pointerId);
+    }
+    setDragging(false);
+  };
 
   // Keyboard navigation for scenes (Left/Right), Space flip, Z zoom, Pixel Crisp (P)
   createEffect(() => {
@@ -155,6 +218,9 @@ export function MatrixView(props: {
       } else if (event.key === "p" || event.key === "P") {
         event.preventDefault();
         props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }));
+      } else if ((event.key === "h" || event.key === "H") && props.urlState.layout === "slider") {
+        event.preventDefault();
+        setHoverScrub((v) => !v);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -252,6 +318,7 @@ export function MatrixView(props: {
 
     const track: PreviewTrack = {
       id: ds.id,
+      project: ds.project,
       title: ds.title,
       category: "Modern Assets",
       entries: ds.scenes.map((s) => ({
@@ -264,15 +331,8 @@ export function MatrixView(props: {
     return { track, entry };
   });
 
-  const handleSlide = (event: Event & { currentTarget: HTMLImgComparisonSliderElement }) => {
-    const next = clampSplit(Number(event.currentTarget.value));
-    if (next !== props.urlState.split) {
-      props.onUpdateUrl({ split: next });
-    }
-  };
-
   return (
-    <main id="content" class="mx-auto flex max-w-7xl flex-col gap-4 px-3 pt-4 pb-16 sm:gap-5 sm:px-4 sm:pt-5">
+    <main id="content" class="mx-auto flex max-w-[116rem] flex-col gap-4 px-3 pt-4 pb-16 sm:gap-5 sm:px-4 sm:pt-5">
       {/* Dataset selector tabs */}
       <div class="flex min-w-0 flex-col gap-2 border-b border-line pb-3">
         <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
@@ -476,10 +536,20 @@ export function MatrixView(props: {
                 title="Toggle nearest-neighbor crisp pixels (P)"
               >
                 <Grid2x2 class="size-3.5" />
-                <span>Pixel</span>
+                <span>Pixel Crisp</span>
               </button>
 
               <Show when={props.urlState.layout === "slider"}>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  aria-pressed={hoverScrub()}
+                  onClick={() => setHoverScrub((v) => !v)}
+                  title="Hover-Scrub wipe without clicking (H)"
+                >
+                  <MousePointer2 class="size-3.5" />
+                  <span class="max-sm:hidden">Hover</span>
+                </button>
                 <button
                   type="button"
                   class="btn-icon border-rose-500/45 text-rose-300"
@@ -628,42 +698,105 @@ export function MatrixView(props: {
             </div>
           }
         >
-          <div class="relative mx-auto w-full max-w-6xl overflow-hidden rounded-lg border border-line bg-black shadow-lg">
-            <img-comparison-slider
-              ref={sliderRef}
-              class="bof3-slider"
-              value={props.urlState.split}
-              on:slide={handleSlide}
-              aria-label={`Compare ${activeScene()?.label}: ${permLabel(activeA())} versus ${permLabel(activeB())}`}
-            >
-              <img
-                slot="first"
-                src={permSrc(activeA())}
-                alt={`${activeScene()?.label} (${permLabel(activeA())})`}
-                class="block h-auto w-full object-contain"
-                classList={{ "pixel-crisp": props.urlState.pixel }}
-                draggable={false}
-              />
-              <img
-                slot="second"
-                src={permSrc(activeB())}
-                alt={`${activeScene()?.label} (${permLabel(activeB())})`}
-                class="block h-auto w-full object-contain"
-                classList={{ "pixel-crisp": props.urlState.pixel }}
-                draggable={false}
-              />
-              <div slot="handle" class="bof3-handle" aria-hidden="true">
-                <MoveHorizontal class="size-4" />
+          <Show
+            when={!isAspectRatioCompare()}
+            fallback={
+              <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div class="relative flex min-h-[48vh] flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3">
+                  <img
+                    src={permSrc(activeA())}
+                    alt={`${activeScene()?.label} (${permLabel(activeA())})`}
+                    onLoad={(e) =>
+                      setDimsA({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+                    }
+                    class="block max-h-[68vh] max-w-full object-contain"
+                    classList={{ "pixel-crisp": props.urlState.pixel }}
+                    draggable={false}
+                  />
+                  <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/82 px-2.5 py-0.5 text-xs font-semibold text-white">
+                    A: {permLabel(activeA())} {dimsA() ? `· ${formatRatio(dimsA())}` : ""}
+                  </span>
+                </div>
+                <div class="relative flex min-h-[48vh] flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3">
+                  <img
+                    src={permSrc(activeB())}
+                    alt={`${activeScene()?.label} (${permLabel(activeB())})`}
+                    onLoad={(e) =>
+                      setDimsB({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+                    }
+                    class="block max-h-[68vh] max-w-full object-contain"
+                    classList={{ "pixel-crisp": props.urlState.pixel }}
+                    draggable={false}
+                  />
+                  <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/82 px-2.5 py-0.5 text-xs font-semibold text-accent">
+                    B: {permLabel(activeB())} {dimsB() ? `· ${formatRatio(dimsB())}` : ""}
+                  </span>
+                </div>
               </div>
-            </img-comparison-slider>
+            }
+          >
+          <div
+            ref={wipeStageRef}
+            role="slider"
+            tabIndex={0}
+            aria-label={`Compare ${activeScene()?.label}: ${permLabel(activeA())} versus ${permLabel(activeB())}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(props.urlState.split)}
+            data-dragging={dragging() ? "true" : "false"}
+            data-split={Math.round(props.urlState.split)}
+            onPointerDown={onWipePointerDown}
+            onPointerMove={onWipePointerMove}
+            onPointerUp={onWipePointerUp}
+            onPointerCancel={onWipePointerUp}
+            onDblClick={() => props.onUpdateUrl({ split: 50 })}
+            class="bof3-wipe-stage relative mx-auto flex min-h-[58vh] w-full items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] shadow-xl focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <img
+              src={permSrc(activeA())}
+              alt={`${activeScene()?.label} (${permLabel(activeA())})`}
+              onLoad={(e) =>
+                setDimsA({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+              }
+              class="pointer-events-none block h-auto w-full object-contain"
+              classList={{ "pixel-crisp": props.urlState.pixel }}
+              draggable={false}
+            />
+            <img
+              src={permSrc(activeB())}
+              alt={`${activeScene()?.label} (${permLabel(activeB())})`}
+              onLoad={(e) =>
+                setDimsB({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })
+              }
+              class="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+              classList={{ "pixel-crisp": props.urlState.pixel }}
+              style={{ "clip-path": `inset(0 0 0 ${props.urlState.split}%)` }}
+              draggable={false}
+            />
 
-            <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-xs">
+            <div class="bof3-wipe-line z-10" style={{ left: `${props.urlState.split}%` }} />
+            <div
+              class="bof3-handle pointer-events-none absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${props.urlState.split}%` }}
+              aria-hidden="true"
+            >
+              <MoveHorizontal class="size-4" />
+            </div>
+
+            <span
+              class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs transition-opacity duration-150 sm:top-3 sm:left-3 sm:px-3 sm:py-1 sm:text-xs"
+              classList={{ "opacity-25": dragging() }}
+            >
               A: {permLabel(activeA())}
             </span>
-            <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs sm:top-3 sm:right-3 sm:px-2.5 sm:py-1 sm:text-xs">
+            <span
+              class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-accent backdrop-blur-xs transition-opacity duration-150 sm:top-3 sm:right-3 sm:px-3 sm:py-1 sm:text-xs"
+              classList={{ "opacity-25": dragging() }}
+            >
               B: {permLabel(activeB())}
             </span>
           </div>
+          </Show>
         </Show>
       </Show>
 
