@@ -14,7 +14,7 @@ import {
   parseTrackManifest,
   type PreviewTrack,
 } from "../src/previews/model.ts";
-import { buildMatrixRepro, buildTrackRepro } from "../src/previews/repro.ts";
+import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "../src/previews/repro.ts";
 import {
   buildBugReproSnippet,
   buildDirectPagesUrl,
@@ -297,31 +297,62 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
   assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Live proof"));
 });
 
-test("spells manifest parses with valid before/after WebPs, looping GIFs, and filters", () => {
+test("spells manifest parses full 241-entry audit with valid assets, loops, and filters", () => {
   const manifest = parseSpellsManifest(readJson("spells/manifest.json"));
-  assert.equal(manifest.spells.length, 8);
-  assert.ok(manifest.coverageSummary.cataloguedActionIds >= 212);
-  assert.ok(manifest.pendingSlots.length >= 8);
+  assert.equal(manifest.spells.length, 241);
+  assert.ok(manifest.coverageSummary.cataloguedActionIds >= 215);
+
+  const verified = filterSpells(manifest.spells, { status: "Verified" });
+  const fixed = filterSpells(manifest.spells, { status: "Fixed" });
+  const anomalies = filterSpells(manifest.spells, { status: "Anomaly / Needs Review" });
+  assert.equal(verified.length, 189);
+  assert.equal(fixed.length, 48);
+  assert.equal(anomalies.length, 4);
 
   for (const sp of manifest.spells) {
     assert.ok(assetExists(sp.beforeSrc), `missing spell before ${sp.beforeSrc}`);
     assert.ok(assetExists(sp.afterSrc), `missing spell after ${sp.afterSrc}`);
-    assert.ok(sp.gifSrc && assetExists(sp.gifSrc), `missing spell gif ${sp.gifSrc}`);
-    const gifBytes = statSync(join(PREVIEWS_DIR, sp.gifSrc.replace(/^\.\//, ""))).size;
-    assert.ok(gifBytes > 0 && gifBytes <= 1024 * 1024, `${sp.id} gif exceeds 1MB: ${gifBytes}`);
+    if (sp.status === "Fixed" || sp.status === "Anomaly / Needs Review") {
+      assert.ok(sp.gifSrc, `${sp.id} (${sp.status}) must include animated loop`);
+    }
+    if (sp.gifSrc) {
+      assert.ok(assetExists(sp.gifSrc), `missing spell loop ${sp.gifSrc}`);
+      const loopBytes = statSync(join(PREVIEWS_DIR, sp.gifSrc.replace(/^\.\//, ""))).size;
+      assert.ok(loopBytes > 0 && loopBytes <= 1024 * 1024, `${sp.id} loop exceeds 1MB: ${loopBytes}`);
+    }
     assert.ok(sp.finding.length > 20, `${sp.id} must include honest audit finding`);
   }
 
-  const anomalies = filterSpells(manifest.spells, { status: "Anomaly / Needs Review" });
-  assert.ok(anomalies.some((s) => s.id === "aura-poison"));
-  assert.ok(anomalies.some((s) => s.id === "098-lightning"));
-  assert.ok(anomalies.some((s) => s.id === "105-kyrie"));
+  for (const id of ["064-weretiger", "128-head-cracker", "139-paralyzer", "217-restore-form"]) {
+    assert.ok(anomalies.some((s) => s.id === id), `missing anomaly ${id}`);
+  }
+  assert.ok(fixed.some((s) => s.id === "aura-poison"));
+  assert.ok(fixed.some((s) => s.id === "098-lightning"));
+  assert.ok(fixed.some((s) => s.id === "105-kyrie"));
 
   const dragons = filterSpells(manifest.spells, { family: "Dragon Breath" });
-  assert.equal(dragons.length, 3);
+  assert.equal(dragons.length, 13);
   const fire = filterSpells(manifest.spells, { element: "Fire" });
   assert.ok(fire.some((s) => s.id === "093-inferno"));
   assert.ok(fire.some((s) => s.id === "046-firebreath"));
+});
+
+test("spell repro uses --sim-setup effect.toml and never emits --ability-id", () => {
+  const manifest = parseSpellsManifest(readJson("spells/manifest.json"));
+  for (const sp of manifest.spells) {
+    const repro = buildSpellRepro(sp);
+    assert.doesNotMatch(repro.cli, /--ability-id/, `${sp.id} must not emit --ability-id`);
+    assert.match(repro.cli, /--sim-setup effect\.toml/, `${sp.id} must emit --sim-setup effect.toml`);
+  }
+
+  const lightning = manifest.spells.find((s) => s.id === "098-lightning")!;
+  assert.match(buildSpellRepro(lightning).toml, /^preview_ability = 98$/m);
+
+  const prism = manifest.spells.find((s) => s.id === "bmagic-111-prism")!;
+  assert.match(buildSpellRepro(prism).toml, /^preview_bmagic = 111$/m);
+
+  const poison = manifest.spells.find((s) => s.id === "aura-poison")!;
+  assert.match(buildSpellRepro(poison).toml, /^preview_aura = 5$/m);
 });
 
 test("unified Interactive Lab exists with all 6 domains, 20 layouts, and valid sibling assets", () => {

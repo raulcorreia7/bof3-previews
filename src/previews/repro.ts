@@ -1,4 +1,4 @@
-import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
+import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack, SpellItem } from "./model.ts";
 
 export interface ReproSnippet {
   title: string;
@@ -133,6 +133,60 @@ export function buildMatrixRepro(
     subtitle: dataset.title,
     cli: cliParts.join(" "),
     toml: buildTomlBlock(tomlLines, comments),
+  };
+}
+
+const PREVIEW_AURA_INDEX: Readonly<Record<string, number>> = {
+  "aura-paralysis": 0,
+  "aura-blind": 1,
+  "aura-silence": 2,
+  "aura-confusion": 3,
+  "aura-sleep": 4,
+  "aura-poison": 5,
+  "aura-petrified": 6,
+  "aura-egg": 7,
+  "aura-barrier": 8,
+  "aura-focus": 9,
+  "aura-examine": 10,
+  "aura-learn": 11,
+  "aura-offense-up": 12,
+  "aura-defense-up": 13,
+  "aura-speed-up": 14,
+  "aura-mind-up": 15,
+  "aura-stat-down": 16,
+  "aura-holy-vulnerability": 17,
+  "aura-fire-vulnerability": 18,
+};
+
+export function buildSpellRepro(spell: SpellItem): ReproSnippet {
+  const bmagicMatch = /^bmagic-(\d+)/.exec(spell.id);
+  const auraIndex = PREVIEW_AURA_INDEX[spell.id];
+  let selectorLine: string;
+  if (spell.abilityId !== null) {
+    selectorLine = `preview_ability = ${spell.abilityId}`;
+  } else if (bmagicMatch) {
+    selectorLine = `preview_bmagic = ${Number(bmagicMatch[1])}`;
+  } else if (auraIndex !== undefined) {
+    selectorLine = `preview_aura = ${auraIndex}`;
+  } else {
+    selectorLine = `# select spell ${spell.id} in effect.toml`;
+  }
+
+  const cli =
+    'bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --renderer vulkan --sim-setup effect.toml';
+  const toml = [
+    `# effect.toml: ${spell.name} (${spell.element} / ${spell.family})`,
+    spell.vblank !== undefined ? `# vblank: ${spell.vblank}` : "# status aura",
+    selectorLine,
+    "[video]",
+    spell.setting ?? 'spell_particles = "strong"',
+    'scene_preset = "diorama"',
+  ].join("\n");
+  return {
+    title: `${spell.name} (${spell.element})`,
+    subtitle: spell.family,
+    cli,
+    toml,
   };
 }
 

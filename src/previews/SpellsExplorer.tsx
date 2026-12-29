@@ -23,6 +23,7 @@ import {
   type SpellItem,
   type SpellsManifest,
 } from "./model.ts";
+import { buildSpellRepro } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { clampSplit, type ViewMode } from "./urlState.ts";
@@ -121,24 +122,6 @@ export function SpellsExplorer(props: {
     gifSrc: spell.gifSrc,
     renders: [],
   });
-
-  const buildSpellRepro = (spell: SpellItem) => {
-    const idFlag = spell.abilityId !== null ? ` --ability-id ${spell.abilityId}` : "";
-    const cli = `bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --renderer vulkan${idFlag}`;
-    const toml = [
-      `# ${spell.name} (${spell.element} / ${spell.family})`,
-      spell.vblank !== undefined ? `# vblank: ${spell.vblank}` : "# status aura",
-      "[video]",
-      spell.setting ?? 'spell_particles = "strong"',
-      'scene_preset = "diorama"',
-    ].join("\n");
-    return {
-      title: `${spell.name} (${spell.element})`,
-      subtitle: spell.family,
-      cli,
-      toml,
-    };
-  };
 
   const statusBadgeClass = (s: SpellItem["status"]) => {
     if (s === "Verified" || s === "Fixed") {
@@ -419,7 +402,11 @@ export function SpellsExplorer(props: {
                         class="block h-auto w-full object-contain"
                       />
                       <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/78 px-2.5 py-0.5 text-[10px] font-medium text-white">
-                        Animated Wipe Loop (GIF)
+                        {sp().gifSrc
+                          ? sp().gifSrc!.endsWith(".webp")
+                            ? "Animated Loop (WebP)"
+                            : "Animated Wipe Loop (GIF)"
+                          : "Still Frame (Modern)"}
                       </span>
                     </Show>
 
