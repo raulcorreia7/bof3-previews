@@ -1,0 +1,605 @@
+import "img-comparison-slider";
+import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
+import {
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Grid2x2,
+  LayoutGrid,
+  Link2,
+  Maximize2,
+  MoveHorizontal,
+  SlidersHorizontal,
+} from "lucide-solid";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { LightboxModal } from "./LightboxModal.tsx";
+import type { MatrixDataset, PreviewEntry, PreviewTrack } from "./model.ts";
+import { copyToClipboard } from "./toast.tsx";
+import {
+  buildShareUrl,
+  clampSplit,
+  resolveAbsoluteAssetUrl,
+  type UrlState,
+  type ViewMode,
+} from "./urlState.ts";
+
+export function MatrixView(props: {
+  datasets: MatrixDataset[];
+  urlState: UrlState;
+  onUpdateUrl: (updater: Partial<UrlState> | ((prev: UrlState) => UrlState), push?: boolean) => void;
+}) {
+  const [lightboxOpen, setLightboxOpen] = createSignal(false);
+  const [lightboxMode, setLightboxMode] = createSignal<ViewMode>("slider");
+  let sliderRef: HTMLImgComparisonSliderElement | undefined;
+
+  const activeDataset = createMemo<MatrixDataset | undefined>(() => {
+    const id = props.urlState.ds;
+    return props.datasets.find((d) => d.id === id) ?? props.datasets[0];
+  });
+
+  const activeSceneIndex = createMemo(() => {
+    const ds = activeDataset();
+    if (!ds) return 0;
+    const idx = ds.scenes.findIndex((s) => s.id === props.urlState.scene);
+    return idx >= 0 ? idx : 0;
+  });
+
+  const activeScene = createMemo(() => activeDataset()?.scenes[activeSceneIndex()]);
+
+  const activeScale = createMemo(() => {
+    const ds = activeDataset();
+    const scene = activeScene();
+    if (!ds || !scene) return "1x";
+    const requested = props.urlState.scale;
+    if (requested && scene.scales[requested]) return requested;
+    return ds.scales.find((s) => Boolean(scene.scales[s])) ?? "1x";
+  });
+
+  const availablePermutations = createMemo(() => {
+    const ds = activeDataset();
+    const scene = activeScene();
+    if (!ds || !scene) return [];
+    const scaleMap = scene.scales[activeScale()] ?? {};
+    return ds.permutations.filter((p) => Boolean(scaleMap[p.id]));
+  });
+
+  const activeA = createMemo(() => {
+    const avail = availablePermutations();
+    const ds = activeDataset();
+    if (avail.length === 0) return null;
+    const req = props.urlState.a;
+    if (req && avail.some((p) => p.id === req)) return req;
+    if (ds && avail.some((p) => p.id === ds.defaultA)) return ds.defaultA;
+    return avail[0]?.id ?? null;
+  });
+
+  const activeB = createMemo(() => {
+    const avail = availablePermutations();
+    const ds = activeDataset();
+    if (avail.length === 0) return null;
+    const req = props.urlState.b;
+    if (req && avail.some((p) => p.id === req)) return req;
+    if (ds && avail.some((p) => p.id === ds.defaultB)) return ds.defaultB;
+    return avail[avail.length - 1]?.id ?? avail[0]?.id ?? null;
+  });
+
+  const activeMulti = createMemo(() => {
+    const avail = availablePermutations();
+    const availIds = new Set(avail.map((p) => p.id));
+    const req = props.urlState.multi.filter((id) => availIds.has(id));
+    if (req.length >= 2) return req;
+    const ds = activeDataset();
+    const defaults = (ds?.defaultMulti ?? []).filter((id) => availIds.has(id));
+    if (defaults.length >= 2) return defaults;
+    return avail.slice(0, 4).map((p) => p.id);
+  });
+
+  const permLabel = (id: string | null) =>
+    activeDataset()?.permutations.find((p) => p.id === id)?.label ?? id ?? "";
+
+  const permSrc = (id: string | null) => {
+    if (!id) return "";
+    return activeScene()?.scales[activeScale()]?.[id] ?? "";
+  };
+
+  // Sync slider element value
+  createEffect(() => {
+    const el = sliderRef;
+    const s = props.urlState.split;
+    if (el && Number(el.value) !== s) el.value = s;
+  });
+
+  // Keyboard navigation for scenes (Left/Right) + Pixel Crisp (P)
+  createEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (lightboxOpen()) return;
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea" || tag === "img-comparison-slider") {
+        return;
+      }
+      const ds = activeDataset();
+      if (!ds) return;
+      if (event.key === "ArrowLeft" && activeSceneIndex() > 0) {
+        event.preventDefault();
+        const prev = ds.scenes[activeSceneIndex() - 1];
+        if (prev) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: prev.id });
+      } else if (event.key === "ArrowRight" && activeSceneIndex() < ds.scenes.length - 1) {
+        event.preventDefault();
+        const next = ds.scenes[activeSceneIndex() + 1];
+        if (next) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: next.id });
+      } else if (event.key === "p" || event.key === "P") {
+        event.preventDefault();
+        props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    onCleanup(() => window.removeEventListener("keydown", onKeyDown));
+  });
+
+  const selectDataset = (ds: MatrixDataset) => {
+    props.onUpdateUrl({
+      view: "matrix",
+      ds: ds.id,
+      scene: ds.scenes[0]?.id ?? null,
+      a: ds.defaultA,
+      b: ds.defaultB,
+      scale: ds.scales[0] ?? "1x",
+      multi: ds.defaultMulti,
+      split: 50,
+    });
+  };
+
+  const toggleMultiPerm = (permId: string) => {
+    const current = activeMulti();
+    const exists = current.includes(permId);
+    if (exists && current.length <= 2) return; // keep at least 2 tiles in grid
+    const next = exists ? current.filter((id) => id !== permId) : [...current, permId];
+    props.onUpdateUrl({
+      view: "matrix",
+      ds: activeDataset()?.id ?? null,
+      scene: activeScene()?.id ?? null,
+      layout: "grid",
+      multi: next,
+    });
+  };
+
+  const copyMatrixLink = () => {
+    const ds = activeDataset();
+    const scene = activeScene();
+    const url = buildShareUrl(window.location.href, {
+      view: "matrix",
+      ds: ds?.id ?? null,
+      scene: scene?.id ?? null,
+      layout: props.urlState.layout,
+      a: activeA(),
+      b: activeB(),
+      multi: activeMulti(),
+      scale: activeScale(),
+      split: props.urlState.split,
+      pixel: props.urlState.pixel,
+    });
+    void copyToClipboard(url, "Matrix comparison link copied");
+  };
+
+  // Synthetic entry + track for LightboxModal inspection
+  const lightboxBundle = createMemo<{ track: PreviewTrack; entry: PreviewEntry } | null>(() => {
+    const ds = activeDataset();
+    const scene = activeScene();
+    const aId = activeA();
+    const bId = activeB();
+    if (!ds || !scene || !aId || !bId) return null;
+
+    const entry: PreviewEntry = {
+      id: scene.id,
+      trackId: ds.id,
+      title: `${scene.label} (${activeScale()})`,
+      category: "Asset Packs",
+      kind: "compare",
+      scene: scene.subtitle,
+      preset: `${permLabel(aId)} vs ${permLabel(bId)}`,
+      settings: [
+        { key: "dataset", label: "dataset", value: ds.title },
+        { key: "scale", label: "scale", value: activeScale() },
+      ],
+      metrics: [],
+      pairs: [
+        {
+          id: "default",
+          label: `${permLabel(aId)} vs ${permLabel(bId)}`,
+          beforeSrc: permSrc(aId),
+          afterSrc: permSrc(bId),
+          beforeLabel: permLabel(aId),
+          afterLabel: permLabel(bId),
+        },
+      ],
+      renders: [],
+    };
+
+    const track: PreviewTrack = {
+      id: ds.id,
+      title: ds.title,
+      category: "Asset Packs",
+      entries: ds.scenes.map((s) => ({
+        ...entry,
+        id: s.id,
+        title: `${s.label} (${activeScale()})`,
+      })),
+    };
+
+    return { track, entry };
+  });
+
+  const handleSlide = (event: Event & { currentTarget: HTMLImgComparisonSliderElement }) => {
+    const next = clampSplit(Number(event.currentTarget.value));
+    if (next !== props.urlState.split) {
+      props.onUpdateUrl({ split: next });
+    }
+  };
+
+  return (
+    <main id="content" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-5 pb-16">
+      {/* Dataset selector pills */}
+      <div class="flex flex-col gap-2 border-b border-line pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Comparison datasets">
+            <For each={props.datasets}>
+              {(ds) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="btn text-xs"
+                  aria-selected={activeDataset()?.id === ds.id}
+                  aria-pressed={activeDataset()?.id === ds.id}
+                  onClick={() => selectDataset(ds)}
+                >
+                  <span>{ds.title}</span>
+                  <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
+                    {ds.scenes.length}
+                  </span>
+                </button>
+              )}
+            </For>
+          </div>
+
+          <button
+            type="button"
+            class="btn border-accent/60 text-xs text-accent"
+            onClick={copyMatrixLink}
+          >
+            <Link2 class="size-3.5" />
+            <span>Copy matrix link</span>
+          </button>
+        </div>
+
+        <Show when={activeDataset()}>
+          {(ds) => <p class="text-sm text-mute">{ds().summary}</p>}
+        </Show>
+      </div>
+
+      {/* Control Deck: Scene Picker + Layout + Scale + Pixel + Permutations */}
+      <Show when={activeDataset() && activeScene()}>
+        <div class="card flex flex-col gap-3 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            {/* Scene selector with prev/next */}
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                class="btn-icon px-1.5"
+                disabled={activeSceneIndex() <= 0}
+                classList={{ "opacity-40 pointer-events-none": activeSceneIndex() <= 0 }}
+                onClick={() => {
+                  const ds = activeDataset();
+                  const prev = ds?.scenes[activeSceneIndex() - 1];
+                  if (ds && prev) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: prev.id });
+                }}
+                title="Previous scene (Left Arrow)"
+                aria-label="Previous scene"
+              >
+                <ChevronLeft class="size-4" />
+              </button>
+
+              <select
+                aria-label="Select scene"
+                class="rounded-md border border-line bg-bg px-2.5 py-1 text-sm font-medium text-ink"
+                value={activeScene()?.id ?? ""}
+                onChange={(e) => {
+                  const ds = activeDataset();
+                  if (ds) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: e.currentTarget.value });
+                }}
+              >
+                <For each={activeDataset()?.scenes ?? []}>
+                  {(s, i) => (
+                    <option value={s.id}>
+                      {i() + 1}. {s.label} {s.subtitle ? `(${s.subtitle})` : ""}
+                    </option>
+                  )}
+                </For>
+              </select>
+
+              <button
+                type="button"
+                class="btn-icon px-1.5"
+                disabled={activeSceneIndex() >= (activeDataset()?.scenes.length ?? 1) - 1}
+                classList={{
+                  "opacity-40 pointer-events-none":
+                    activeSceneIndex() >= (activeDataset()?.scenes.length ?? 1) - 1,
+                }}
+                onClick={() => {
+                  const ds = activeDataset();
+                  const next = ds?.scenes[activeSceneIndex() + 1];
+                  if (ds && next) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: next.id });
+                }}
+                title="Next scene (Right Arrow)"
+                aria-label="Next scene"
+              >
+                <ChevronRight class="size-4" />
+              </button>
+            </div>
+
+            {/* Layout + Scale + Pixel + Fullscreen */}
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex items-center gap-1" role="group" aria-label="Comparison layout">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  aria-pressed={props.urlState.layout === "slider"}
+                  onClick={() => props.onUpdateUrl({ layout: "slider" })}
+                >
+                  <SlidersHorizontal class="size-3.5" />
+                  <span>A vs B Slider</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  aria-pressed={props.urlState.layout === "grid"}
+                  onClick={() => props.onUpdateUrl({ layout: "grid" })}
+                >
+                  <LayoutGrid class="size-3.5" />
+                  <span>Multi-Up Grid</span>
+                </button>
+              </div>
+
+              <Show when={(activeDataset()?.scales.length ?? 0) > 1}>
+                <div class="flex items-center gap-1 border-l border-line pl-1.5" role="group" aria-label="Zoom scale">
+                  <For each={activeDataset()?.scales ?? []}>
+                    {(sc) => {
+                      const supported = () => Boolean(activeScene()?.scales[sc]);
+                      return (
+                        <button
+                          type="button"
+                          class="btn-icon px-2"
+                          disabled={!supported()}
+                          classList={{ "opacity-40 pointer-events-none": !supported() }}
+                          aria-pressed={activeScale() === sc}
+                          onClick={() => props.onUpdateUrl({ scale: sc })}
+                        >
+                          {sc}
+                        </button>
+                      );
+                    }}
+                  </For>
+                </div>
+              </Show>
+
+              <button
+                type="button"
+                class="btn-icon"
+                aria-pressed={props.urlState.pixel}
+                onClick={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
+                title="Toggle nearest-neighbor crisp pixels (P)"
+              >
+                <Grid2x2 class="size-3.5" />
+                <span>Pixel</span>
+              </button>
+
+              <Show when={props.urlState.layout === "slider"}>
+                <button
+                  type="button"
+                  class="btn-icon"
+                  onClick={() => {
+                    setLightboxMode("slider");
+                    setLightboxOpen(true);
+                  }}
+                  title="Inspect in fullscreen Lightbox (1x-8x pan/zoom)"
+                >
+                  <Maximize2 class="size-3.5" />
+                  <span>Lightbox</span>
+                </button>
+              </Show>
+            </div>
+          </div>
+
+          {/* Permutation selectors */}
+          <Show
+            when={props.urlState.layout === "slider"}
+            fallback={
+              <div class="flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5 text-xs">
+                <span class="text-mute">Visible tiles (select 2+):</span>
+                <For each={availablePermutations()}>
+                  {(perm) => {
+                    const selected = () => activeMulti().includes(perm.id);
+                    return (
+                      <button
+                        type="button"
+                        class="btn-icon"
+                        aria-pressed={selected()}
+                        onClick={() => toggleMultiPerm(perm.id)}
+                      >
+                        {perm.label}
+                      </button>
+                    );
+                  }}
+                </For>
+              </div>
+            }
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-medium text-mute">Left (A):</span>
+                <For each={availablePermutations()}>
+                  {(perm) => (
+                    <button
+                      type="button"
+                      class="btn-icon"
+                      aria-pressed={activeA() === perm.id}
+                      onClick={() => props.onUpdateUrl({ a: perm.id })}
+                    >
+                      {perm.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+
+              <button
+                type="button"
+                class="btn-icon"
+                title="Swap Left A and Right B"
+                onClick={() =>
+                  props.onUpdateUrl({
+                    a: activeB(),
+                    b: activeA(),
+                  })
+                }
+              >
+                <ArrowLeftRight class="size-3.5" />
+                <span>Swap</span>
+              </button>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-medium text-mute">Right (B):</span>
+                <For each={availablePermutations()}>
+                  {(perm) => (
+                    <button
+                      type="button"
+                      class="btn-icon"
+                      aria-pressed={activeB() === perm.id}
+                      onClick={() => props.onUpdateUrl({ b: perm.id })}
+                    >
+                      {perm.label}
+                    </button>
+                  )}
+                </For>
+              </div>
+            </div>
+          </Show>
+        </div>
+
+        {/* Comparison Stage */}
+        <Show
+          when={props.urlState.layout === "slider"}
+          fallback={
+            <div
+              class="grid grid-cols-1 gap-4"
+              classList={{
+                "md:grid-cols-2": activeMulti().length === 2 || activeMulti().length === 4,
+                "md:grid-cols-3": activeMulti().length === 3,
+                "md:grid-cols-2 xl:grid-cols-3": activeMulti().length >= 5,
+              }}
+            >
+              <For each={activeMulti()}>
+                {(permId) => (
+                  <figure class="card flex flex-col gap-2 overflow-hidden p-3">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-semibold text-ink">{permLabel(permId)}</span>
+                      <button
+                        type="button"
+                        class="btn-icon px-1.5 py-0.5 text-[11px]"
+                        onClick={() =>
+                          void copyToClipboard(
+                            resolveAbsoluteAssetUrl(window.location.href, permSrc(permId)),
+                            `${permLabel(permId)} WebP URL copied`,
+                          )
+                        }
+                      >
+                        <Copy class="size-3" />
+                        <span>Raw URL</span>
+                      </button>
+                    </div>
+                    <div class="overflow-hidden rounded-md border border-line bg-black">
+                      <img
+                        src={permSrc(permId)}
+                        alt={`${activeScene()?.label} (${permLabel(permId)})`}
+                        class="block h-auto w-full object-contain"
+                        classList={{ "pixel-crisp": props.urlState.pixel }}
+                      />
+                    </div>
+                  </figure>
+                )}
+              </For>
+            </div>
+          }
+        >
+          <div class="relative mx-auto w-full max-w-6xl overflow-hidden rounded-lg border border-line bg-black shadow-lg">
+            <img-comparison-slider
+              ref={sliderRef}
+              class="bof3-slider"
+              value={props.urlState.split}
+              on:slide={handleSlide}
+              aria-label={`Compare ${activeScene()?.label}: ${permLabel(activeA())} versus ${permLabel(activeB())}`}
+            >
+              <img
+                slot="first"
+                src={permSrc(activeA())}
+                alt={`${activeScene()?.label} (${permLabel(activeA())})`}
+                class="block h-auto w-full object-contain"
+                classList={{ "pixel-crisp": props.urlState.pixel }}
+                draggable={false}
+              />
+              <img
+                slot="second"
+                src={permSrc(activeB())}
+                alt={`${activeScene()?.label} (${permLabel(activeB())})`}
+                class="block h-auto w-full object-contain"
+                classList={{ "pixel-crisp": props.urlState.pixel }}
+                draggable={false}
+              />
+              <div slot="handle" class="bof3-handle" aria-hidden="true">
+                <MoveHorizontal class="size-4" />
+              </div>
+            </img-comparison-slider>
+
+            <span class="pointer-events-none absolute top-3 left-3 z-10 rounded bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+              A: {permLabel(activeA())}
+            </span>
+            <span class="pointer-events-none absolute top-3 right-3 z-10 rounded bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+              B: {permLabel(activeB())}
+            </span>
+          </div>
+        </Show>
+      </Show>
+
+      {/* Fullscreen Synchronized Lightbox */}
+      <Show when={lightboxOpen() && lightboxBundle()}>
+        {(bundle) => (
+          <LightboxModal
+            track={bundle().track}
+            entry={bundle().entry}
+            mode={lightboxMode()}
+            pairId={null}
+            split={props.urlState.split}
+            pixel={props.urlState.pixel}
+            initialTime={null}
+            onClose={() => setLightboxOpen(false)}
+            onNavigate={(nextEntry) => {
+              const ds = activeDataset();
+              if (ds) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: nextEntry.id });
+            }}
+            onChangeMode={setLightboxMode}
+            onChangePair={() => {}}
+            onChangeSplit={(split) => props.onUpdateUrl({ split })}
+            onTogglePixel={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
+            onCopyExactLink={copyMatrixLink}
+            onCopyRawUrl={(src) =>
+              void copyToClipboard(
+                resolveAbsoluteAssetUrl(window.location.href, src),
+                "Raw image URL copied",
+              )
+            }
+          />
+        )}
+      </Show>
+    </main>
+  );
+}

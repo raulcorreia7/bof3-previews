@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "shorts": [
+    {
+      "id": "gaist-corona-live",
+      "title": "Gaist Duel Corona Loop (Live 16:9 HUD-Free Capture)",
+      "tag": "Live Gameplay",
+      "summary": "Real USA disc 1280x720 16:9 HUD-free Gaist duel loop (8.8s, 0 VUIDs) showcasing completed wing contours, duel flames, and modern battle lighting in motion.",
+      "video": "shorts/gaist-corona-live.mp4",
+      "poster": "shorts/gaist-corona-live-poster.webp",
+      "duration": 8.8,
+      "size_kb": 1091,
+      "related_track": "gaist-contours",
+      "related_matrix": {
+        "ds": "presets",
+        "scene": "gaist-duel",
+        "a": "vanilla",
+        "b": "diorama"
+      }
+    },
+    {
+      "id": "black-ship-lighting",
+      "title": "Black Ship #136 Green Console & Localized Bounce",
+      "tag": "Lighting & Materials",
+      "summary": "Before/after horizontal wipe across Black Ship boost controls (Area 136): localized green console emission, cleaned false emitters, and Wave 4 2D-native materials.",
+      "video": "shorts/black-ship-lighting.mp4",
+      "poster": "shorts/black-ship-lighting-poster.webp",
+      "duration": 6.1,
+      "size_kb": 187,
+      "related_track": "mount-lighting",
+      "related_matrix": {
+        "ds": "wave4",
+        "scene": "area-136",
+        "a": "vanilla",
+        "b": "modern"
+      }
+    },
+    {
+      "id": "cinematic-atmosphere",
+      "title": "Cinematic Atmosphere, Weather & Sky",
+      "tag": "Atmosphere",
+      "summary": "Filmic Neutral grading with cool shade and warm paper highlights across Golden Hour Farm, Steel Beach storm, Zig dusk, and Wyndia night.",
+      "video": "shorts/cinematic-atmosphere.mp4",
+      "poster": "shorts/cinematic-atmosphere-poster.webp",
+      "duration": 7.8,
+      "size_kb": 1046,
+      "related_track": "cinematic-atmosphere"
+    },
+    {
+      "id": "wave4-materials",
+      "title": "Canonical Wave 4 2D-Native Sprites & Materials",
+      "tag": "Asset Packs",
+      "summary": "Three-stage reveal (Vanilla -> Modern Engine -> Modern + Wave 4 Packs) across Area 136 Black Ship and Area 7 McNeil Village.",
+      "video": "shorts/wave4-materials.mp4",
+      "poster": "shorts/wave4-materials-poster.webp",
+      "duration": 7.4,
+      "size_kb": 556,
+      "related_track": "modern-assets",
+      "related_matrix": {
+        "ds": "wave4",
+        "scene": "area-136",
+        "a": "vanilla",
+        "b": "modern"
+      }
+    },
+    {
+      "id": "gaist-wings",
+      "title": "Gaist & Sample 9 Widescreen Wing Completion",
+      "tag": "Boss Widescreen",
+      "summary": "Joint-relative full-wing contours for Gaist (fight 35) and Sample 9 (fight 47), plus 3x3 completion study comparing retail 4:3, built-in ribs, and 16-color CLUT lock.",
+      "video": "shorts/gaist-wings.mp4",
+      "poster": "shorts/gaist-wings-poster.webp",
+      "duration": 7,
+      "size_kb": 588,
+      "related_track": "gaist-contours"
+    },
+    {
+      "id": "spell-vfx",
+      "title": "Modern Spell & Dragon Breath VFX",
+      "tag": "Spells & VFX",
+      "summary": "Integrated modern battle VFX across Inferno, Blizzard, Kyrie, and Whelp Breath with actor-spill capped and 0 VUIDs.",
+      "video": "shorts/spell-vfx.mp4",
+      "poster": "shorts/spell-vfx-poster.webp",
+      "duration": 7.4,
+      "size_kb": 763,
+      "related_track": "spell-vfx"
+    },
+    {
+      "id": "world-map-60hz",
+      "title": "World Map 60 Hz Camera Interpolation",
+      "tag": "Motion",
+      "summary": "94-frame World Map 60 Hz camera interpolation capture (-72% variation, 0 px pivot drift) transcoded from 8.3 MB WebP to 495 KB MP4.",
+      "video": "shorts/world-map-60hz.mp4",
+      "poster": "shorts/world-map-60hz-poster.webp",
+      "duration": 1.6,
+      "size_kb": 495,
+      "related_track": "camera-interp"
+    },
+    {
+      "id": "dauna-elevator-fix",
+      "title": "Dauna Mine #031 Elevator Shimmer Fix",
+      "tag": "Motion Bugfix",
+      "summary": "Area 031 Dauna roof jitter reduced from 0.2256 to 0.00855 px across 17 frames (transcoded from 4.5 MB WebP to 122 KB MP4).",
+      "video": "shorts/dauna-elevator-fix.mp4",
+      "poster": "shorts/dauna-elevator-fix-poster.webp",
+      "duration": 1.9,
+      "size_kb": 122,
+      "related_track": "elevator-fix"
+    },
+    {
+      "id": "myria-elevator-fix",
+      "title": "Myria Station #186 Elevator Deck Fix",
+      "tag": "Motion Bugfix",
+      "summary": "Area 186 Myria deck edge every-VBlank peak RGB flicker dropped from 73 to 3 across 17 frames (transcoded from 2.0 MB WebP to 115 KB MP4).",
+      "video": "shorts/myria-elevator-fix.mp4",
+      "poster": "shorts/myria-elevator-fix-poster.webp",
+      "duration": 1.9,
+      "size_kb": 115,
+      "related_track": "elevator-fix"
+    }
+  ]
+}

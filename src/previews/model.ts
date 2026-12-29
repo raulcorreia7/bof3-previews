@@ -2,7 +2,9 @@ import {
   CatalogSchema,
   CATEGORIES,
   FrozenManifestSchema,
+  MatrixManifestSchema,
   type PreviewCategory,
+  ShortsManifestSchema,
   WaveManifestSchema,
 } from "./schema.ts";
 
@@ -85,6 +87,48 @@ export interface CatalogTrack {
 export interface Catalog {
   schema: 1;
   tracks: CatalogTrack[];
+}
+
+export interface ShortItem {
+  id: string;
+  title: string;
+  tag: string;
+  summary: string;
+  videoSrc: string;
+  posterSrc: string;
+  duration: number;
+  sizeKb: number;
+  relatedTrack?: string;
+  relatedMatrix?: {
+    ds: string;
+    scene: string;
+    a?: string;
+    b?: string;
+  };
+}
+
+export interface MatrixPermutation {
+  id: string;
+  label: string;
+}
+
+export interface MatrixScene {
+  id: string;
+  label: string;
+  subtitle?: string;
+  scales: Record<string, Record<string, string>>;
+}
+
+export interface MatrixDataset {
+  id: string;
+  title: string;
+  summary: string;
+  defaultA: string;
+  defaultB: string;
+  defaultMulti: string[];
+  scales: string[];
+  permutations: MatrixPermutation[];
+  scenes: MatrixScene[];
 }
 
 const CATEGORY_SET = new Set<string>(CATEGORIES);
@@ -356,4 +400,50 @@ export function categoryCounts(tracks: PreviewTrack[]): Record<PreviewCategory, 
     }
   }
   return counts;
+}
+
+export function parseShortsManifest(raw: unknown): ShortItem[] {
+  const parsed = ShortsManifestSchema.parse(raw);
+  return parsed.shorts.map((item) => ({
+    id: item.id,
+    title: item.title,
+    tag: item.tag,
+    summary: item.summary,
+    videoSrc: resolveAsset("", item.video),
+    posterSrc: resolveAsset("", item.poster),
+    duration: item.duration,
+    sizeKb: item.size_kb,
+    relatedTrack: item.related_track,
+    relatedMatrix: item.related_matrix,
+  }));
+}
+
+export function parseMatrixManifest(raw: unknown): MatrixDataset[] {
+  const parsed = MatrixManifestSchema.parse(raw);
+  return parsed.datasets.map((ds) => ({
+    id: ds.id,
+    title: ds.title,
+    summary: ds.summary,
+    defaultA: ds.default_a,
+    defaultB: ds.default_b,
+    defaultMulti: ds.default_multi,
+    scales: ds.scales,
+    permutations: ds.permutations,
+    scenes: ds.scenes.map((scene) => {
+      const resolvedScales: Record<string, Record<string, string>> = {};
+      for (const [scaleKey, permMap] of Object.entries(scene.scales)) {
+        const resolvedPerms: Record<string, string> = {};
+        for (const [permKey, path] of Object.entries(permMap)) {
+          resolvedPerms[permKey] = resolveAsset("", path);
+        }
+        resolvedScales[scaleKey] = resolvedPerms;
+      }
+      return {
+        id: scene.id,
+        label: scene.label,
+        subtitle: scene.subtitle,
+        scales: resolvedScales,
+      };
+    }),
+  }));
 }

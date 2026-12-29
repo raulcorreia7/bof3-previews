@@ -1,10 +1,14 @@
 import { render } from "solid-js/web";
 import "../styles/app.css";
 import {
+  type MatrixDataset,
   parseCatalog,
+  parseMatrixManifest,
+  parseShortsManifest,
   parseTrackManifest,
   type PreviewTrack,
   resolveAsset,
+  type ShortItem,
   viewerTrack,
 } from "./model.ts";
 import { PreviewsApp } from "./PreviewsApp.tsx";
@@ -17,8 +21,23 @@ async function fetchJson(url: string): Promise<unknown> {
   return response.json();
 }
 
-async function loadPreviews(): Promise<PreviewTrack[]> {
-  const catalog = parseCatalog(await fetchJson("./catalog.json"));
+interface LoadedGallery {
+  shorts: ShortItem[];
+  datasets: MatrixDataset[];
+  tracks: PreviewTrack[];
+}
+
+async function loadPreviews(): Promise<LoadedGallery> {
+  const [catalogRaw, shortsRaw, matrixRaw] = await Promise.all([
+    fetchJson("./catalog.json"),
+    fetchJson("./shorts/manifest.json"),
+    fetchJson("./matrix.json"),
+  ]);
+
+  const catalog = parseCatalog(catalogRaw);
+  const shorts = parseShortsManifest(shortsRaw);
+  const datasets = parseMatrixManifest(matrixRaw);
+
   const tracks = await Promise.all(
     catalog.tracks.map(async (track) => {
       if (track.kind === "viewer") return viewerTrack(track);
@@ -29,7 +48,8 @@ async function loadPreviews(): Promise<PreviewTrack[]> {
       return parseTrackManifest(track, raw);
     }),
   );
-  return tracks;
+
+  return { shorts, datasets, tracks };
 }
 
 function LoadError(props: { message: string }) {
@@ -40,8 +60,14 @@ function LoadError(props: { message: string }) {
         <h2 class="text-xl font-semibold">The preview catalog could not be loaded</h2>
         <p class="mt-1 text-sm text-mute">{props.message}</p>
         <p class="mt-2 text-sm">
-          <a class="link" href="">Reload the page</a> or visit{" "}
-          <a class="link" href="https://raulcorreia7.github.io/bof3-status/">Decompilation status</a>.
+          <a class="link" href="">
+            Reload the page
+          </a>{" "}
+          or visit{" "}
+          <a class="link" href="https://raulcorreia7.github.io/bof3-status/">
+            Decompilation status
+          </a>
+          .
         </p>
       </div>
     </div>
@@ -51,9 +77,9 @@ function LoadError(props: { message: string }) {
 const host = document.getElementById("page");
 if (host) {
   loadPreviews()
-    .then((tracks) => {
+    .then(({ shorts, datasets, tracks }) => {
       host.replaceChildren();
-      render(() => <PreviewsApp tracks={tracks} />, host);
+      render(() => <PreviewsApp shorts={shorts} datasets={datasets} tracks={tracks} />, host);
     })
     .catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);

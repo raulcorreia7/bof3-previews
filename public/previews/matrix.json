@@ -1,0 +1,637 @@
+{
+  "schema": 1,
+  "datasets": [
+    {
+      "id": "wave4",
+      "title": "Wave 4 Materials & Sprites",
+      "summary": "16 verified scenes across Vanilla, Modern Engine, and Modern + Wave 4 Packs with 1x full-frame and 2x/4x detail crops.",
+      "default_a": "vanilla",
+      "default_b": "modern",
+      "default_multi": [
+        "vanilla",
+        "control",
+        "modern"
+      ],
+      "scales": [
+        "1x",
+        "2x",
+        "4x"
+      ],
+      "permutations": [
+        {
+          "id": "vanilla",
+          "label": "Vanilla"
+        },
+        {
+          "id": "control",
+          "label": "Modern Engine"
+        },
+        {
+          "id": "modern",
+          "label": "Modern + Wave 4"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "area-136",
+          "label": "Black Ship boost counter",
+          "subtitle": "area/136 - Green console bounce",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-136-vanilla.webp",
+              "control": "modern-assets/area-136-control.webp",
+              "modern": "modern-assets/area-136-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-136-control-2x.webp",
+              "modern": "modern-assets/area-136-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-136-control-4x.webp",
+              "modern": "modern-assets/area-136-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-120",
+          "label": "Cliff Gaist",
+          "subtitle": "area/120 - Adult Ryu",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-120-vanilla.webp",
+              "control": "modern-assets/area-120-control.webp",
+              "modern": "modern-assets/area-120-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-120-control-2x.webp",
+              "modern": "modern-assets/area-120-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-120-control-4x.webp",
+              "modern": "modern-assets/area-120-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-5",
+          "label": "Cedar Woods house",
+          "subtitle": "area/5 - Floorboards",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-5-vanilla.webp",
+              "control": "modern-assets/area-5-control.webp",
+              "modern": "modern-assets/area-5-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-5-control-2x.webp",
+              "modern": "modern-assets/area-5-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-5-control-4x.webp",
+              "modern": "modern-assets/area-5-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-39",
+          "label": "Wyndia castle",
+          "subtitle": "area/39 - Stonework",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-39-vanilla.webp",
+              "control": "modern-assets/area-39-control.webp",
+              "modern": "modern-assets/area-39-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-39-control-2x.webp",
+              "modern": "modern-assets/area-39-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-39-control-4x.webp",
+              "modern": "modern-assets/area-39-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-7",
+          "label": "McNeil village",
+          "subtitle": "area/7 - Roof tiles",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-7-vanilla.webp",
+              "control": "modern-assets/area-7-control.webp",
+              "modern": "modern-assets/area-7-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-7-control-2x.webp",
+              "modern": "modern-assets/area-7-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-7-control-4x.webp",
+              "modern": "modern-assets/area-7-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-41",
+          "label": "Wyndia castle basement",
+          "subtitle": "area/41 - Mortar and masonry",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-41-vanilla.webp",
+              "control": "modern-assets/area-41-control.webp",
+              "modern": "modern-assets/area-41-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-41-control-2x.webp",
+              "modern": "modern-assets/area-41-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-41-control-4x.webp",
+              "modern": "modern-assets/area-41-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-24",
+          "label": "Dauna mine",
+          "subtitle": "area/24 - Chrysm and rock",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-24-vanilla.webp",
+              "control": "modern-assets/area-24-control.webp",
+              "modern": "modern-assets/area-24-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-24-control-2x.webp",
+              "modern": "modern-assets/area-24-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-24-control-4x.webp",
+              "modern": "modern-assets/area-24-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-16",
+          "label": "Yraall world map",
+          "subtitle": "area/16 - Mountain ridge",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-16-vanilla.webp",
+              "control": "modern-assets/area-16-control.webp",
+              "modern": "modern-assets/area-16-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-16-control-2x.webp",
+              "modern": "modern-assets/area-16-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-16-control-4x.webp",
+              "modern": "modern-assets/area-16-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "items",
+          "label": "Inventory",
+          "subtitle": "items - Inventory icons",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/items-vanilla.webp",
+              "control": "modern-assets/items-control.webp",
+              "modern": "modern-assets/items-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/items-control-2x.webp",
+              "modern": "modern-assets/items-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/items-control-4x.webp",
+              "modern": "modern-assets/items-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-168",
+          "label": "Myria Station",
+          "subtitle": "area/168 - Steel panel",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-168-vanilla.webp",
+              "control": "modern-assets/area-168-control.webp",
+              "modern": "modern-assets/area-168-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-168-control-2x.webp",
+              "modern": "modern-assets/area-168-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-168-control-4x.webp",
+              "modern": "modern-assets/area-168-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "fight-3",
+          "label": "Nue",
+          "subtitle": "fight/3 - Nue",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/fight-3-vanilla.webp",
+              "control": "modern-assets/fight-3-control.webp",
+              "modern": "modern-assets/fight-3-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/fight-3-control-2x.webp",
+              "modern": "modern-assets/fight-3-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/fight-3-control-4x.webp",
+              "modern": "modern-assets/fight-3-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-188",
+          "label": "Black Ship",
+          "subtitle": "area/188 - Console and grating",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-188-vanilla.webp",
+              "control": "modern-assets/area-188-control.webp",
+              "modern": "modern-assets/area-188-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-188-control-2x.webp",
+              "modern": "modern-assets/area-188-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-188-control-4x.webp",
+              "modern": "modern-assets/area-188-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "fight-35",
+          "label": "Gaist",
+          "subtitle": "fight/35 - Battle commands",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/fight-35-vanilla.webp",
+              "control": "modern-assets/fight-35-control.webp",
+              "modern": "modern-assets/fight-35-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/fight-35-control-2x.webp",
+              "modern": "modern-assets/fight-35-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/fight-35-control-4x.webp",
+              "modern": "modern-assets/fight-35-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "fight-55",
+          "label": "Myria",
+          "subtitle": "fight/55 - Wing detail",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/fight-55-vanilla.webp",
+              "control": "modern-assets/fight-55-control.webp",
+              "modern": "modern-assets/fight-55-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/fight-55-control-2x.webp",
+              "modern": "modern-assets/fight-55-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/fight-55-control-4x.webp",
+              "modern": "modern-assets/fight-55-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-110",
+          "label": "Dauna Hills battlefield",
+          "subtitle": "area/110 - Adult Ryu in motion",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-110-vanilla.webp",
+              "control": "modern-assets/area-110-control.webp",
+              "modern": "modern-assets/area-110-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-110-control-2x.webp",
+              "modern": "modern-assets/area-110-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-110-control-4x.webp",
+              "modern": "modern-assets/area-110-modern-4x.webp"
+            }
+          }
+        },
+        {
+          "id": "area-115",
+          "label": "Dauna world map",
+          "subtitle": "area/115 - World map sprite",
+          "scales": {
+            "1x": {
+              "vanilla": "modern-assets/area-115-vanilla.webp",
+              "control": "modern-assets/area-115-control.webp",
+              "modern": "modern-assets/area-115-modern.webp"
+            },
+            "2x": {
+              "control": "modern-assets/area-115-control-2x.webp",
+              "modern": "modern-assets/area-115-modern-2x.webp"
+            },
+            "4x": {
+              "control": "modern-assets/area-115-control-4x.webp",
+              "modern": "modern-assets/area-115-modern-4x.webp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "shadows",
+      "title": "Modern Shadow Strength (0% - 135%)",
+      "summary": "6 flagship interiors comparing shadow strength from 0% to 135% alongside Painted-shadows and Vanilla controls.",
+      "default_a": "0",
+      "default_b": "135",
+      "default_multi": [
+        "0",
+        "75",
+        "100",
+        "135"
+      ],
+      "scales": [
+        "1x"
+      ],
+      "permutations": [
+        {
+          "id": "vanilla",
+          "label": "Vanilla"
+        },
+        {
+          "id": "0",
+          "label": "0% (Off)"
+        },
+        {
+          "id": "75",
+          "label": "75%"
+        },
+        {
+          "id": "100",
+          "label": "100%"
+        },
+        {
+          "id": "125",
+          "label": "125%"
+        },
+        {
+          "id": "135",
+          "label": "135%"
+        },
+        {
+          "id": "painted",
+          "label": "135% + Painted"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "area-136",
+          "label": "Black Ship Boost Counter",
+          "subtitle": "area_136",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/area-136-0.webp",
+              "75": "shadows-matrix/area-136-75.webp",
+              "100": "shadows-matrix/area-136-100.webp",
+              "125": "shadows-matrix/area-136-125.webp",
+              "135": "shadows-matrix/area-136-135.webp",
+              "vanilla": "shadows-matrix/area-136-vanilla.webp",
+              "painted": "shadows-matrix/area-136-painted.webp"
+            }
+          }
+        },
+        {
+          "id": "area-005",
+          "label": "Cedar Woods House",
+          "subtitle": "area_005",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/area-005-0.webp",
+              "75": "shadows-matrix/area-005-75.webp",
+              "100": "shadows-matrix/area-005-100.webp",
+              "125": "shadows-matrix/area-005-125.webp",
+              "135": "shadows-matrix/area-005-135.webp",
+              "vanilla": "shadows-matrix/area-005-vanilla.webp",
+              "painted": "shadows-matrix/area-005-painted.webp"
+            }
+          }
+        },
+        {
+          "id": "area-041",
+          "label": "Wyndia Castle Basement",
+          "subtitle": "area_041",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/area-041-0.webp",
+              "75": "shadows-matrix/area-041-75.webp",
+              "100": "shadows-matrix/area-041-100.webp",
+              "125": "shadows-matrix/area-041-125.webp",
+              "135": "shadows-matrix/area-041-135.webp",
+              "vanilla": "shadows-matrix/area-041-vanilla.webp",
+              "painted": "shadows-matrix/area-041-painted.webp"
+            }
+          }
+        },
+        {
+          "id": "area-037",
+          "label": "Wyndia Lower",
+          "subtitle": "area_037",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/area-037-0.webp",
+              "75": "shadows-matrix/area-037-75.webp",
+              "100": "shadows-matrix/area-037-100.webp",
+              "125": "shadows-matrix/area-037-125.webp",
+              "135": "shadows-matrix/area-037-135.webp",
+              "vanilla": "shadows-matrix/area-037-vanilla.webp",
+              "painted": "shadows-matrix/area-037-painted.webp"
+            }
+          }
+        },
+        {
+          "id": "area-168",
+          "label": "Myria Station Main Hall",
+          "subtitle": "area_168",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/area-168-0.webp",
+              "75": "shadows-matrix/area-168-75.webp",
+              "100": "shadows-matrix/area-168-100.webp",
+              "125": "shadows-matrix/area-168-125.webp",
+              "135": "shadows-matrix/area-168-135.webp",
+              "vanilla": "shadows-matrix/area-168-vanilla.webp",
+              "painted": "shadows-matrix/area-168-painted.webp"
+            }
+          }
+        },
+        {
+          "id": "room-12",
+          "label": "Dark Lab",
+          "subtitle": "room_12",
+          "scales": {
+            "1x": {
+              "0": "shadows-matrix/room-12-0.webp",
+              "75": "shadows-matrix/room-12-75.webp",
+              "100": "shadows-matrix/room-12-100.webp",
+              "125": "shadows-matrix/room-12-125.webp",
+              "135": "shadows-matrix/room-12-135.webp",
+              "vanilla": "shadows-matrix/room-12-vanilla.webp",
+              "painted": "shadows-matrix/room-12-painted.webp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "aspects",
+      "title": "Widescreen Aspect Ratios (120 Hz)",
+      "summary": "Compare 4:3 classic, 16:9 widescreen, 21:9 ultrawide, and 32:9 super-ultrawide camera framing.",
+      "default_a": "4x3",
+      "default_b": "16x9",
+      "default_multi": [
+        "4x3",
+        "16x9",
+        "21x9",
+        "32x9"
+      ],
+      "scales": [
+        "1x"
+      ],
+      "permutations": [
+        {
+          "id": "4x3",
+          "label": "4:3 Classic"
+        },
+        {
+          "id": "16x9",
+          "label": "16:9 Widescreen"
+        },
+        {
+          "id": "21x9",
+          "label": "21:9 Ultrawide"
+        },
+        {
+          "id": "32x9",
+          "label": "32:9 Super-Ultra"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "camera-120hz",
+          "label": "Camera Interpolation Strip (120 Hz)",
+          "subtitle": "8,448 frame steps, 0 px pivot drift",
+          "scales": {
+            "1x": {
+              "4x3": "camera-interp/4x3-120.webp",
+              "16x9": "camera-interp/16x9-120.webp",
+              "21x9": "camera-interp/21x9-120.webp",
+              "32x9": "camera-interp/32x9-120.webp"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "presets",
+      "title": "Render Presets (Vanilla / Enhanced / HD-2D / Diorama)",
+      "summary": "Compare render preset progressions across Gaist Duel, Cliff Gaist, and Dark Chrysm Lab.",
+      "default_a": "vanilla",
+      "default_b": "diorama",
+      "default_multi": [
+        "vanilla",
+        "enhanced",
+        "hd2d",
+        "diorama"
+      ],
+      "scales": [
+        "1x"
+      ],
+      "permutations": [
+        {
+          "id": "vanilla",
+          "label": "Vanilla"
+        },
+        {
+          "id": "enhanced",
+          "label": "Enhanced"
+        },
+        {
+          "id": "hd2d",
+          "label": "HD-2D"
+        },
+        {
+          "id": "diorama",
+          "label": "Diorama"
+        }
+      ],
+      "scenes": [
+        {
+          "id": "gaist-duel",
+          "label": "Gaist Duel (Fight 35)",
+          "subtitle": "fight_35 - Duel torch flames",
+          "scales": {
+            "1x": {
+              "vanilla": "gaist-fix/battle/vanilla-after.webp",
+              "enhanced": "gaist-fix/battle/enhanced-after.webp",
+              "hd2d": "gaist-fix/battle/hd2d-after.webp",
+              "diorama": "gaist-fix/battle/diorama-after.webp"
+            }
+          }
+        },
+        {
+          "id": "cliff-gaist",
+          "label": "Cliff Gaist (Area 120)",
+          "subtitle": "area_120 - Exterior cliff",
+          "scales": {
+            "1x": {
+              "vanilla": "gaist-fix/field/vanilla-after.webp",
+              "enhanced": "gaist-fix/field/enhanced-after.webp",
+              "hd2d": "gaist-fix/field/hd2d-after.webp",
+              "diorama": "gaist-fix/field/diorama-after.webp"
+            }
+          }
+        },
+        {
+          "id": "dark-lab-hub",
+          "label": "Dark Chrysm Lab Hub",
+          "subtitle": "Colored obelisk GI bounce",
+          "scales": {
+            "1x": {
+              "vanilla": "dark-lab-dev-room/hub-vanilla-after.webp",
+              "hd2d": "dark-lab-dev-room/hub-hd2d-after.webp",
+              "diorama": "dark-lab-dev-room/hub-diorama-after.webp"
+            }
+          }
+        },
+        {
+          "id": "dark-lab-observatory",
+          "label": "Dark Chrysm Lab Observatory",
+          "subtitle": "Illuminated console art",
+          "scales": {
+            "1x": {
+              "vanilla": "dark-lab-dev-room/observatory-vanilla-after.webp",
+              "hd2d": "dark-lab-dev-room/observatory-hd2d-after.webp",
+              "diorama": "dark-lab-dev-room/observatory-diorama-after.webp"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

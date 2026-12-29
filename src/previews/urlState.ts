@@ -1,13 +1,33 @@
 import Fuse from "fuse.js";
 import { CATEGORIES, type PreviewCategory, type PreviewEntry, type PreviewTrack } from "./model.ts";
 
+export const APP_VIEWS = ["shorts", "matrix", "tracks"] as const;
+export type AppView = (typeof APP_VIEWS)[number];
+
+export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
+export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
+
 export const VIEW_MODES = ["slider", "side", "toggle", "onion", "zoom"] as const;
 export type ViewMode = (typeof VIEW_MODES)[number];
 
+const APP_VIEW_SET = new Set<string>(APP_VIEWS);
+const MATRIX_LAYOUT_SET = new Set<string>(MATRIX_LAYOUTS);
 const VIEW_MODE_SET = new Set<string>(VIEW_MODES);
 const CATEGORY_SET = new Set<string>(CATEGORIES);
 
 export interface UrlState {
+  view: AppView;
+  // Shorts view params
+  short: string | null;
+  // Matrix view params
+  ds: string | null;
+  scene: string | null;
+  a: string | null;
+  b: string | null;
+  scale: string | null;
+  layout: MatrixLayout;
+  multi: string[];
+  // Tracks view + shared inspection params
   cat: PreviewCategory;
   q: string;
   track: string | null;
@@ -21,6 +41,15 @@ export interface UrlState {
 }
 
 export const DEFAULT_URL_STATE: UrlState = {
+  view: "shorts",
+  short: null,
+  ds: null,
+  scene: null,
+  a: null,
+  b: null,
+  scale: null,
+  layout: "slider",
+  multi: [],
   cat: "All",
   q: "",
   track: null,
@@ -122,7 +151,46 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   const rawPixel = params.get("pixel");
   const pixel = rawPixel === "1" || rawPixel === "true";
 
+  const short = params.get("short")?.trim() || null;
+  const ds = params.get("ds")?.trim() || null;
+  const scene = params.get("scene")?.trim() || null;
+  const a = params.get("a")?.trim() || null;
+  const b = params.get("b")?.trim() || null;
+  const scale = params.get("scale")?.trim() || null;
+
+  const rawLayout = params.get("layout");
+  const layout: MatrixLayout = rawLayout && MATRIX_LAYOUT_SET.has(rawLayout)
+    ? (rawLayout as MatrixLayout)
+    : "slider";
+
+  const rawMulti = params.get("multi")?.trim() ?? "";
+  const multi = rawMulti
+    ? rawMulti.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+
+  // Determine view with 100% backwards-compatibility for legacy ?track= / ?item= / ?ds= URLs
+  const rawView = params.get("view");
+  let view: AppView;
+  if (rawView && APP_VIEW_SET.has(rawView)) {
+    view = rawView as AppView;
+  } else if (track || item || cat !== "All" || q.trim() !== "") {
+    view = "tracks";
+  } else if (ds || scene || a || b) {
+    view = "matrix";
+  } else {
+    view = "shorts";
+  }
+
   return {
+    view,
+    short,
+    ds,
+    scene,
+    a,
+    b,
+    scale,
+    layout,
+    multi,
     cat,
     q,
     track,
@@ -140,19 +208,43 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
   const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
   const params = new URLSearchParams();
 
-  if (state.cat !== "All") params.set("cat", state.cat);
-  if (state.q.trim() !== "") params.set("q", state.q.trim());
-  if (state.track) params.set("track", state.track);
-  if (state.focus && state.track) params.set("focus", "1");
-  if (state.item) params.set("item", state.item);
-  if (state.mode !== "slider") params.set("mode", state.mode);
-  if (state.pair) params.set("pair", state.pair);
-  const split = clampSplit(state.split);
-  if (split !== 50) params.set("split", String(split));
-  if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
-    params.set("t", String(Math.round(state.t * 10) / 10));
+  if (state.view !== "shorts") params.set("view", state.view);
+
+  if (state.view === "shorts") {
+    if (state.short) params.set("short", state.short);
+    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
+      params.set("t", String(Math.round(state.t * 10) / 10));
+    }
+  } else if (state.view === "matrix") {
+    if (state.ds) params.set("ds", state.ds);
+    if (state.scene) params.set("scene", state.scene);
+    if (state.layout !== "slider") params.set("layout", state.layout);
+    if (state.layout === "grid") {
+      if (state.multi.length > 0) params.set("multi", state.multi.join(","));
+    } else {
+      if (state.a) params.set("a", state.a);
+      if (state.b) params.set("b", state.b);
+      const split = clampSplit(state.split);
+      if (split !== 50) params.set("split", String(split));
+    }
+    if (state.scale && state.scale !== "1x") params.set("scale", state.scale);
+    if (state.pixel) params.set("pixel", "1");
+  } else {
+    // tracks view
+    if (state.cat !== "All") params.set("cat", state.cat);
+    if (state.q.trim() !== "") params.set("q", state.q.trim());
+    if (state.track) params.set("track", state.track);
+    if (state.focus && state.track) params.set("focus", "1");
+    if (state.item) params.set("item", state.item);
+    if (state.mode !== "slider") params.set("mode", state.mode);
+    if (state.pair) params.set("pair", state.pair);
+    const split = clampSplit(state.split);
+    if (split !== 50) params.set("split", String(split));
+    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
+      params.set("t", String(Math.round(state.t * 10) / 10));
+    }
+    if (state.pixel) params.set("pixel", "1");
   }
-  if (state.pixel) params.set("pixel", "1");
 
   const qs = params.toString();
   return qs ? `?${qs}` : "";

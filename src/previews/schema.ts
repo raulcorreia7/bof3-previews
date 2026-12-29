@@ -92,3 +92,57 @@ export const CatalogSchema = z.object({
   schema: z.literal(1),
   tracks: z.array(CatalogTrackSchema),
 });
+
+export const ShortItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  tag: z.string(),
+  summary: z.string(),
+  video: z.string(),
+  poster: z.string(),
+  duration: z.number(),
+  size_kb: z.number(),
+  related_track: z.optional(z.string()),
+  related_matrix: z.optional(
+    z.object({
+      ds: z.string(),
+      scene: z.string(),
+      a: z.optional(z.string()),
+      b: z.optional(z.string()),
+    }),
+  ),
+});
+
+export const ShortsManifestSchema = z.object({
+  schema: z.literal(1),
+  shorts: z.array(ShortItemSchema),
+});
+
+export const MatrixPermutationSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+});
+
+export const MatrixSceneSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  subtitle: z.optional(z.string()),
+  scales: z.record(z.string(), z.record(z.string(), z.string())),
+});
+
+export const MatrixDatasetSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  default_a: z.string(),
+  default_b: z.string(),
+  default_multi: z.array(z.string()),
+  scales: z.array(z.string()),
+  permutations: z.array(MatrixPermutationSchema),
+  scenes: z.array(MatrixSceneSchema),
+});
+
+export const MatrixManifestSchema = z.object({
+  schema: z.literal(1),
+  datasets: z.array(MatrixDatasetSchema),
+});

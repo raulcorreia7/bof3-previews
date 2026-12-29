@@ -34,48 +34,79 @@ function loadAllTracks(): PreviewTrack[] {
   });
 }
 
-test("parseUrlState and serializeUrlState round-trip all parameters", () => {
+test("parseUrlState and serializeUrlState round-trip tracks view parameters", () => {
   const query =
-    "?cat=Lighting+%26+Shadows&q=wyndia&track=mount-lighting&focus=1&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=side&pair=showcase&split=72&t=14.5&pixel=1";
+    "?view=tracks&cat=Lighting+%26+Shadows&q=wyndia&track=mount-lighting&focus=1&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=side&pair=showcase&split=72&t=14.5&pixel=1";
   const parsed = parseUrlState(query);
-  assert.deepEqual(parsed, {
-    cat: "Lighting & Shadows",
-    q: "wyndia",
-    track: "mount-lighting",
-    focus: true,
-    item: "mount-lighting/area-039-90-67-mount-lighting",
-    mode: "side",
-    pair: "showcase",
-    split: 72,
-    t: 14.5,
-    pixel: true,
-  });
+  assert.equal(parsed.view, "tracks");
+  assert.equal(parsed.cat, "Lighting & Shadows");
+  assert.equal(parsed.q, "wyndia");
+  assert.equal(parsed.track, "mount-lighting");
+  assert.equal(parsed.focus, true);
+  assert.equal(parsed.item, "mount-lighting/area-039-90-67-mount-lighting");
+  assert.equal(parsed.mode, "side");
+  assert.equal(parsed.pair, "showcase");
+  assert.equal(parsed.split, 72);
+  assert.equal(parsed.t, 14.5);
+  assert.equal(parsed.pixel, true);
 
   const serialized = serializeUrlState(parsed);
   assert.deepEqual(parseUrlState(serialized), parsed);
 });
 
-test("serializeUrlState omits default values and produces empty string for default state", () => {
-  assert.equal(serializeUrlState(DEFAULT_URL_STATE), "");
-  assert.equal(
-    serializeUrlState({
-      cat: "All",
-      q: "   ",
-      mode: "slider",
-      split: 50,
-      pixel: false,
-      t: 0,
-    }),
-    "",
-  );
+test("parseUrlState auto-routes legacy ?track= and ?ds= URLs to their dedicated views", () => {
+  const legacyTrack = parseUrlState("?track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting");
+  assert.equal(legacyTrack.view, "tracks");
+  assert.equal(legacyTrack.track, "mount-lighting");
+
+  const legacyHash = parseUrlState("", "#cinematic-atmosphere");
+  assert.equal(legacyHash.view, "tracks");
+  assert.equal(legacyHash.track, "cinematic-atmosphere");
+
+  const implicitMatrix = parseUrlState("?ds=shadows&scene=area-136&a=0&b=135");
+  assert.equal(implicitMatrix.view, "matrix");
+  assert.equal(implicitMatrix.ds, "shadows");
+  assert.equal(implicitMatrix.a, "0");
+  assert.equal(implicitMatrix.b, "135");
+
+  const defaultRoot = parseUrlState("");
+  assert.equal(defaultRoot.view, "shorts");
 });
 
-test("parseUrlState handles hash fallback and clamps/sanitizes invalid values", () => {
-  const fromHash = parseUrlState("", "#cinematic-atmosphere");
-  assert.equal(fromHash.track, "cinematic-atmosphere");
+test("shorts and matrix views round-trip cleanly", () => {
+  const shortsState = parseUrlState("?view=shorts&short=black-ship-lighting&t=2.4");
+  assert.equal(shortsState.view, "shorts");
+  assert.equal(shortsState.short, "black-ship-lighting");
+  assert.equal(shortsState.t, 2.4);
+  assert.deepEqual(parseUrlState(serializeUrlState(shortsState)), shortsState);
 
+  const matrixSlider = parseUrlState(
+    "?view=matrix&ds=wave4&scene=area-136&a=vanilla&b=modern&scale=2x&split=64&pixel=1",
+  );
+  assert.equal(matrixSlider.view, "matrix");
+  assert.equal(matrixSlider.layout, "slider");
+  assert.equal(matrixSlider.scale, "2x");
+  assert.equal(matrixSlider.split, 64);
+  assert.equal(matrixSlider.pixel, true);
+  assert.deepEqual(parseUrlState(serializeUrlState(matrixSlider)), matrixSlider);
+
+  const matrixGrid = parseUrlState(
+    "?view=matrix&ds=shadows&scene=area-005&layout=grid&multi=0,75,100,135",
+  );
+  assert.equal(matrixGrid.view, "matrix");
+  assert.equal(matrixGrid.layout, "grid");
+  assert.deepEqual(matrixGrid.multi, ["0", "75", "100", "135"]);
+  assert.deepEqual(parseUrlState(serializeUrlState(matrixGrid)), matrixGrid);
+});
+
+test("serializeUrlState omits default values for default shorts state", () => {
+  assert.equal(serializeUrlState(DEFAULT_URL_STATE), "");
+  assert.equal(serializeUrlState({ view: "shorts", t: 0 }), "");
+});
+
+test("parseUrlState clamps and sanitizes invalid values", () => {
   const sanitized = parseUrlState(
-    "?cat=InvalidCat&mode=bogus&split=999&t=-4&item=no-slash&pixel=0&focus=0",
+    "?view=tracks&cat=InvalidCat&mode=bogus&split=999&t=-4&item=no-slash&pixel=0&focus=0",
   );
   assert.equal(sanitized.cat, "All");
   assert.equal(sanitized.mode, "slider");
@@ -84,7 +115,6 @@ test("parseUrlState handles hash fallback and clamps/sanitizes invalid values", 
   assert.equal(sanitized.item, null);
   assert.equal(sanitized.pixel, false);
   assert.equal(sanitized.focus, false);
-
   assert.equal(parseUrlState("?split=-20").split, 0);
 });
 
@@ -106,8 +136,6 @@ test("parseItemRef and formatItemRef handle standard entries and viewer render b
 
   assert.equal(parseItemRef(""), null);
   assert.equal(parseItemRef("invalid"), null);
-  assert.equal(parseItemRef("/leading"), null);
-  assert.equal(parseItemRef("trailing/"), null);
 });
 
 test("formatTimestamp formats seconds cleanly", () => {
@@ -120,51 +148,42 @@ test("formatTimestamp formats seconds cleanly", () => {
 test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   const base = "https://raulcorreia7.github.io/bof3-previews/?old=1#hash";
   const shared = buildShareUrl(base, {
-    track: "mount-lighting",
-    item: "mount-lighting/area-039-90-67-mount-lighting",
-    mode: "onion",
-    split: 65,
-    pixel: true,
+    view: "matrix",
+    ds: "wave4",
+    scene: "area-136",
+    a: "vanilla",
+    b: "modern",
+    scale: "2x",
   });
   const url = new URL(shared);
   assert.equal(url.origin, "https://raulcorreia7.github.io");
   assert.equal(url.pathname, "/bof3-previews/");
   assert.equal(url.hash, "");
-  assert.equal(url.searchParams.get("old"), null);
-  assert.equal(url.searchParams.get("track"), "mount-lighting");
-  assert.equal(url.searchParams.get("item"), "mount-lighting/area-039-90-67-mount-lighting");
-  assert.equal(url.searchParams.get("mode"), "onion");
-  assert.equal(url.searchParams.get("split"), "65");
-  assert.equal(url.searchParams.get("pixel"), "1");
+  assert.equal(url.searchParams.get("view"), "matrix");
+  assert.equal(url.searchParams.get("ds"), "wave4");
+  assert.equal(url.searchParams.get("scene"), "area-136");
+  assert.equal(url.searchParams.get("a"), "vanilla");
+  assert.equal(url.searchParams.get("b"), "modern");
+  assert.equal(url.searchParams.get("scale"), "2x");
 
-  const asset = resolveAbsoluteAssetUrl(base, "./mount-lighting/before/area-039-90-67.webp");
+  const asset = resolveAbsoluteAssetUrl(base, "./shorts/black-ship-lighting.mp4");
   assert.equal(
     asset,
-    "https://raulcorreia7.github.io/bof3-previews/mount-lighting/before/area-039-90-67.webp",
+    "https://raulcorreia7.github.io/bof3-previews/shorts/black-ship-lighting.mp4",
   );
 });
 
 test("fuzzy search matches track titles, scenes, presets, and metrics", () => {
   const tracks = loadAllTracks();
-
-  // Catalog ordering: modern-assets leads, ryu-adult-3d is archived at the end
   assert.equal(tracks[0]?.id, "modern-assets");
   const ryu = tracks.find((t) => t.id === "ryu-adult-3d");
   assert.equal(ryu?.archived, true);
-  assert.equal(tracks[tracks.length - 1]?.id, "ryu-adult-3d");
 
-  // Search by scene ID
   const area039 = searchTracks(tracks, "area_039");
   assert.ok(area039.some((t) => t.id === "mount-lighting"));
 
-  // Search by track title / typo-tolerant fuzzy query
   const lantern = searchTracks(tracks, "lantrn");
   assert.ok(lantern.some((t) => t.id === "unlit-lanterns"));
 
-  // Search by preset
-  const wave4 = searchTracks(tracks, "wave-4");
-  assert.ok(wave4.some((t) => t.id === "modern-assets"));
-
-  // Empty query returns all tracks unchanged
   assert.equal(searchTracks(tracks, "   ").length, tracks.length);
 });

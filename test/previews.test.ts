@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,8 @@ import {
   categoryCounts,
   filterTracks,
   parseCatalog,
+  parseMatrixManifest,
+  parseShortsManifest,
   parseTrackManifest,
   type PreviewTrack,
   viewerTrack,
@@ -127,4 +129,36 @@ test("frozen schema 1 manifest supports string zoom and clips", () => {
   assert.equal(entry.zoom?.src, "./lighting-shadows/mcneil-zoom.webp");
   assert.equal(entry.pairs[0]?.beforeSrc, "./lighting-shadows/mcneil-before.webp");
   assert.equal(entry.pairs[0]?.afterSrc, "./lighting-shadows/mcneil-after.webp");
+});
+
+test("shorts manifest parses with compact (<1.5MB) MP4s and valid posters", () => {
+  const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
+  assert.ok(shorts.length >= 8);
+  for (const item of shorts) {
+    assert.ok(assetExists(item.videoSrc), `missing short video ${item.videoSrc}`);
+    assert.ok(assetExists(item.posterSrc), `missing short poster ${item.posterSrc}`);
+    const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
+    const sizeBytes = statSync(videoFile).size;
+    assert.ok(sizeBytes > 0 && sizeBytes < 1.5 * 1024 * 1024, `${item.id} exceeds 1.5MB: ${sizeBytes}`);
+  }
+});
+
+test("matrix manifest parses all 4 datasets with verified asset paths", () => {
+  const datasets = parseMatrixManifest(readJson("matrix.json"));
+  const ids = new Set(datasets.map((d) => d.id));
+  assert.ok(ids.has("wave4"));
+  assert.ok(ids.has("shadows"));
+  assert.ok(ids.has("aspects"));
+  assert.ok(ids.has("presets"));
+
+  for (const ds of datasets) {
+    assert.ok(ds.scenes.length >= 1, `dataset ${ds.id} has no scenes`);
+    for (const scene of ds.scenes) {
+      for (const permMap of Object.values(scene.scales)) {
+        for (const src of Object.values(permMap)) {
+          assert.ok(assetExists(src), `missing matrix asset ${src}`);
+        }
+      }
+    }
+  }
 });
