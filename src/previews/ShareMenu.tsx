@@ -3,10 +3,10 @@ import { Bug, Film, Image, Link2, MessageSquare, Share2, Sparkles, X } from "luc
 import { Show } from "solid-js";
 import {
   buildBugReproSnippet,
-  buildDirectPagesUrl,
+  buildCanonicalMediaUrl,
   buildDiscordSnippet,
-  buildRawAssetUrl,
   type SharePayload,
+  SITE_BASE_URL,
 } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
 import { buildShareUrl } from "./urlState.ts";
@@ -17,14 +17,14 @@ export function ShareMenu(props: {
   compact?: boolean;
   accent?: boolean;
 }) {
-  const baseHref = () =>
-    typeof window !== "undefined"
-      ? window.location.href
-      : "https://raulcorreia7.github.io/bof3-previews/";
-
-  const deepUrl = () =>
-    props.payload.deepLink ??
-    (props.payload.urlState ? buildShareUrl(baseHref(), props.payload.urlState) : baseHref());
+  const studioUrl = () => {
+    if (props.payload.deepLink) return props.payload.deepLink;
+    if (props.payload.urlState) return buildShareUrl(SITE_BASE_URL, props.payload.urlState);
+    if (typeof window !== "undefined") {
+      return `${SITE_BASE_URL}${window.location.search}`;
+    }
+    return SITE_BASE_URL;
+  };
 
   return (
     <Popover placement="bottom-end" gutter={6}>
@@ -33,7 +33,8 @@ export function ShareMenu(props: {
         classList={{
           "border-accent/55 text-accent bg-accent/10": Boolean(props.accent),
         }}
-        title="Copy links, clips, or share text"
+        title="Copy Studio link or Discord-playable media URLs"
+        aria-label={props.label ?? "Share"}
       >
         <Share2 class="size-3.5" />
         <Show when={!props.compact}>
@@ -41,11 +42,11 @@ export function ShareMenu(props: {
         </Show>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content class="z-50 w-[min(92vw,21.5rem)] rounded-xl border border-line/90 bg-card/98 p-3 text-ink shadow-2xl backdrop-blur-md">
+        <Popover.Content class="z-50 w-[min(92vw,23rem)] rounded-xl border border-line bg-panel p-3 text-ink shadow-2xl">
           <div class="mb-2 flex items-start justify-between gap-2">
             <div class="min-w-0">
               <Popover.Title class="truncate text-sm font-semibold text-ink">
-                Share
+                Share & Direct Media
               </Popover.Title>
               <Popover.Description class="truncate text-xs text-mute">
                 {props.payload.title}
@@ -59,11 +60,11 @@ export function ShareMenu(props: {
           <div class="flex flex-col gap-1.5 text-xs">
             <button
               type="button"
-              class="btn w-full justify-start border-accent/40 text-xs text-accent"
-              onClick={() => void copyToClipboard(deepUrl(), "Link copied")}
+              class="btn w-full justify-start border-accent/45 text-xs text-accent"
+              onClick={() => void copyToClipboard(studioUrl(), "Studio link copied")}
             >
               <Link2 class="size-3.5 shrink-0" />
-              <span>Copy link</span>
+              <span>Copy Studio Link</span>
             </button>
 
             <Show when={props.payload.mp4Path}>
@@ -73,13 +74,35 @@ export function ShareMenu(props: {
                   class="btn w-full justify-start text-xs"
                   onClick={() =>
                     void copyToClipboard(
-                      buildDirectPagesUrl(mp4(), baseHref()),
-                      "MP4 link copied",
+                      buildCanonicalMediaUrl(mp4()),
+                      "Video URL (.mp4) copied for Discord",
                     )
                   }
                 >
                   <Film class="size-3.5 shrink-0 text-accent" />
-                  <span>Copy MP4 link</span>
+                  <span class="truncate">
+                    {props.payload.beforeMp4Path
+                      ? "Copy After Video URL (.mp4, plays in Discord)"
+                      : "Copy Video URL (.mp4, plays in Discord)"}
+                  </span>
+                </button>
+              )}
+            </Show>
+
+            <Show when={props.payload.beforeMp4Path}>
+              {(beforeMp4) => (
+                <button
+                  type="button"
+                  class="btn w-full justify-start text-xs"
+                  onClick={() =>
+                    void copyToClipboard(
+                      buildCanonicalMediaUrl(beforeMp4()),
+                      "Before Video URL (.mp4) copied",
+                    )
+                  }
+                >
+                  <Film class="size-3.5 shrink-0 text-mute" />
+                  <span class="truncate">Copy Before Video URL (.mp4)</span>
                 </button>
               )}
             </Show>
@@ -91,13 +114,13 @@ export function ShareMenu(props: {
                   class="btn w-full justify-start text-xs"
                   onClick={() =>
                     void copyToClipboard(
-                      buildDirectPagesUrl(gif(), baseHref()),
-                      "GIF link copied",
+                      buildCanonicalMediaUrl(gif()),
+                      "GIF URL (.gif) copied for Discord",
                     )
                   }
                 >
                   <Sparkles class="size-3.5 shrink-0 text-amber-400" />
-                  <span>Copy GIF link</span>
+                  <span class="truncate">Copy GIF URL (.gif, auto-plays in Discord)</span>
                 </button>
               )}
             </Show>
@@ -109,23 +132,47 @@ export function ShareMenu(props: {
                   class="btn w-full justify-start text-xs"
                   onClick={() =>
                     void copyToClipboard(
-                      buildRawAssetUrl(img()),
-                      "Image link copied",
+                      buildCanonicalMediaUrl(img()),
+                      "Image URL (.webp) copied",
                     )
                   }
                 >
                   <Image class="size-3.5 shrink-0 text-emerald-400" />
-                  <span>Copy image link</span>
+                  <span class="truncate">
+                    {props.payload.beforeImagePath
+                      ? "Copy After Image URL (.webp)"
+                      : "Copy Image URL (.webp)"}
+                  </span>
                 </button>
               )}
             </Show>
+
+            <Show when={props.payload.beforeImagePath}>
+              {(beforeImg) => (
+                <button
+                  type="button"
+                  class="btn w-full justify-start text-xs"
+                  onClick={() =>
+                    void copyToClipboard(
+                      buildCanonicalMediaUrl(beforeImg()),
+                      "Before Image URL (.webp) copied",
+                    )
+                  }
+                >
+                  <Image class="size-3.5 shrink-0 text-mute" />
+                  <span class="truncate">Copy Before Image URL (.webp)</span>
+                </button>
+              )}
+            </Show>
+
+            <div class="my-0.5 border-t border-line/70" />
 
             <button
               type="button"
               class="btn w-full justify-start text-xs"
               onClick={() =>
                 void copyToClipboard(
-                  buildDiscordSnippet(props.payload, baseHref()),
+                  buildDiscordSnippet(props.payload, SITE_BASE_URL),
                   "Discord snippet copied",
                 )
               }
@@ -139,7 +186,7 @@ export function ShareMenu(props: {
               class="btn w-full justify-start text-xs"
               onClick={() =>
                 void copyToClipboard(
-                  buildBugReproSnippet(props.payload, baseHref()),
+                  buildBugReproSnippet(props.payload, SITE_BASE_URL),
                   "Bug report copied",
                 )
               }

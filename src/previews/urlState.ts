@@ -17,15 +17,22 @@ export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
 export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom"] as const;
 export type ViewMode = (typeof VIEW_MODES)[number];
 
+export const EXPLORER_GROUPS = ["domain", "pr", "release", "assets"] as const;
+export type ExplorerGroupMode = (typeof EXPLORER_GROUPS)[number];
+
 const APP_VIEW_SET = new Set<string>(APP_VIEWS);
 const PROJECT_SET = new Set<string>(PROJECTS);
 const MATRIX_LAYOUT_SET = new Set<string>(MATRIX_LAYOUTS);
 const VIEW_MODE_SET = new Set<string>(VIEW_MODES);
+const EXPLORER_GROUP_SET = new Set<string>(EXPLORER_GROUPS);
 const CATEGORY_SET = new Set<string>(CATEGORIES);
 
 export interface UrlState {
   project: ProjectId;
   view: AppView;
+  // Studio Explorer grouping & PR deep-link
+  group: ExplorerGroupMode;
+  pr: string | null;
   // Legacy short deep-link parameter (auto-resolved to owning track/project)
   short: string | null;
   // Matrix view params
@@ -53,6 +60,8 @@ export interface UrlState {
 export const DEFAULT_URL_STATE: UrlState = {
   project: "enhanced",
   view: "compare",
+  group: "domain",
+  pr: null,
   short: null,
   ds: null,
   scene: null,
@@ -183,6 +192,15 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   const rawPixel = params.get("pixel");
   const pixel = rawPixel === "1" || rawPixel === "true";
 
+  const rawPr = params.get("pr")?.trim().replace(/^#/, "") || null;
+  const rawGroup = params.get("group")?.trim().toLowerCase();
+  const group: ExplorerGroupMode = rawGroup && EXPLORER_GROUP_SET.has(rawGroup)
+    ? (rawGroup as ExplorerGroupMode)
+    : rawPr
+      ? "pr"
+      : "domain";
+  const pr = rawPr;
+
   const short = params.get("short")?.trim() || null;
   const ds = params.get("ds")?.trim() || null;
   const scene = params.get("scene")?.trim() || null;
@@ -220,6 +238,8 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   return {
     project,
     view,
+    group,
+    pr,
     short,
     ds,
     scene,
@@ -270,6 +290,8 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
     if (state.pixel) params.set("pixel", "1");
   } else {
     // compare view
+    if (state.group && state.group !== "domain") params.set("group", state.group);
+    if (state.pr) params.set("pr", state.pr.replace(/^#/, ""));
     if (state.cat !== "All") params.set("cat", state.cat);
     if (state.q.trim() !== "") params.set("q", state.q.trim());
     if (state.track) params.set("track", state.track);

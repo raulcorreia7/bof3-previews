@@ -14,6 +14,7 @@ import { createEffect, createSignal, For, Show } from "solid-js";
 import type { PreviewEntry } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { buildShareUrl, formatItemRef, formatTimestamp } from "./urlState.ts";
+import { cleanDisplayTitle } from "./workbench.ts";
 
 export const isVideoSrc = (src: string) => /\.(mp4|webm|ogg)$/i.test(src);
 
@@ -135,7 +136,7 @@ export function ClipPlayer(props: {
               class="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               title="Open fullscreen"
             >
-              <span class="truncate">{props.entry.title}</span>
+              <span class="truncate">{cleanDisplayTitle(props.entry.title)}</span>
               <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
             </button>
           </h3>
@@ -158,47 +159,13 @@ export function ClipPlayer(props: {
             <Show when={props.entry.preset}>
               {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}
             </Show>
-            <Show when={isVideo()}>
-            <button
-              type="button"
-              class="btn-icon"
-              aria-pressed={!paused()}
-              onClick={togglePlayPause}
-              title={paused() ? "Play clip" : "Pause clip"}
-            >
-              <Show when={paused()} fallback={<Pause class="size-3.5" />}>
-                <Play class="size-3.5" />
-              </Show>
-              <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon"
-              onClick={replayVideo}
-              title="Replay from start"
-            >
-              <RotateCcw class="size-3.5" />
-              <span class="max-sm:hidden">Replay</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon"
-              aria-pressed={looping()}
-              onClick={() => setLooping((v) => !v)}
-              title={looping() ? "Loop enabled (click to stop at end)" : "Loop off (plays once to end)"}
-            >
-              <Repeat class="size-3.5" />
-              <span class="max-sm:hidden">{looping() ? "Loop" : "Once"}</span>
-            </button>
-          </Show>
-
-          <Show when={isVideo() && props.entry.hasAudio}>
+            <Show when={isVideo() && props.entry.hasAudio === true}>
               <span
                 class="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent"
-                title={props.entry.audioNote ?? "Original procedural ambient audio; no retail game audio"}
+                title="Engine audio"
               >
                 <Music class="size-3" />
-                <span>Original ambient audio</span>
+                <span>Engine audio</span>
               </span>
             </Show>
           </div>
@@ -253,14 +220,14 @@ export function ClipPlayer(props: {
             </button>
           </Show>
 
-          <Show when={isVideo() && props.entry.hasAudio}>
+          <Show when={isVideo() && props.entry.hasAudio === true}>
             <button
               type="button"
               class="btn-icon"
               classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
               aria-pressed={!muted()}
               onClick={toggleSound}
-              title={muted() ? "Unmute ambient audio" : "Mute audio"}
+              title={muted() ? "Unmute engine audio" : "Mute engine audio"}
             >
               <Show when={muted()} fallback={<Volume2 class="size-3.5" />}>
                 <VolumeX class="size-3.5" />
@@ -270,7 +237,7 @@ export function ClipPlayer(props: {
                 <span />
                 <span />
               </span>
-              <span class="max-sm:hidden">{muted() ? "Audio" : "On"}</span>
+              <span class="max-sm:hidden">{muted() ? "Engine audio" : "On"}</span>
             </button>
           </Show>
 

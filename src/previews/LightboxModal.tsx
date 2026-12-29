@@ -26,6 +26,7 @@ import type { PreviewEntry, PreviewTrack } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { CompareStage } from "./CompareStage.tsx";
 import { clampSplit, formatTimestamp, type ViewMode } from "./urlState.ts";
+import { cleanDisplayTitle } from "./workbench.ts";
 
 const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 2] as const;
 const DIFF_GAINS = [1, 4, 8] as const;
@@ -60,6 +61,7 @@ export function LightboxModal(props: LightboxProps) {
   const [videoTime, setVideoTime] = createSignal(0);
   const [videoMuted, setVideoMuted] = createSignal(true);
   const [vpSize, setVpSize] = createSignal({ w: 960, h: 540 });
+  const openedAt = typeof performance !== "undefined" ? performance.now() : 0;
 
   let viewportRef: HTMLDivElement | undefined;
   let stageRef: HTMLDivElement | undefined;
@@ -405,7 +407,7 @@ export function LightboxModal(props: LightboxProps) {
         props.onChangeMode(effectiveMode() === "diff" ? "slider" : "diff");
         return;
       }
-      if (event.key === " ") {
+      if (event.key === " " || event.key === "j" || event.key === "J") {
         event.preventDefault();
         if (effectiveMode() !== "toggle") {
           props.onChangeMode("toggle");
@@ -534,7 +536,12 @@ export function LightboxModal(props: LightboxProps) {
       <Dialog.Portal>
         <Dialog.Overlay class="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs" />
         <Dialog.Content
-          aria-label={`Inspect ${props.entry.title}`}
+          aria-label={`Inspect ${cleanDisplayTitle(props.entry.title)}`}
+          onInteractOutside={(e) => {
+            if (typeof performance !== "undefined" && performance.now() - openedAt < 160) {
+              e.preventDefault();
+            }
+          }}
           class="fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] max-h-[100dvh] max-w-[100dvw] flex-col overflow-hidden bg-bg/96 backdrop-blur-md outline-none"
         >
           {/* Top toolbar - compact non-wrapping rows on 360px phones */}
@@ -571,8 +578,8 @@ export function LightboxModal(props: LightboxProps) {
               <div class="min-w-0 flex-1">
                 <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
                   {isViewerRender()
-                    ? `${props.entry.title} - ${activeRender()?.title ?? ""}`
-                    : props.entry.title}
+                    ? `${cleanDisplayTitle(props.entry.title)} - ${activeRender()?.title ?? ""}`
+                    : cleanDisplayTitle(props.entry.title)}
                 </Dialog.Title>
                 <div class="hidden flex-wrap items-center gap-1.5 text-xs text-mute sm:flex">
                   <span class="truncate">{props.track.title}</span>
@@ -623,7 +630,7 @@ export function LightboxModal(props: LightboxProps) {
                     class="btn-icon"
                     aria-pressed={effectiveMode() === "toggle"}
                     onClick={() => props.onChangeMode("toggle")}
-                    title="Before/After Toggle (3, Space)"
+                    title="Before/After Blink (3, Space, J)"
                   >
                     <FlipHorizontal2 class="size-3.5" />
                     <span class="max-md:hidden">Blink</span>
@@ -750,15 +757,19 @@ export function LightboxModal(props: LightboxProps) {
                 compact={true}
                 accent={true}
                 payload={{
-                  title: props.entry.title,
+                  title: cleanDisplayTitle(props.entry.title),
                   pr: props.track.pr,
                   domain: props.track.category,
                   trackId: props.track.id,
                   pairLabel: activePair()?.label,
                   preset: props.entry.preset,
-                  mp4Path: clipIsVideo() ? props.entry.clipSrc : undefined,
+                  mp4Path: clipIsVideo()
+                    ? props.entry.afterVideoSrc ?? props.entry.clipSrc
+                    : undefined,
+                  beforeMp4Path: clipIsVideo() ? props.entry.beforeVideoSrc : undefined,
                   gifPath: props.entry.gifSrc,
                   imagePath: !clipIsVideo() ? activeRawAssetSrc() : undefined,
+                  beforeImagePath: !clipIsVideo() ? activePair()?.beforeSrc : undefined,
                 }}
               />
 
@@ -821,7 +832,7 @@ export function LightboxModal(props: LightboxProps) {
                     >
                       {pair().afterLabel}
                     </button>
-                    <span class="hidden text-mute sm:inline">Press Space to flip</span>
+                    <span class="hidden text-mute sm:inline">Press Space or J to blink</span>
                   </div>
                 )}
               </Show>
@@ -880,18 +891,19 @@ export function LightboxModal(props: LightboxProps) {
                       </button>
                     )}
                   </For>
-                  <Show when={props.entry.hasAudio}>
+                  <Show when={props.entry.hasAudio === true}>
                     <button
                       type="button"
                       class="btn-icon"
                       classList={{ "border-accent/70 bg-accent/16 text-accent": !videoMuted() }}
                       aria-pressed={!videoMuted()}
                       onClick={() => setVideoMuted((v) => !v)}
+                      title={videoMuted() ? "Unmute engine audio" : "Mute engine audio"}
                     >
                       <Show when={videoMuted()} fallback={<Volume2 class="size-3.5" />}>
                         <VolumeX class="size-3.5" />
                       </Show>
-                      <span>{videoMuted() ? "Unmute" : "Sound On"}</span>
+                      <span>{videoMuted() ? "Engine audio" : "Audio On"}</span>
                     </button>
                   </Show>
                   <button
@@ -1056,7 +1068,7 @@ export function LightboxModal(props: LightboxProps) {
                         draggable={false}
                       />
                       <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/82 px-2.5 py-1 text-xs font-semibold text-white">
-                        {showBefore() ? pair().beforeLabel : pair().afterLabel} (Space / Click)
+                        {showBefore() ? pair().beforeLabel : pair().afterLabel} (Space / J / Click)
                       </span>
                     </div>
                   </Show>
@@ -1285,7 +1297,7 @@ export function LightboxModal(props: LightboxProps) {
 
             <div class="flex shrink-0 items-center gap-1.5">
               <span class="hidden text-[11px] text-mute xl:inline">
-                Keys: ←/→ nav · 1-6 modes · D diff · Space blink/pan · Z zoom · P pixel · Esc close
+                Keys: Left/Right nav | 1-6 modes | D diff | Space/J blink | Z zoom | P pixel | Esc close
               </span>
               <Show when={activeRawAssetSrc()}>
                 {(rawSrc) => (

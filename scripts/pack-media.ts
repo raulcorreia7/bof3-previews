@@ -7,11 +7,23 @@ import { basename, dirname, join, resolve } from "node:path";
 const MAX_MP4_BYTES = Math.floor(3.45 * 1024 * 1024);
 const MAX_GIF_BYTES = 8 * 1024 * 1024;
 
-function run(cmd, args) {
+interface VideoDimensions {
+  width: number;
+  height: number;
+}
+
+interface GifAttempt {
+  w: number;
+  f: number;
+  mode: "single" | "diff";
+  dither: string;
+}
+
+function run(cmd: string, args: string[]): void {
   execFileSync(cmd, args, { stdio: "inherit" });
 }
 
-function usage() {
+function usage(): void {
   console.log(`Usage:
   npm run pack-media -- single <input.mp4> <out-prefix> [--fps 30|60] [--width 760]
   npm run pack-media -- pair <before.mp4> <after.mp4> <out-prefix> [--fps 30] [--width 760]
@@ -20,11 +32,21 @@ function usage() {
 Outputs crisp >=1280px H.264 (+faststart, <=3.5MB, real engine audio via AAC 128k or silent -an) and >=720px per-frame 256-color full-cycle GIFs (<=8MB).`);
 }
 
-function hasAudioStream(input) {
+function hasAudioStream(input: string): boolean {
   try {
     const out = execFileSync(
       "ffprobe",
-      ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", input],
+      [
+        "-v",
+        "error",
+        "-select_streams",
+        "a:0",
+        "-show_entries",
+        "stream=codec_type",
+        "-of",
+        "csv=p=0",
+        input,
+      ],
       { stdio: ["ignore", "pipe", "ignore"] },
     )
       .toString()
@@ -35,23 +57,35 @@ function hasAudioStream(input) {
   }
 }
 
-function probeVideoSize(input) {
+function probeVideoSize(input: string): VideoDimensions {
   try {
     const out = execFileSync(
       "ffprobe",
-      ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", input],
+      [
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=width,height",
+        "-of",
+        "csv=p=0",
+        input,
+      ],
       { stdio: ["ignore", "pipe", "ignore"] },
     )
       .toString()
       .trim();
-    const [w, h] = out.split(",").map(Number);
+    const parts = out.split(",").map(Number);
+    const w = parts[0] ?? Number.NaN;
+    const h = parts[1] ?? Number.NaN;
     return { width: Number.isFinite(w) ? w : 1280, height: Number.isFinite(h) ? h : 720 };
   } catch {
     return { width: 1280, height: 720 };
   }
 }
 
-function encodeMp4(input, output, fps = 30, muteAudio = false) {
+function encodeMp4(input: string, output: string, fps = 30, muteAudio = false): void {
   mkdirSync(dirname(output), { recursive: true });
   const { width, height } = probeVideoSize(input);
   const vf =
@@ -101,7 +135,7 @@ function encodeMp4(input, output, fps = 30, muteAudio = false) {
   }
 }
 
-function encodePoster(inputMp4, outputWebp) {
+function encodePoster(inputMp4: string, outputWebp: string): void {
   mkdirSync(dirname(outputWebp), { recursive: true });
   run("ffmpeg", [
     "-y",
@@ -120,7 +154,7 @@ function encodePoster(inputMp4, outputWebp) {
   console.log(`Encoded ${basename(outputWebp)}: ${Math.round(statSync(outputWebp).size / 1024)} KB`);
 }
 
-function probeDuration(input) {
+function probeDuration(input: string): number {
   try {
     const out = execFileSync(
       "ffprobe",
@@ -136,21 +170,21 @@ function probeDuration(input) {
   }
 }
 
-function encodeGif(inputMp4, outputGif, width = 760, fps = 15) {
+function encodeGif(inputMp4: string, outputGif: string, width = 760, fps = 15): void {
   mkdirSync(dirname(outputGif), { recursive: true });
   const td = mkdtempSync(join(tmpdir(), "bof3-gif-"));
   const tmp = join(td, "out.gif");
   const targetFps = Math.max(fps, 15);
   const dur = probeDuration(inputMp4);
   // Always keep full cycle duration and 256 colors; prefer per-frame palettes (stats_mode=single, new=1).
-  const attempts = [
+  const attempts: GifAttempt[] = [
     ...(dur <= 8.0
-      ? [
+      ? ([
           { w: width, f: targetFps, mode: "single", dither: "floyd_steinberg" },
           { w: Math.min(width, 720), f: 15, mode: "single", dither: "floyd_steinberg" },
           { w: 720, f: 15, mode: "single", dither: "bayer:bayer_scale=3" },
           { w: 720, f: 15, mode: "single", dither: "bayer:bayer_scale=5" },
-        ]
+        ] satisfies GifAttempt[])
       : []),
     { w: 720, f: 15, mode: "diff", dither: "bayer:bayer_scale=5" },
     { w: 720, f: 15, mode: "diff", dither: "none" },
@@ -161,7 +195,7 @@ function encodeGif(inputMp4, outputGif, width = 760, fps = 15) {
     { w: 480, f: 8, mode: "diff", dither: "none" },
     { w: 360, f: 6, mode: "diff", dither: "none" },
   ];
-  const seen = new Set();
+  const seen = new Set<string>();
   try {
     for (const a of attempts) {
       const key = `${a.w}x${a.f}:${a.mode}:${a.dither}`;
@@ -203,22 +237,22 @@ const wIdx = rest.indexOf("--width");
 const width = wIdx >= 0 ? Number(rest[wIdx + 1] ?? 760) : 760;
 
 if (cmd === "single" && rest.length >= 2) {
-  const input = resolve(rest[0]);
-  const prefix = resolve(rest[1]);
+  const input = resolve(rest[0]!);
+  const prefix = resolve(rest[1]!);
   if (!existsSync(input)) throw new Error(`Missing input: ${input}`);
   encodeMp4(input, `${prefix}.mp4`, fps, false);
   encodePoster(`${prefix}.mp4`, `${prefix}-poster.webp`);
   encodeGif(`${prefix}.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "pair" && rest.length >= 3) {
-  const beforeIn = resolve(rest[0]);
-  const afterIn = resolve(rest[1]);
-  const prefix = resolve(rest[2]);
+  const beforeIn = resolve(rest[0]!);
+  const afterIn = resolve(rest[1]!);
+  const prefix = resolve(rest[2]!);
   encodeMp4(beforeIn, `${prefix}-before.mp4`, fps, true);
   encodeMp4(afterIn, `${prefix}-after.mp4`, fps, false);
   encodePoster(`${prefix}-after.mp4`, `${prefix}-poster.webp`);
   encodeGif(`${prefix}-after.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "gif" && rest.length >= 2) {
-  encodeGif(resolve(rest[0]), resolve(rest[1]), width, Math.min(fps, 18));
+  encodeGif(resolve(rest[0]!), resolve(rest[1]!), width, Math.min(fps, 18));
 } else {
   usage();
   process.exit(1);

@@ -12,6 +12,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import type { PreviewEntry } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { buildShareUrl, clampSplit, formatItemRef, type ViewMode } from "./urlState.ts";
+import { cleanDisplayTitle } from "./workbench.ts";
 
 export interface CompareActionPayload {
   entry: PreviewEntry;
@@ -152,7 +153,7 @@ export function CompareSlider(props: {
               class="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               title="Open fullscreen"
             >
-              <span class="truncate">{props.entry.title}</span>
+              <span class="truncate">{cleanDisplayTitle(props.entry.title)}</span>
               <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
             </button>
           </h3>

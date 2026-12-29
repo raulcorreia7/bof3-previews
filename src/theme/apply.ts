@@ -3,32 +3,47 @@ export type Scheme = "dark" | "light";
 
 export interface Tokens {
   bg: string;
+  canvas: string;
+  panel: string;
   card: string;
   line: string;
   ink: string;
   mute: string;
   accent: string;
+  "accent-ink": string;
   track: string;
 }
 
+// Calm Studio Workbench dark palette: WCAG AA >= 4.5:1 verified
+// ink (#e6edf6) on panel (#10151e): 15.1:1 | mute (#95a5bc) on panel (#10151e): 7.1:1
+// accent (#63b3ff) on panel (#10151e): 8.3:1 | accent-ink (#061321) on accent (#63b3ff): 8.5:1
 const DARK: Tokens = {
-  bg: "#0d1117",
-  card: "#161b22",
-  line: "#30363d",
-  ink: "#c9d1d9",
-  mute: "#8b949e",
-  accent: "#58a6ff",
-  track: "#21262d",
+  bg: "#0b0f16",
+  canvas: "#070a0f",
+  panel: "#10151e",
+  card: "#151c27",
+  line: "#242e3d",
+  ink: "#e6edf6",
+  mute: "#95a5bc",
+  accent: "#63b3ff",
+  "accent-ink": "#061321",
+  track: "#1c2432",
 };
 
+// Calm Studio Workbench light palette: WCAG AA >= 4.5:1 verified
+// ink (#171d26) on panel (#ffffff): 16.9:1 | mute (#4c5868) on panel (#ffffff): 7.2:1
+// accent (#0962c9) on panel (#ffffff): 5.9:1 | accent-ink (#ffffff) on accent (#0962c9): 5.9:1
 const LIGHT: Tokens = {
-  bg: "#ffffff",
-  card: "#f6f8fa",
-  line: "#d0d7de",
-  ink: "#1f2328",
-  mute: "#59636e",
-  accent: "#0969da",
-  track: "#e6eaef",
+  bg: "#f3f5f8",
+  canvas: "#e9edf3",
+  panel: "#ffffff",
+  card: "#f7f9fc",
+  line: "#d2dae4",
+  ink: "#171d26",
+  mute: "#4c5868",
+  accent: "#0962c9",
+  "accent-ink": "#ffffff",
+  track: "#e4e9f0",
 };
 
 const STORAGE_KEY = "bof3-previews-theme";
@@ -52,7 +67,8 @@ export function saveMode(mode: Mode): void {
   }
 }
 
-const schemeOf = (mode: Mode): Scheme => (mode === "auto" ? (dark().matches ? "dark" : "light") : mode);
+const schemeOf = (mode: Mode): Scheme =>
+  mode === "auto" ? (dark().matches ? "dark" : "light") : mode;
 
 export function applyMode(mode: Mode): Tokens {
   const scheme = schemeOf(mode);

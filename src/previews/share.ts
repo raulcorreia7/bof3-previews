@@ -16,8 +16,10 @@ export interface SharePayload {
   urlState?: Partial<UrlState>;
   deepLink?: string;
   mp4Path?: string;
+  beforeMp4Path?: string;
   gifPath?: string;
   imagePath?: string;
+  beforeImagePath?: string;
 }
 
 export interface PrLedgerEntry {
@@ -43,7 +45,7 @@ export const VISUAL_PR_LEDGER: PrLedgerEntry[] = [
   { pr: "#298", title: "Unlit Lantern Culling", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "unlit-lanterns" } },
   { pr: "#299", title: "Zero-Judder Pacing & 120 Hz Camera", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "compare", track: "camera-interp" } },
   { pr: "#300", title: "Chrysm Dragon & Battle Feel", domain: "Spells & VFX", status: "Pending handoff", note: "Matched captures pending handoff" },
-  { pr: "#301", title: "Audio Craft (Procedural Shorts Beds)", domain: "Transitions, Motion & Audio", status: "Shorts audio", target: { view: "compare", track: "dynamic-water-fx" }, note: "Original ambient audio only" },
+  { pr: "#301", title: "Audio Craft & Capture Routing", domain: "Transitions, Motion & Audio", status: "Shorts audio", target: { view: "compare", track: "dynamic-water-fx" }, note: "Engine audio capture" },
   { pr: "#302", title: "Mods Manager & Live Preview UI", domain: "UI, Fonts & Native Layouts", status: "Live proof", target: { view: "compare", track: "mods-ui" } },
   { pr: "#307", title: "Dynamic Water FX & Auras", domain: "Water & Atmosphere", status: "Live proof", target: { view: "compare", track: "dynamic-water-fx" } },
   { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Live proof", target: { view: "compare", track: "battle-reveals" } },
@@ -81,6 +83,15 @@ export function buildRawAssetUrl(src: string): string {
 
 export function buildDirectPagesUrl(src: string, baseHref = SITE_BASE_URL): string {
   return resolveAbsoluteAssetUrl(baseHref, src);
+}
+
+/**
+ * Always emits canonical GitHub Pages URLs (`https://raulcorreia7.github.io/bof3-previews/...`)
+ * so pasted .mp4, .gif, and .webp links auto-play and embed reliably in Discord and chats.
+ */
+export function buildCanonicalMediaUrl(src: string): string {
+  if (/^https?:\/\//.test(src)) return src;
+  return `${SITE_BASE_URL}${normalizeAssetRelPath(src)}`;
 }
 
 export function buildDiscordSnippet(payload: SharePayload, baseHref = SITE_BASE_URL): string {

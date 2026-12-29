@@ -201,6 +201,29 @@ test("parseUrlState round-trips diff inspection mode and spells deep links", () 
   });
 });
 
+test("parseUrlState and serializeUrlState round-trip Explorer grouping and PR deep links", () => {
+  const prDeep = parseUrlState("?group=pr&pr=307");
+  assert.equal(prDeep.project, "enhanced");
+  assert.equal(prDeep.view, "compare");
+  assert.equal(prDeep.group, "pr");
+  assert.equal(prDeep.pr, "307");
+  assert.deepEqual(parseUrlState(serializeUrlState(prDeep)), prDeep);
+
+  const implicitPrGroup = parseUrlState("?pr=%23289");
+  assert.equal(implicitPrGroup.group, "pr");
+  assert.equal(implicitPrGroup.pr, "289");
+  assert.equal(serializeUrlState(implicitPrGroup), "?group=pr&pr=289");
+
+  const releaseGroup = parseUrlState("?group=release&track=luminous-materials");
+  assert.equal(releaseGroup.group, "release");
+  assert.equal(releaseGroup.track, "luminous-materials");
+  assert.deepEqual(parseUrlState(serializeUrlState(releaseGroup)), releaseGroup);
+
+  const assetsGroup = parseUrlState("?group=assets");
+  assert.equal(assetsGroup.group, "assets");
+  assert.equal(serializeUrlState(assetsGroup), "?group=assets");
+});
+
 test("fuzzy search matches track titles, PR numbers, scenes, presets, and metrics", () => {
   const tracks = loadAllTracks();
   assert.ok(tracks.some((t) => t.id === "dynamic-water-fx"));

@@ -13,10 +13,12 @@ import {
   Maximize2,
   MousePointer2,
   MoveHorizontal,
+  Play,
   SlidersHorizontal,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import { LightboxModal } from "./LightboxModal.tsx";
+import type { StageMediaInfo } from "./CompareStage.tsx";
 import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
 import { buildMatrixRepro } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
@@ -34,6 +36,9 @@ export function MatrixView(props: {
   datasets: MatrixDataset[];
   urlState: UrlState;
   onUpdateUrl: (updater: Partial<UrlState> | ((prev: UrlState) => UrlState), push?: boolean) => void;
+  onMediaInfo?: (info: StageMediaInfo | null) => void;
+  onRenderLive?: () => void;
+  onRegisterOpenLightbox?: (fn: () => void) => void;
 }) {
   const [lightboxOpen, setLightboxOpen] = createSignal(false);
   const [lightboxMode, setLightboxMode] = createSignal<ViewMode>("slider");
@@ -58,6 +63,17 @@ export function MatrixView(props: {
     setLightboxMode(mode);
     setLightboxOpen(true);
   };
+
+  createEffect(() => {
+    props.onRegisterOpenLightbox?.(() =>
+      openMatrixTileLightbox(undefined, isAspectRatioCompare() ? "side" : "slider"),
+    );
+  });
+
+  createEffect(() => {
+    const d = dimsB() ?? dimsA();
+    props.onMediaInfo?.(d ? { width: d.w, height: d.h } : null);
+  });
 
   const formatRatio = (d: { w: number; h: number } | null) => {
     if (!d || d.h <= 0) return "";
@@ -349,9 +365,9 @@ export function MatrixView(props: {
   });
 
   return (
-    <main id="content" class="mx-auto flex max-w-[116rem] flex-col gap-4 px-3 pt-4 pb-16 sm:gap-5 sm:px-4 sm:pt-5">
+    <div class="flex min-w-0 flex-1 flex-col gap-3 px-3 py-3 sm:gap-3.5 sm:px-4">
       {/* Dataset selector tabs */}
-      <div class="flex min-w-0 flex-col gap-2 border-b border-line pb-3">
+      <div class="flex min-w-0 flex-col gap-2 border-b border-line/80 pb-2.5">
         <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Tabs
             value={activeDataset()?.id ?? ""}
@@ -376,6 +392,19 @@ export function MatrixView(props: {
           </Tabs>
 
           <div class="flex flex-wrap items-center gap-1.5">
+            <Show when={props.onRenderLive}>
+              {(renderLive) => (
+                <button
+                  type="button"
+                  class="btn-icon border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  onClick={() => renderLive()()}
+                  title="Render this matrix scene live in Studio"
+                >
+                  <Play class="size-3.5 fill-current" />
+                  <span>Play Live</span>
+                </button>
+              )}
+            </Show>
             <Show when={reproSnippet()}>
               {(snippet) => <RunInGamePopover snippet={snippet()} />}
             </Show>
@@ -402,6 +431,7 @@ export function MatrixView(props: {
                   pixel: props.urlState.pixel,
                 },
                 imagePath: permSrc(activeB()),
+                beforeImagePath: permSrc(activeA()),
               }}
             />
           </div>
@@ -901,6 +931,6 @@ export function MatrixView(props: {
           />
         )}
       </Show>
-    </main>
+    </div>
   );
 }

@@ -4,37 +4,40 @@
 :root {
   color-scheme: dark light;
   --bg: #0b0f16;
-  --card: #121822;
-  --line: rgba(148, 173, 206, 0.18);
-  --ink: #e4ecf5;
-  --mute: #93a3b8;
-  --accent: #5cb0ff;
-  --track: rgba(255, 255, 255, 0.06);
+  --canvas: #070a0f;
+  --panel: #10151e;
+  --card: #151c27;
+  --line: #242e3d;
+  --ink: #e6edf6;
+  --mute: #95a5bc;
+  --accent: #63b3ff;
+  --accent-ink: #061321;
+  --track: #1c2432;
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
   --color-card: var(--card);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-track: var(--track);
   --font-sans: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 @layer base {
   html {
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 3.5rem;
     overflow-x: clip;
   }
   body {
-    @apply bg-bg text-ink font-sans text-base/normal antialiased;
+    @apply bg-canvas text-ink font-sans text-sm/normal antialiased;
     overflow-x: clip;
     touch-action: pan-y;
-    background-image:
-      radial-gradient(60rem 28rem at 12% -6%, rgba(92, 176, 255, 0.08), transparent 60%),
-      radial-gradient(50rem 24rem at 90% 0%, rgba(124, 92, 255, 0.06), transparent 58%);
   }
   a {
     @apply text-accent hover:underline;
@@ -48,31 +51,49 @@
 }
 
 @layer components {
+  /* Subtle studio tonal surface without heavy card clutter */
   .card {
-    @apply rounded-2xl border border-line bg-card/92 px-4 py-3 shadow-sm backdrop-blur-sm;
+    @apply rounded-xl border border-line bg-panel/95 px-3.5 py-3;
+  }
+  .studio-surface {
+    @apply bg-panel border-line;
+  }
+  .studio-section {
+    @apply border-b border-line/80 px-3.5 py-3;
+  }
+  .studio-section:last-child {
+    @apply border-b-0;
   }
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-card/90 px-2.5 py-1 text-sm whitespace-nowrap text-ink transition-all duration-150 hover:border-accent/70 hover:bg-card hover:text-ink hover:no-underline;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-card/85 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-ink transition-colors duration-150 hover:border-accent/65 hover:bg-card hover:text-ink hover:no-underline;
   }
   .btn[aria-pressed="true"],
   .btn[data-selected] {
-    @apply border-accent/80 bg-accent/14 text-accent shadow-xs;
+    @apply border-accent/80 bg-accent/15 text-accent;
   }
   .btn-icon {
-    @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-line bg-bg/65 px-2 py-1 text-xs whitespace-nowrap text-mute transition-all duration-150 hover:border-accent/70 hover:bg-card hover:text-ink hover:no-underline;
+    @apply inline-flex cursor-pointer items-center justify-center gap-1 rounded-md border border-line/90 bg-bg/65 px-2 py-1 text-xs whitespace-nowrap text-mute transition-colors duration-150 hover:border-accent/65 hover:bg-card hover:text-ink hover:no-underline;
   }
   .btn-icon[aria-pressed="true"],
   .btn-icon[data-selected] {
-    @apply border-accent/80 bg-accent/16 text-accent;
+    @apply border-accent/75 bg-accent/16 text-accent;
+  }
+  .studio-tool-btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-medium whitespace-nowrap text-mute transition-colors duration-150 hover:border-line hover:bg-card/80 hover:text-ink;
+  }
+  .studio-tool-btn[aria-pressed="true"],
+  .studio-tool-btn[data-active="true"] {
+    @apply border-accent/55 bg-accent/14 text-accent;
   }
   .kb-seg-tab {
-    @apply cursor-pointer rounded-md text-mute transition-all duration-150 hover:text-ink;
+    @apply cursor-pointer rounded-md text-mute transition-colors duration-150 hover:text-ink;
   }
-  .kb-seg-tab[data-selected] {
-    @apply bg-accent text-[#061321] font-semibold shadow-sm;
+  .kb-seg-tab[data-selected],
+  .kb-seg-tab[aria-pressed="true"] {
+    @apply bg-accent text-accent-ink font-semibold;
   }
   .kbd {
-    @apply inline-flex min-w-5 items-center justify-center rounded border border-line bg-bg px-1 py-0.25 font-mono text-[10px] leading-none font-medium text-ink;
+    @apply inline-flex min-w-4.5 items-center justify-center rounded border border-line bg-bg px-1 py-0.25 font-mono text-[10px] leading-none font-medium text-mute;
   }
   .link {
     @apply cursor-pointer text-accent hover:underline;
@@ -82,10 +103,10 @@
     image-rendering: crisp-edges;
   }
   .qa-pill {
-    @apply inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300;
+    @apply inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300;
   }
   .pr-badge {
-    @apply inline-flex items-center rounded-full border border-accent/40 bg-accent/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-accent;
+    @apply inline-flex items-center rounded-md border border-accent/40 bg-accent/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-accent;
   }
   .strip-scroll {
     display: flex;
@@ -109,13 +130,13 @@
 
 html[data-theme="light"] .qa-pill,
 html[data-theme="light"] .text-emerald-300 {
-  color: #0f5132;
+  color: #0d5c37;
 }
 html[data-theme="light"] .text-amber-300 {
-  color: #7c4a03;
+  color: #7a4600;
 }
 html[data-theme="light"] .text-rose-300 {
-  color: #9f1239;
+  color: #9b1237;
 }
 html[data-theme="light"] .text-indigo-300 {
   color: #3730a3;
@@ -184,13 +205,15 @@ img-comparison-slider.bof3-slider:focus-visible {
 @media (pointer: coarse), (max-width: 639px) {
   .btn,
   .btn-icon,
+  .studio-tool-btn,
   .kb-seg-tab,
   .touch-target,
   select,
   input[type="search"] {
     min-height: 44px;
   }
-  .btn-icon {
+  .btn-icon,
+  .studio-tool-btn {
     min-width: 44px;
   }
   .bof3-handle {
@@ -203,13 +226,20 @@ img-comparison-slider.bof3-slider:focus-visible {
   }
   .pr-badge,
   .qa-pill {
-    min-height: 32px;
+    min-height: 28px;
   }
 }
 
 .toc-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+
+.filmstrip-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 /* Animated equalizer bars for active procedural audio */
@@ -251,18 +281,8 @@ img-comparison-slider.bof3-slider:focus-visible {
   opacity: 0.5;
 }
 
-@keyframes hero-progress {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-
-.hero-progress-bar {
-  animation: hero-progress 7.5s linear forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .eq-bars span,
-  .hero-progress-bar {
+  .eq-bars span {
     animation: none;
   }
 }

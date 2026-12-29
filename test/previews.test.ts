@@ -18,12 +18,44 @@ import {
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "../src/previews/repro.ts";
 import {
   buildBugReproSnippet,
+  buildCanonicalMediaUrl,
   buildDirectPagesUrl,
   buildDiscordSnippet,
   buildRawAssetUrl,
   extractQaBadges,
   VISUAL_PR_LEDGER,
 } from "../src/previews/share.ts";
+import {
+  attachDiscFiles,
+  buildMountInputsMessage,
+  buildPlaySlicePayload,
+  buildStageSceneFromMatrix,
+  buildStageSceneFromSpell,
+  buildStageSceneFromTrack,
+  ByteRangeStreamHost,
+  type ByteSliceSource,
+  countActiveInputs,
+  EMPTY_INPUTS_STATE,
+  formatStreamTelemetry,
+  hasLiveEngineReady,
+  isValidRuntimeUrl,
+  makeLocalInputFile,
+  parseSourcesToml,
+  probeStudioServer,
+  type StudioInputsState,
+} from "../src/previews/studioInputs.ts";
+import {
+  buildCommandPaletteItems,
+  cleanDisplayTitle,
+  countTracksByMedia,
+  deriveTrackRelease,
+  filterTracksByMedia,
+  getTrackAssets,
+  groupTracksForExplorer,
+  matchesPrFilter,
+  parsePrLink,
+  searchCommandPalette,
+} from "../src/previews/workbench.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
 
@@ -161,7 +193,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
           poster: "../shorts/dynamic-water-fx-poster.webp",
           gif: "../shorts/dynamic-water-fx.gif",
           hasAudio: true,
-          audioNote: "Original engine playback audio",
+          audioNote: "Original procedural ambient audio; no retail game audio",
         },
       ],
     },
@@ -181,7 +213,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280px, >=24fps, <=3.5MB) and crisp GIFs (>=720px, >=15fps, <=8MB) with real or silent audio", () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and lossless-grade GIFs (>=720px, >=15fps, <=8MB)", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
   assert.ok(shorts.length >= 9, `expected >= 9 true live-motion shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
@@ -207,7 +239,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       "-show_entries", "stream=codec_type",
       "-of", "csv=p=0", filePath,
     ]).toString().trim();
-    return out ? out.split("\n").length : 0;
+    return out ? out.split(/\r?\n/).filter(Boolean).length : 0;
   };
 
   let pairedCount = 0;
@@ -221,6 +253,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       sizeBytes > 0 && sizeBytes <= 3.5 * 1024 * 1024,
       `${item.id} exceeds 3.5MB: ${sizeBytes}`,
     );
+
     const mp4Files = [videoFile];
     if (item.beforeVideoSrc && item.afterVideoSrc) {
       pairedCount += 1;
@@ -234,6 +267,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       assert.ok(aSize > 0 && aSize <= 3.5 * 1024 * 1024, `${item.id} after mp4 exceeds 3.5MB: ${aSize}`);
       mp4Files.push(beforeFile, afterFile);
     }
+
     if (item.hasAudio) {
       realAudioCount += 1;
       assert.doesNotMatch(item.audioNote ?? "", /procedural/i, `${item.id} must not claim procedural audio`);
@@ -246,6 +280,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
         assert.equal(audioStreamCount(f), 0, `${item.id} (${f}) hasAudio=false but audio_streams !== 0`);
       }
     }
+
     assert.ok(item.gifSrc, `${item.id} must include companion GIF`);
     assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
     const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
@@ -293,7 +328,11 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
   }
   // Verify full-cycle GIF duration parity and paired MP4 duration parity
   const probeDur = (filePath: string): number =>
-    Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath]).toString().trim());
+    Number(
+      execFileSync("ffprobe", [
+        "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath,
+      ]).toString().trim(),
+    );
   for (const item of shorts) {
     const mp4Dur = probeDur(join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, "")));
     const gifDur = probeDur(join(PREVIEWS_DIR, item.gifSrc!.replace(/^\.\//, "")));
@@ -492,4 +531,313 @@ test("project selector uses dropdown with enhanced default and scene titles/stil
   const tracksSrc = readFileSync(fileURLToPath(new URL("../src/previews/TracksView.tsx", import.meta.url)), "utf8");
   assert.match(tracksSrc, /onDblClick=/, "TracksView scene pills must support double-click to open Lightbox");
   assert.match(tracksSrc, /beforeVideoSrc=\{entry\(\)\.beforeVideoSrc\}/, "TracksView must pass paired clip videos to CompareStage");
+});
+
+test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filters, project isolation, and Command Palette", () => {
+  const catalog = parseCatalog(readJson("catalog.json"));
+  const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
+  const datasets = parseMatrixManifest(readJson("matrix.json"));
+  const spells = parseSpellsManifest(readJson("spells/manifest.json"));
+  const allTracks: PreviewTrack[] = catalog.tracks.map((track) =>
+    parseTrackManifest(track, readJson(track.manifest!)),
+  );
+
+  // Project isolation: BOF3 Enhanced excludes OpenBOF3 and Modern Assets
+  const enhancedTracks = allTracks.filter((t) => t.project === "enhanced" && !t.archived);
+  const enhancedShorts = shorts.filter((s) => s.project === "enhanced");
+  assert.ok(enhancedTracks.length >= 20);
+  assert.ok(!enhancedTracks.some((t) => t.id === "openbof3-v130-craft-feel"));
+  assert.ok(!enhancedTracks.some((t) => t.id === "modern-assets"));
+
+  // Media filters (All / Motion / Stills)
+  const counts = countTracksByMedia(enhancedTracks, enhancedShorts);
+  assert.equal(counts.all, enhancedTracks.length);
+  assert.ok(counts.motion >= 10, `expected >= 10 motion tracks, got ${counts.motion}`);
+  assert.ok(counts.stills >= 15, `expected >= 15 still tracks, got ${counts.stills}`);
+  const motionOnly = filterTracksByMedia(enhancedTracks, enhancedShorts, "motion");
+  assert.equal(motionOnly.length, counts.motion);
+  assert.ok(motionOnly.some((t) => t.id === "luminous-materials"));
+  assert.ok(!motionOnly.some((t) => t.id === "sky-bounds"));
+  const stillsOnly = filterTracksByMedia(enhancedTracks, enhancedShorts, "stills");
+  assert.equal(stillsOnly.length, counts.stills);
+  assert.ok(stillsOnly.some((t) => t.id === "cinematic-atmosphere"));
+
+  // 4 grouping modes: Domain, PR, Release, Assets
+  const byDomain = groupTracksForExplorer(enhancedTracks, enhancedShorts, "domain");
+  assert.ok(byDomain.length >= 6);
+  assert.ok(byDomain.some((g) => g.label === "Lighting & Shadows"));
+  assert.ok(byDomain.some((g) => g.label === "Water & Atmosphere"));
+
+  const byPr = groupTracksForExplorer(enhancedTracks, enhancedShorts, "pr");
+  assert.ok(byPr.length >= 15, `expected >= 15 PR groups, got ${byPr.length}`);
+  assert.ok(byPr.some((g) => g.prNum === "307" && g.prUrl?.endsWith("/pull/307")));
+  assert.ok(byPr.some((g) => g.prNum === "323" && g.prUrl?.endsWith("/pull/323")));
+  // Unlinked tracks (e.g. OpenBOF3 release milestone) fall into Releases & Milestones group
+  const openbofByPr = groupTracksForExplorer(
+    allTracks.filter((t) => t.project === "openbof3"),
+    shorts.filter((s) => s.project === "openbof3"),
+    "pr",
+  );
+  assert.ok(openbofByPr.some((g) => g.id === "pr:milestones"));
+  assert.equal(matchesPrFilter("#307", "307"), true);
+  assert.equal(matchesPrFilter("#289 / #323", "323"), true);
+  assert.equal(matchesPrFilter("#310 / decomp#4126", "310"), true);
+  assert.equal(parsePrLink("bof3#571")?.url, "https://github.com/raulcorreia7/bof3/pull/571");
+
+  const byRelease = groupTracksForExplorer(enhancedTracks, enhancedShorts, "release");
+  assert.ok(byRelease.length >= 2);
+  assert.ok(byRelease.some((g) => g.label === "v0.15.0"));
+  const openbofTrack = allTracks.find((t) => t.id === "openbof3-v130-craft-feel")!;
+  assert.equal(deriveTrackRelease(openbofTrack, shorts), "v1.3.0");
+
+  const byAssets = groupTracksForExplorer(enhancedTracks, enhancedShorts, "assets");
+  assert.equal(byAssets.length, enhancedTracks.length);
+  const cineTrack = enhancedTracks.find((t) => t.id === "cinematic-atmosphere")!;
+  const cineAssets = getTrackAssets(cineTrack, enhancedShorts);
+  assert.ok(
+    cineAssets.some((a) => a.title === "Farm / Late sun through the grass"),
+    "Farm scene title must normalize cleanly in assets tree",
+  );
+  assert.equal(cleanDisplayTitle("Farm   /   Late sun through the grass"), "Farm / Late sun through the grass");
+
+  // Command Palette cross-entity search
+  const paletteItems = buildCommandPaletteItems({
+    projects: ["enhanced", "openbof3", "assets"],
+    tracks: allTracks,
+    shorts,
+    datasets,
+    spells,
+  });
+  assert.ok(searchCommandPalette(paletteItems, "Farm Late sun").some((i) => i.kind === "scene"));
+  assert.ok(searchCommandPalette(paletteItems, "#307").some((i) => i.kind === "pr" && i.prNum === "307"));
+  assert.ok(searchCommandPalette(paletteItems, "Inferno").some((i) => i.kind === "spell"));
+  assert.ok(searchCommandPalette(paletteItems, "Aspect Ratios").some((i) => i.kind === "matrix"));
+  assert.ok(searchCommandPalette(paletteItems, "OpenBOF3").some((i) => i.kind === "project" && i.project === "openbof3"));
+
+  // Canonical Discord-playable direct media URLs always target GitHub Pages origin
+  assert.equal(
+    buildCanonicalMediaUrl("./shorts/v0150-ocean-after.mp4"),
+    "https://raulcorreia7.github.io/bof3-previews/shorts/v0150-ocean-after.mp4",
+  );
+  assert.equal(
+    buildCanonicalMediaUrl("./shorts/v0150-ocean.gif"),
+    "https://raulcorreia7.github.io/bof3-previews/shorts/v0150-ocean.gif",
+  );
+
+  // Zero fake/procedural ambient audio UI strings in src/previews
+  const srcDir = fileURLToPath(new URL("../src/previews", import.meta.url));
+  for (const name of readdirSync(srcDir)) {
+    if (!name.endsWith(".ts") && !name.endsWith(".tsx")) continue;
+    const content = readFileSync(join(srcDir, name), "utf8");
+    assert.doesNotMatch(
+      content,
+      /procedural ambient audio|Original ambient audio/i,
+      `${name} must not label audio as procedural/original ambient audio`,
+    );
+    assert.doesNotMatch(content, /[\u2014\u2013]/, `${name} must not contain em/en dashes`);
+  }
+});
+
+test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, and repro -> bof3:stage-scene payloads", async () => {
+  // 1. URL validation & sources.toml parsing
+  assert.equal(isValidRuntimeUrl("https://example.com/bof3-shell/"), true);
+  assert.equal(isValidRuntimeUrl("http://127.0.0.1:8080/"), true);
+  assert.equal(isValidRuntimeUrl("http://localhost:5173/"), true);
+  assert.equal(isValidRuntimeUrl("javascript:alert(1)"), false);
+  assert.equal(isValidRuntimeUrl("http://insecure.example.com/shell.html"), false);
+
+  const parsedToml = parseSourcesToml(`
+    # User-supplied local sources
+    engine_url = "http://127.0.0.1:8080/"
+    disc_url = "https://cdn.example.com/disc.bin"
+    total_bytes = 681574400
+  `);
+  assert.equal(parsedToml.engineUrl, "http://127.0.0.1:8080/");
+  assert.equal(parsedToml.discUrl, "https://cdn.example.com/disc.bin");
+  assert.equal(parsedToml.totalBytes, 681574400);
+
+  // 2. Zero-copy File.slice() verification: track exact slice calls and ensure full 650MB is NEVER read
+  const virtualDiscSize = 650 * 1024 * 1024;
+  const sliceCalls: [number, number][] = [];
+  const fakeDiscSource: ByteSliceSource = {
+    name: "bof3-usa.bin",
+    size: virtualDiscSize,
+    slice(start = 0, end = 0) {
+      sliceCalls.push([start, end]);
+      const len = Math.max(0, end - start);
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = (start + i) & 0xff;
+      return { arrayBuffer: async () => bytes.buffer };
+    },
+  };
+  const fakeModSource: ByteSliceSource = {
+    name: "wave4-sprites.pk4",
+    size: 4096,
+    slice(start = 0, end = 0) {
+      const bytes = new Uint8Array(Math.max(0, end - start)).fill(0x5a);
+      return { arrayBuffer: async () => bytes.buffer };
+    },
+  };
+
+  const state: StudioInputsState = {
+    studioServer: { kind: "none" },
+    engine: { kind: "url", url: "http://127.0.0.1:8080/", label: "127.0.0.1:8080" },
+    disc: attachDiscFiles([fakeDiscSource]),
+    mods: [makeLocalInputFile(fakeModSource)],
+    saves: [],
+  };
+
+  assert.equal(countActiveInputs(state), 3);
+  assert.equal(hasLiveEngineReady(state), true);
+  assert.equal(hasLiveEngineReady(EMPTY_INPUTS_STATE), false);
+
+  const mountMsg = buildMountInputsMessage(state);
+  assert.equal(mountMsg.type, "bof3:mount-inputs");
+  assert.equal(mountMsg.disc.kind, "local");
+  assert.equal(mountMsg.mods.length, 1);
+
+  const host = new ByteRangeStreamHost(state);
+
+  // First read hits File.slice(2048, 4096)
+  const r1 = await host.handleReadRange({
+    type: "bof3:read-range",
+    requestId: "req-1",
+    resource: "disc",
+    offset: 2048,
+    length: 2048,
+  });
+  assert.equal(r1.ok, true);
+  assert.equal(r1.cacheHit, false);
+  assert.equal(r1.length, 2048);
+  assert.equal(r1.totalSize, virtualDiscSize);
+  assert.deepEqual(sliceCalls, [[2048, 4096]]);
+
+  // Second identical read hits LRU cache with ZERO additional File.slice() calls!
+  const r2 = await host.handleReadRange({
+    type: "bof3:read-range",
+    requestId: "req-2",
+    resource: "disc",
+    offset: 2048,
+    length: 2048,
+  });
+  assert.equal(r2.ok, true);
+  assert.equal(r2.cacheHit, true);
+  assert.equal(sliceCalls.length, 1);
+  const tel = host.getTelemetry();
+  assert.equal(tel.streamedBytes, 2048);
+  assert.equal(tel.cacheHitPct, 50);
+  assert.match(formatStreamTelemetry(tel), /Streamed: 0\.0 MB \/ 650 MB \| Cache Hit 50%/);
+
+  // Mod byte-range read
+  const modRead = await host.handleReadRange({
+    type: "bof3:read-range",
+    requestId: "req-3",
+    resource: "mod",
+    name: "wave4-sprites.pk4",
+    offset: 0,
+    length: 64,
+  });
+  assert.equal(modRead.ok, true);
+  assert.equal(new Uint8Array(modRead.buffer!)[0], 0x5a);
+
+  // 3. HTTP Range byte-range streaming handler
+  let capturedRangeHeader = "";
+  const rangeHost = new ByteRangeStreamHost(
+    {
+      ...EMPTY_INPUTS_STATE,
+      disc: {
+        kind: "url",
+        url: "https://cdn.example.com/disc.bin",
+        manifestType: "range",
+        totalBytes: 0,
+        label: "cdn.example.com/disc.bin",
+      },
+    },
+    {
+      fetchImpl: (async (_url: string | URL | Request, init?: RequestInit) => {
+        capturedRangeHeader = (init?.headers as Record<string, string>)?.Range ?? "";
+        const payload = new Uint8Array([1, 2, 3, 4]);
+        return new Response(payload, {
+          status: 206,
+          headers: { "content-range": "bytes 100-103/1048576" },
+        });
+      }) as typeof fetch,
+    },
+  );
+  const remoteRes = await rangeHost.handleReadRange({
+    type: "bof3:read-range",
+    requestId: "remote-1",
+    resource: "disc",
+    offset: 100,
+    length: 4,
+  });
+  assert.equal(capturedRangeHeader, "bytes=100-103");
+  assert.equal(remoteRes.ok, true);
+  assert.equal(remoteRes.totalSize, 1048576);
+  assert.deepEqual([...new Uint8Array(remoteRes.buffer!)], [1, 2, 3, 4]);
+
+  // 4. repro -> bof3:stage-scene payload generation (Track, Matrix, and Spells)
+  const catalog = parseCatalog(readJson("catalog.json"));
+  const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
+  const cineCat = catalog.tracks.find((t) => t.id === "cinematic-atmosphere")!;
+  const cineTrack = parseTrackManifest(cineCat, readJson(cineCat.manifest!));
+  const farmAsset = getTrackAssets(cineTrack, shorts).find(
+    (a) => a.title === "Farm / Late sun through the grass",
+  )!;
+  const trackStage = buildStageSceneFromTrack(cineTrack, farmAsset);
+  assert.equal(trackStage.kind, "track");
+  assert.match(trackStage.pr ?? "", /#289/);
+  assert.equal(trackStage.area, "area_013");
+  assert.equal(trackStage.preset, "diorama");
+  assert.equal(trackStage.videoSettings.color_grade, "filmic_neutral");
+  assert.equal(trackStage.vblank, 4250);
+
+  const datasets = parseMatrixManifest(readJson("matrix.json"));
+  const aspects = datasets.find((d) => d.id === "aspects")!;
+  const matrixStage = buildStageSceneFromMatrix(aspects, aspects.scenes[0]!, "21x9", "1x");
+  assert.equal(matrixStage.kind, "matrix");
+  assert.equal(matrixStage.aspect, "21:9");
+  assert.equal(matrixStage.preset, "diorama");
+
+  const spells = parseSpellsManifest(readJson("spells/manifest.json"));
+  const lightning = spells.spells.find((s) => s.id === "098-lightning")!;
+  const spellStage = buildStageSceneFromSpell(lightning);
+  assert.equal(spellStage.kind, "spell");
+  assert.equal(spellStage.abilityId, 98);
+  assert.equal(spellStage.pr, "#282");
+  assert.match(spellStage.cli, /--sim-setup effect\.toml/);
+
+  const poison = spells.spells.find((s) => s.id === "aura-poison")!;
+  assert.equal(buildStageSceneFromSpell(poison).auraIndex, 5);
+
+  // 5. Rust bof3-studio-server auto-detect & Play Live / bof3:play-slice payload generation
+  const serverOk = await probeStudioServer("http://127.0.0.1:8787", {
+    autoDetected: true,
+    fetchImpl: (async (url: string | URL | Request) => {
+      assert.equal(String(url), "http://127.0.0.1:8787/api/v1/health");
+      return new Response(
+        JSON.stringify({ ok: true, version: "0.2.0", engine_url: "/runtime/", disc_bytes: 681574400 }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }) as typeof fetch,
+  });
+  assert.equal(serverOk.kind, "connected");
+  if (serverOk.kind === "connected") {
+    assert.equal(serverOk.engineUrl, "http://127.0.0.1:8787/runtime/");
+    assert.equal(serverOk.discBytes, 681574400);
+    assert.equal(hasLiveEngineReady({ ...EMPTY_INPUTS_STATE, studioServer: serverOk }), true);
+    const playSlice = buildPlaySlicePayload(spellStage, serverOk);
+    assert.equal(playSlice.sliceId, "spell:098-lightning");
+    assert.equal(playSlice.spell?.abilityId, 98);
+    assert.equal(
+      playSlice.stateUrl,
+      "http://127.0.0.1:8787/api/v1/slices/spell%3A098-lightning/state",
+    );
+  }
+
+  // Standalone static GitHub Pages fallback (404 returns kind: "none" cleanly)
+  const serverOffline = await probeStudioServer("", {
+    fetchImpl: (async () => new Response("Not Found", { status: 404 })) as typeof fetch,
+  });
+  assert.equal(serverOffline.kind, "none");
 });
