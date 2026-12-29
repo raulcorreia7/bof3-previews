@@ -61,6 +61,7 @@ export interface PreviewTrack {
   id: string;
   title: string;
   category: PreviewCategory;
+  archived?: boolean;
   summary?: string;
   baseCommit?: string;
   commit?: string;
@@ -73,6 +74,7 @@ export interface CatalogTrack {
   title: string;
   category: PreviewCategory;
   kind: "manifest" | "viewer";
+  archived?: boolean;
   summary?: string;
   manifest?: string;
   viewer?: string;
@@ -153,6 +155,7 @@ export function parseCatalog(raw: unknown): Catalog {
       title: track.title,
       category: normalizeCategory(track.category),
       kind: track.kind,
+      archived: track.archived ?? false,
       summary: track.summary,
       manifest: track.manifest,
       viewer: track.viewer,
@@ -171,6 +174,7 @@ export function viewerTrack(track: CatalogTrack): PreviewTrack {
     id: track.id,
     title: track.title,
     category: track.category,
+    archived: track.archived ?? false,
     summary: track.summary,
     entries: [
       {
@@ -250,6 +254,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
       id: data.track,
       title: data.title || catalogTrack.title,
       category: catalogTrack.category,
+      archived: catalogTrack.archived ?? false,
       summary: catalogTrack.summary,
       baseCommit: data.base_commit,
       commit: data.commit,
@@ -322,6 +327,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
     id: catalogTrack.id,
     title: catalogTrack.title,
     category: catalogTrack.category,
+    archived: catalogTrack.archived ?? false,
     summary: catalogTrack.summary,
     overviewImage: wave.comparison ? resolveAsset(baseDir, wave.comparison) : undefined,
     entries,

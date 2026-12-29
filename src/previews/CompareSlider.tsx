@@ -1,57 +1,49 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import "img-comparison-slider";
+import type { HTMLImgComparisonSliderElement } from "img-comparison-slider";
+import { Link2, Maximize2, MoveHorizontal, ZoomIn, ZoomOut } from "lucide-solid";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { PreviewEntry } from "./model.ts";
+import { clampSplit, type ViewMode } from "./urlState.ts";
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+export interface CompareActionPayload {
+  entry: PreviewEntry;
+  mode: ViewMode;
+  pairId?: string;
+  split: number;
+}
 
-export function CompareSlider(props: { entry: PreviewEntry }) {
+export function CompareSlider(props: {
+  entry: PreviewEntry;
+  compact?: boolean;
+  highlighted?: boolean;
+  onOpenLightbox: (payload: CompareActionPayload) => void;
+  onCopyLink: (payload: CompareActionPayload) => void;
+}) {
   const [split, setSplit] = createSignal(50);
   const [pairIndex, setPairIndex] = createSignal(0);
   const [zoomed, setZoomed] = createSignal(false);
-  let frameRef: HTMLDivElement | undefined;
+  let sliderRef: HTMLImgComparisonSliderElement | undefined;
 
   const activePair = createMemo(() => props.entry.pairs[pairIndex()] ?? props.entry.pairs[0]);
 
-  const updateFromClientX = (clientX: number) => {
-    if (!frameRef) return;
-    const rect = frameRef.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    setSplit(clamp(((clientX - rect.left) / rect.width) * 100, 0, 100));
-  };
-
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.button !== 0 && event.pointerType === "mouse") return;
-    event.currentTarget instanceof HTMLElement
-      && event.currentTarget.setPointerCapture(event.pointerId);
-    updateFromClientX(event.clientX);
-  };
-
-  const onPointerMove = (event: PointerEvent) => {
-    if (event.buttons === 0 && event.pointerType === "mouse") return;
-    if (
-      event.currentTarget instanceof HTMLElement
-      && !event.currentTarget.hasPointerCapture(event.pointerId)
-    ) {
-      return;
+  createEffect(() => {
+    const el = sliderRef;
+    if (el && Number(el.value) !== split()) {
+      el.value = split();
     }
-    updateFromClientX(event.clientX);
+  });
+
+  const handleSlide = (event: Event & { currentTarget: HTMLImgComparisonSliderElement }) => {
+    const next = clampSplit(Number(event.currentTarget.value));
+    if (next !== split()) setSplit(next);
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = event.shiftKey ? 1 : 5;
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      setSplit((v) => clamp(v - step, 0, 100));
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      setSplit((v) => clamp(v + step, 0, 100));
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      setSplit(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      setSplit(100);
-    }
-  };
+  const currentPayload = (): CompareActionPayload => ({
+    entry: props.entry,
+    mode: zoomed() && props.entry.zoom ? "zoom" : "slider",
+    pairId: activePair()?.id !== "default" ? activePair()?.id : undefined,
+    split: split(),
+  });
 
   const zoomStyle = createMemo(() => {
     const z = props.entry.zoom;
@@ -63,10 +55,19 @@ export function CompareSlider(props: { entry: PreviewEntry }) {
   });
 
   return (
-    <article class="card flex flex-col gap-3 p-4">
+    <article
+      id={`item-${props.entry.trackId}-${props.entry.id}`}
+      class="card flex flex-col gap-3 p-3.5 transition-colors"
+      classList={{
+        "border-accent ring-1 ring-accent/40": Boolean(props.highlighted),
+        "p-3 gap-2": Boolean(props.compact),
+      }}
+    >
       <div class="flex flex-wrap items-start justify-between gap-2">
-        <div class="min-w-0">
-          <h3 class="text-base leading-snug font-semibold text-ink">{props.entry.title}</h3>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm leading-snug font-semibold text-ink sm:text-base">
+            {props.entry.title}
+          </h3>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-mute">
             <span class="rounded border border-line bg-bg px-1.5 py-0.5 text-ink">
               {props.entry.category}
@@ -79,14 +80,15 @@ export function CompareSlider(props: { entry: PreviewEntry }) {
             </Show>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
+
+        <div class="flex flex-wrap items-center gap-1">
           <Show when={props.entry.pairs.length > 1}>
             <div class="flex flex-wrap gap-1" role="group" aria-label="Comparison baseline">
               <For each={props.entry.pairs}>
                 {(pair, index) => (
                   <button
                     type="button"
-                    class="btn px-2 py-0.5 text-xs"
+                    class="btn-icon"
                     aria-pressed={pairIndex() === index()}
                     onClick={() => setPairIndex(index())}
                   >
@@ -100,14 +102,38 @@ export function CompareSlider(props: { entry: PreviewEntry }) {
             {(zoom) => (
               <button
                 type="button"
-                class="btn px-2 py-0.5 text-xs"
+                class="btn-icon"
                 aria-pressed={zoomed()}
                 onClick={() => setZoomed((v) => !v)}
+                title={zoomed() ? "Reset zoom" : zoom().label}
               >
-                {zoomed() ? "Reset zoom" : zoom().label}
+                <Show when={zoomed()} fallback={<ZoomIn class="size-3.5" />}>
+                  <ZoomOut class="size-3.5" />
+                </Show>
+                <span class="max-sm:hidden">{zoomed() ? "1x" : zoom().label}</span>
               </button>
             )}
           </Show>
+          <button
+            type="button"
+            class="btn-icon"
+            title="Copy shareable link to this comparison"
+            aria-label={`Copy link to ${props.entry.title}`}
+            onClick={() => props.onCopyLink(currentPayload())}
+          >
+            <Link2 class="size-3.5" />
+            <span class="max-sm:hidden">Link</span>
+          </button>
+          <button
+            type="button"
+            class="btn-icon"
+            title="Inspect fullscreen in Lightbox"
+            aria-label={`Expand ${props.entry.title} in Lightbox`}
+            onClick={() => props.onOpenLightbox(currentPayload())}
+          >
+            <Maximize2 class="size-3.5" />
+            <span class="max-sm:hidden">Inspect</span>
+          </button>
         </div>
       </div>
 
@@ -116,62 +142,51 @@ export function CompareSlider(props: { entry: PreviewEntry }) {
           <Show
             when={!(zoomed() && props.entry.zoom?.kind === "image" && props.entry.zoom.src)}
             fallback={
-              <div class="relative overflow-hidden rounded-md border border-line bg-bg">
+              <div class="relative overflow-hidden rounded-md border border-line bg-black">
                 <img
                   src={props.entry.zoom?.src}
                   alt={`${props.entry.title} zoom crop`}
-                  class="block w-full object-contain"
+                  class="block w-full cursor-zoom-in object-contain"
                   loading="lazy"
+                  onClick={() => props.onOpenLightbox(currentPayload())}
                 />
-                <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 text-xs font-medium text-white">
+                <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
                   {props.entry.zoom?.label}
                 </span>
               </div>
             }
           >
-            <div
-              ref={frameRef}
-              role="slider"
-              tabIndex={0}
-              aria-label={`Compare ${props.entry.title}: ${pair().beforeLabel} versus ${pair().afterLabel}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(split())}
-              aria-valuetext={`${Math.round(split())}% ${pair().beforeLabel}`}
-              class="relative aspect-4/3 w-full touch-none overflow-hidden rounded-md border border-line bg-black select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onKeyDown={onKeyDown}
-            >
-              <img
-                src={pair().afterSrc}
-                alt={`${props.entry.title} (${pair().afterLabel})`}
-                class="pointer-events-none block h-full w-full object-contain transition-transform duration-200"
-                style={zoomStyle()}
-                loading="lazy"
-                draggable={false}
-              />
-              <div
-                class="pointer-events-none absolute inset-0 overflow-hidden"
-                style={{ "clip-path": `inset(0 ${(100 - split()).toFixed(2)}% 0 0)` }}
+            <div class="relative w-full overflow-hidden rounded-md border border-line bg-black">
+              <img-comparison-slider
+                ref={sliderRef}
+                class="bof3-slider"
+                value={split()}
+                on:slide={handleSlide}
+                aria-label={`Compare ${props.entry.title}: ${pair().beforeLabel} versus ${pair().afterLabel}`}
               >
                 <img
+                  slot="first"
                   src={pair().beforeSrc}
                   alt={`${props.entry.title} (${pair().beforeLabel})`}
-                  class="block h-full w-full object-contain transition-transform duration-200"
+                  class="block h-auto w-full object-contain transition-transform duration-200"
                   style={zoomStyle()}
                   loading="lazy"
                   draggable={false}
                 />
-              </div>
-              <div
-                class="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-white/90 shadow-[0_0_8px_rgba(0,0,0,0.85)]"
-                style={{ left: `${split().toFixed(2)}%` }}
-              >
-                <div class="absolute top-1/2 left-1/2 flex size-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-black/80 text-xs font-bold text-white shadow-md">
-                  <span aria-hidden="true">&#8596;</span>
+                <img
+                  slot="second"
+                  src={pair().afterSrc}
+                  alt={`${props.entry.title} (${pair().afterLabel})`}
+                  class="block h-auto w-full object-contain transition-transform duration-200"
+                  style={zoomStyle()}
+                  loading="lazy"
+                  draggable={false}
+                />
+                <div slot="handle" class="bof3-handle" aria-hidden="true">
+                  <MoveHorizontal class="size-4" />
                 </div>
-              </div>
+              </img-comparison-slider>
+
               <span class="pointer-events-none absolute top-2 left-2 z-10 rounded bg-black/75 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
                 {pair().beforeLabel}
               </span>
@@ -188,7 +203,11 @@ export function CompareSlider(props: { entry: PreviewEntry }) {
         )}
       </Show>
 
-      <Show when={props.entry.metrics.length > 0 || props.entry.settings.length > 0}>
+      <Show
+        when={
+          !props.compact && (props.entry.metrics.length > 0 || props.entry.settings.length > 0)
+        }
+      >
         <div class="flex flex-col gap-2 border-t border-line pt-2.5 text-xs">
           <Show when={props.entry.metrics.length > 0}>
             <div class="flex flex-wrap gap-1.5">

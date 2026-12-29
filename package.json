@@ -1,7 +1,7 @@
 {
   "name": "bof3-previews",
   "private": true,
-  "description": "Visual before/after previews and 3D model showcase for Breath of Fire III remastering.",
+  "description": "Visual before/after previews for Breath of Fire III 2D-native remaster assets, modern lighting, spells and VFX, boss widescreen, and UI and fonts.",
   "license": "LicenseRef-MITNC-1.0",
   "type": "module",
   "scripts": {
@@ -23,5 +23,11 @@
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "dependencies": {
+    "@panzoom/panzoom": "^4.6.2",
+    "fuse.js": "^7.5.0",
+    "img-comparison-slider": "^8.0.7",
+    "lucide-solid": "^1.96.0"
   }
 }

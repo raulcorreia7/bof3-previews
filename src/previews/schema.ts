@@ -80,6 +80,7 @@ export const CatalogTrackSchema = z.object({
   title: z.string(),
   category: z.string(),
   kind: z.enum(["manifest", "viewer"]),
+  archived: z.optional(z.boolean()),
   summary: z.optional(z.string()),
   manifest: z.optional(z.string()),
   viewer: z.optional(z.string()),
