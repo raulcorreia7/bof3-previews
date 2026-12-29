@@ -150,7 +150,7 @@ export function CompareSlider(props: {
               type="button"
               onClick={() => props.onOpenLightbox(currentPayload())}
               class="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-              title="Open in Fullscreen Lightbox"
+              title="Open fullscreen"
             >
               <span class="truncate">{props.entry.title}</span>
               <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
@@ -166,7 +166,7 @@ export function CompareSlider(props: {
                   type="button"
                   onClick={() => props.onOpenLightbox(currentPayload())}
                   class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-xs text-mute transition-colors hover:bg-accent/15 hover:text-accent"
-                  title="Open in Fullscreen Lightbox"
+                  title="Open fullscreen"
                 >
                   {scene()}
                 </button>
@@ -227,7 +227,7 @@ export function CompareSlider(props: {
               class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
               aria-pressed={cardMode() === "diff"}
               onClick={() => setCardMode("diff")}
-              title="Pixel-diff bug-hunting mode"
+              title="Highlight pixel differences"
             >
               <Diff class="size-3" />
               <span class="max-sm:hidden">Diff</span>
@@ -240,7 +240,7 @@ export function CompareSlider(props: {
               class="btn-icon"
               aria-pressed={hoverScrub()}
               onClick={() => setHoverScrub((v) => !v)}
-              title="Hover-Scrub: move cursor to glide wipe without clicking (H)"
+              title="Move cursor to wipe (H)"
             >
               <MousePointer2 class="size-3.5" />
               <span class="max-lg:hidden">Hover</span>
@@ -298,7 +298,7 @@ export function CompareSlider(props: {
           <button
             type="button"
             class="btn-icon"
-            title="Inspect fullscreen in Lightbox"
+            title="Open fullscreen"
             aria-label={`Expand ${props.entry.title} in Lightbox`}
             onClick={() => props.onOpenLightbox(currentPayload())}
           >
@@ -345,7 +345,7 @@ export function CompareSlider(props: {
                   Pixel Diff ({diffGain()}x)
                 </span>
                 <span class="pointer-events-none absolute right-2 bottom-2 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] text-white/90">
-                  Black = identical (0 LSB)
+                  Black means identical pixels
                 </span>
               </div>
             </Show>

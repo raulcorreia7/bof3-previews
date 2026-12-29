@@ -643,7 +643,7 @@ export function LightboxModal(props: LightboxProps) {
                     class="btn-icon"
                     aria-pressed={effectiveMode() === "diff"}
                     onClick={() => props.onChangeMode("diff")}
-                    title="Pixel-Diff Bug-Hunting Mode (D / 5)"
+                    title="Highlight pixel differences (D / 5)"
                   >
                     <Diff class="size-3.5" />
                     <span class="max-md:hidden">Diff</span>
@@ -701,9 +701,9 @@ export function LightboxModal(props: LightboxProps) {
                       class="btn-icon px-1.5 py-0.5 text-[11px]"
                       aria-pressed={Math.abs(zoomScale() - 1.5) < 0.15}
                       onClick={() => setZoomTo(1.5)}
-                      title="1:1 native detail"
+                      title="1.5x zoom"
                     >
-                      1:1
+                      1.5x
                     </button>
                     <button
                       type="button"
@@ -738,7 +738,7 @@ export function LightboxModal(props: LightboxProps) {
                     class="btn-icon"
                     aria-pressed={props.pixel}
                     onClick={() => props.onTogglePixel()}
-                    title="Toggle nearest-neighbor crisp pixels (P)"
+                    title="Toggle sharp pixel scaling (P)"
                   >
                     <Grid2x2 class="size-3.5" />
                     <span class="max-xl:hidden">Pixel</span>
@@ -821,7 +821,7 @@ export function LightboxModal(props: LightboxProps) {
                     >
                       {pair().afterLabel}
                     </button>
-                    <span class="hidden text-mute sm:inline">Press Space to flicker</span>
+                    <span class="hidden text-mute sm:inline">Press Space to flip</span>
                   </div>
                 )}
               </Show>
@@ -861,7 +861,7 @@ export function LightboxModal(props: LightboxProps) {
                       </button>
                     )}
                   </For>
-                  <span class="hidden text-mute sm:inline">Pure black = identical (0 LSB)</span>
+                  <span class="hidden text-mute sm:inline">Black means identical pixels</span>
                 </div>
               </Show>
 
@@ -907,7 +907,7 @@ export function LightboxModal(props: LightboxProps) {
             </div>
           </Show>
 
-          {/* Main inspection viewport — maximized fill (p-1 sm:p-2) */}
+          {/* Main inspection viewport: maximized fill (p-1 sm:p-2) */}
           <div
             ref={viewportRef}
             class="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden bg-black/94 p-1 select-none sm:p-2"

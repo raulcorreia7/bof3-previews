@@ -511,7 +511,7 @@ export function MatrixView(props: {
                   onClick={() => props.onUpdateUrl({ layout: "slider" })}
                 >
                   <SlidersHorizontal class="size-3.5" />
-                  <span>A vs B Slider</span>
+                  <span>A vs B Wipe</span>
                 </button>
                 <button
                   type="button"
@@ -520,7 +520,7 @@ export function MatrixView(props: {
                   onClick={() => props.onUpdateUrl({ layout: "grid" })}
                 >
                   <LayoutGrid class="size-3.5" />
-                  <span>Multi-Up Grid</span>
+                  <span>Grid</span>
                 </button>
               </div>
 
@@ -551,7 +551,7 @@ export function MatrixView(props: {
                 class="btn-icon"
                 aria-pressed={props.urlState.pixel}
                 onClick={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
-                title="Toggle nearest-neighbor crisp pixels (P)"
+                title="Toggle sharp pixel scaling (P)"
               >
                 <Grid2x2 class="size-3.5" />
                 <span>Pixel Crisp</span>
@@ -563,7 +563,7 @@ export function MatrixView(props: {
                   class="btn-icon"
                   aria-pressed={hoverScrub()}
                   onClick={() => setHoverScrub((v) => !v)}
-                  title="Hover-Scrub wipe without clicking (H)"
+                  title="Move cursor to wipe (H)"
                 >
                   <MousePointer2 class="size-3.5" />
                   <span class="max-sm:hidden">Hover</span>
@@ -575,7 +575,7 @@ export function MatrixView(props: {
                     setLightboxMode("diff");
                     setLightboxOpen(true);
                   }}
-                  title="Open Pixel-Diff Bug-Hunting Mode (D)"
+                  title="Highlight pixel differences (D)"
                 >
                   <Diff class="size-3.5" />
                   <span>Diff</span>
@@ -587,7 +587,7 @@ export function MatrixView(props: {
                     setLightboxMode("slider");
                     setLightboxOpen(true);
                   }}
-                  title="Inspect in fullscreen Lightbox (1x-8x pan/zoom)"
+                  title="Open fullscreen (zoom up to 8x)"
                 >
                   <Maximize2 class="size-3.5" />
                   <span>Lightbox</span>
@@ -601,7 +601,7 @@ export function MatrixView(props: {
             when={props.urlState.layout === "slider"}
             fallback={
               <div class="flex flex-wrap items-center gap-1.5 border-t border-line pt-2.5 text-xs">
-                <span class="text-mute">Visible tiles (select 2+):</span>
+                <span class="text-mute">Show (pick 2+):</span>
                 <For each={availablePermutations()}>
                   {(perm) => {
                     const selected = () => activeMulti().includes(perm.id);
@@ -677,7 +677,7 @@ export function MatrixView(props: {
             type="button"
             onClick={() => openMatrixTileLightbox(undefined, isAspectRatioCompare() ? "side" : "slider")}
             class="group inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left text-sm font-semibold text-ink transition-colors hover:text-accent sm:text-base"
-            title="Open scene in Fullscreen Lightbox"
+            title="Open fullscreen"
           >
             <span class="truncate">
               {activeScene()?.label}
@@ -688,7 +688,7 @@ export function MatrixView(props: {
             <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
           </button>
           <span class="text-xs text-mute">
-            Click title or any tile to inspect fullscreen
+            Click a title or image to zoom fullscreen
           </span>
         </div>
 

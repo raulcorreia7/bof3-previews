@@ -365,7 +365,7 @@ export function CompareStage(props: CompareStageProps) {
             type="button"
             onClick={() => props.onExpand?.(currentTime(), view())}
             class="group inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left text-sm font-semibold text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent sm:text-base"
-            title="Open in Fullscreen Lightbox"
+            title="Open fullscreen"
           >
             <span class="truncate">{props.title}</span>
             <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
@@ -488,7 +488,7 @@ export function CompareStage(props: CompareStageProps) {
               class="btn-icon text-xs"
               aria-pressed={hoverScrub()}
               onClick={() => setHoverScrub((v) => !v)}
-              title="Hover-Scrub without clicking (H)"
+              title="Move cursor to scrub (H)"
             >
               <MousePointer2 class="size-3.5" />
               <span class="max-sm:hidden">Hover</span>
@@ -544,7 +544,7 @@ export function CompareStage(props: CompareStageProps) {
               type="button"
               class="btn-icon text-xs"
               onClick={() => props.onExpand?.(currentTime(), view())}
-              title="Fullscreen inspection"
+              title="Open fullscreen"
               aria-label={`Expand ${props.title}`}
             >
               <Maximize2 class="size-3.5" />
@@ -582,7 +582,7 @@ export function CompareStage(props: CompareStageProps) {
               replayAll();
             }}
             class="btn-icon absolute right-2.5 bottom-2.5 bg-black/75 text-white"
-            title="Replay GIF"
+            title="Restart GIF"
           >
             <RotateCcw class="size-3.5" />
             <span>Replay</span>
@@ -775,7 +775,7 @@ export function CompareStage(props: CompareStageProps) {
               class="btn-icon px-1.5"
               onClick={() => stepFrame(-1)}
               aria-label="Previous frame"
-              title="Step -1 frame (,)"
+              title="Previous frame (,)"
             >
               <SkipBack class="size-3.5" />
             </button>
@@ -784,7 +784,7 @@ export function CompareStage(props: CompareStageProps) {
               class="btn-icon px-1.5"
               onClick={() => stepFrame(1)}
               aria-label="Next frame"
-              title="Step +1 frame (.)"
+              title="Next frame (.)"
             >
               <SkipForward class="size-3.5" />
             </button>

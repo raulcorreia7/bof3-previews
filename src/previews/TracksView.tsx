@@ -335,7 +335,7 @@ export function TracksView(props: {
               onInput={(e) =>
                 props.onUpdateUrl({ project: props.project, view: "compare", q: e.currentTarget.value })
               }
-              placeholder="Search track, PR, scene..."
+              placeholder="Search tracks, PRs, scenes..."
               aria-label="Search tracks"
               class="w-full rounded-full border border-line bg-card py-1 pr-8 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
             />
@@ -523,11 +523,11 @@ export function TracksView(props: {
                             class="btn-icon text-xs"
                             aria-pressed={debugGrid()}
                             onClick={() => setDebugGrid((v) => !v)}
-                            title="Toggle full multi-scene Debug Grid (V)"
+                            title="Show all scenes in a grid (V)"
                           >
                             <Grid2x2 class="size-3.5" />
                             <span>
-                              {debugGrid() ? "Single Stage" : `Debug Grid (All ${track().entries.length})`}
+                              {debugGrid() ? "Single View" : `Grid (All ${track().entries.length})`}
                             </span>
                           </button>
                         </Show>
@@ -539,7 +539,7 @@ export function TracksView(props: {
                               class="btn-icon border-0 px-1.5 py-0.5 text-[11px]"
                               aria-pressed={gridCols() === "1up"}
                               onClick={() => setGridCols("1up")}
-                              title="1-Up Cinema"
+                              title="1-Up View"
                             >
                               <Square class="size-3" />
                               <span>1-Up</span>
@@ -564,7 +564,7 @@ export function TracksView(props: {
                           aria-pressed={detailsOpen()}
                           onClick={() => setDetailsOpen((v) => !v)}
                         >
-                          <span>Details &amp; Repro</span>
+                          <span>Details</span>
                           <ChevronDown
                             class="size-3 transition-transform"
                             classList={{ "rotate-180": detailsOpen() }}
@@ -610,7 +610,7 @@ export function TracksView(props: {
                                   class="btn-icon text-accent"
                                 >
                                   <ExternalLink class="size-3" />
-                                  <span>Contact Sheet</span>
+                                  <span>Full Sheet</span>
                                 </a>
                               )}
                             </Show>
@@ -621,7 +621,7 @@ export function TracksView(props: {
                             onClick={() => void copyToClipboard(repro().cli, "CLI copied")}
                           >
                             <Copy class="size-3" />
-                            <span>Copy CLI</span>
+                            <span>Copy Command</span>
                           </button>
                         </div>
                         <pre class="overflow-x-auto rounded-lg border border-line bg-card p-2 font-mono text-[11px] text-ink">
@@ -854,7 +854,7 @@ export function TracksView(props: {
                                 >
                                   <Film class="size-3.5" />
                                   <span>
-                                    {reel().beforeVideoSrc ? "Motion Compare (HD)" : "Motion Reel"}
+                                    {reel().beforeVideoSrc ? "Motion Compare" : "Motion Reel"}
                                   </span>
                                 </button>
                               )}
@@ -883,7 +883,7 @@ export function TracksView(props: {
                                       });
                                     }
                                   }}
-                                  title="Click to select, double-click to open Fullscreen Lightbox"
+                                  title="Click to view, double-click for fullscreen"
                                   class="btn-icon shrink-0 rounded-lg px-2.5 py-1 text-xs"
                                   classList={{
                                     "border-accent/70 bg-accent/16 text-accent font-semibold":

@@ -12,7 +12,7 @@ export function RunInGamePopover(props: {
     <Popover placement="bottom-end" gutter={6}>
       <Popover.Trigger
         class="btn-icon border-accent/50 text-accent"
-        title="Show CLI flags and settings.toml overrides"
+        title="Show launch flags and settings.toml"
       >
         <Terminal class="size-3.5" />
         <span>{props.buttonLabel ?? "Run in Game"}</span>

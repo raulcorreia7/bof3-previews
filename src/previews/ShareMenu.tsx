@@ -33,7 +33,7 @@ export function ShareMenu(props: {
         classList={{
           "border-accent/55 text-accent bg-accent/10": Boolean(props.accent),
         }}
-        title="Share deep link, MP4, GIF, image, Discord snippet, or bug repro"
+        title="Copy links, clips, or share text"
       >
         <Share2 class="size-3.5" />
         <Show when={!props.compact}>
@@ -45,7 +45,7 @@ export function ShareMenu(props: {
           <div class="mb-2 flex items-start justify-between gap-2">
             <div class="min-w-0">
               <Popover.Title class="truncate text-sm font-semibold text-ink">
-                Share &amp; Review
+                Share
               </Popover.Title>
               <Popover.Description class="truncate text-xs text-mute">
                 {props.payload.title}
@@ -60,10 +60,10 @@ export function ShareMenu(props: {
             <button
               type="button"
               class="btn w-full justify-start border-accent/40 text-xs text-accent"
-              onClick={() => void copyToClipboard(deepUrl(), "Shareable section link copied")}
+              onClick={() => void copyToClipboard(deepUrl(), "Link copied")}
             >
               <Link2 class="size-3.5 shrink-0" />
-              <span>Copy Section / Deep Link</span>
+              <span>Copy link</span>
             </button>
 
             <Show when={props.payload.mp4Path}>
@@ -74,12 +74,12 @@ export function ShareMenu(props: {
                   onClick={() =>
                     void copyToClipboard(
                       buildDirectPagesUrl(mp4(), baseHref()),
-                      "Direct MP4 URL copied (inline audio video)",
+                      "MP4 link copied",
                     )
                   }
                 >
                   <Film class="size-3.5 shrink-0 text-accent" />
-                  <span>Copy Direct MP4 Link</span>
+                  <span>Copy MP4 link</span>
                 </button>
               )}
             </Show>
@@ -92,12 +92,12 @@ export function ShareMenu(props: {
                   onClick={() =>
                     void copyToClipboard(
                       buildDirectPagesUrl(gif(), baseHref()),
-                      "Direct looping GIF URL copied",
+                      "GIF link copied",
                     )
                   }
                 >
                   <Sparkles class="size-3.5 shrink-0 text-amber-400" />
-                  <span>Copy Direct GIF Link</span>
+                  <span>Copy GIF link</span>
                 </button>
               )}
             </Show>
@@ -110,12 +110,12 @@ export function ShareMenu(props: {
                   onClick={() =>
                     void copyToClipboard(
                       buildRawAssetUrl(img()),
-                      "Direct WebP comparison URL copied",
+                      "Image link copied",
                     )
                   }
                 >
                   <Image class="size-3.5 shrink-0 text-emerald-400" />
-                  <span>Copy Direct Comparison Image</span>
+                  <span>Copy image link</span>
                 </button>
               )}
             </Show>
@@ -126,12 +126,12 @@ export function ShareMenu(props: {
               onClick={() =>
                 void copyToClipboard(
                   buildDiscordSnippet(props.payload, baseHref()),
-                  "Discord / chat snippet copied",
+                  "Discord snippet copied",
                 )
               }
             >
               <MessageSquare class="size-3.5 shrink-0 text-indigo-300" />
-              <span>Copy Discord / Chat Snippet</span>
+              <span>Copy Discord snippet</span>
             </button>
 
             <button
@@ -140,12 +140,12 @@ export function ShareMenu(props: {
               onClick={() =>
                 void copyToClipboard(
                   buildBugReproSnippet(props.payload, baseHref()),
-                  "Bug repro snippet copied",
+                  "Bug report copied",
                 )
               }
             >
               <Bug class="size-3.5 shrink-0 text-rose-400" />
-              <span>Copy Bug Repro</span>
+              <span>Copy bug report</span>
             </button>
           </div>
         </Popover.Content>

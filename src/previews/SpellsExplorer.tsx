@@ -156,7 +156,7 @@ export function SpellsExplorer(props: {
     <section
       id="spells-explorer"
       class="card flex flex-col gap-4 border-accent/35 p-4"
-      aria-label="Per-Spell VFX Individual Validator"
+      aria-label="Spell VFX browser"
     >
       {/* Header & Coverage Pills */}
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
@@ -198,7 +198,7 @@ export function SpellsExplorer(props: {
               type="search"
               value={query()}
               onInput={(e) => setQuery(e.currentTarget.value)}
-              placeholder="Filter spell ID, name, finding..."
+              placeholder="Search spells, elements, notes..."
               aria-label="Filter spells"
               class="w-full rounded-full border border-line bg-bg/80 py-1.5 pr-9 pl-8 text-sm text-ink placeholder:text-mute focus:border-accent focus:outline-none sm:py-1 sm:text-xs"
             />
@@ -228,7 +228,7 @@ export function SpellsExplorer(props: {
           <select
             value={status()}
             onChange={(e) => setStatus(e.currentTarget.value)}
-            aria-label="Filter by QA status"
+            aria-label="Filter by status"
             class="min-w-0 rounded-full border border-line bg-bg/80 px-3 py-1.5 text-sm text-ink sm:py-1 sm:text-xs"
           >
             <For each={SPELL_STATUSES}>
@@ -310,7 +310,7 @@ export function SpellsExplorer(props: {
                       <span>{sp.family}</span>
                       <Show when={sp.vblank !== undefined}>
                         <span>·</span>
-                        <span class="tabular-nums">vb {sp.vblank}</span>
+                        <span class="tabular-nums">frame {sp.vblank}</span>
                       </Show>
                     </div>
                   </button>
@@ -433,11 +433,7 @@ export function SpellsExplorer(props: {
                         class="pixel-crisp block h-auto w-full object-contain"
                       />
                       <span class="pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/78 px-2.5 py-0.5 text-[10px] font-medium text-white">
-                        {sp().gifSrc
-                          ? sp().gifSrc!.endsWith(".webp")
-                            ? "Crisp Animated Loop (WebP)"
-                            : "Crisp HD Loop (GIF)"
-                          : "Still Frame (Modern)"}
+                        {sp().gifSrc ? "Animated loop" : "Still frame"}
                       </span>
                     </Show>
 
@@ -550,9 +546,9 @@ export function SpellsExplorer(props: {
                   <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-4">
                     {[
                       ["Shadows preserved", sp().checklist.shadowsPreserved],
-                      ["Grounded anchor/ring", sp().checklist.groundedAnchor],
+                      ["Grounded position", sp().checklist.groundedAnchor],
                       ["No stray pixels", sp().checklist.noStrayPixels],
-                      ["0-LSB Vanilla", sp().checklist.vanillaParity],
+                      ["Vanilla exact", sp().checklist.vanillaParity],
                     ].map(([label, ok]) => (
                       <div
                         class="flex items-center gap-1.5 rounded-lg border px-2 py-1.5 font-medium"
@@ -584,7 +580,7 @@ export function SpellsExplorer(props: {
                       <CheckCircle2 class="mt-0.5 size-4 shrink-0 text-emerald-400" />
                     </Show>
                     <div>
-                      <span class="font-semibold">Visual audit note: </span>
+                      <span class="font-semibold">Notes: </span>
                       <span class="text-mute">{sp().finding}</span>
                     </div>
                   </div>
@@ -595,12 +591,12 @@ export function SpellsExplorer(props: {
         </div>
       </div>
 
-      {/* Expandable Pending Audit Queue (spell-vfx-audit-astra handoff) */}
+      {/* Expandable queue of spells waiting for review */}
       <Show when={props.manifest.pendingSlots.length > 0}>
         <Collapsible open={pendingOpen()} onOpenChange={setPendingOpen}>
           <Collapsible.Trigger class="btn-icon w-full justify-between rounded-xl px-3 py-2 text-left text-xs whitespace-normal">
             <span class="min-w-0">
-              Pending Audit Queue ({props.manifest.coverageSummary.cataloguedActionIds - stats().total} remaining action IDs for spell-vfx-audit-astra sweep)
+              Remaining spells queued for review ({props.manifest.coverageSummary.cataloguedActionIds - stats().total})
             </span>
             <ChevronDown
               class="size-3.5 transition-transform"

@@ -133,7 +133,7 @@ export function ClipPlayer(props: {
               type="button"
               onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
               class="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-              title="Open in Fullscreen Lightbox"
+              title="Open fullscreen"
             >
               <span class="truncate">{props.entry.title}</span>
               <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
@@ -149,7 +149,7 @@ export function ClipPlayer(props: {
                   type="button"
                   onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
                   class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-xs text-mute transition-colors hover:bg-accent/15 hover:text-accent"
-                  title="Open in Fullscreen Lightbox"
+                  title="Open fullscreen"
                 >
                   {scene()}
                 </button>
@@ -260,7 +260,7 @@ export function ClipPlayer(props: {
               classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
               aria-pressed={!muted()}
               onClick={toggleSound}
-              title={muted() ? "Unmute original procedural audio" : "Mute audio"}
+              title={muted() ? "Unmute ambient audio" : "Mute audio"}
             >
               <Show when={muted()} fallback={<Volume2 class="size-3.5" />}>
                 <VolumeX class="size-3.5" />
@@ -270,7 +270,7 @@ export function ClipPlayer(props: {
                 <span />
                 <span />
               </span>
-              <span class="max-sm:hidden">{muted() ? "Sound" : "Muted off"}</span>
+              <span class="max-sm:hidden">{muted() ? "Audio" : "On"}</span>
             </button>
           </Show>
 
@@ -303,7 +303,7 @@ export function ClipPlayer(props: {
           <button
             type="button"
             class="btn-icon"
-            title="Expand clip in Lightbox"
+            title="Open fullscreen"
             aria-label={`Expand ${props.entry.title} in Lightbox`}
             onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
           >
@@ -368,7 +368,7 @@ export function ClipPlayer(props: {
         </Show>
         <Show when={!isVideo()}>
           <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-            {paused() ? "Paused" : "Lossless Board"}
+            {paused() ? "Paused" : "Still"}
           </span>
         </Show>
       </div>

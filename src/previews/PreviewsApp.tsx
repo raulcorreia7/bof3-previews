@@ -273,7 +273,7 @@ export function PreviewsApp(props: {
               data-selected={effectiveView() === "compare" ? "" : undefined}
               aria-pressed={effectiveView() === "compare"}
               class="kb-seg-tab inline-flex items-center gap-1.5 px-2.5 py-1 text-xs whitespace-nowrap"
-              title="Compare Tracks & Motion (1)"
+              title="Compare tracks and motion (1)"
             >
               <SlidersHorizontal class="size-3.5" />
               <span>Compare</span>
@@ -286,7 +286,7 @@ export function PreviewsApp(props: {
                 data-selected={effectiveView() === "matrix" ? "" : undefined}
                 aria-pressed={effectiveView() === "matrix"}
                 class="kb-seg-tab inline-flex items-center gap-1.5 px-2.5 py-1 text-xs whitespace-nowrap"
-                title="Compare Matrix & Aspect Ratios (2)"
+                title="Compare matrix and aspect ratios (2)"
               >
                 <Grid3x3 class="size-3.5" />
                 <span>Matrix</span>
@@ -300,7 +300,7 @@ export function PreviewsApp(props: {
                 data-selected={effectiveView() === "spells" ? "" : undefined}
                 aria-pressed={effectiveView() === "spells"}
                 class="kb-seg-tab inline-flex items-center gap-1.5 px-2.5 py-1 text-xs whitespace-nowrap"
-                title="Per-Spell VFX Inspector (3)"
+                title="Inspect spell VFX (3)"
               >
                 <Sparkles class="size-3.5" />
                 <span>Spells</span>
@@ -323,7 +323,7 @@ export function PreviewsApp(props: {
                   input?.select();
                 }, 40);
               }}
-              title="Search tracks, PR #, or scene (/)"
+              title="Search tracks, PRs, or scenes (/)"
               aria-label="Search"
             >
               <Search class="size-3.5" />
@@ -447,8 +447,8 @@ export function PreviewsApp(props: {
       <footer class="border-t border-line bg-card/40">
         <div class="mx-auto flex max-w-[116rem] flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-mute">
           <p>
-            Real engine-rendered visual verification captures. All clips carry original procedural
-            ambient audio only (zero retail game audio). Not affiliated with Capcom.
+            Captured straight from the game engine. Clips use original ambient audio only (no
+            retail audio). Not affiliated with Capcom.
           </p>
           <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Project links">
             <For each={FOOTER_LINKS}>

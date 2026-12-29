@@ -3,8 +3,8 @@
   "datasets": [
     {
       "id": "wave4",
-      "title": "Wave 4 Materials & Sprites",
-      "summary": "16 verified scenes across Vanilla, Modern Engine, and Modern + Wave 4 Packs with 1x full-frame and 2x/4x detail crops.",
+      "title": "Wave 4 Assets & Sprites",
+      "summary": "16 scenes comparing Vanilla, Modern Engine, and Modern + Wave 4 packs at 1x, 2x, and 4x.",
       "default_a": "vanilla",
       "default_b": "modern",
       "default_multi": [
@@ -35,7 +35,7 @@
         {
           "id": "area-136",
           "label": "Black Ship boost counter",
-          "subtitle": "area/136 - Green console bounce",
+          "subtitle": "Green console bounce",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-136-vanilla.webp",
@@ -55,7 +55,7 @@
         {
           "id": "area-120",
           "label": "Cliff Gaist",
-          "subtitle": "area/120 - Adult Ryu",
+          "subtitle": "Adult Ryu",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-120-vanilla.webp",
@@ -75,7 +75,7 @@
         {
           "id": "area-5",
           "label": "Cedar Woods house",
-          "subtitle": "area/5 - Floorboards",
+          "subtitle": "Floorboards",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-5-vanilla.webp",
@@ -95,7 +95,7 @@
         {
           "id": "area-39",
           "label": "Wyndia castle",
-          "subtitle": "area/39 - Stonework",
+          "subtitle": "Stonework",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-39-vanilla.webp",
@@ -115,7 +115,7 @@
         {
           "id": "area-7",
           "label": "McNeil village",
-          "subtitle": "area/7 - Roof tiles",
+          "subtitle": "Roof tiles",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-7-vanilla.webp",
@@ -135,7 +135,7 @@
         {
           "id": "area-41",
           "label": "Wyndia castle basement",
-          "subtitle": "area/41 - Mortar and masonry",
+          "subtitle": "Mortar and masonry",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-41-vanilla.webp",
@@ -155,7 +155,7 @@
         {
           "id": "area-24",
           "label": "Dauna mine",
-          "subtitle": "area/24 - Chrysm and rock",
+          "subtitle": "Chrysm and rock",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-24-vanilla.webp",
@@ -175,7 +175,7 @@
         {
           "id": "area-16",
           "label": "Yraall world map",
-          "subtitle": "area/16 - Mountain ridge",
+          "subtitle": "Mountain ridge",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-16-vanilla.webp",
@@ -195,7 +195,7 @@
         {
           "id": "items",
           "label": "Inventory",
-          "subtitle": "items - Inventory icons",
+          "subtitle": "Item icons",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/items-vanilla.webp",
@@ -215,7 +215,7 @@
         {
           "id": "area-168",
           "label": "Myria Station",
-          "subtitle": "area/168 - Steel panel",
+          "subtitle": "Steel panel",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-168-vanilla.webp",
@@ -235,7 +235,7 @@
         {
           "id": "fight-3",
           "label": "Nue",
-          "subtitle": "fight/3 - Nue",
+          "subtitle": "Boss sprite",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/fight-3-vanilla.webp",
@@ -255,7 +255,7 @@
         {
           "id": "area-188",
           "label": "Black Ship",
-          "subtitle": "area/188 - Console and grating",
+          "subtitle": "Console and grating",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-188-vanilla.webp",
@@ -275,7 +275,7 @@
         {
           "id": "fight-35",
           "label": "Gaist",
-          "subtitle": "fight/35 - Battle commands",
+          "subtitle": "Battle commands",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/fight-35-vanilla.webp",
@@ -295,7 +295,7 @@
         {
           "id": "fight-55",
           "label": "Myria",
-          "subtitle": "fight/55 - Wing detail",
+          "subtitle": "Wing detail",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/fight-55-vanilla.webp",
@@ -315,7 +315,7 @@
         {
           "id": "area-110",
           "label": "Dauna Hills battlefield",
-          "subtitle": "area/110 - Adult Ryu in motion",
+          "subtitle": "Adult Ryu in motion",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-110-vanilla.webp",
@@ -335,7 +335,7 @@
         {
           "id": "area-115",
           "label": "Dauna world map",
-          "subtitle": "area/115 - World map sprite",
+          "subtitle": "World map sprite",
           "scales": {
             "1x": {
               "vanilla": "modern-assets/area-115-vanilla.webp",
@@ -357,8 +357,8 @@
     },
     {
       "id": "shadows",
-      "title": "Modern Shadow Strength (0% - 135%)",
-      "summary": "6 flagship interiors comparing shadow strength from 0% to 135% alongside Painted-shadows and Vanilla controls.",
+      "title": "Shadow Strength (0% to 135%)",
+      "summary": "Six interiors comparing shadow strength from 0% to 135% alongside painted shadows and original lighting.",
       "default_a": "0",
       "default_b": "135",
       "default_multi": [
@@ -404,7 +404,7 @@
         {
           "id": "area-136",
           "label": "Black Ship Boost Counter",
-          "subtitle": "area_136",
+          "subtitle": "Green console room",
           "scales": {
             "1x": {
               "0": "shadows-matrix/area-136-0.webp",
@@ -420,7 +420,7 @@
         {
           "id": "area-005",
           "label": "Cedar Woods House",
-          "subtitle": "area_005",
+          "subtitle": "Window light",
           "scales": {
             "1x": {
               "0": "shadows-matrix/area-005-0.webp",
@@ -436,7 +436,7 @@
         {
           "id": "area-041",
           "label": "Wyndia Castle Basement",
-          "subtitle": "area_041",
+          "subtitle": "Candlelight",
           "scales": {
             "1x": {
               "0": "shadows-matrix/area-041-0.webp",
@@ -452,7 +452,7 @@
         {
           "id": "area-037",
           "label": "Wyndia Lower",
-          "subtitle": "area_037",
+          "subtitle": "Town fountain",
           "scales": {
             "1x": {
               "0": "shadows-matrix/area-037-0.webp",
@@ -468,7 +468,7 @@
         {
           "id": "area-168",
           "label": "Myria Station Main Hall",
-          "subtitle": "area_168",
+          "subtitle": "Metallic floor",
           "scales": {
             "1x": {
               "0": "shadows-matrix/area-168-0.webp",
@@ -484,7 +484,7 @@
         {
           "id": "room-12",
           "label": "Dark Lab",
-          "subtitle": "room_12",
+          "subtitle": "Observatory room",
           "scales": {
             "1x": {
               "0": "shadows-matrix/room-12-0.webp",
@@ -502,8 +502,8 @@
     },
     {
       "id": "aspects",
-      "title": "Widescreen Aspect Ratios (120 Hz)",
-      "summary": "Compare 4:3 classic, 16:9 widescreen, 21:9 ultrawide, and 32:9 super-ultrawide camera framing.",
+      "title": "Widescreen Camera Pan (120 Hz)",
+      "summary": "Compare 4:3, 16:9, 21:9, and 32:9 camera framing during a smooth 120 Hz pan.",
       "default_a": "4x3",
       "default_b": "16x9",
       "default_multi": [
@@ -530,14 +530,14 @@
         },
         {
           "id": "32x9",
-          "label": "32:9 Super-Ultra"
+          "label": "32:9 Super-Ultrawide"
         }
       ],
       "scenes": [
         {
           "id": "camera-120hz",
-          "label": "Camera Interpolation Strip (120 Hz)",
-          "subtitle": "8,448 frame steps, 0 px pivot drift",
+          "label": "Camera Pan Strip (120 Hz)",
+          "subtitle": "Smooth pan with no pivot drift",
           "scales": {
             "1x": {
               "4x3": "camera-interp/4x3-120.webp",
@@ -553,8 +553,8 @@
     },
     {
       "id": "presets",
-      "title": "Render Presets (Vanilla / Enhanced / HD-2D / Diorama)",
-      "summary": "Compare render preset progressions across Gaist Duel, Cliff Gaist, and Dark Chrysm Lab.",
+      "title": "Render Presets",
+      "summary": "Compare Vanilla, Enhanced, HD-2D, and Diorama presets across four scenes.",
       "default_a": "vanilla",
       "default_b": "diorama",
       "default_multi": [
@@ -587,8 +587,8 @@
       "scenes": [
         {
           "id": "gaist-duel",
-          "label": "Gaist Duel (Fight 35)",
-          "subtitle": "fight_35 - Duel torch flames",
+          "label": "Gaist Duel",
+          "subtitle": "Duel torch flames",
           "scales": {
             "1x": {
               "vanilla": "gaist-fix/battle/vanilla-after.webp",
@@ -600,8 +600,8 @@
         },
         {
           "id": "cliff-gaist",
-          "label": "Cliff Gaist (Area 120)",
-          "subtitle": "area_120 - Exterior cliff",
+          "label": "Cliff Gaist",
+          "subtitle": "Exterior cliff",
           "scales": {
             "1x": {
               "vanilla": "gaist-fix/field/vanilla-after.webp",
@@ -614,7 +614,7 @@
         {
           "id": "dark-lab-hub",
           "label": "Dark Chrysm Lab Hub",
-          "subtitle": "Colored obelisk GI bounce",
+          "subtitle": "Colored obelisk bounce",
           "scales": {
             "1x": {
               "vanilla": "dark-lab-dev-room/hub-vanilla-after.webp",
@@ -626,7 +626,7 @@
         {
           "id": "dark-lab-observatory",
           "label": "Dark Chrysm Lab Observatory",
-          "subtitle": "Illuminated console art",
+          "subtitle": "Lit console art",
           "scales": {
             "1x": {
               "vanilla": "dark-lab-dev-room/observatory-vanilla-after.webp",
@@ -642,8 +642,8 @@
       "id": "aspect-ratios",
       "project": "enhanced",
       "compare_kind": "aspect-ratio",
-      "title": "Multi-Aspect Framing (4:3 to 32:9)",
-      "summary": "Full 6-aspect-ratio x 4-scene (24 lossless Vulkan Diorama renders) true-proportion comparison across 4:3, 3:2, 16:10, 16:9, 21:9, and 32:9 without stretching.",
+      "title": "Aspect Ratios (4:3 to 32:9)",
+      "summary": "Compare six aspect ratios across four Diorama scenes with zero stretching.",
       "default_a": "4x3",
       "default_b": "16x9",
       "default_multi": [
@@ -687,7 +687,7 @@
         {
           "id": "crystal",
           "label": "Dauna Mine Crystal",
-          "subtitle": "area/24 - Diorama (vblank 4700)",
+          "subtitle": "Diorama lighting",
           "scales": {
             "1x": {
               "4x3": "aspect-ratios/crystal/4x3.webp",
@@ -702,7 +702,7 @@
         {
           "id": "cedar-woods",
           "label": "Cedar Woods",
-          "subtitle": "area/9 - Diorama (vblank 4060)",
+          "subtitle": "Diorama lighting",
           "scales": {
             "1x": {
               "4x3": "aspect-ratios/cedar-woods/4x3.webp",
@@ -716,8 +716,8 @@
         },
         {
           "id": "black-ship",
-          "label": "Black Ship #136",
-          "subtitle": "area/136 - Diorama (vblank 4104)",
+          "label": "Black Ship Console",
+          "subtitle": "Diorama lighting",
           "scales": {
             "1x": {
               "4x3": "aspect-ratios/black-ship/4x3.webp",
@@ -732,7 +732,7 @@
         {
           "id": "sample-9",
           "label": "Sample 9 Battle",
-          "subtitle": "fight/47 - Diorama (vblank 4494)",
+          "subtitle": "Diorama lighting",
           "scales": {
             "1x": {
               "4x3": "aspect-ratios/sample-9/4x3.webp",
