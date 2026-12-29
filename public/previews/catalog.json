@@ -2,14 +2,6 @@
   "schema": 1,
   "tracks": [
     {
-      "id": "openbof3-v130-craft-feel",
-      "title": "OpenBOF3 v1.3.0 Shadows, Lighting, Widescreen Veil & Game Feel",
-      "category": "Lighting & Shadows",
-      "kind": "manifest",
-      "manifest": "openbof3-v130-craft-feel/manifest.json",
-      "summary": "Real-disc Vulkan before/after captures (v1.2.0 vs v1.3.0) across Dauna Mine, Deis Room (21:9), Cedar Woods, and Battle (Guardian 2+1 HUD + Okabe-Ito palette), plus byte-identical Classic and Vanilla controls and a 48-frame walking/lighting motion clip (0 Vulkan VUIDs)."
-    },
-    {
       "id": "dynamic-water-fx",
       "title": "Dynamic Water, Atmosphere & Auras",
       "category": "Water & Atmosphere",
@@ -17,6 +9,14 @@
       "pr": "#307",
       "manifest": "dynamic-water-fx/manifest.json",
       "summary": "Periodic ocean current, caustics, refraction, night sky glints, translucent fishing sheets, drifting forest mist, and rain sheets (stacked on #289, real USA disc SLUS-00422, 2x Vulkan): 9 lossless comparison boards + animated wipe short with original ambient audio, 24/24 Vanilla (0 LSB), 55/55 CTest, 3x5/5 Vulkan validation (0 VUIDs), 2-CU RADV 720p mean 10.230 ms (+0.038 ms)."
+    },
+    {
+      "id": "openbof3-v130-craft-feel",
+      "title": "OpenBOF3 v1.3.0 Shadows, Lighting, Widescreen Veil & Game Feel",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "openbof3-v130-craft-feel/manifest.json",
+      "summary": "Real-disc Vulkan before/after captures (v1.2.0 vs v1.3.0) across Dauna Mine, Deis Room (21:9), Cedar Woods, and Battle (Guardian 2+1 HUD + Okabe-Ito palette), plus byte-identical Classic and Vanilla controls and a 48-frame walking/lighting motion clip (0 Vulkan VUIDs)."
     },
     {
       "id": "cinematic-atmosphere",
