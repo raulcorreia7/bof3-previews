@@ -5,11 +5,28 @@
       "id": "gaist-corona-live",
       "title": "Gaist Duel Corona Loop (Live 16:9 HUD-Free Capture)",
       "tag": "Live Gameplay",
-      "summary": "Real USA disc 1280x720 16:9 HUD-free Gaist duel loop (8.8s, 0 VUIDs) showcasing completed wing contours, duel flames, and modern battle lighting in motion.",
+      "summary": "Real USA disc 1024x576 59.94 fps 16:9 HUD-free Gaist duel loop (8.8s, 4x internal res, 0 VUIDs, Vulkan) transcoded from the 1080p59.94 master, showcasing completed wing contours, Corona flames, and wide boss framing.",
       "video": "shorts/gaist-corona-live.mp4",
       "poster": "shorts/gaist-corona-live-poster.webp",
       "duration": 8.8,
-      "size_kb": 1091,
+      "size_kb": 1307,
+      "related_track": "gaist-contours",
+      "related_matrix": {
+        "ds": "presets",
+        "scene": "gaist-duel",
+        "a": "vanilla",
+        "b": "diorama"
+      }
+    },
+    {
+      "id": "gaist-framing-compare",
+      "title": "Gaist Wide Boss Framing: OFF vs ON (Synchronized Compare)",
+      "tag": "Boss Widescreen",
+      "summary": "Synchronized side-by-side real USA disc capture (1280x640, 29.97 fps, 8.8s, 4x internal res, 0 VUIDs, Vulkan) comparing Wide Boss Framing OFF vs ON during the Gaist Corona loop.",
+      "video": "shorts/gaist-framing-compare.mp4",
+      "poster": "shorts/gaist-framing-compare-poster.webp",
+      "duration": 8.8,
+      "size_kb": 1295,
       "related_track": "gaist-contours",
       "related_matrix": {
         "ds": "presets",
