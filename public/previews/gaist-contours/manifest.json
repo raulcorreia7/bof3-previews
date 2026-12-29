@@ -2,7 +2,71 @@
   "schema": 1,
   "track": "gaist-contours",
   "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
+  "commit": "ef4cfc626f2a99195e799547c5d29664949ef89f",
   "entries": [
+    {
+      "id": "wing-completion-study",
+      "title": "Gaist wing completion study (3x3: retail cut, PR #281 contour, Nano Banana 16-color CLUT lock)",
+      "category": "Bugfixes",
+      "scene": "fight/35",
+      "settings": {
+        "renderer": "study",
+        "palette": "16-color retail CLUT0 locked",
+        "poses": "41 (3 stances)"
+      },
+      "clip": "wing-completion-study.webp",
+      "metrics": {
+        "columns": "Retail 4:3 cut | PR #281 scanline contour | Optional CLUT-locked modpack study",
+        "poses": "28 open, 11 raised, 2 bent",
+        "external_art_in_repo": "none"
+      }
+    },
+    {
+      "id": "detail-gaist-16x9",
+      "title": "Gaist duel (fight 35) 16:9 Enhanced curved ribs, torn outer edge & veins",
+      "category": "Bugfixes",
+      "scene": "fight/35",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "vblank": 7100,
+        "validation": "0 VUIDs"
+      },
+      "before": "detail-gaist-before.webp",
+      "after": "detail-gaist-after.webp",
+      "before_label": "Before (base #281)",
+      "after_label": "Curved ribs & torn edge",
+      "metrics": {
+        "wing_detail": "curved ribs, torn outer edge, inner veins",
+        "controls_4x3": "44/44 byte-identical",
+        "controls_disabled": "48/48 byte-identical",
+        "controls_vanilla": "18/18 byte-identical"
+      }
+    },
+    {
+      "id": "detail-sample9-16x9",
+      "title": "Sample 9 (fight 47) 16:9 Diorama curved ribs, torn outer edge & veins",
+      "category": "Bugfixes",
+      "scene": "fight/47",
+      "preset": "diorama-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "vblank": 4512,
+        "validation": "0 VUIDs"
+      },
+      "before": "detail-sample9-before.webp",
+      "after": "detail-sample9-after.webp",
+      "before_label": "Before (base #281)",
+      "after_label": "Curved ribs & torn edge",
+      "metrics": {
+        "wing_detail": "curved ribs, torn outer edge, inner veins",
+        "controls_4x3": "44/44 byte-identical",
+        "controls_disabled": "48/48 byte-identical",
+        "controls_vanilla": "18/18 byte-identical"
+      }
+    },
     {
       "id": "gaist-21x9",
       "title": "Gaist duel (fight 35) 21:9 Diorama full-wing contour",
