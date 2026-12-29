@@ -276,10 +276,10 @@ export function CompareSlider(props: {
                   </div>
                 </img-comparison-slider>
 
-                <span class="pointer-events-none absolute top-2 left-2 z-10 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
                   {pair().beforeLabel}
                 </span>
-                <span class="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+                <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
                   {pair().afterLabel}
                 </span>
                 <Show when={zoomed()}>

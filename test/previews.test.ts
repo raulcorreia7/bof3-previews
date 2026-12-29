@@ -371,4 +371,13 @@ test("unified Interactive Lab exists with all 6 domains, 20 layouts, and valid s
     assert.ok(existsSync(join(PREVIEWS_DIR, rel)), `missing interactive-lab asset ${rel}`);
   }
   assert.doesNotMatch(html, /[—–]/, "prohibited em/en dash in layout-lab HTML");
+  assert.match(html, /viewport-fit=cover/, "layout-lab must declare viewport-fit=cover");
+  assert.match(html, /\.wipe-wrap[^}]*touch-action:\s*none/, "layout-lab wipe handle must isolate touch drag");
+  assert.match(html, /min-height:\s*44px/, "layout-lab must provide >=44px mobile touch targets");
+  assert.match(html, /id="drawerToggle"/, "layout-lab must include collapsible mobile controls toggle");
+
+  const css = readFileSync(fileURLToPath(new URL("../src/styles/app.css", import.meta.url)), "utf8");
+  assert.match(css, /img-comparison-slider\.bof3-slider[^}]*touch-action:\s*none/, "slider must isolate touch drag");
+  assert.match(css, /min-height:\s*44px/, "app.css must enforce >=44px touch targets on coarse/mobile");
+  assert.match(css, /touch-action:\s*pan-y/, "body must keep native vertical scroll");
 });

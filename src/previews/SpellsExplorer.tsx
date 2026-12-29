@@ -168,9 +168,9 @@ export function SpellsExplorer(props: {
       </div>
 
       {/* Filters */}
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative min-w-[11rem] flex-1 sm:max-w-xs">
+      <div class="flex min-w-0 flex-col gap-2">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <div class="relative col-span-2 min-w-0 flex-1 sm:max-w-xs">
             <Search class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-mute" />
             <input
               type="search"
@@ -178,12 +178,12 @@ export function SpellsExplorer(props: {
               onInput={(e) => setQuery(e.currentTarget.value)}
               placeholder="Filter spell ID, name, finding..."
               aria-label="Filter spells"
-              class="w-full rounded-full border border-line bg-bg/80 py-1 pr-7 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
+              class="w-full rounded-full border border-line bg-bg/80 py-1.5 pr-9 pl-8 text-sm text-ink placeholder:text-mute focus:border-accent focus:outline-none sm:py-1 sm:text-xs"
             />
             <Show when={query()}>
               <button
                 type="button"
-                class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-mute hover:text-ink"
+                class="absolute top-1/2 right-1 -translate-y-1/2 rounded p-2 text-mute hover:text-ink sm:p-0.5"
                 onClick={() => setQuery("")}
                 aria-label="Clear spell search"
               >
@@ -196,7 +196,7 @@ export function SpellsExplorer(props: {
             value={family()}
             onChange={(e) => setFamily(e.currentTarget.value)}
             aria-label="Filter by spell family"
-            class="rounded-full border border-line bg-bg/80 px-3 py-1 text-xs text-ink"
+            class="min-w-0 rounded-full border border-line bg-bg/80 px-3 py-1.5 text-sm text-ink sm:py-1 sm:text-xs"
           >
             <For each={families()}>
               {(f) => <option value={f}>{f === "All" ? "All Families" : f}</option>}
@@ -207,7 +207,7 @@ export function SpellsExplorer(props: {
             value={status()}
             onChange={(e) => setStatus(e.currentTarget.value)}
             aria-label="Filter by QA status"
-            class="rounded-full border border-line bg-bg/80 px-3 py-1 text-xs text-ink"
+            class="min-w-0 rounded-full border border-line bg-bg/80 px-3 py-1.5 text-sm text-ink sm:py-1 sm:text-xs"
           >
             <For each={SPELL_STATUSES}>
               {(s) => <option value={s}>{s === "All" ? "All Statuses" : s}</option>}
@@ -216,12 +216,12 @@ export function SpellsExplorer(props: {
         </div>
 
         {/* Element pills */}
-        <div class="flex flex-wrap gap-1" role="group" aria-label="Filter spells by element">
+        <div class="strip-scroll gap-1.5" role="group" aria-label="Filter spells by element">
           <For each={SPELL_ELEMENTS}>
             {(el) => (
               <button
                 type="button"
-                class="btn rounded-full px-2.5 py-0.5 text-[11px]"
+                class="btn shrink-0 rounded-full px-3 py-0.5 text-xs sm:px-2.5 sm:text-[11px]"
                 aria-pressed={element() === el}
                 onClick={() => setElement(el)}
               >
@@ -263,7 +263,7 @@ export function SpellsExplorer(props: {
                   <button
                     type="button"
                     onClick={() => props.onSelectSpell(sp.id)}
-                    class="flex cursor-pointer flex-col gap-1 rounded-xl border p-2.5 text-left transition"
+                    class="touch-target flex cursor-pointer flex-col gap-1 rounded-xl border p-2.5 text-left transition"
                     classList={{
                       "border-accent/80 bg-accent/12": isSelected(),
                       "border-line bg-bg/60 hover:border-accent/45": !isSelected(),
@@ -331,10 +331,10 @@ export function SpellsExplorer(props: {
                       <h4 class="mt-1 text-base font-bold text-ink sm:text-lg">{sp().name}</h4>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-1">
+                    <div class="strip-scroll items-center gap-1">
                       <button
                         type="button"
-                        class="btn-icon"
+                        class="btn-icon shrink-0"
                         aria-pressed={inspectMode() === "gif"}
                         onClick={() => setInspectMode("gif")}
                       >
@@ -343,7 +343,7 @@ export function SpellsExplorer(props: {
                       </button>
                       <button
                         type="button"
-                        class="btn-icon"
+                        class="btn-icon shrink-0"
                         aria-pressed={inspectMode() === "slider"}
                         onClick={() => setInspectMode("slider")}
                       >
@@ -352,7 +352,7 @@ export function SpellsExplorer(props: {
                       </button>
                       <button
                         type="button"
-                        class="btn-icon"
+                        class="btn-icon shrink-0"
                         aria-pressed={inspectMode() === "diff"}
                         onClick={() => setInspectMode("diff")}
                       >
@@ -361,7 +361,7 @@ export function SpellsExplorer(props: {
                       </button>
                       <button
                         type="button"
-                        class="btn-icon"
+                        class="btn-icon shrink-0"
                         onClick={() =>
                           props.onOpenLightbox(
                             entry(),
@@ -369,6 +369,7 @@ export function SpellsExplorer(props: {
                           )
                         }
                         title="Open in fullscreen Lightbox"
+                        aria-label="Open spell in fullscreen Lightbox"
                       >
                         <Maximize2 class="size-3.5" />
                       </button>

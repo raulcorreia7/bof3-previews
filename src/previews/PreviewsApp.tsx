@@ -295,21 +295,22 @@ export function PreviewsApp(props: {
 
   return (
     <div class="flex min-h-screen flex-col bg-bg text-ink">
-      {/* Crisp Sticky Top Shell — Unified 3-Item Nav: Showcase | Matrix | Layout Lab */}
-      <header class="sticky top-0 z-30 border-b border-line bg-bg/88 backdrop-blur-lg">
-        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-4">
-          <div class="min-w-0">
+      {/* Crisp Sticky Top Shell - Unified 3-Item Nav: Showcase | Matrix | Interactive Lab */}
+      <header class="sticky top-0 z-30 border-b border-line bg-bg/92 backdrop-blur-lg">
+        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-2.5 sm:px-4 sm:py-2.5">
+          <div class="min-w-0 flex-1 sm:flex-initial">
             <h1 class="flex items-center gap-2 text-base leading-tight font-bold tracking-tight sm:text-lg">
               <button
                 type="button"
                 onClick={() => updateUrlState({ view: "shorts", track: null, item: null, short: null }, true)}
-                class="cursor-pointer truncate text-left hover:text-accent transition-colors"
+                class="touch-target cursor-pointer truncate text-left transition-colors hover:text-accent"
               >
-                Breath of Fire III visual previews
+                <span class="sm:hidden">BOF3 previews</span>
+                <span class="max-sm:hidden">Breath of Fire III visual previews</span>
               </button>
             </h1>
             <nav
-              class="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11px] text-mute sm:text-xs"
+              class="mt-0.5 hidden flex-wrap items-center gap-x-3 text-xs text-mute sm:flex"
               aria-label="Site"
             >
               <a href="https://raulcorreia7.github.io/bof3-status/">Decompilation status</a>
@@ -319,53 +320,8 @@ export function PreviewsApp(props: {
             </nav>
           </div>
 
-          {/* Unified 3-Item Navigation: Showcase | Matrix | Layout Lab */}
-          <nav class="flex flex-wrap items-center gap-1.5" aria-label="Primary navigation">
-            <div class="inline-flex items-center rounded-xl border border-line bg-card/90 p-0.5 shadow-inner">
-              <button
-                type="button"
-                onClick={() => switchView(urlState().view === "tracks" ? "shorts" : "shorts")}
-                data-selected={urlState().view === "shorts" || urlState().view === "tracks" ? "" : undefined}
-                aria-pressed={urlState().view === "shorts" || urlState().view === "tracks"}
-                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium"
-                title="Unified Showcase: Reels & PR Tracks (1)"
-              >
-                <Film class="size-3.5" />
-                <span>Showcase</span>
-                <span class="rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums">
-                  {kpi().tracks}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => switchView("matrix")}
-                data-selected={urlState().view === "matrix" ? "" : undefined}
-                aria-pressed={urlState().view === "matrix"}
-                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium"
-                title="Compare Matrix (2)"
-              >
-                <Grid3x3 class="size-3.5" />
-                <span>Matrix</span>
-                <span class="rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums">
-                  {props.datasets.length}
-                </span>
-              </button>
-              <a
-                href="./layout-lab/"
-                class="kb-seg-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium hover:no-underline"
-                title="Open unified 6-domain BOF3 Interactive Lab (20 layouts, lighting, water, spells, game feel & audio, widescreen)"
-              >
-                <LayoutGrid class="size-3.5" />
-                <span>Interactive Lab</span>
-                <span class="hidden rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums sm:inline">
-                  6
-                </span>
-              </a>
-            </div>
-          </nav>
-
           {/* Share & Theme */}
-          <div class="flex items-center gap-1.5">
+          <div class="flex shrink-0 items-center gap-1.5 sm:order-3">
             <button
               type="button"
               class="btn px-2.5 py-1 text-xs"
@@ -380,6 +336,7 @@ export function PreviewsApp(props: {
                 }, 40);
               }}
               title="Search PR #, scene, domain, or setting (/)"
+              aria-label="Search PR tracks"
             >
               <FolderGit2 class="size-3.5" />
               <span class="max-sm:hidden">Search PRs</span>
@@ -388,6 +345,7 @@ export function PreviewsApp(props: {
             <ShareMenu
               accent={true}
               label="Share"
+              compact={false}
               payload={{
                 title: "Breath of Fire III Visual Previews",
                 subtitle: "Interactive before/after sliders, looping MP4/GIF shorts & 20 layouts",
@@ -414,6 +372,52 @@ export function PreviewsApp(props: {
               <span class="max-md:hidden">{THEME_LABEL[themeMode()]}</span>
             </button>
           </div>
+
+          {/* Unified 3-Item Navigation: Showcase | Matrix | Interactive Lab */}
+          <nav class="w-full sm:order-2 sm:w-auto" aria-label="Primary navigation">
+            <div class="grid w-full grid-cols-3 items-center rounded-xl border border-line bg-card/90 p-0.5 shadow-inner sm:inline-flex sm:w-auto">
+              <button
+                type="button"
+                onClick={() => switchView("shorts")}
+                data-selected={urlState().view === "shorts" || urlState().view === "tracks" ? "" : undefined}
+                aria-pressed={urlState().view === "shorts" || urlState().view === "tracks"}
+                class="kb-seg-tab inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap sm:gap-1.5 sm:px-3"
+                title="Unified Showcase: Reels & PR Tracks (1)"
+              >
+                <Film class="size-3.5 shrink-0" />
+                <span>Showcase</span>
+                <span class="hidden rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums sm:inline">
+                  {kpi().tracks}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => switchView("matrix")}
+                data-selected={urlState().view === "matrix" ? "" : undefined}
+                aria-pressed={urlState().view === "matrix"}
+                class="kb-seg-tab inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap sm:gap-1.5 sm:px-3"
+                title="Compare Matrix (2)"
+              >
+                <Grid3x3 class="size-3.5 shrink-0" />
+                <span>Matrix</span>
+                <span class="hidden rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums sm:inline">
+                  {props.datasets.length}
+                </span>
+              </button>
+              <a
+                href="./layout-lab/"
+                class="kb-seg-tab inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap hover:no-underline sm:gap-1.5 sm:px-3"
+                title="Open unified 6-domain BOF3 Interactive Lab (20 layouts, lighting, water, spells, game feel & audio, widescreen)"
+              >
+                <LayoutGrid class="size-3.5 shrink-0" />
+                <span class="sm:hidden">Lab</span>
+                <span class="max-sm:hidden">Interactive Lab</span>
+                <span class="hidden rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums sm:inline">
+                  6
+                </span>
+              </a>
+            </div>
+          </nav>
         </div>
       </header>
 
@@ -471,7 +475,7 @@ export function PreviewsApp(props: {
                     type="button"
                     onClick={toggleHeroSound}
                     aria-pressed={!heroMuted()}
-                    class="absolute right-3 bottom-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/30 bg-black/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:border-accent hover:bg-black/90"
+                    class="touch-target absolute right-2.5 bottom-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/30 bg-black/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition hover:border-accent hover:bg-black/90 sm:right-3 sm:bottom-3"
                   >
                     <Show when={heroMuted()} fallback={<Volume2 class="size-3.5 text-accent" />}>
                       <VolumeX class="size-3.5" />
@@ -481,19 +485,20 @@ export function PreviewsApp(props: {
                       <span />
                       <span />
                     </span>
-                    <span>{heroMuted() ? "Unmute audio" : "Sound On"}</span>
+                    <span class="max-sm:hidden">{heroMuted() ? "Unmute audio" : "Sound On"}</span>
+                    <span class="sm:hidden">{heroMuted() ? "Audio" : "On"}</span>
                   </button>
                 </Show>
 
                 {/* Subtle slide prev/next */}
-                <div class="absolute bottom-3 left-3 flex items-center gap-1">
+                <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5 sm:bottom-3 sm:left-3">
                   <button
                     type="button"
                     onClick={() =>
                       setHeroIndex((i) => (i - 1 + heroSlides().length) % heroSlides().length)
                     }
                     aria-label="Previous spotlight"
-                    class="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/68 text-white backdrop-blur-sm hover:border-accent"
+                    class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/68 text-white backdrop-blur-sm hover:border-accent sm:size-9"
                   >
                     <ChevronLeft class="size-4" />
                   </button>
@@ -501,7 +506,7 @@ export function PreviewsApp(props: {
                     type="button"
                     onClick={() => setHeroIndex((i) => (i + 1) % heroSlides().length)}
                     aria-label="Next spotlight"
-                    class="flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/68 text-white backdrop-blur-sm hover:border-accent"
+                    class="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-black/68 text-white backdrop-blur-sm hover:border-accent sm:size-9"
                   >
                     <ChevronRight class="size-4" />
                   </button>
@@ -509,20 +514,20 @@ export function PreviewsApp(props: {
               </div>
 
               {/* Copy, KPIs & CTAs */}
-              <div class="flex flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-5">
-                <div class="flex flex-col gap-2.5">
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-mute">
-                    <span class="rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
+              <div class="flex flex-col justify-between gap-3.5 p-4 sm:gap-4 sm:p-6 lg:col-span-5">
+                <div class="flex flex-col gap-2">
+                  <div class="strip-scroll items-center gap-1.5 text-[11px] font-medium text-mute">
+                    <span class="shrink-0 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
                       <strong class="text-ink">{kpi().tracks}</strong> Tracks
                     </span>
-                    <span class="rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
+                    <span class="shrink-0 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
                       <strong class="text-ink">{kpi().items}</strong> Proofs
                     </span>
-                    <span class="rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
-                      <strong class="text-ink">{kpi().permutations}</strong> Permutations
+                    <span class="shrink-0 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
+                      <strong class="text-ink">{kpi().permutations}</strong> Perms
                     </span>
-                    <span class="rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
-                      <strong class="text-ink">{kpi().shorts}</strong> Audio Shorts
+                    <span class="shrink-0 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
+                      <strong class="text-ink">{kpi().shorts}</strong> Shorts
                     </span>
                   </div>
 
@@ -586,7 +591,7 @@ export function PreviewsApp(props: {
                   </div>
 
                   {/* Slide Switcher Pills */}
-                  <div class="flex flex-wrap gap-1.5 pt-1" role="tablist" aria-label="Spotlight slides">
+                  <div class="strip-scroll gap-1.5 pt-1" role="tablist" aria-label="Spotlight slides">
                     <For each={heroSlides()}>
                       {(slide, idx) => (
                         <button
@@ -594,7 +599,7 @@ export function PreviewsApp(props: {
                           role="tab"
                           aria-selected={heroIndex() === idx()}
                           onClick={() => setHeroIndex(idx())}
-                          class="relative cursor-pointer overflow-hidden rounded-full border px-2.5 py-1 text-[11px] font-medium transition"
+                          class="touch-target relative shrink-0 cursor-pointer overflow-hidden rounded-full border px-3 py-1 text-xs font-medium whitespace-nowrap transition sm:px-2.5 sm:text-[11px]"
                           classList={{
                             "border-accent/80 bg-accent/14 text-accent": heroIndex() === idx(),
                             "border-line bg-bg/60 text-mute hover:text-ink": heroIndex() !== idx(),

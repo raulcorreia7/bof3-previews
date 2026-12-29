@@ -249,19 +249,20 @@ export function TracksView(props: {
   return (
     <div class="mx-auto max-w-[90rem] px-3 pt-4 pb-16 sm:px-4">
       {/* Filter, Search & PR Ledger sub-bar */}
-      <div class="mb-4 flex flex-col gap-3 border-b border-line pb-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1">
+      <div class="mb-4 flex min-w-0 flex-col gap-2.5 border-b border-line pb-3 sm:gap-3">
+        <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div class="strip-scroll items-center gap-1.5">
             <Tabs
               value={props.urlState.cat}
               onChange={(val) =>
                 props.onUpdateUrl({ view: "tracks", cat: val as PreviewCategory, track: null })
               }
+              class="shrink-0 sm:shrink"
             >
-              <Tabs.List class="flex flex-wrap items-center gap-1" aria-label="Filter tracks by domain">
+              <Tabs.List class="flex flex-nowrap items-center gap-1.5 sm:flex-wrap" aria-label="Filter tracks by domain">
                 <For each={visibleCategories()}>
                   {(tab) => (
-                    <Tabs.Trigger value={tab} class="btn rounded-full px-2.5 py-0.5 text-xs">
+                    <Tabs.Trigger value={tab} class="btn shrink-0 rounded-full px-2.5 py-0.5 text-xs">
                       <span>{tab}</span>
                       <span class="rounded-full bg-track px-1.5 py-0.25 text-[10px] text-mute tabular-nums">
                         {counts()[tab]}
@@ -275,7 +276,7 @@ export function TracksView(props: {
             <Show when={archivedTracks().length > 0}>
               <button
                 type="button"
-                class="btn rounded-full px-2.5 py-0.5 text-xs text-mute"
+                class="btn shrink-0 rounded-full px-2.5 py-0.5 text-xs text-mute"
                 aria-pressed={showArchived()}
                 onClick={() => setShowArchived((v) => !v)}
               >
@@ -332,12 +333,12 @@ export function TracksView(props: {
                 onInput={(e) => props.onUpdateUrl({ view: "tracks", q: e.currentTarget.value })}
                 placeholder="Search PR #, scene... (/)"
                 aria-label="Fuzzy search PR tracks"
-                class="w-full rounded-full border border-line bg-card py-1 pr-7 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
+                class="w-full rounded-full border border-line bg-card py-1.5 pr-9 pl-8 text-sm text-ink placeholder:text-mute focus:border-accent focus:outline-none sm:py-1 sm:text-xs"
               />
               <Show when={props.urlState.q}>
                 <button
                   type="button"
-                  class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-mute hover:text-ink"
+                  class="absolute top-1/2 right-1 -translate-y-1/2 rounded p-2 text-mute hover:text-ink sm:p-0.5"
                   onClick={() => props.onUpdateUrl({ q: "" })}
                   aria-label="Clear search"
                 >

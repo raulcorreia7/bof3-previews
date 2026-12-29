@@ -272,21 +272,22 @@ export function MatrixView(props: {
   };
 
   return (
-    <main id="content" class="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-5 pb-16">
+    <main id="content" class="mx-auto flex max-w-7xl flex-col gap-4 px-3 pt-4 pb-16 sm:gap-5 sm:px-4 sm:pt-5">
       {/* Dataset selector tabs */}
-      <div class="flex flex-col gap-2 border-b border-line pb-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex min-w-0 flex-col gap-2 border-b border-line pb-3">
+        <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <Tabs
             value={activeDataset()?.id ?? ""}
             onChange={(id) => {
               const ds = props.datasets.find((d) => d.id === id);
               if (ds) selectDataset(ds);
             }}
+            class="min-w-0 max-w-full"
           >
-            <Tabs.List class="flex flex-wrap gap-1.5" aria-label="Comparison datasets">
+            <Tabs.List class="strip-scroll gap-1.5" aria-label="Comparison datasets">
               <For each={props.datasets}>
                 {(ds) => (
-                  <Tabs.Trigger value={ds.id} class="btn text-xs">
+                  <Tabs.Trigger value={ds.id} class="btn shrink-0 text-xs">
                     <span>{ds.title}</span>
                     <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
                       {ds.scenes.length}
@@ -335,13 +336,13 @@ export function MatrixView(props: {
 
       {/* Control Deck: Scene Picker + Layout + Scale + Pixel + Permutations */}
       <Show when={activeDataset() && activeScene()}>
-        <div class="card flex flex-col gap-3 p-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="card flex min-w-0 flex-col gap-3 p-3 sm:p-3.5">
+          <div class="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             {/* Scene selector with prev/next */}
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="grid w-full min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5 sm:flex sm:w-auto">
               <button
                 type="button"
-                class="btn-icon px-1.5"
+                class="btn-icon shrink-0 px-1.5"
                 disabled={activeSceneIndex() <= 0}
                 classList={{ "opacity-40 pointer-events-none": activeSceneIndex() <= 0 }}
                 onClick={() => {
@@ -367,7 +368,7 @@ export function MatrixView(props: {
                 itemComponent={(itemProps) => (
                   <Select.Item
                     item={itemProps.item}
-                    class="flex cursor-pointer items-center justify-between gap-2 rounded px-2.5 py-1.5 text-xs text-ink outline-none data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold"
+                    class="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded px-2.5 py-1.5 text-sm text-ink outline-none data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold sm:min-h-0 sm:text-xs"
                   >
                     <Select.ItemLabel class="truncate">
                       {itemProps.item.rawValue.label}
@@ -383,9 +384,9 @@ export function MatrixView(props: {
               >
                 <Select.Trigger
                   aria-label="Select scene"
-                  class="inline-flex max-w-[20rem] cursor-pointer items-center justify-between gap-2 rounded-md border border-line bg-bg px-2.5 py-1 text-sm font-medium text-ink transition-colors hover:border-accent"
+                  class="touch-target flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-lg border border-line bg-bg px-2.5 py-1.5 text-sm font-medium text-ink transition-colors hover:border-accent sm:w-auto sm:max-w-[20rem] sm:py-1"
                 >
-                  <Select.Value<MatrixScene> class="truncate">
+                  <Select.Value<MatrixScene> class="block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                     {(state) => {
                       const s = state.selectedOption();
                       return `${activeSceneIndex() + 1}. ${s.label}${s.subtitle ? ` (${s.subtitle})` : ""}`;
@@ -396,7 +397,7 @@ export function MatrixView(props: {
                   </Select.Icon>
                 </Select.Trigger>
                 <Select.Portal>
-                  <Select.Content class="z-50 max-h-80 overflow-y-auto rounded-lg border border-line bg-card p-1 shadow-xl">
+                  <Select.Content class="z-50 max-h-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-line bg-card p-1 shadow-xl">
                     <Select.Listbox class="outline-none" />
                   </Select.Content>
                 </Select.Portal>
@@ -404,7 +405,7 @@ export function MatrixView(props: {
 
               <button
                 type="button"
-                class="btn-icon px-1.5"
+                class="btn-icon shrink-0 px-1.5"
                 disabled={activeSceneIndex() >= (activeDataset()?.scenes.length ?? 1) - 1}
                 classList={{
                   "opacity-40 pointer-events-none":
@@ -656,10 +657,10 @@ export function MatrixView(props: {
               </div>
             </img-comparison-slider>
 
-            <span class="pointer-events-none absolute top-3 left-3 z-10 rounded bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+            <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs sm:top-3 sm:left-3 sm:px-2.5 sm:py-1 sm:text-xs">
               A: {permLabel(activeA())}
             </span>
-            <span class="pointer-events-none absolute top-3 right-3 z-10 rounded bg-black/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+            <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded bg-black/80 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs sm:top-3 sm:right-3 sm:px-2.5 sm:py-1 sm:text-xs">
               B: {permLabel(activeB())}
             </span>
           </div>

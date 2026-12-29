@@ -407,10 +407,10 @@ export function LightboxModal(props: LightboxProps) {
           aria-label={`Inspect ${props.entry.title}`}
           class="fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] max-h-[100dvh] max-w-[100dvw] flex-col overflow-hidden bg-bg/96 backdrop-blur-md outline-none"
         >
-          {/* Top toolbar */}
-          <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card/92 px-3 py-2 sm:px-4 sm:py-2.5">
-            <div class="flex min-w-0 items-center gap-2">
-              <div class="flex items-center gap-1">
+          {/* Top toolbar - compact non-wrapping rows on 360px phones */}
+          <div class="shrink-0 flex flex-col gap-1.5 border-b border-line bg-card/92 px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:px-4 sm:py-2.5">
+            <div class="flex min-w-0 items-center justify-between gap-1.5 sm:flex-1 sm:justify-start sm:gap-2">
+              <div class="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   class="btn-icon px-1.5"
@@ -438,7 +438,7 @@ export function LightboxModal(props: LightboxProps) {
                 </button>
               </div>
 
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
                   {isViewerRender()
                     ? `${props.entry.title} - ${activeRender()?.title ?? ""}`
@@ -454,12 +454,20 @@ export function LightboxModal(props: LightboxProps) {
                   </Show>
                 </div>
               </div>
+
+              <Dialog.CloseButton
+                class="btn-icon shrink-0 px-2 sm:hidden"
+                title="Close (Esc)"
+                aria-label="Close Lightbox"
+              >
+                <X class="size-4" />
+              </Dialog.CloseButton>
             </div>
 
             {/* Mode, Zoom, Share, Close */}
-            <div class="flex flex-wrap items-center gap-1">
+            <div class="strip-scroll items-center gap-1">
               <Show when={isCompare()}>
-                <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Inspection mode">
+                <div class="flex shrink-0 flex-nowrap items-center gap-1" role="group" aria-label="Inspection mode">
                   <button
                     type="button"
                     class="btn-icon"
@@ -590,7 +598,7 @@ export function LightboxModal(props: LightboxProps) {
               />
 
               <Dialog.CloseButton
-                class="btn-icon px-2"
+                class="btn-icon hidden shrink-0 px-2 sm:inline-flex"
                 title="Close (Esc)"
                 aria-label="Close Lightbox"
               >
@@ -780,10 +788,10 @@ export function LightboxModal(props: LightboxProps) {
                           <MoveHorizontal class="size-4" />
                         </div>
                       </img-comparison-slider>
-                      <span class="pointer-events-none absolute top-2 left-2 z-10 rounded-full bg-black/78 px-2.5 py-0.5 text-xs font-medium text-white">
+                      <span class="pointer-events-none absolute top-2 left-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-medium text-white sm:px-2.5 sm:text-xs">
                         {pair().beforeLabel}
                       </span>
-                      <span class="pointer-events-none absolute top-2 right-2 z-10 rounded-full bg-black/78 px-2.5 py-0.5 text-xs font-medium text-white">
+                      <span class="pointer-events-none absolute top-2 right-2 z-10 max-w-[45%] truncate rounded-full bg-black/78 px-2 py-0.5 text-[11px] font-medium text-white sm:px-2.5 sm:text-xs">
                         {pair().afterLabel}
                       </span>
                     </div>
@@ -1020,12 +1028,12 @@ export function LightboxModal(props: LightboxProps) {
             </Show>
           </div>
 
-          {/* Bottom metrics, shortcuts & raw asset actions */}
-          <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-card/95 px-3 py-2 text-xs sm:px-4">
-            <div class="flex min-w-0 flex-wrap items-center gap-1.5">
+          {/* Bottom metrics, shortcuts & raw asset actions - compact single row on mobile */}
+          <div class="shrink-0 flex items-center justify-between gap-2 border-t border-line bg-card/95 px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs sm:flex-wrap sm:px-4">
+            <div class="strip-scroll min-w-0 flex-1 items-center gap-1.5">
               <For each={props.entry.metrics.slice(0, 4)}>
                 {(metric) => (
-                  <span class="inline-flex items-baseline gap-1 rounded-full border border-line bg-bg px-2 py-0.5 tabular-nums">
+                  <span class="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-line bg-bg px-2.5 py-1 whitespace-nowrap tabular-nums">
                     <span class="text-mute">{metric.label}:</span>
                     <strong class="font-medium text-ink">{metric.value}</strong>
                   </span>
@@ -1034,7 +1042,7 @@ export function LightboxModal(props: LightboxProps) {
               <Show when={props.entry.metrics.length === 0 && props.entry.settings.length > 0}>
                 <For each={props.entry.settings.slice(0, 4)}>
                   {(item) => (
-                    <span class="text-mute">
+                    <span class="shrink-0 whitespace-nowrap rounded-full border border-line bg-bg px-2.5 py-1 text-mute">
                       {item.label}: <code class="text-ink">{item.value}</code>
                     </span>
                   )}
@@ -1042,7 +1050,7 @@ export function LightboxModal(props: LightboxProps) {
               </Show>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="flex shrink-0 items-center gap-1.5">
               <span class="hidden text-[11px] text-mute xl:inline">
                 Keys: ←/→ nav · 1-6 modes · D diff · Space blink · Z zoom · P pixel · Esc close
               </span>
@@ -1053,6 +1061,7 @@ export function LightboxModal(props: LightboxProps) {
                       type="button"
                       class="btn-icon"
                       onClick={() => props.onCopyRawUrl(rawSrc())}
+                      aria-label="Copy raw asset URL"
                     >
                       <Copy class="size-3.5" />
                       <span class="max-sm:hidden">Raw URL</span>
@@ -1063,6 +1072,7 @@ export function LightboxModal(props: LightboxProps) {
                       rel="noreferrer"
                       class="btn-icon"
                       title="Open raw asset in new tab"
+                      aria-label="Open raw asset in new tab"
                     >
                       <ExternalLink class="size-3.5" />
                     </a>

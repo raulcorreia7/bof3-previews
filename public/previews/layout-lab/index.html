@@ -89,7 +89,7 @@ html[data-feel="crisp"]   { --dur-fast: 85ms; --dur-mid: 140ms; --dur-slow: 180m
 html[data-feel="fluid"]   { --dur-fast: 130ms; --dur-mid: 220ms; --dur-slow: 300ms; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; min-height: 100%; overflow-x: hidden; }
+html, body { margin: 0; padding: 0; min-height: 100%; overflow-x: clip; touch-action: pan-y; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -397,8 +397,8 @@ html[data-theme="paper"] .status-warn { color: #8c3d00; }
   border: var(--border-w) solid var(--line); background: var(--surface);
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
 }
-.spec-block h3 { margin: 0 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
-.spec-block p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ink); }
+.spec-block h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
+.spec-block p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
 .spec-wide {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px;
   padding-top: 8px; border-top: var(--border-w) solid var(--line);
@@ -448,7 +448,7 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
 .cmd-chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transform: translateY(-2px); }
 
 /* Wipe Handle */
-.wipe-wrap { position: relative; flex: 1; height: 100%; width: 100%; overflow: hidden; cursor: ew-resize; }
+.wipe-wrap { position: relative; flex: 1; height: 100%; width: 100%; overflow: hidden; cursor: ew-resize; touch-action: none; }
 .wipe-after { position: absolute; inset: 0; }
 .wipe-line {
   position: absolute; top: 0; bottom: 0; width: 2px;
@@ -461,6 +461,7 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
   background: rgba(11, 16, 24, 0.88); border: 2px solid #fff;
   color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800;
   box-shadow: 0 4px 16px rgba(0,0,0,0.75);
+  touch-action: none;
 }
 
 /* Floating Delta in Game Feel Sim */
@@ -485,23 +486,65 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
+.drawer-toggle { display: none; }
+
 @media (max-width: 1080px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .sidebar { position: static; max-height: 360px; }
+  .sidebar { position: static; max-height: none; }
+  .stage-col { order: 1; }
+  .sidebar { order: 2; }
   .stages-wrap.compare-on { grid-template-columns: minmax(0, 1fr); }
   .spec-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 600px) {
-  .topbar-inner { padding: 7px 10px; gap: 6px; }
+@media (max-width: 640px) {
+  .drawer-toggle { display: inline-flex; }
+  .topbar-inner { padding: 8px 10px 6px; gap: 6px; }
+  .top-row { flex-wrap: wrap; align-items: center; gap: 6px; }
+  .brand { flex: 1 1 100%; min-width: 0; gap: 8px; }
+  .brand-text { flex: 1; min-width: 0; }
+  .brand-text h1 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-text p { display: none; }
-  .controls { width: 100%; gap: 4px; }
-  .pill-btn, .pill-select { padding: 3px 8px; font-size: 11px; }
-  .seg { max-width: 100%; overflow-x: auto; }
-  .workspace { padding: 10px 10px 24px; gap: 10px; }
-  .sidebar { max-height: 290px; }
-  .spec-card { grid-template-columns: minmax(0, 1fr); padding: 11px; }
+  .controls {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    gap: 6px;
+    padding: 2px 0;
+  }
+  .controls::-webkit-scrollbar { display: none; }
+  .controls > * { flex: none; }
+  .seg { flex-wrap: nowrap; }
+  .seg button { flex: none; }
+  .workspace { padding: 10px 10px calc(24px + env(safe-area-inset-bottom)); gap: 10px; }
+  .sidebar { max-height: 55dvh; }
+  .sidebar.mobile-collapsed { display: none; }
+  .spec-card { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .stage-head { padding: 8px 10px; }
-  .telemetry { font-size: 9.5px; }
+  .telemetry { font-size: 11px; }
+  .item-name { font-size: 13.5px; }
+  .item-sub { font-size: 12px; }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .back-pill,
+  .pill-btn,
+  .pill-select,
+  .seg button,
+  .domain-tab,
+  .cat-chip,
+  .item-btn,
+  .m-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .item-btn { display: flex; }
+  .seg button { min-width: 44px; justify-content: center; padding: 0 10px; }
+  .back-pill, .pill-btn, .pill-select, .domain-tab, .cat-chip { padding: 0 12px; }
+  .wipe-knob { width: 44px; height: 44px; }
+  .m-range { min-height: 44px; touch-action: none; }
 }
 </style>
 </head>
@@ -516,6 +559,7 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
             <h1>BOF3 Interactive Lab</h1>
             <p>6 unified 1:1 non-stretchy sandboxes &middot; real-disc proofs &amp; live Web Audio</p>
           </div>
+          <button type="button" class="pill-btn drawer-toggle" id="drawerToggle" aria-expanded="false" aria-controls="sidebar">Controls</button>
         </div>
         <div class="controls" aria-label="Global controls">
           <div class="seg" role="group" aria-label="Aspect ratio" id="aspectGroup">
@@ -556,7 +600,7 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
   </header>
 
   <main class="workspace">
-    <aside class="sidebar" id="sidebar" aria-label="Domain controls"></aside>
+    <aside class="sidebar mobile-collapsed" id="sidebar" aria-label="Domain controls"></aside>
     <section class="stage-col">
       <div class="compare-bar" id="compareBar">
         <div class="compare-pick"><label for="pickA">Slot A:</label><select class="pill-select" id="pickA"></select></div>
@@ -1633,6 +1677,12 @@ html[data-theme="paper"] .bar-track { background: rgba(31,36,45,0.14); }
   });
   document.getElementById("pickA").addEventListener("change", (e) => { state.layout = Number(e.target.value); syncUrl(); renderSidebar(); renderStages(false); });
   document.getElementById("pickB").addEventListener("change", (e) => { state.compare = Number(e.target.value); syncUrl(); renderStages(false); });
+  document.getElementById("drawerToggle")?.addEventListener("click", (e) => {
+    const sb = document.getElementById("sidebar");
+    const collapsed = sb.classList.toggle("mobile-collapsed");
+    e.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+    if (!collapsed) sb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   document.getElementById("swapBtn").addEventListener("click", () => { [state.layout, state.compare] = [state.compare, state.layout]; syncUrl(); renderSidebar(); renderStages(true); });
 
   window.addEventListener("keydown", (e) => {

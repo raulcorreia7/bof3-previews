@@ -440,21 +440,26 @@ function ShortLightbox(props: {
           aria-label={props.item.title}
           class="fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] max-h-[100dvh] max-w-[100dvw] flex-col overflow-hidden bg-bg/96 backdrop-blur-md outline-none"
         >
-          <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card/92 px-3 py-2 sm:px-4 sm:py-2.5">
-            <div class="min-w-0 flex-1">
-              <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
-                {props.item.title}
-              </Dialog.Title>
-              <Dialog.Description class="truncate text-xs text-mute">
-                {props.item.summary}
-              </Dialog.Description>
+          <div class="shrink-0 flex flex-col gap-1.5 border-b border-line bg-card/92 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:px-4 sm:py-2.5">
+            <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
+                  {props.item.title}
+                </Dialog.Title>
+                <Dialog.Description class="hidden truncate text-xs text-mute sm:block">
+                  {props.item.summary}
+                </Dialog.Description>
+              </div>
+              <Dialog.CloseButton class="btn-icon shrink-0 px-2 sm:hidden" aria-label="Close">
+                <X class="size-4" />
+              </Dialog.CloseButton>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
+            <div class="strip-scroll items-center gap-1.5">
               <For each={SPEEDS}>
                 {(rate) => (
                   <button
                     type="button"
-                    class="btn-icon px-1.5 py-0.5 text-xs tabular-nums"
+                    class="btn-icon shrink-0 px-2 py-0.5 text-xs tabular-nums"
                     aria-pressed={speed() === rate}
                     onClick={() => setSpeed(rate)}
                   >
@@ -465,7 +470,7 @@ function ShortLightbox(props: {
               <Show when={props.item.hasAudio}>
                 <button
                   type="button"
-                  class="btn-icon"
+                  class="btn-icon shrink-0"
                   classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
                   aria-pressed={!muted()}
                   onClick={() => setMuted((v) => !v)}
@@ -493,7 +498,7 @@ function ShortLightbox(props: {
                   gifPath: props.item.gifSrc,
                 }}
               />
-              <Dialog.CloseButton class="btn-icon px-2" aria-label="Close">
+              <Dialog.CloseButton class="btn-icon hidden shrink-0 px-2 sm:inline-flex" aria-label="Close">
                 <X class="size-4" />
               </Dialog.CloseButton>
             </div>
@@ -585,13 +590,13 @@ export function ShortsView(props: {
       </div>
 
       {/* Domain & Motion Reels filter strip */}
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter shorts by domain">
+      <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div class="strip-scroll items-center gap-1.5" role="group" aria-label="Filter shorts by domain">
           <For each={availableTags()}>
             {(tag) => (
               <button
                 type="button"
-                class="btn rounded-full px-3 py-1 text-xs"
+                class="btn shrink-0 rounded-full px-3 py-1 text-xs"
                 aria-pressed={activeTag() === tag}
                 onClick={() => setActiveTag(tag)}
               >
@@ -602,11 +607,11 @@ export function ShortsView(props: {
         </div>
         <button
           type="button"
-          class="btn rounded-full border-accent/50 px-3 py-1 text-xs text-accent"
+          class="btn shrink-0 self-start rounded-full border-accent/50 px-3 py-1 text-xs text-accent sm:self-auto"
           onClick={() => props.onUpdateUrl({ view: "tracks", cat: "All", track: null }, true)}
         >
           <SlidersHorizontal class="size-3.5" />
-          <span>Browse All PR Tracks &amp; Diff Proofs</span>
+          <span>Browse All PR Tracks</span>
           <ArrowUpRight class="size-3" />
         </button>
       </div>
