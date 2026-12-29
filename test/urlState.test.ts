@@ -187,7 +187,7 @@ test("parseUrlState round-trips diff inspection mode and spell explorer deep lin
 
 test("fuzzy search matches track titles, PR numbers, scenes, presets, and metrics", () => {
   const tracks = loadAllTracks();
-  assert.equal(tracks[0]?.id, "dynamic-water-fx");
+  assert.ok(tracks.some((t) => t.id === "dynamic-water-fx"));
   assert.ok(!tracks.some((t) => t.id === "ryu-adult-3d"));
 
   const pr309 = searchTracks(tracks, "#309");

@@ -249,12 +249,12 @@ export function PreviewsApp(props: {
       {
         id: "layout-lab",
         pr: "#302 / #306",
-        eyebrow: "UI, Fonts & Native Layouts",
-        title: "20 Native Layout Permutations Lab",
+        eyebrow: "Interactive Lab (6 Domains)",
+        title: "Unified BOF3 Interactive Lab",
         summary:
-          "Interactive 1:1 non-stretchy lab testing 20 native HUD, menu, compare, dialogue, and studio layouts across 4:3, 16:10, 16:9, 21:9, and 32:9.",
+          "Six 1:1 non-stretchy sandboxes: 20 Native Layouts, Lighting & Shadows, Water/Sky/Weather, Spells & Auras, Game Feel & Web Audio DSP, and Widescreen Boss Framing.",
         posterSrc: "./og-card.png",
-        primaryLabel: "Launch Layout Lab (20)",
+        primaryLabel: "Launch Interactive Lab",
         secondaryLabel: "Mods UI Track",
         href: "./layout-lab/",
         onPrimary: () => {
@@ -353,12 +353,12 @@ export function PreviewsApp(props: {
               <a
                 href="./layout-lab/"
                 class="kb-seg-tab inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium hover:no-underline"
-                title="Open interactive 20-permutation native Layout Lab (#302 / #306)"
+                title="Open unified 6-domain BOF3 Interactive Lab (20 layouts, lighting, water, spells, game feel & audio, widescreen)"
               >
                 <LayoutGrid class="size-3.5" />
-                <span>Layout Lab</span>
+                <span>Interactive Lab</span>
                 <span class="hidden rounded-full bg-black/15 px-1.5 text-[10px] tabular-nums sm:inline">
-                  20
+                  6
                 </span>
               </a>
             </div>

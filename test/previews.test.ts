@@ -324,16 +324,20 @@ test("spells manifest parses with valid before/after WebPs, looping GIFs, and fi
   assert.ok(fire.some((s) => s.id === "046-firebreath"));
 });
 
-test("interactive Layout Lab exists with all 20 permutations and valid sibling assets", () => {
+test("unified Interactive Lab exists with all 6 domains, 20 layouts, and valid sibling assets", () => {
   const labPath = join(PREVIEWS_DIR, "layout-lab/index.html");
   assert.ok(existsSync(labPath), "missing public/previews/layout-lab/index.html");
   const html = readFileSync(labPath, "utf8");
+  for (const domain of ["layouts", "lighting", "water", "spells", "feel", "widescreen"]) {
+    assert.match(html, new RegExp(`data-domain="${domain}"`), `missing Interactive Lab domain ${domain}`);
+  }
   for (let id = 1; id <= 20; id += 1) {
     assert.match(html, new RegExp(`id:\\s*${id},`), `missing layout permutation #${id}`);
   }
-  const refs = [...html.matchAll(/"\.\.\/([^"]+\.webp)"/g)].map((m) => m[1]!);
-  assert.ok(refs.length >= 5, "expected sibling webp scene references");
-  for (const rel of refs) {
-    assert.ok(existsSync(join(PREVIEWS_DIR, rel)), `missing layout-lab asset ${rel}`);
+  const refs = [...html.matchAll(/"\.\.\/([^"]+\.(?:webp|gif))"/g)].map((m) => m[1]!);
+  assert.ok(refs.length >= 25, `expected rich sibling webp/gif references, got ${refs.length}`);
+  for (const rel of new Set(refs)) {
+    assert.ok(existsSync(join(PREVIEWS_DIR, rel)), `missing interactive-lab asset ${rel}`);
   }
+  assert.doesNotMatch(html, /[—–]/, "prohibited em/en dash in layout-lab HTML");
 });
