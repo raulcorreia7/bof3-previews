@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "track": "room-key",
+  "title": "Indoor light direction",
+  "base_commit": "1b3fce87a68051600e9c68e663f4f7b2cb0165bd",
+  "commit": "acb6ecd54d2b154b24874de28a44c486f26391ca",
+  "entries": [
+    {
+      "id": "area-005-135-painted-off",
+      "title": "Cedar Woods   /   Window at upper right",
+      "category": "Lighting & Shadows",
+      "scene": "area_005",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "day_night_cycle": "day",
+        "light_intensity": 130,
+        "light_reach": 140,
+        "base_light": 100
+      },
+      "before": "before/area-005.webp",
+      "after": "after/area-005.webp",
+      "before_label": "Prior direction",
+      "after_label": "Room light",
+      "zoom": "zoom/area-005.webp",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 12096,
+        "peak_luma_drop": 10.4,
+        "peak_luma_gain": 28.6,
+        "cast_direction": "Down and left",
+        "mean_screen_x": -0.21,
+        "mean_screen_y": 0.4
+      }
+    },
+    {
+      "id": "area-041-135-painted-off",
+      "title": "Wyndia   /   Candle at lower left",
+      "category": "Lighting & Shadows",
+      "scene": "area_041",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "day_night_cycle": "day",
+        "light_intensity": 130,
+        "light_reach": 140,
+        "base_light": 100
+      },
+      "before": "before/area-041.webp",
+      "after": "after/area-041.webp",
+      "before_label": "Prior direction",
+      "after_label": "Room light",
+      "zoom": "zoom/area-041.webp",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 11415,
+        "peak_luma_drop": 22.1,
+        "peak_luma_gain": 30.8,
+        "cast_direction": "Up and right",
+        "mean_screen_x": 0.38,
+        "mean_screen_y": -0.44
+      }
+    }
+  ]
+}

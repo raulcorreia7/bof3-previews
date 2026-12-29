@@ -53,6 +53,14 @@
       "summary": "Eliminates radiance cascade light bleed across sprite silhouettes (17,046 to 0 outside changed pixels at 4x) with lossless before/after comparisons and preset progressions."
     },
     {
+      "id": "room-key",
+      "title": "Indoor Room-Key Shadow Steering",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "manifest": "room-key/manifest.json",
+      "summary": "Steers indoor directional shadows toward distant windows and lamps with near-wall occlusion (commit acb6ecd5 on 1b3fce87): Cedar Woods #005 window steers down-left (-0.21, +0.40) and Wyndia #041 candle steers up-right (+0.38, -0.44) with zero new passes, samplers, or rays and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,689 lighting assertions each, 0 VUIDs)."
+    },
+    {
       "id": "camera-interp",
       "title": "High-Refresh Camera Interpolation",
       "category": "Lighting & Shadows",
@@ -107,6 +115,14 @@
       "kind": "manifest",
       "manifest": "elevator-fix/manifest.json",
       "summary": "Eliminates field elevator shimmer and texture flicker (commit 70a6e693): Area 031 Dauna roof jitter 0.2256 -> 0.00855 px, Area 186 Myria deck edge every-VBlank peak RGB flicker 73 -> 3 across 17 frames in all 30 enhanced combinations, 156/156 Vanilla frames byte-identical, 0 VUIDs."
+    },
+    {
+      "id": "carrier-surfaces",
+      "title": "Hall of Fire Dodai Carrier Surfaces",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "carrier-surfaces/manifest.json",
+      "summary": "Self-delimiting projected carrier support records for Hall of Fire Dodai fights 18, 19, and 20 (commit 81f184a2 on 1b3fce87): promotes 2,256 / 1,807 / 1,827 stone texels to shadow receivers and removes the rider self-reveal halo, with fight 21 pixel-identical and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,681 lighting assertions each, 0 VUIDs)."
     },
     {
       "id": "gaist-contours",
