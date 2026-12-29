@@ -85,9 +85,10 @@
       "poster": "../shorts/v0152-wind-desert-sandstorm-poster.webp",
       "gif": "../shorts/v0152-wind-desert-sandstorm.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 6,
+        "duration_s": 6.0,
         "frames": 360,
         "vuid_count": 0
       }
@@ -112,9 +113,10 @@
       "poster": "../shorts/v0152-wind-yraall-dust-poster.webp",
       "gif": "../shorts/v0152-wind-yraall-dust.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 6,
+        "duration_s": 6.0,
         "frames": 360,
         "vuid_count": 0
       }

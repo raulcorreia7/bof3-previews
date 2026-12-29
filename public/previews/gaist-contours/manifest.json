@@ -24,10 +24,11 @@
       "before_label": "Before (Base Stitch)",
       "after_label": "Fixed Wing Stitch (After)",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "silent"
+        "audio": "Original engine playback audio"
       }
     },
     {
@@ -50,10 +51,11 @@
       "before_label": "Before (Base Stitch)",
       "after_label": "Fixed Wing Stitch (After)",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "silent"
+        "audio": "Original engine playback audio"
       }
     },
     {

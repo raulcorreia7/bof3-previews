@@ -23,7 +23,8 @@
       "poster": "../shorts/v0151-angler-thunder-clap-poster.webp",
       "gif": "../shorts/v0151-angler-thunder-clap.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 10.03,
         "frames": 301,
@@ -50,7 +51,8 @@
       "poster": "../shorts/v0151-angler-thunder-strike-poster.webp",
       "gif": "../shorts/v0151-angler-thunder-strike.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 8.37,
         "frames": 251,
@@ -77,7 +79,8 @@
       "poster": "../shorts/v0151-angler-frost-breath-poster.webp",
       "gif": "../shorts/v0151-angler-frost-breath.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 11.07,
         "frames": 332,
@@ -92,7 +95,7 @@
       "preset": "diorama",
       "settings": {
         "renderer": "Vulkan",
-        "resolution": "1280x960",
+        "resolution": "1280x720",
         "fps": 30,
         "validation": "0 VUIDs"
       },
@@ -103,8 +106,9 @@
       "after_label": "Fixed (Completes Turn)",
       "poster": "../shorts/v0151-recovery-stallion-utmost-poster.webp",
       "gif": "../shorts/v0151-recovery-stallion-utmost.gif",
-      "resolution": "1280x960",
-      "hasAudio": false,
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 13.87,
         "frames": 416,
@@ -119,7 +123,7 @@
       "preset": "diorama",
       "settings": {
         "renderer": "Vulkan",
-        "resolution": "1280x960",
+        "resolution": "1280x720",
         "fps": 30,
         "validation": "0 VUIDs"
       },
@@ -130,8 +134,9 @@
       "after_label": "Fixed (Completes Turn)",
       "poster": "../shorts/v0151-recovery-dragon-zombie-poster.webp",
       "gif": "../shorts/v0151-recovery-dragon-zombie.gif",
-      "resolution": "1280x960",
-      "hasAudio": false,
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 13.87,
         "frames": 416,

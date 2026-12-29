@@ -25,9 +25,10 @@
       "poster": "../shorts/v0152-occlusion-whelp-backlit-rim-poster.webp",
       "gif": "../shorts/v0152-occlusion-whelp-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 4,
+        "duration_s": 4.0,
         "frames": 240,
         "vuid_count": 0
       }
@@ -106,9 +107,10 @@
       "poster": "../shorts/v0152-occlusion-gaist-backlit-rim-poster.webp",
       "gif": "../shorts/v0152-occlusion-gaist-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": false,
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 4,
+        "duration_s": 4.0,
         "frames": 240,
         "vuid_count": 0
       }
