@@ -4,6 +4,146 @@
   "title": "Seamless Scene & Battle Transitions",
   "entries": [
     {
+      "id": "v0151-transition-camp-to-map",
+      "title": "Camp to World Map Transition",
+      "category": "Transitions, Motion & Audio",
+      "scene": "camp to world map",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-transition-camp-to-map-after.mp4",
+      "before_video": "../shorts/v0151-transition-camp-to-map-before.mp4",
+      "after_video": "../shorts/v0151-transition-camp-to-map-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Clean Fade)",
+      "poster": "../shorts/v0151-transition-camp-to-map-poster.webp",
+      "gif": "../shorts/v0151-transition-camp-to-map.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.35,
+        "frames": 261,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-transition-map-to-village",
+      "title": "World Map to Field Transition",
+      "category": "Transitions, Motion & Audio",
+      "scene": "world map to Cedar Woods",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-transition-map-to-village-after.mp4",
+      "before_video": "../shorts/v0151-transition-map-to-village-before.mp4",
+      "after_video": "../shorts/v0151-transition-map-to-village-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Clean Fade)",
+      "poster": "../shorts/v0151-transition-map-to-village-poster.webp",
+      "gif": "../shorts/v0151-transition-map-to-village.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.68,
+        "frames": 281,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-transition-party-menu",
+      "title": "Party Menu Open and Close",
+      "category": "Transitions, Motion & Audio",
+      "scene": "party menu open and close",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-transition-party-menu-after.mp4",
+      "before_video": "../shorts/v0151-transition-party-menu-before.mp4",
+      "after_video": "../shorts/v0151-transition-party-menu-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Clean UI)",
+      "poster": "../shorts/v0151-transition-party-menu-poster.webp",
+      "gif": "../shorts/v0151-transition-party-menu.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.02,
+        "frames": 241,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-alive-ryu-slash",
+      "title": "Ryu Field Slash Response",
+      "category": "Transitions, Motion & Audio",
+      "scene": "field action (Ryu)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-alive-ryu-slash-after.mp4",
+      "before_video": "../shorts/v0151-alive-ryu-slash-before.mp4",
+      "after_video": "../shorts/v0151-alive-ryu-slash-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Alive Cue)",
+      "poster": "../shorts/v0151-alive-ryu-slash-poster.webp",
+      "gif": "../shorts/v0151-alive-ryu-slash.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 1.52,
+        "frames": 91,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-alive-battle-miss",
+      "title": "Battle Miss Feedback Loop",
+      "category": "Transitions, Motion & Audio",
+      "scene": "battle miss sequence",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-alive-battle-miss-after.mp4",
+      "before_video": "../shorts/v0151-alive-battle-miss-before.mp4",
+      "after_video": "../shorts/v0151-alive-battle-miss-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Alive Cue)",
+      "poster": "../shorts/v0151-alive-battle-miss-poster.webp",
+      "gif": "../shorts/v0151-alive-battle-miss.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 3.2,
+        "frames": 96,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "v0150-transitions-live",
       "title": "Seamless 33s Field, Battle, Burn, Menu & Return (v0.15.0)",
       "category": "Transitions, Motion & Audio",

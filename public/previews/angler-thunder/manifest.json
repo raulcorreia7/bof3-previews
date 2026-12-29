@@ -4,6 +4,146 @@
   "title": "Angler Thunder Clap, Strike & Ragnarok VFX Fix",
   "entries": [
     {
+      "id": "v0151-angler-thunder-clap",
+      "title": "Angler Thunder Clap Bolt and Target Fix",
+      "category": "Bug Fixes",
+      "scene": "area/75 (Steel Beach, Angler)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-angler-thunder-clap-after.mp4",
+      "before_video": "../shorts/v0151-angler-thunder-clap-before.mp4",
+      "after_video": "../shorts/v0151-angler-thunder-clap-after.mp4",
+      "before_label": "Before (Bolt Gaps)",
+      "after_label": "Fixed (Continuous Bolt)",
+      "poster": "../shorts/v0151-angler-thunder-clap-poster.webp",
+      "gif": "../shorts/v0151-angler-thunder-clap.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 10.03,
+        "frames": 301,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-angler-thunder-strike",
+      "title": "Angler Thunder Strike Bolt and Anchor Fix",
+      "category": "Bug Fixes",
+      "scene": "area/75 (Steel Beach, Angler)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-angler-thunder-strike-after.mp4",
+      "before_video": "../shorts/v0151-angler-thunder-strike-before.mp4",
+      "after_video": "../shorts/v0151-angler-thunder-strike-after.mp4",
+      "before_label": "Before (Bolt Gaps)",
+      "after_label": "Fixed (Continuous Bolt)",
+      "poster": "../shorts/v0151-angler-thunder-strike-poster.webp",
+      "gif": "../shorts/v0151-angler-thunder-strike.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 8.37,
+        "frames": 251,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-angler-frost-breath",
+      "title": "Frost Breath Widescreen Timing Fix",
+      "category": "Bug Fixes",
+      "scene": "area/75 (Steel Beach, Angler)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-angler-frost-breath-after.mp4",
+      "before_video": "../shorts/v0151-angler-frost-breath-before.mp4",
+      "after_video": "../shorts/v0151-angler-frost-breath-after.mp4",
+      "before_label": "Before (Timing Drift)",
+      "after_label": "Fixed (4:3 Parity)",
+      "poster": "../shorts/v0151-angler-frost-breath-poster.webp",
+      "gif": "../shorts/v0151-angler-frost-breath.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 11.07,
+        "frames": 332,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-recovery-stallion-utmost",
+      "title": "Stallion Utmost Attack Crash Fix",
+      "category": "Bug Fixes",
+      "scene": "battle/stallion (Utmost Attack)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x960",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-recovery-stallion-utmost-after.mp4",
+      "before_video": "../shorts/v0151-recovery-stallion-utmost-before.mp4",
+      "after_video": "../shorts/v0151-recovery-stallion-utmost-after.mp4",
+      "before_label": "Before (Crashes at 5.7s)",
+      "after_label": "Fixed (Completes Turn)",
+      "poster": "../shorts/v0151-recovery-stallion-utmost-poster.webp",
+      "gif": "../shorts/v0151-recovery-stallion-utmost.gif",
+      "resolution": "1280x960",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 13.87,
+        "frames": 416,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0151-recovery-dragon-zombie",
+      "title": "Dragon Zombie Bone Dance Crash Fix",
+      "category": "Bug Fixes",
+      "scene": "battle/dragon-zombie (Bone Dance)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x960",
+        "fps": 30,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0151-recovery-dragon-zombie-after.mp4",
+      "before_video": "../shorts/v0151-recovery-dragon-zombie-before.mp4",
+      "after_video": "../shorts/v0151-recovery-dragon-zombie-after.mp4",
+      "before_label": "Before (Crashes at 7.8s)",
+      "after_label": "Fixed (Completes Turn)",
+      "poster": "../shorts/v0151-recovery-dragon-zombie-poster.webp",
+      "gif": "../shorts/v0151-recovery-dragon-zombie.gif",
+      "resolution": "1280x960",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 13.87,
+        "frames": 416,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "v0150-angler-live",
       "title": "Angler Thunder Strike & Thunder Clap (v0.15.0 Live Motion)",
       "category": "Bug Fixes",

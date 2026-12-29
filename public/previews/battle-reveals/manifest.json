@@ -6,6 +6,146 @@
   "commit": "aef4074879c13d684be7c9eb17e081dd53a6adf6",
   "entries": [
     {
+      "id": "v0152-occlusion-whelp-backlit-rim",
+      "title": "Mine Pillar Reveal: Backlit Rim (New Default)",
+      "category": "Spells & VFX",
+      "scene": "fight/6 (Dauna Mine, Whelp)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-occlusion-whelp-backlit-rim-after.mp4",
+      "before_video": "../shorts/v0152-occlusion-whelp-backlit-rim-before.mp4",
+      "after_video": "../shorts/v0152-occlusion-whelp-backlit-rim-after.mp4",
+      "before_label": "Before (Translucent)",
+      "after_label": "After (Backlit Rim)",
+      "poster": "../shorts/v0152-occlusion-whelp-backlit-rim-poster.webp",
+      "gif": "../shorts/v0152-occlusion-whelp-backlit-rim.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.0,
+        "frames": 240,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-occlusion-whelp-dither-stipple",
+      "title": "Mine Pillar Reveal: Dithered Stipple",
+      "category": "Spells & VFX",
+      "scene": "fight/6 (Dauna Mine, Whelp)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-occlusion-whelp-dither-stipple-after.mp4",
+      "before_video": "../shorts/v0152-occlusion-whelp-dither-stipple-before.mp4",
+      "after_video": "../shorts/v0152-occlusion-whelp-dither-stipple-after.mp4",
+      "before_label": "Before (Translucent)",
+      "after_label": "After (Dithered Stipple)",
+      "poster": "../shorts/v0152-occlusion-whelp-dither-stipple-poster.webp",
+      "gif": "../shorts/v0152-occlusion-whelp-dither-stipple.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.0,
+        "frames": 240,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-occlusion-whelp-soft-cutaway",
+      "title": "Mine Pillar Reveal: Soft Cutaway",
+      "category": "Spells & VFX",
+      "scene": "fight/6 (Dauna Mine, Whelp)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-occlusion-whelp-soft-cutaway-after.mp4",
+      "before_video": "../shorts/v0152-occlusion-whelp-soft-cutaway-before.mp4",
+      "after_video": "../shorts/v0152-occlusion-whelp-soft-cutaway-after.mp4",
+      "before_label": "Before (Translucent)",
+      "after_label": "After (Soft Cutaway)",
+      "poster": "../shorts/v0152-occlusion-whelp-soft-cutaway-poster.webp",
+      "gif": "../shorts/v0152-occlusion-whelp-soft-cutaway.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.0,
+        "frames": 240,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-occlusion-gaist-backlit-rim",
+      "title": "Gaist Boss Reveal: Ryu Behind Brazier",
+      "category": "Spells & VFX",
+      "scene": "fight/35 (Gaist, Brazier)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-occlusion-gaist-backlit-rim-after.mp4",
+      "before_video": "../shorts/v0152-occlusion-gaist-backlit-rim-before.mp4",
+      "after_video": "../shorts/v0152-occlusion-gaist-backlit-rim-after.mp4",
+      "before_label": "Before (Translucent)",
+      "after_label": "After (Backlit Rim)",
+      "poster": "../shorts/v0152-occlusion-gaist-backlit-rim-poster.webp",
+      "gif": "../shorts/v0152-occlusion-gaist-backlit-rim.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.0,
+        "frames": 240,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-occlusion-sample9-control",
+      "title": "Sample 9 Clear Sightline Control",
+      "category": "Spells & VFX",
+      "scene": "fight/47 (Sample 9, Clear Sightline)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-occlusion-sample9-control-after.mp4",
+      "before_video": "../shorts/v0152-occlusion-sample9-control-before.mp4",
+      "after_video": "../shorts/v0152-occlusion-sample9-control-after.mp4",
+      "before_label": "Before (Translucent)",
+      "after_label": "After (Backlit Rim)",
+      "poster": "../shorts/v0152-occlusion-sample9-control-poster.webp",
+      "gif": "../shorts/v0152-occlusion-sample9-control.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 4.0,
+        "frames": 240,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "battle-27-fresnel-glass-battle-reveals",
       "title": "Beyd and Zig / Fresnel Glass",
       "category": "Settings",

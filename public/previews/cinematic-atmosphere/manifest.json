@@ -66,6 +66,90 @@
       }
     },
     {
+      "id": "v0152-wind-desert-sandstorm",
+      "title": "Desert Sandstorm Wind Filaments",
+      "category": "Water & Atmosphere",
+      "scene": "area/125 (Desert Battlefield)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-wind-desert-sandstorm-after.mp4",
+      "before_video": "../shorts/v0152-wind-desert-sandstorm-before.mp4",
+      "after_video": "../shorts/v0152-wind-desert-sandstorm-after.mp4",
+      "before_label": "Before (Heavy Wind)",
+      "after_label": "After (Subtle Gusts)",
+      "poster": "../shorts/v0152-wind-desert-sandstorm-poster.webp",
+      "gif": "../shorts/v0152-wind-desert-sandstorm.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 6.0,
+        "frames": 360,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-wind-yraall-dust",
+      "title": "Yraall Road Drifting Dust Motes",
+      "category": "Water & Atmosphere",
+      "scene": "area/18 (Yraall Road)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-wind-yraall-dust-after.mp4",
+      "before_video": "../shorts/v0152-wind-yraall-dust-before.mp4",
+      "after_video": "../shorts/v0152-wind-yraall-dust-after.mp4",
+      "before_label": "Before",
+      "after_label": "After (Soft Dust)",
+      "poster": "../shorts/v0152-wind-yraall-dust-poster.webp",
+      "gif": "../shorts/v0152-wind-yraall-dust.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 6.0,
+        "frames": 360,
+        "vuid_count": 0
+      }
+    },
+    {
+      "id": "v0152-wind-mcneil-interior-control",
+      "title": "McNeil Manor Indoor Wind Control",
+      "category": "Water & Atmosphere",
+      "scene": "area/27 (McNeil Manor, Indoor)",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 60,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0152-wind-mcneil-interior-control-after.mp4",
+      "before_video": "../shorts/v0152-wind-mcneil-interior-control-before.mp4",
+      "after_video": "../shorts/v0152-wind-mcneil-interior-control-after.mp4",
+      "before_label": "Before (Indoor)",
+      "after_label": "After (Indoor Blocked)",
+      "poster": "../shorts/v0152-wind-mcneil-interior-control-poster.webp",
+      "gif": "../shorts/v0152-wind-mcneil-interior-control.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "duration_s": 6.0,
+        "frames": 360,
+        "vuid_count": 0
+      }
+    },
+    {
       "id": "area-013-film-golden",
       "title": "Farm   /   Late sun through the grass",
       "category": "Lighting & Shadows",
