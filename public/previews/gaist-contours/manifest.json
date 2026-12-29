@@ -5,6 +5,59 @@
   "commit": "ef4cfc626f2a99195e799547c5d29664949ef89f",
   "entries": [
     {
+      "id": "live-pack-gaist-16x9",
+      "title": "Gaist duel (fight 35) 16:9 Enhanced live sprite_extensions mod pack",
+      "category": "Enhancements",
+      "scene": "fight/35",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "vblank": 7116,
+        "scale": "4x",
+        "pack": "gaist-wings-complete.zip",
+        "validation": "0 VUIDs"
+      },
+      "before": "live-pack-gaist-16x9-before.webp",
+      "after": "live-pack-gaist-16x9-after.webp",
+      "before_label": "PR #281 procedural contour",
+      "after_label": "Live CLUT-locked pack",
+      "metrics": {
+        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)",
+        "external_art_in_repo": "none",
+        "parity_4x3": "0-LSB byte-identical",
+        "parity_vanilla": "0-LSB byte-identical",
+        "pack_note": "4px crest gap between open_front (x=-133..-36) and open_back (x=-32..49) in zip"
+      }
+    },
+    {
+      "id": "live-pack-sample9-16x9",
+      "title": "Sample 9 (fight 47) 16:9 Modern HD live sprite_extensions mod pack",
+      "category": "Enhancements",
+      "scene": "fight/47",
+      "preset": "diorama-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "vblank": 4528,
+        "scale": "4x",
+        "pack": "gaist-wings-complete.zip",
+        "validation": "0 VUIDs"
+      },
+      "before": "live-pack-sample9-16x9-before.webp",
+      "after": "live-pack-sample9-16x9-after.webp",
+      "before_label": "PR #281 procedural contour",
+      "after_label": "Live CLUT-locked pack",
+      "metrics": {
+        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)",
+        "external_art_in_repo": "none",
+        "parity_4x3": "0-LSB byte-identical",
+        "parity_vanilla": "0-LSB byte-identical",
+        "parity_framing_off": "0-LSB byte-identical",
+        "pack_note": "4px crest gap between open_front (x=-133..-36) and open_back (x=-32..49) in zip"
+      }
+    },
+    {
       "id": "wing-completion-study",
       "title": "Gaist wing completion study (3x3: retail cut, PR #281 contour, Nano Banana 16-color CLUT lock)",
       "category": "Bugfixes",
