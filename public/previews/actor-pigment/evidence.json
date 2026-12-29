@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "track": "actor-pigment",
+  "title": "Painted characters under bright lights",
+  "base_commit": "ced8a9e40135dff7a158817e55ddfb1cc0c68238",
+  "commit": "b110de035f3d0cde5a1c7af589e785062842c547",
+  "entries": [
+    {
+      "id": "room-12-pigment",
+      "title": "Dark Lab   /   Crystal light",
+      "category": "bugfix",
+      "scene": "room_12",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/room-12.webp",
+        "sha256": "62863f7e69007640a38b3eceffd5651487178a9ad46fa8dfbc7a37626a872151",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/room-12.webp",
+        "sha256": "dc72b7e8e2de1af1a8f8058117b512fa418037b01002b69c3e5be61984babdee",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/room-12.webp",
+        "sha256": "f18a2aa678311e2ce7388c04b9afabb555885e7f3b13c167b508a0f22ac4a896",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 37638,
+        "peak_luma_drop": 49.6,
+        "peak_luma_gain": 4.4,
+        "detail_changed_px": 13580,
+        "detail_peak_luma_drop": 49.6,
+        "detail_mean_luma_drop": 1.957
+      }
+    },
+    {
+      "id": "area-053-pigment",
+      "title": "Angel Tower camp   /   Firelight",
+      "category": "bugfix",
+      "scene": "area_053",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/area-053.webp",
+        "sha256": "5391a423f2493b7ee4ce2bcc6341621f434d006d81ea2a5534184d634fdb1c02",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/area-053.webp",
+        "sha256": "a9962dd7e5f3d9b4a73a78aa1a683dac57ed9fd71c32e6056ab07e903d2184b5",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/area-053.webp",
+        "sha256": "300a93266744b2e1c2c49c58c91a25624ea3010ec08f3e9da64d28db2e2b83e0",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 27713,
+        "peak_luma_drop": 50.8,
+        "peak_luma_gain": 2.9,
+        "detail_changed_px": 21040,
+        "detail_peak_luma_drop": 50.8,
+        "detail_mean_luma_drop": 1.034
+      }
+    },
+    {
+      "id": "area-168-pigment",
+      "title": "Myria Station   /   The party on the metal deck",
+      "category": "bugfix",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/area-168.webp",
+        "sha256": "de6042a0677930705741eabf73b88dd966da6ae3bb86d1fc7d26dbd37f3e3312",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/area-168.webp",
+        "sha256": "68f074543e4414141ee03de1abe2b092834addaea86f9d10c4b2829f8f7d9182",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/area-168.webp",
+        "sha256": "c378ff12ad441c395a4300a5cbbdc9187bdedb535767b980615d04b0bd4a8519",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 26548,
+        "peak_luma_drop": 22.8,
+        "peak_luma_gain": 4.4,
+        "detail_changed_px": 23672,
+        "detail_peak_luma_drop": 22.8,
+        "detail_mean_luma_drop": 0.623
+      }
+    },
+    {
+      "id": "fight-20-pigment",
+      "title": "Hall of Fire   /   Momo above lava",
+      "category": "bugfix",
+      "scene": "fight_20",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/fight-20.webp",
+        "sha256": "acea0eb3b8f8760e55b08f7003086e97b8f52a7573418889ad9f531286b2a73d",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/fight-20.webp",
+        "sha256": "4fab0973b6ea86bd27e0cef366520c4410367ba4e3995c30b8fd440756c11a3c",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/fight-20.webp",
+        "sha256": "729624ccf2e5c81c390580b16a52003ed48357e8d13d65f1f6fa74d166d1e456",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 4494,
+        "changed_px": 59603,
+        "peak_luma_drop": 35.3,
+        "peak_luma_gain": 5.1,
+        "detail_changed_px": 24092,
+        "detail_peak_luma_drop": 35.3,
+        "detail_mean_luma_drop": 0.825
+      }
+    },
+    {
+      "id": "area-174-pigment",
+      "title": "Myria Station   /   Golden hair over a dark floor",
+      "category": "bugfix",
+      "scene": "area_174",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/area-174.webp",
+        "sha256": "5773214775c2fb89fb4fd866abfdbc0bc2aa0d575d5cb07e8550c1a991ed3d74",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/area-174.webp",
+        "sha256": "6dffedfd73bbf96500f092e8e04e24cd204e3427e40a90ecf19d2428530b12fa",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/area-174.webp",
+        "sha256": "21fea9280f17da536fd1caf12557b11cc438832b8a21e09117dd4a46111ef565",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 48249,
+        "peak_luma_drop": 20.1,
+        "peak_luma_gain": 3.6,
+        "detail_changed_px": 38076,
+        "detail_peak_luma_drop": 20.1,
+        "detail_mean_luma_drop": 0.954
+      }
+    },
+    {
+      "id": "fight-55-pigment",
+      "title": "Myria   /   A bright costume against black",
+      "category": "bugfix",
+      "scene": "fight_55",
+      "preset": "diorama",
+      "settings": {
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "display_effect": "selective_glow",
+        "bloom": "strong",
+        "dither": "deband",
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "depth_of_field": "off",
+        "motion_interpolation": "smooth"
+      },
+      "before": {
+        "src": "before/fight-55.webp",
+        "sha256": "49cac47d842c95de1a0f88a7df64e38a37432486cebdc0e57691e78ab0972269",
+        "width": 1280,
+        "height": 720
+      },
+      "after": {
+        "src": "after/fight-55.webp",
+        "sha256": "4b00dbe8a7e8842f665b046ef24441cc2bd5565a433b1f5c4dfe8ab71ebe58cb",
+        "width": 1280,
+        "height": 720
+      },
+      "zoom": {
+        "src": "zoom/fight-55.webp",
+        "sha256": "a92a3a3a2764d380e6fda458bf56975d11c842debb0351c07bebf5d0c7e54476",
+        "width": 620,
+        "height": 448
+      },
+      "before_label": "Before",
+      "after_label": "Protected paint",
+      "metrics": {
+        "vblank": 8430,
+        "changed_px": 208062,
+        "peak_luma_drop": 27.9,
+        "peak_luma_gain": 3.3,
+        "detail_changed_px": 40068,
+        "detail_peak_luma_drop": 27.9,
+        "detail_mean_luma_drop": 1.411
+      }
+    }
+  ]
+}
