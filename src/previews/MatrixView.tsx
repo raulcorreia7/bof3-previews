@@ -16,9 +16,12 @@ import {
   Play,
   SlidersHorizontal,
 } from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { LightboxModal } from "./LightboxModal.tsx";
+import { createEffect, createMemo, createSignal, For, lazy, onCleanup, Show, Suspense } from "solid-js";
 import type { StageMediaInfo } from "./CompareStage.tsx";
+
+const LightboxModal = lazy(() =>
+  import("./LightboxModal.tsx").then((m) => ({ default: m.LightboxModal })),
+);
 import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
 import { buildMatrixRepro } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
@@ -904,31 +907,35 @@ export function MatrixView(props: {
       {/* Fullscreen Synchronized Lightbox */}
       <Show when={lightboxOpen() && lightboxBundle()}>
         {(bundle) => (
-          <LightboxModal
-            track={bundle().track}
-            entry={bundle().entry}
-            mode={lightboxMode()}
-            pairId={null}
-            split={props.urlState.split}
-            pixel={props.urlState.pixel}
-            initialTime={null}
-            onClose={() => setLightboxOpen(false)}
-            onNavigate={(nextEntry) => {
-              const ds = activeDataset();
-              if (ds) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: nextEntry.id });
-            }}
-            onChangeMode={setLightboxMode}
-            onChangePair={() => {}}
-            onChangeSplit={(split) => props.onUpdateUrl({ split })}
-            onTogglePixel={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
-            onCopyExactLink={copyMatrixLink}
-            onCopyRawUrl={(src) =>
-              void copyToClipboard(
-                resolveAbsoluteAssetUrl(window.location.href, src),
-                "Raw image URL copied",
-              )
-            }
-          />
+          <Suspense>
+            <LightboxModal
+              track={bundle().track}
+              entry={bundle().entry}
+              mode={lightboxMode()}
+              pairId={null}
+              split={props.urlState.split}
+              pixel={props.urlState.pixel}
+              initialTime={null}
+              onClose={() => setLightboxOpen(false)}
+              onNavigate={(nextEntry) => {
+                const ds = activeDataset();
+                if (ds) props.onUpdateUrl({ view: "matrix", ds: ds.id, scene: nextEntry.id });
+              }}
+              onChangeMode={setLightboxMode}
+              onChangePair={() => {}}
+              onChangeSplit={(split) => props.onUpdateUrl({ split })}
+              onTogglePixel={() =>
+                props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))
+              }
+              onCopyExactLink={copyMatrixLink}
+              onCopyRawUrl={(src) =>
+                void copyToClipboard(
+                  resolveAbsoluteAssetUrl(window.location.href, src),
+                  "Raw image URL copied",
+                )
+              }
+            />
+          </Suspense>
         )}
       </Show>
     </div>

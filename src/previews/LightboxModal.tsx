@@ -1216,6 +1216,7 @@ export function LightboxModal(props: LightboxProps) {
                       loop
                       muted={videoMuted()}
                       playsinline
+                      preload="auto"
                       class="rounded-lg border border-line bg-black object-contain"
                       style={mediaBoxStyle()}
                       onLoadedMetadata={(e) => {

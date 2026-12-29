@@ -1,0 +1,269 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  ABVideoSyncController,
+  computeDriftRateFactor,
+  isLoopWrapTransition,
+  type SyncMediaElement,
+} from "../src/previews/abVideoSync.ts";
+
+class MockMediaElement implements SyncMediaElement {
+  private _currentTime = 0;
+  duration: number;
+  paused = true;
+  readyState: number;
+  seeking = false;
+  playbackRate = 1;
+  playCalls = 0;
+  pauseCalls = 0;
+  seekCalls = 0;
+  seekHistory: number[] = [];
+
+  constructor(opts: { duration?: number; readyState?: number; currentTime?: number } = {}) {
+    this.duration = opts.duration ?? 5;
+    this.readyState = opts.readyState ?? 4;
+    this._currentTime = opts.currentTime ?? 0;
+  }
+
+  get currentTime(): number {
+    return this._currentTime;
+  }
+
+  set currentTime(value: number) {
+    this._currentTime = value;
+    this.seekCalls += 1;
+    this.seekHistory.push(value);
+  }
+
+  advance(dtSec: number): void {
+    if (this.paused) return;
+    this._currentTime += dtSec * this.playbackRate;
+    if (this.duration > 0 && this._currentTime >= this.duration) {
+      this._currentTime = this._currentTime % this.duration;
+    }
+  }
+
+  play(): Promise<void> {
+    this.playCalls += 1;
+    this.paused = false;
+    return Promise.resolve();
+  }
+
+  pause(): void {
+    this.pauseCalls += 1;
+    this.paused = true;
+  }
+}
+
+test("dual-stream buffer barrier holds playback until both streams reach readyState >= 3 and delays indicator by 250ms", () => {
+  let clockMs = 1000;
+  const before = new MockMediaElement({ readyState: 4 });
+  const after = new MockMediaElement({ readyState: 1 }); // still loading over Tailscale
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+
+  assert.equal(before.paused, true, "before must wait at barrier while after readyState < 3");
+  assert.equal(after.paused, true);
+  assert.equal(ctrl.getState().buffering, true);
+  assert.equal(ctrl.getState().showBuffering, false, "calm indicator stays hidden <= 250ms");
+
+  clockMs += 200;
+  ctrl.step();
+  assert.equal(ctrl.getState().showBuffering, false);
+
+  clockMs += 60; // 260ms total
+  ctrl.step();
+  assert.equal(ctrl.getState().showBuffering, true, "indicator appears after > 250ms buffering");
+
+  // B-side finishes buffering
+  after.readyState = 3;
+  ctrl.handleMediaEvent("after", "canplay");
+
+  assert.equal(before.paused, false, "both streams start together once ready");
+  assert.equal(after.paused, false);
+  assert.equal(ctrl.getState().buffering, false);
+  assert.equal(ctrl.getState().showBuffering, false);
+  assert.equal(after.seekCalls, 0);
+});
+
+test("Tailscale B-side stall mid-playback pauses A-side peer and resumes both together on canplay with 0 seeks", () => {
+  let clockMs = 0;
+  const before = new MockMediaElement({ readyState: 4, currentTime: 1.5 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 1.5 });
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+  assert.equal(before.paused, false);
+  assert.equal(after.paused, false);
+
+  // Mid-playback stall on B-side (after)
+  clockMs = 100;
+  after.readyState = 2;
+  ctrl.handleMediaEvent("after", "waiting");
+
+  assert.equal(before.paused, true, "A-side must pause immediately when B-side stalls");
+  assert.equal(after.paused, true);
+  assert.equal(ctrl.getState().buffering, true);
+  assert.equal(ctrl.getState().showBuffering, false);
+
+  // Wait 300ms while Tailscale delivers next range chunk
+  clockMs = 400;
+  ctrl.step();
+  assert.equal(ctrl.getState().showBuffering, true);
+  assert.equal(before.paused, true);
+
+  // B-side recovers
+  clockMs = 500;
+  after.readyState = 3;
+  ctrl.handleMediaEvent("after", "canplaythrough");
+
+  assert.equal(before.paused, false, "A-side resumes together with B-side");
+  assert.equal(after.paused, false, "B-side resumes together with A-side");
+  assert.equal(ctrl.getState().buffering, false);
+  assert.equal(ctrl.getState().showBuffering, false);
+  assert.equal(after.seekCalls, 0, "zero seeks during stall recovery");
+});
+
+test("zero-seek playbackRate drift-lock smoothly converges 180ms drift to deadband with 0 seeks", () => {
+  let clockMs = 0;
+  const before = new MockMediaElement({ readyState: 4, currentTime: 2.18 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs, baseRate: 1 });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+
+  // Initial diff is +0.18s -> factor = clamp(1 + 0.5 * 0.18, 0.92, 1.08) = 1.08
+  assert.equal(after.seekCalls, 0);
+  assert.equal(after.playbackRate, 1.08);
+  assert.equal(before.playbackRate, 1);
+
+  // Simulate 60fps frames for 3 seconds
+  const dt = 1 / 60;
+  for (let i = 0; i < 180; i++) {
+    clockMs += 1000 / 60;
+    before.advance(dt);
+    after.advance(dt);
+    ctrl.step();
+  }
+
+  const finalDiff = Math.abs(before.currentTime - after.currentTime);
+  assert.ok(finalDiff <= 0.045, `expected drift <= 0.045s after convergence, got ${finalDiff}`);
+  assert.equal(after.playbackRate, 1, "playbackRate restored to baseRate inside deadband");
+  assert.equal(after.seekCalls, 0, "converged with ZERO seeks");
+});
+
+test("rate-nudge scales with non-1x baseRate and clamps symmetrically to [0.92, 1.08]", () => {
+  assert.equal(computeDriftRateFactor(2.0, 1.0), 1.08);
+  assert.equal(computeDriftRateFactor(1.0, 2.0), 0.92);
+  assert.ok(Math.abs(computeDriftRateFactor(2.1, 2.0) - 1.05) < 1e-9);
+
+  let clockMs = 0;
+  const before = new MockMediaElement({ readyState: 4, currentTime: 1.0 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 1.1 }); // after is ahead by 0.1s
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs, baseRate: 2 });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+
+  // factor = 1 + 0.5 * (-0.1) = 0.95 -> playbackRate = 2 * 0.95 = 1.9
+  assert.ok(Math.abs(after.playbackRate - 1.9) < 1e-9);
+  assert.equal(before.playbackRate, 2);
+  assert.equal(after.seekCalls, 0);
+});
+
+test("guarded hard seek requires readyState >= 3, !seeking, and enforces 600ms cooldown", () => {
+  let clockMs = 1000;
+  const before = new MockMediaElement({ readyState: 4, currentTime: 3.0 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 }); // 1.0s drift > 0.40s
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs });
+  ctrl.attach(before, after);
+
+  // Blocked while after is already seeking
+  after.seeking = true;
+  ctrl.requestPlay();
+  assert.equal(after.seekCalls, 0, "must never seek while after.seeking is true");
+
+  // Unblocked once seeking finishes -> performs 1 guarded hard seek
+  after.seeking = false;
+  clockMs = 1016;
+  ctrl.step();
+  assert.equal(after.seekCalls, 1);
+  assert.equal(after.currentTime, 3.0);
+  assert.equal(ctrl.getState().hardSeekCount, 1);
+
+  // Simulate sudden large drift again 200ms later (within 600ms cooldown) -> NO seek!
+  before.currentTime = 4.5;
+  after.currentTime = 3.2;
+  const seeksBeforeCooldownCheck = after.seekCalls;
+  clockMs = 1216;
+  ctrl.step();
+  assert.equal(after.seekCalls, seeksBeforeCooldownCheck, "must respect 600ms seek cooldown");
+
+  // After 600ms cooldown elapses -> second hard seek allowed
+  clockMs = 1650;
+  ctrl.step();
+  assert.equal(after.seekCalls, seeksBeforeCooldownCheck + 1);
+  assert.equal(after.currentTime, 4.5);
+  assert.equal(ctrl.getState().hardSeekCount, 2);
+});
+
+test("loop-wrap coordination tolerates 1-2 frame wrap skew without triggering a seek storm", () => {
+  assert.equal(isLoopWrapTransition(4.97, 0.02, 5.0, 5.0), true);
+  assert.equal(isLoopWrapTransition(0.03, 4.96, 5.0, 5.0), true);
+  assert.equal(isLoopWrapTransition(2.5, 1.0, 5.0, 5.0), false);
+
+  let clockMs = 1000;
+  const before = new MockMediaElement({ duration: 5.0, readyState: 4, currentTime: 0.02 });
+  const after = new MockMediaElement({ duration: 5.0, readyState: 4, currentTime: 4.97 });
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+
+  // Even though |0.02 - 4.97| = 4.95s > 0.40s, loop-wrap grace suppresses hard seek!
+  assert.equal(after.seekCalls, 0, "no hard seek during natural loop wrap");
+  assert.equal(after.playbackRate, 1);
+
+  // Two frames later (33ms), after wraps naturally too
+  clockMs += 33;
+  before.advance(0.033);
+  after.advance(0.033); // wraps past 5.0 to ~0.003
+  ctrl.step();
+
+  assert.equal(after.seekCalls, 0, "zero seeks across full loop wrap");
+  assert.ok(Math.abs(before.currentTime - after.currentTime) < 0.06);
+});
+
+test("switching between before-only and dual mode pauses hidden stream and aligns cleanly on return", () => {
+  let clockMs = 1000;
+  const before = new MockMediaElement({ readyState: 4, currentTime: 1.0 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 1.0 });
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs });
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+  assert.equal(before.paused, false);
+  assert.equal(after.paused, false);
+
+  // Switch to before-only
+  ctrl.setMode("before");
+  assert.equal(after.paused, true, "after pauses when hidden in before-only mode");
+  assert.equal(before.paused, false);
+
+  // Before advances while after is hidden
+  before.advance(1.5);
+  clockMs += 1500;
+  ctrl.step();
+
+  // Switch back to dual -> aligns after once cleanly and resumes both
+  ctrl.setMode("dual");
+  assert.equal(after.seekCalls, 1);
+  assert.equal(after.currentTime, before.currentTime);
+  assert.equal(before.paused, false);
+  assert.equal(after.paused, false);
+});

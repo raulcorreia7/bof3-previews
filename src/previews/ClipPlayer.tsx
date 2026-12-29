@@ -315,6 +315,7 @@ export function ClipPlayer(props: {
             loop={looping()}
             muted={muted()}
             playsinline
+            preload="metadata"
             class="block h-full w-full object-contain"
             onPlay={() => setPaused(false)}
             onPause={() => setPaused(true)}

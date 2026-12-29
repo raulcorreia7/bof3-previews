@@ -21,6 +21,7 @@ import {
   VolumeX,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { ABVideoSyncController, type ActiveSyncMode } from "./abVideoSync.ts";
 import { buildCanonicalMediaUrl } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
 import { clampSplit, formatTimestamp } from "./urlState.ts";
@@ -118,6 +119,7 @@ export function CompareStage(props: CompareStageProps) {
 
   // Video transport state
   const [playing, setPlaying] = createSignal(false);
+  const [showBuffering, setShowBuffering] = createSignal(false);
   const [looping, setLooping] = createSignal(true);
   const [muted, setMuted] = createSignal(true);
   const [volume, setVolume] = createSignal(0.65);
@@ -134,6 +136,13 @@ export function CompareStage(props: CompareStageProps) {
   let downX = 0;
   let downY = 0;
 
+  const syncController = new ABVideoSyncController({
+    onStateChange: (state) => {
+      setPlaying(state.wantPlaying);
+      setShowBuffering(state.showBuffering);
+    },
+  });
+
   const view = () => props.view ?? internalView();
   const setView = (next: CompareStageView) => {
     setInternalView(next);
@@ -149,6 +158,7 @@ export function CompareStage(props: CompareStageProps) {
     setBlinkBefore(false);
     setCurrentTime(props.initialTime ?? 0);
     setDuration(props.duration ?? 5);
+    syncController.resetForSourceChange();
     if (!props.view) {
       setInternalView(defaultView());
     } else {
@@ -185,24 +195,13 @@ export function CompareStage(props: CompareStageProps) {
     }
   };
 
-  const activeVideos = () => {
-    const list: HTMLVideoElement[] = [];
-    if (!isVideoFormat()) return list;
+  const activeSyncMode = createMemo<ActiveSyncMode>(() => {
+    if (!hasPairedVideos()) return "after";
     const v = view();
-    if (
-      beforeVideoRef &&
-      (v === "side" || v === "wipe" || v === "blink" || v === "before")
-    ) {
-      list.push(beforeVideoRef);
-    }
-    if (
-      afterVideoRef &&
-      (v === "side" || v === "wipe" || v === "blink" || v === "after" || !hasPairedVideos())
-    ) {
-      list.push(afterVideoRef);
-    }
-    return list;
-  };
+    if (v === "before") return "before";
+    if (v === "after") return "after";
+    return "dual";
+  });
 
   // Sync playbackRate, loop, mute/volume (before always muted to avoid echo)
   createEffect(() => {
@@ -210,46 +209,48 @@ export function CompareStage(props: CompareStageProps) {
     const lp = looping();
     const m = muted();
     const vol = volume();
+    const v = view();
+    const hideAfter = hasPairedVideos() && v === "before";
+    syncController.setBaseRate(rate);
     if (beforeVideoRef) {
-      beforeVideoRef.playbackRate = rate;
       beforeVideoRef.loop = lp;
       beforeVideoRef.muted = true;
     }
     if (afterVideoRef) {
-      afterVideoRef.playbackRate = rate;
       afterVideoRef.loop = lp;
-      afterVideoRef.muted = m;
+      afterVideoRef.muted = hideAfter ? true : m;
       afterVideoRef.volume = vol;
     }
   });
 
-  // Drift-correction rAF loop (< 0.04s tolerance)
+  // Keep sync mode updated without tearing down the rAF loop on view switches
   createEffect(() => {
-    if (!isDualVideo()) return;
+    if (!isVideoFormat()) return;
+    syncController.setMode(activeSyncMode());
+  });
+
+  // Attach persistent video elements & coordinate dual-stream sync in rAF
+  createEffect(() => {
+    if (!isVideoFormat()) {
+      syncController.requestPause();
+      syncController.attach(null, null);
+      return;
+    }
+    const paired = hasPairedVideos();
+    syncController.attach(paired ? (beforeVideoRef ?? null) : null, afterVideoRef ?? null);
+
     let rafId = 0;
     const tick = () => {
-      const b = beforeVideoRef;
-      const a = afterVideoRef;
-      const v = view();
-      if (b && a && (v === "side" || v === "wipe" || v === "blink")) {
-        if (!b.paused && a.paused) void a.play()?.catch(() => {});
-        else if (b.paused && !a.paused) a.pause();
-        if (Math.abs(a.currentTime - b.currentTime) > 0.04 && Number.isFinite(b.currentTime)) {
-          try {
-            a.currentTime = b.currentTime;
-          } catch {
-            /* ignore seek before metadata */
-          }
-        }
-        setCurrentTime(b.currentTime);
-      } else {
-        const primary = v === "before" ? b : a;
-        if (primary) setCurrentTime(primary.currentTime);
-      }
+      syncController.attach(paired ? (beforeVideoRef ?? null) : null, afterVideoRef ?? null);
+      syncController.step();
+      setCurrentTime(syncController.getCurrentTime());
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
-    onCleanup(() => window.cancelAnimationFrame(rafId));
+    onCleanup(() => {
+      window.cancelAnimationFrame(rafId);
+      syncController.requestPause();
+    });
   });
 
   // IntersectionObserver autoplay when in view
@@ -259,21 +260,17 @@ export function CompareStage(props: CompareStageProps) {
     const vFmt = isVideoFormat();
     if (!el || !vFmt) return;
     if (!auto) {
-      for (const v of activeVideos()) v.pause();
-      setPlaying(false);
+      syncController.requestPause();
       return;
     }
     if (typeof IntersectionObserver === "undefined") return;
     const obs = new IntersectionObserver(
       (entries) => {
         const visible = entries.some((e) => e.isIntersecting);
-        const vids = activeVideos();
         if (visible) {
-          for (const v of vids) void v.play()?.catch(() => {});
-          setPlaying(true);
+          syncController.requestPlay();
         } else {
-          for (const v of vids) v.pause();
-          setPlaying(false);
+          syncController.requestPause();
         }
       },
       { threshold: 0.25 },
@@ -283,33 +280,18 @@ export function CompareStage(props: CompareStageProps) {
   });
 
   const playAll = () => {
-    const vids = activeVideos();
-    if (vids.length === 0) return;
-    const syncTime = vids[0]!.currentTime;
-    for (const v of vids) {
-      if (Math.abs(v.currentTime - syncTime) > 0.04) {
-        try {
-          v.currentTime = syncTime;
-        } catch {
-          /* ignore */
-        }
-      }
-      void v.play()?.catch(() => {});
-    }
-    setPlaying(true);
+    if (!isVideoFormat()) return;
+    syncController.requestPlay();
   };
 
   const pauseAll = () => {
-    for (const v of activeVideos()) v.pause();
-    setPlaying(false);
+    syncController.requestPause();
   };
 
   const togglePlay = () => {
     if (!isVideoFormat()) return;
-    const vids = activeVideos();
-    if (vids.length === 0) return;
-    if (vids.every((v) => v.paused)) playAll();
-    else pauseAll();
+    if (syncController.getState().wantPlaying) pauseAll();
+    else playAll();
   };
 
   const triggerBlink = () => {
@@ -326,15 +308,7 @@ export function CompareStage(props: CompareStageProps) {
     const d = duration() || 1;
     const clamped = Math.min(Math.max(0, sec), d);
     setCurrentTime(clamped);
-    for (const v of [beforeVideoRef, afterVideoRef]) {
-      if (v) {
-        try {
-          v.currentTime = clamped;
-        } catch {
-          /* ignore */
-        }
-      }
-    }
+    syncController.seek(clamped);
   };
 
   const stepFrame = (delta: number) => {
@@ -816,168 +790,53 @@ export function CompareStage(props: CompareStageProps) {
         </div>
       </Show>
 
-      {/* VIDEO FORMAT */}
+      {/* VIDEO FORMAT: Persistent <video> elements across side / wipe / blink / before / after */}
       <Show when={isVideoFormat()}>
-        <Show
-          when={hasPairedVideos() && (view() === "wipe" || view() === "blink")}
-          fallback={
-            <div
-              class="grid gap-2"
-              classList={{
-                "grid-cols-1 md:grid-cols-2": hasPairedVideos() && view() === "side",
-                "grid-cols-1": !hasPairedVideos() || view() !== "side",
-              }}
-            >
-              <Show when={hasPairedVideos() && (view() === "side" || view() === "before")}>
-                <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-[#05070b]">
-                  <video
-                    ref={beforeVideoRef}
-                    src={props.beforeVideoSrc}
-                    poster={props.posterSrc}
-                    loop={looping()}
-                    muted={true}
-                    playsinline
-                    preload="metadata"
-                    class="block h-full w-full cursor-pointer object-contain"
-                    onClick={togglePlay}
-                    onPlay={() => setPlaying(true)}
-                    onPause={() => setPlaying(false)}
-                    onLoadedMetadata={(e) => {
-                      if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                        setDuration(e.currentTarget.duration);
-                      }
-                      reportVideoDims(e.currentTarget);
-                      e.currentTarget.playbackRate = speed();
-                      if (currentTime() > 0) {
-                        try {
-                          e.currentTarget.currentTime = currentTime();
-                        } catch {
-                          /* ignore */
-                        }
-                      }
-                    }}
-                  />
-                  <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
-                    {beforeLabel()}
-                  </span>
-                </div>
-              </Show>
+        {(() => {
+          const isWipe = () => hasPairedVideos() && view() === "wipe";
+          const isBlink = () => hasPairedVideos() && view() === "blink";
+          const isSide = () => hasPairedVideos() && view() === "side";
+          const isStackedOverlay = () => isWipe() || isBlink();
+          const hideBeforePane = () => hasPairedVideos() && view() === "after";
+          const hideAfterPane = () => hasPairedVideos() && view() === "before";
 
-              <Show when={!hasPairedVideos() || view() === "side" || view() === "after"}>
-                <div class="relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-[#05070b]">
-                  <video
-                    ref={afterVideoRef}
-                    src={props.afterVideoSrc ?? effectiveVideoSrc()}
-                    poster={props.posterSrc}
-                    loop={looping()}
-                    muted={muted()}
-                    playsinline
-                    preload="metadata"
-                    class="block h-full w-full cursor-pointer object-contain"
-                    onClick={togglePlay}
-                    onPlay={() => setPlaying(true)}
-                    onPause={() => setPlaying(false)}
-                    onVolumeChange={(e) => {
-                      setMuted(e.currentTarget.muted);
-                      setVolume(e.currentTarget.volume);
-                    }}
-                    onLoadedMetadata={(e) => {
-                      if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                        setDuration(e.currentTarget.duration);
-                      }
-                      reportVideoDims(e.currentTarget);
-                      e.currentTarget.playbackRate = speed();
-                      e.currentTarget.volume = volume();
-                      if (currentTime() > 0) {
-                        try {
-                          e.currentTarget.currentTime = currentTime();
-                        } catch {
-                          /* ignore */
-                        }
-                      }
-                    }}
-                    onTimeUpdate={(e) => {
-                      if (!hasPairedVideos()) setCurrentTime(e.currentTarget.currentTime);
-                    }}
-                  />
-                  <Show when={hasPairedVideos()}>
-                    <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-accent backdrop-blur-xs">
-                      {afterLabel()}
-                    </span>
-                  </Show>
-                </div>
-              </Show>
-            </div>
-          }
-        >
-          {/* Live Video Split Wipe OR Lockstep Instant Blink */}
-          <Show
-            when={view() === "wipe"}
-            fallback={
-              <div
-                onClick={() => setBlinkBefore((b) => !b)}
-                onDblClick={() => props.onExpand?.(currentTime(), "blink")}
-                class="relative aspect-video w-full cursor-pointer overflow-hidden rounded-lg border border-line bg-[#05070b] select-none"
-                title="Click or press J to blink Before/After"
-              >
-                <video
-                  ref={beforeVideoRef}
-                  src={props.beforeVideoSrc}
-                  poster={props.posterSrc}
-                  loop={looping()}
-                  muted={true}
-                  playsinline
-                  preload="metadata"
-                  class="pointer-events-none block h-full w-full object-contain"
-                  classList={{ "opacity-0": !blinkBefore() }}
-                  onPlay={() => setPlaying(true)}
-                  onPause={() => setPlaying(false)}
-                  onLoadedMetadata={(e) => {
-                    if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                      setDuration(e.currentTarget.duration);
-                    }
-                    reportVideoDims(e.currentTarget);
-                    e.currentTarget.playbackRate = speed();
-                  }}
-                />
-                <video
-                  ref={afterVideoRef}
-                  src={props.afterVideoSrc}
-                  poster={props.posterSrc}
-                  loop={looping()}
-                  muted={muted()}
-                  playsinline
-                  preload="metadata"
-                  class="pointer-events-none absolute inset-0 block h-full w-full object-contain"
-                  classList={{ "opacity-0": blinkBefore() }}
-                  onLoadedMetadata={(e) => {
-                    reportVideoDims(e.currentTarget);
-                    e.currentTarget.playbackRate = speed();
-                    e.currentTarget.volume = volume();
-                  }}
-                />
-                <span class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full bg-black/82 px-2.5 py-0.5 text-xs font-semibold text-white">
-                  {blinkBefore() ? beforeLabel() : afterLabel()} (Click or J to blink)
-                </span>
-              </div>
-            }
-          >
+          return (
             <div
               ref={wipeRef}
-              role="slider"
-              tabIndex={0}
-              aria-label={`Live wipe ${displayTitle()}: ${beforeLabel()} versus ${afterLabel()}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(split())}
-              data-dragging={dragging() ? "true" : "false"}
-              data-split={Math.round(split())}
-              onPointerDown={onWipePointerDown}
-              onPointerMove={onWipePointerMove}
-              onPointerUp={onWipePointerUp}
-              onPointerCancel={onWipePointerUp}
-              onDblClick={() => setSplit(50)}
+              role={isWipe() ? "slider" : undefined}
+              tabIndex={isWipe() ? 0 : undefined}
+              aria-label={
+                isWipe()
+                  ? `Live wipe ${displayTitle()}: ${beforeLabel()} versus ${afterLabel()}`
+                  : undefined
+              }
+              aria-valuemin={isWipe() ? 0 : undefined}
+              aria-valuemax={isWipe() ? 100 : undefined}
+              aria-valuenow={isWipe() ? Math.round(split()) : undefined}
+              data-dragging={isWipe() ? (dragging() ? "true" : "false") : undefined}
+              data-split={isWipe() ? Math.round(split()) : undefined}
+              title={isBlink() ? "Click or press J to blink Before/After" : undefined}
+              onPointerDown={(e) => {
+                if (isWipe()) onWipePointerDown(e);
+              }}
+              onPointerMove={(e) => {
+                if (isWipe()) onWipePointerMove(e);
+              }}
+              onPointerUp={(e) => {
+                if (isWipe()) onWipePointerUp(e);
+              }}
+              onPointerCancel={(e) => {
+                if (isWipe()) onWipePointerUp(e);
+              }}
+              onClick={() => {
+                if (isBlink()) setBlinkBefore((b) => !b);
+              }}
+              onDblClick={() => {
+                if (isWipe()) setSplit(50);
+                else if (isBlink()) props.onExpand?.(currentTime(), "blink");
+              }}
               onKeyDown={(e) => {
+                if (!isWipe()) return;
                 if (e.key === "ArrowLeft") {
                   e.preventDefault();
                   setSplit((v) => clampSplit(v - 5));
@@ -986,66 +845,190 @@ export function CompareStage(props: CompareStageProps) {
                   setSplit((v) => clampSplit(v + 5));
                 }
               }}
-              class="bof3-wipe-stage relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-[#05070b]"
+              class="relative w-full"
+              classList={{
+                "grid gap-2 grid-cols-1 md:grid-cols-2": isSide(),
+                "grid grid-cols-1": !isSide() && !isStackedOverlay(),
+                "bof3-wipe-stage aspect-video overflow-hidden rounded-lg border border-line bg-[#05070b]":
+                  isWipe(),
+                "aspect-video cursor-pointer overflow-hidden rounded-lg border border-line bg-[#05070b] select-none":
+                  isBlink(),
+              }}
             >
-              <video
-                ref={beforeVideoRef}
-                src={props.beforeVideoSrc}
-                poster={props.posterSrc}
-                loop={looping()}
-                muted={true}
-                playsinline
-                preload="metadata"
-                class="pointer-events-none block h-full w-full object-contain"
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
-                onLoadedMetadata={(e) => {
-                  if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                    setDuration(e.currentTarget.duration);
-                  }
-                  reportVideoDims(e.currentTarget);
-                  e.currentTarget.playbackRate = speed();
-                }}
-              />
-              <video
-                ref={afterVideoRef}
-                src={props.afterVideoSrc}
-                poster={props.posterSrc}
-                loop={looping()}
-                muted={muted()}
-                playsinline
-                preload="metadata"
-                class="pointer-events-none absolute inset-0 block h-full w-full object-contain"
-                style={{ "clip-path": `inset(0 0 0 ${split()}%)` }}
-                onLoadedMetadata={(e) => {
-                  reportVideoDims(e.currentTarget);
-                  e.currentTarget.playbackRate = speed();
-                  e.currentTarget.volume = volume();
-                }}
-              />
-              <div class="bof3-wipe-line z-10" style={{ left: `${split()}%` }} />
+              {/* Persistent (A) Before Video Pane */}
+              <Show when={hasPairedVideos()}>
+                <div
+                  classList={{
+                    hidden: hideBeforePane(),
+                    "relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-[#05070b]":
+                      !isStackedOverlay() && !hideBeforePane(),
+                    "pointer-events-none absolute inset-0 h-full w-full": isStackedOverlay(),
+                    "opacity-0": isBlink() && !blinkBefore(),
+                  }}
+                >
+                  <video
+                    ref={beforeVideoRef}
+                    src={props.beforeVideoSrc}
+                    poster={props.posterSrc}
+                    loop={looping()}
+                    muted={true}
+                    playsinline
+                    preload="auto"
+                    class="block h-full w-full object-contain"
+                    classList={{
+                      "cursor-pointer": !isStackedOverlay(),
+                      "pointer-events-none": isStackedOverlay(),
+                    }}
+                    onClick={() => {
+                      if (!isStackedOverlay()) togglePlay();
+                    }}
+                    onWaiting={() => syncController.handleMediaEvent("before", "waiting")}
+                    onStalled={() => syncController.handleMediaEvent("before", "stalled")}
+                    onCanPlay={() => syncController.handleMediaEvent("before", "canplay")}
+                    onCanPlayThrough={() =>
+                      syncController.handleMediaEvent("before", "canplaythrough")
+                    }
+                    onPlaying={() => syncController.handleMediaEvent("before", "playing")}
+                    onEnded={() => {
+                      if (!looping()) syncController.requestPause();
+                    }}
+                    onLoadedMetadata={(e) => {
+                      if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+                        setDuration(e.currentTarget.duration);
+                      }
+                      reportVideoDims(e.currentTarget);
+                      e.currentTarget.playbackRate = speed();
+                      if (currentTime() > 0) {
+                        try {
+                          e.currentTarget.currentTime = currentTime();
+                        } catch {
+                          /* ignore */
+                        }
+                      }
+                    }}
+                  />
+                  <Show when={!isStackedOverlay()}>
+                    <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
+                      {beforeLabel()}
+                    </span>
+                  </Show>
+                </div>
+              </Show>
+
+              {/* Persistent (B) After / Primary Video Pane */}
               <div
-                class="bof3-handle pointer-events-none absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${split()}%` }}
-                aria-hidden="true"
+                classList={{
+                  hidden: hideAfterPane(),
+                  "relative aspect-video w-full overflow-hidden rounded-lg border border-line bg-[#05070b]":
+                    !isStackedOverlay() && !hideAfterPane(),
+                  "pointer-events-none absolute inset-0 h-full w-full": isStackedOverlay(),
+                  "opacity-0": isBlink() && blinkBefore(),
+                }}
+                style={isWipe() ? { "clip-path": `inset(0 0 0 ${split()}%)` } : undefined}
               >
-                <MoveHorizontal class="size-4" />
+                <video
+                  ref={afterVideoRef}
+                  src={props.afterVideoSrc ?? effectiveVideoSrc()}
+                  poster={props.posterSrc}
+                  loop={looping()}
+                  muted={muted()}
+                  playsinline
+                  preload="auto"
+                  class="block h-full w-full object-contain"
+                  classList={{
+                    "cursor-pointer": !isStackedOverlay(),
+                    "pointer-events-none": isStackedOverlay(),
+                  }}
+                  onClick={() => {
+                    if (!isStackedOverlay()) togglePlay();
+                  }}
+                  onWaiting={() => syncController.handleMediaEvent("after", "waiting")}
+                  onStalled={() => syncController.handleMediaEvent("after", "stalled")}
+                  onCanPlay={() => syncController.handleMediaEvent("after", "canplay")}
+                  onCanPlayThrough={() =>
+                    syncController.handleMediaEvent("after", "canplaythrough")
+                  }
+                  onPlaying={() => syncController.handleMediaEvent("after", "playing")}
+                  onEnded={() => {
+                    if (!looping()) syncController.requestPause();
+                  }}
+                  onVolumeChange={(e) => {
+                    if (!(hasPairedVideos() && view() === "before")) {
+                      setMuted(e.currentTarget.muted);
+                      setVolume(e.currentTarget.volume);
+                    }
+                  }}
+                  onLoadedMetadata={(e) => {
+                    if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
+                      setDuration(e.currentTarget.duration);
+                    }
+                    reportVideoDims(e.currentTarget);
+                    e.currentTarget.playbackRate = speed();
+                    e.currentTarget.volume = volume();
+                    if (currentTime() > 0) {
+                      try {
+                        e.currentTarget.currentTime = currentTime();
+                      } catch {
+                        /* ignore */
+                      }
+                    }
+                  }}
+                  onTimeUpdate={(e) => {
+                    if (!hasPairedVideos()) setCurrentTime(e.currentTarget.currentTime);
+                  }}
+                />
+                <Show when={hasPairedVideos() && !isStackedOverlay()}>
+                  <span class="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-accent backdrop-blur-xs">
+                    {afterLabel()}
+                  </span>
+                </Show>
               </div>
-              <span
-                class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-medium text-white transition-opacity duration-150"
-                classList={{ "opacity-25": dragging() }}
-              >
-                {beforeLabel()}
-              </span>
-              <span
-                class="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-accent transition-opacity duration-150"
-                classList={{ "opacity-25": dragging() }}
-              >
-                {afterLabel()}
-              </span>
+
+              {/* Wipe Overlay Chrome */}
+              <Show when={isWipe()}>
+                <div class="bof3-wipe-line z-10" style={{ left: `${split()}%` }} />
+                <div
+                  class="bof3-handle pointer-events-none absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${split()}%` }}
+                  aria-hidden="true"
+                >
+                  <MoveHorizontal class="size-4" />
+                </div>
+                <span
+                  class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-medium text-white transition-opacity duration-150"
+                  classList={{ "opacity-25": dragging() }}
+                >
+                  {beforeLabel()}
+                </span>
+                <span
+                  class="pointer-events-none absolute top-2.5 right-2.5 z-10 rounded-full bg-black/80 px-2.5 py-0.5 text-xs font-semibold text-accent transition-opacity duration-150"
+                  classList={{ "opacity-25": dragging() }}
+                >
+                  {afterLabel()}
+                </span>
+              </Show>
+
+              {/* Blink Overlay Badge */}
+              <Show when={isBlink()}>
+                <span class="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-full bg-black/82 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  {blinkBefore() ? beforeLabel() : afterLabel()} (Click or J to blink)
+                </span>
+              </Show>
+
+              {/* Calm Buffering Indicator (only shown when dual-stream barrier waits > 250ms) */}
+              <Show when={showBuffering()}>
+                <div
+                  role="status"
+                  aria-live="polite"
+                  class="pointer-events-none absolute right-2.5 bottom-2.5 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-xs"
+                >
+                  <span class="size-2 animate-pulse rounded-full bg-accent" />
+                  <span>Buffering...</span>
+                </div>
+              </Show>
             </div>
-          </Show>
-        </Show>
+          );
+        })()}
 
         {/* Shared Video Transport Bar (2 clean rows on phones, 1 crisp row on desktop) */}
         <div class="flex flex-col gap-2 rounded-lg border border-line bg-panel px-2.5 py-2 text-xs sm:flex-row sm:items-center sm:justify-between sm:py-1.5">

@@ -8,16 +8,34 @@ import {
   Play,
   Square,
 } from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { ClipPlayer } from "./ClipPlayer.tsx";
-import { type CompareActionPayload, CompareSlider } from "./CompareSlider.tsx";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  lazy,
+  onCleanup,
+  onMount,
+  Show,
+  Suspense,
+} from "solid-js";
+import type { CompareActionPayload } from "./CompareSlider.tsx";
 import {
   CompareStage,
   type CompareStageView,
   type StageMediaInfo,
 } from "./CompareStage.tsx";
-import { LightboxModal } from "./LightboxModal.tsx";
 import type { PreviewEntry, PreviewTrack, ProjectId, ShortItem } from "./model.ts";
+
+const ClipPlayer = lazy(() =>
+  import("./ClipPlayer.tsx").then((m) => ({ default: m.ClipPlayer })),
+);
+const CompareSlider = lazy(() =>
+  import("./CompareSlider.tsx").then((m) => ({ default: m.CompareSlider })),
+);
+const LightboxModal = lazy(() =>
+  import("./LightboxModal.tsx").then((m) => ({ default: m.LightboxModal })),
+);
 import { copyToClipboard } from "./toast.tsx";
 import {
   buildShareUrl,
@@ -106,6 +124,18 @@ export function TracksView(props: TracksViewProps) {
     const entry = track.entries.find((e) => e.id === ref.entryId);
     if (!entry) return null;
     return { track, entry, renderIndex: ref.renderIndex };
+  });
+
+  const syncActiveAssetToEntry = (entry: PreviewEntry) => {
+    const matched = trackAssets().find((a) => a.entry?.id === entry.id);
+    if (matched && matched.key !== props.activeAssetKey) {
+      props.onSelectAssetKey(matched.key);
+    }
+  };
+
+  createEffect(() => {
+    const target = lightboxTarget();
+    if (target) syncActiveAssetToEntry(target.entry);
   });
 
   const openCompareLightbox = (payload: CompareActionPayload) => {
@@ -390,41 +420,43 @@ export function TracksView(props: TracksViewProps) {
                 <Show
                   when={!props.debugGrid}
                   fallback={
-                    <div
-                      class="grid grid-cols-1 gap-3.5"
-                      classList={{ "xl:grid-cols-2": gridCols() === "2up" }}
-                    >
-                      <For each={track().entries}>
-                        {(item) => {
-                          const isTargetItem = () => {
-                            const ref = parseItemRef(props.urlState.item);
-                            return ref?.trackId === item.trackId && ref?.entryId === item.id;
-                          };
-                          return (
-                            <Show
-                              when={item.kind === "clip"}
-                              fallback={
-                                <CompareSlider
+                    <Suspense>
+                      <div
+                        class="grid grid-cols-1 gap-3.5"
+                        classList={{ "xl:grid-cols-2": gridCols() === "2up" }}
+                      >
+                        <For each={track().entries}>
+                          {(item) => {
+                            const isTargetItem = () => {
+                              const ref = parseItemRef(props.urlState.item);
+                              return ref?.trackId === item.trackId && ref?.entryId === item.id;
+                            };
+                            return (
+                              <Show
+                                when={item.kind === "clip"}
+                                fallback={
+                                  <CompareSlider
+                                    entry={item}
+                                    trackPr={track().pr}
+                                    highlighted={isTargetItem()}
+                                    onOpenLightbox={openCompareLightbox}
+                                  />
+                                }
+                              >
+                                <ClipPlayer
                                   entry={item}
-                                  trackPr={track().pr}
                                   highlighted={isTargetItem()}
-                                  onOpenLightbox={openCompareLightbox}
+                                  initialTime={isTargetItem() ? props.urlState.t : null}
+                                  onOpenLightbox={openClipLightbox}
+                                  onCopyClipLink={copyClipLink}
+                                  onCopyMediaUrl={(src) => copyRawAssetUrl(src)}
                                 />
-                              }
-                            >
-                              <ClipPlayer
-                                entry={item}
-                                highlighted={isTargetItem()}
-                                initialTime={isTargetItem() ? props.urlState.t : null}
-                                onOpenLightbox={openClipLightbox}
-                                onCopyClipLink={copyClipLink}
-                                onCopyMediaUrl={(src) => copyRawAssetUrl(src)}
-                              />
-                            </Show>
-                          );
-                        }}
-                      </For>
-                    </div>
+                              </Show>
+                            );
+                          }}
+                        </For>
+                      </div>
+                    </Suspense>
                   }
                 >
                   {/* Single Cinema Stage: Active Short OR Active Entry */}
@@ -704,85 +736,95 @@ export function TracksView(props: TracksViewProps) {
       {/* Fullscreen Lightbox */}
       <Show when={lightboxTarget()}>
         {(target) => (
-          <LightboxModal
-            track={target().track}
-            entry={target().entry}
-            renderIndex={target().renderIndex}
-            mode={props.urlState.mode}
-            pairId={props.urlState.pair}
-            split={props.urlState.split}
-            pixel={props.urlState.pixel}
-            initialTime={props.urlState.t}
-            onClose={() =>
-              props.onUpdateUrl((prev) => ({
-                ...prev,
-                item: null,
-                mode: "slider",
-                pair: null,
-                split: 50,
-                t: null,
-              }))
-            }
-            onNavigate={(nextEntry, nextRenderIndex) =>
-              props.onUpdateUrl((prev) => ({
-                ...prev,
-                track: nextEntry.trackId,
-                item: formatItemRef(nextEntry.trackId, nextEntry.id, nextRenderIndex),
-                t: null,
-              }))
-            }
-            onChangeMode={(mode: ViewMode) => props.onUpdateUrl({ mode })}
-            onChangePair={(pair: string | null) => props.onUpdateUrl({ pair })}
-            onChangeSplit={(split: number) => props.onUpdateUrl({ split })}
-            onTogglePixel={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
-            onCopyExactLink={(overrideTime) => {
-              const state = props.urlState;
-              const nextTime =
-                overrideTime !== undefined && overrideTime !== null && overrideTime > 0
-                  ? overrideTime
-                  : state.t;
-              const url = buildShareUrl(window.location.href, { ...state, t: nextTime });
-              void copyToClipboard(
-                url,
-                nextTime
-                  ? `Studio link copied at ${formatTimestamp(nextTime)}`
-                  : "Studio link copied",
-              );
-            }}
-            onCopyRawUrl={(src) => copyRawAssetUrl(src, "Media URL copied")}
-          />
+          <Suspense>
+            <LightboxModal
+              track={target().track}
+              entry={target().entry}
+              renderIndex={target().renderIndex}
+              mode={props.urlState.mode}
+              pairId={props.urlState.pair}
+              split={props.urlState.split}
+              pixel={props.urlState.pixel}
+              initialTime={props.urlState.t}
+              onClose={() => {
+                syncActiveAssetToEntry(target().entry);
+                props.onUpdateUrl((prev) => ({
+                  ...prev,
+                  item: null,
+                  mode: "slider",
+                  pair: null,
+                  split: 50,
+                  t: null,
+                }));
+              }}
+              onNavigate={(nextEntry, nextRenderIndex) => {
+                syncActiveAssetToEntry(nextEntry);
+                props.onUpdateUrl((prev) => ({
+                  ...prev,
+                  track: nextEntry.trackId,
+                  item: formatItemRef(nextEntry.trackId, nextEntry.id, nextRenderIndex),
+                  t: null,
+                }));
+              }}
+              onChangeMode={(mode: ViewMode) => props.onUpdateUrl({ mode })}
+              onChangePair={(pair: string | null) => props.onUpdateUrl({ pair })}
+              onChangeSplit={(split: number) => props.onUpdateUrl({ split })}
+              onTogglePixel={() =>
+                props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))
+              }
+              onCopyExactLink={(overrideTime) => {
+                const state = props.urlState;
+                const nextTime =
+                  overrideTime !== undefined && overrideTime !== null && overrideTime > 0
+                    ? overrideTime
+                    : state.t;
+                const url = buildShareUrl(window.location.href, { ...state, t: nextTime });
+                void copyToClipboard(
+                  url,
+                  nextTime
+                    ? `Studio link copied at ${formatTimestamp(nextTime)}`
+                    : "Studio link copied",
+                );
+              }}
+              onCopyRawUrl={(src) => copyRawAssetUrl(src, "Media URL copied")}
+            />
+          </Suspense>
         )}
       </Show>
 
       {/* Motion Short Lightbox */}
       <Show when={shortLightbox()}>
         {(target) => (
-          <LightboxModal
-            track={target().track}
-            entry={target().entry}
-            mode="slider"
-            pairId={null}
-            split={50}
-            pixel={props.urlState.pixel}
-            initialTime={target().initialTime}
-            onClose={() => setShortLightbox(null)}
-            onNavigate={() => {}}
-            onChangeMode={() => {}}
-            onChangePair={() => {}}
-            onChangeSplit={() => {}}
-            onTogglePixel={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
-            onCopyExactLink={(overrideTime) => {
-              const url = buildShareUrl(window.location.href, {
-                project: props.project,
-                view: "compare",
-                track: target().track.id,
-                short: target().entry.id,
-                t: overrideTime && overrideTime > 0 ? Math.round(overrideTime * 10) / 10 : null,
-              });
-              void copyToClipboard(url, "Studio link copied");
-            }}
-            onCopyRawUrl={(src) => copyRawAssetUrl(src, "Media URL copied")}
-          />
+          <Suspense>
+            <LightboxModal
+              track={target().track}
+              entry={target().entry}
+              mode="slider"
+              pairId={null}
+              split={50}
+              pixel={props.urlState.pixel}
+              initialTime={target().initialTime}
+              onClose={() => setShortLightbox(null)}
+              onNavigate={() => {}}
+              onChangeMode={() => {}}
+              onChangePair={() => {}}
+              onChangeSplit={() => {}}
+              onTogglePixel={() =>
+                props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))
+              }
+              onCopyExactLink={(overrideTime) => {
+                const url = buildShareUrl(window.location.href, {
+                  project: props.project,
+                  view: "compare",
+                  track: target().track.id,
+                  short: target().entry.id,
+                  t: overrideTime && overrideTime > 0 ? Math.round(overrideTime * 10) / 10 : null,
+                });
+                void copyToClipboard(url, "Studio link copied");
+              }}
+              onCopyRawUrl={(src) => copyRawAssetUrl(src, "Media URL copied")}
+            />
+          </Suspense>
         )}
       </Show>
     </div>

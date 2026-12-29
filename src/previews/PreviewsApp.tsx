@@ -24,18 +24,16 @@ import {
   createMemo,
   createSignal,
   For,
+  lazy,
   Match,
   onCleanup,
   onMount,
   Show,
+  Suspense,
   Switch,
 } from "solid-js";
 import { applyMode, type Mode, saveMode, storedMode, watchSystemScheme } from "../theme/apply.ts";
-import { CommandPalette } from "./CommandPalette.tsx";
 import type { CompareStageView, StageMediaInfo } from "./CompareStage.tsx";
-import { LightboxModal } from "./LightboxModal.tsx";
-import { LiveEngineViewport } from "./LiveEngineViewport.tsx";
-import { MatrixView } from "./MatrixView.tsx";
 import {
   filterTracks,
   type MatrixDataset,
@@ -50,7 +48,6 @@ import {
 } from "./model.ts";
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "./repro.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
-import { SpellsExplorer } from "./SpellsExplorer.tsx";
 import {
   type Bof3StageScenePayload,
   buildStageSceneFromMatrix,
@@ -67,11 +64,29 @@ import {
   type StreamTelemetry,
   type StudioInputsState,
 } from "./studioInputs.ts";
-import { StudioInputsDrawer } from "./StudioInputsDrawer.tsx";
 import { StudioInspector } from "./StudioInspector.tsx";
 import { StudioSidebar } from "./StudioSidebar.tsx";
 import { copyToClipboard, ToastHost } from "./toast.tsx";
 import { TracksView } from "./TracksView.tsx";
+
+const CommandPalette = lazy(() =>
+  import("./CommandPalette.tsx").then((m) => ({ default: m.CommandPalette })),
+);
+const LightboxModal = lazy(() =>
+  import("./LightboxModal.tsx").then((m) => ({ default: m.LightboxModal })),
+);
+const LiveEngineViewport = lazy(() =>
+  import("./LiveEngineViewport.tsx").then((m) => ({ default: m.LiveEngineViewport })),
+);
+const MatrixView = lazy(() =>
+  import("./MatrixView.tsx").then((m) => ({ default: m.MatrixView })),
+);
+const SpellsExplorer = lazy(() =>
+  import("./SpellsExplorer.tsx").then((m) => ({ default: m.SpellsExplorer })),
+);
+const StudioInputsDrawer = lazy(() =>
+  import("./StudioInputsDrawer.tsx").then((m) => ({ default: m.StudioInputsDrawer })),
+);
 import {
   type AppView,
   buildShareUrl,
@@ -1281,15 +1296,23 @@ export function PreviewsApp(props: {
           <Show
             when={!liveMode()}
             fallback={
-              <LiveEngineViewport
-                inputs={inputsState()}
-                streamHost={streamHost}
-                telemetry={streamTelemetry()}
-                stagePayload={activeStagePayload()}
-                onTelemetryChange={setStreamTelemetry}
-                onOpenInputs={() => setInputsDrawerOpen(true)}
-                onExitLive={() => setLiveMode(false)}
-              />
+              <Suspense
+                fallback={
+                  <div class="flex flex-1 items-center justify-center p-8 text-xs text-mute">
+                    Loading live engine viewport...
+                  </div>
+                }
+              >
+                <LiveEngineViewport
+                  inputs={inputsState()}
+                  streamHost={streamHost}
+                  telemetry={streamTelemetry()}
+                  stagePayload={activeStagePayload()}
+                  onTelemetryChange={setStreamTelemetry}
+                  onOpenInputs={() => setInputsDrawerOpen(true)}
+                  onExitLive={() => setLiveMode(false)}
+                />
+              </Suspense>
             }
           >
             <Switch>
@@ -1335,39 +1358,55 @@ export function PreviewsApp(props: {
               </Match>
 
               <Match when={effectiveView() === "matrix"}>
-                <MatrixView
-                  datasets={projectDatasets()}
-                  urlState={urlState()}
-                  onUpdateUrl={updateUrlState}
-                  onMediaInfo={setStageMediaInfo}
-                  onRenderLive={() => setLiveMode(true)}
-                  onRegisterOpenLightbox={(fn) => {
-                    openActiveLightboxFn = fn;
-                  }}
-                />
+                <Suspense
+                  fallback={
+                    <div class="flex flex-1 items-center justify-center p-8 text-xs text-mute">
+                      Loading Matrix view...
+                    </div>
+                  }
+                >
+                  <MatrixView
+                    datasets={projectDatasets()}
+                    urlState={urlState()}
+                    onUpdateUrl={updateUrlState}
+                    onMediaInfo={setStageMediaInfo}
+                    onRenderLive={() => setLiveMode(true)}
+                    onRegisterOpenLightbox={(fn) => {
+                      openActiveLightboxFn = fn;
+                    }}
+                  />
+                </Suspense>
               </Match>
 
               <Match when={effectiveView() === "spells" && props.spells}>
-                <SpellsExplorer
-                  manifest={props.spells!}
-                  selectedSpellId={urlState().spell}
-                  searchQuery={urlState().q}
-                  element={spellElement()}
-                  status={spellStatus()}
-                  onSelectSpell={(spellId) =>
-                    updateUrlState({
-                      project: "enhanced",
-                      view: "spells",
-                      spell: spellId,
-                    })
+                <Suspense
+                  fallback={
+                    <div class="flex flex-1 items-center justify-center p-8 text-xs text-mute">
+                      Loading Spells Explorer...
+                    </div>
                   }
-                  onOpenLightbox={(entry, mode) => setSpellLightbox({ entry, mode })}
-                  onMediaInfo={setStageMediaInfo}
-                  onRenderLive={() => setLiveMode(true)}
-                  onRegisterOpenLightbox={(fn) => {
-                    openActiveLightboxFn = fn;
-                  }}
-                />
+                >
+                  <SpellsExplorer
+                    manifest={props.spells!}
+                    selectedSpellId={urlState().spell}
+                    searchQuery={urlState().q}
+                    element={spellElement()}
+                    status={spellStatus()}
+                    onSelectSpell={(spellId) =>
+                      updateUrlState({
+                        project: "enhanced",
+                        view: "spells",
+                        spell: spellId,
+                      })
+                    }
+                    onOpenLightbox={(entry, mode) => setSpellLightbox({ entry, mode })}
+                    onMediaInfo={setStageMediaInfo}
+                    onRenderLive={() => setLiveMode(true)}
+                    onRegisterOpenLightbox={(fn) => {
+                      openActiveLightboxFn = fn;
+                    }}
+                  />
+                </Suspense>
               </Match>
             </Switch>
           </Show>
@@ -1422,63 +1461,75 @@ export function PreviewsApp(props: {
       </div>
 
       {/* Command Palette (Ctrl+K / Cmd+K / /) */}
-      <CommandPalette
-        open={paletteOpen()}
-        items={paletteItems()}
-        onClose={() => setPaletteOpen(false)}
-        onSelect={handlePaletteSelect}
-      />
+      <Show when={paletteOpen()}>
+        <Suspense>
+          <CommandPalette
+            open={paletteOpen()}
+            items={paletteItems()}
+            onClose={() => setPaletteOpen(false)}
+            onSelect={handlePaletteSelect}
+          />
+        </Suspense>
+      </Show>
 
       {/* Studio Inputs Drawer (Engine, Zero-Copy Disc, Mods & Saves) */}
-      <StudioInputsDrawer
-        open={inputsDrawerOpen()}
-        state={inputsState()}
-        telemetry={streamTelemetry()}
-        onClose={() => setInputsDrawerOpen(false)}
-        onUpdateState={updateInputsState}
-        onResetAll={resetInputsState}
-      />
+      <Show when={inputsDrawerOpen()}>
+        <Suspense>
+          <StudioInputsDrawer
+            open={inputsDrawerOpen()}
+            state={inputsState()}
+            telemetry={streamTelemetry()}
+            onClose={() => setInputsDrawerOpen(false)}
+            onUpdateState={updateInputsState}
+            onResetAll={resetInputsState}
+          />
+        </Suspense>
+      </Show>
 
       {/* Spell Lightbox when opened from Spells tab */}
       <Show when={spellLightbox()}>
         {(target) => (
-          <LightboxModal
-            track={{
-              id: "spell-vfx",
-              project: "enhanced",
-              title: "Spells & VFX",
-              category: "Spells & VFX",
-              entries: [target().entry],
-            }}
-            entry={target().entry}
-            mode={target().mode}
-            pairId={null}
-            split={50}
-            pixel={true}
-            initialTime={null}
-            onClose={() => setSpellLightbox(null)}
-            onNavigate={() => {}}
-            onChangeMode={(mode) => setSpellLightbox((prev) => (prev ? { ...prev, mode } : null))}
-            onChangePair={() => {}}
-            onChangeSplit={() => {}}
-            onTogglePixel={() => {}}
-            onCopyExactLink={() =>
-              void copyToClipboard(
-                buildShareUrl(window.location.href, {
-                  project: "enhanced",
-                  view: "spells",
-                  spell: urlState().spell,
-                }),
-                "Studio link copied",
-              )
-            }
-            onCopyRawUrl={(src) =>
-              void copyToClipboard(
-                resolveAbsoluteAssetUrl(window.location.href, src),
-                "Image URL copied",
-              )
-            }
-          />
+          <Suspense>
+            <LightboxModal
+              track={{
+                id: "spell-vfx",
+                project: "enhanced",
+                title: "Spells & VFX",
+                category: "Spells & VFX",
+                entries: [target().entry],
+              }}
+              entry={target().entry}
+              mode={target().mode}
+              pairId={null}
+              split={50}
+              pixel={true}
+              initialTime={null}
+              onClose={() => setSpellLightbox(null)}
+              onNavigate={() => {}}
+              onChangeMode={(mode) =>
+                setSpellLightbox((prev) => (prev ? { ...prev, mode } : null))
+              }
+              onChangePair={() => {}}
+              onChangeSplit={() => {}}
+              onTogglePixel={() => {}}
+              onCopyExactLink={() =>
+                void copyToClipboard(
+                  buildShareUrl(window.location.href, {
+                    project: "enhanced",
+                    view: "spells",
+                    spell: urlState().spell,
+                  }),
+                  "Studio link copied",
+                )
+              }
+              onCopyRawUrl={(src) =>
+                void copyToClipboard(
+                  resolveAbsoluteAssetUrl(window.location.href, src),
+                  "Image URL copied",
+                )
+              }
+            />
+          </Suspense>
         )}
       </Show>
 
