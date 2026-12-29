@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "track": "spell-vfx-all",
+  "title": "Modern Spell VFX (Full Coverage)",
+  "entries": [
+    {
+      "id": "whelp-breath",
+      "title": "Whelp Dragon Breath (Full Coverage)",
+      "category": "Lighting & Shadows",
+      "scene": "battle/whelp",
+      "preset": "modern",
+      "settings": {
+        "renderer": "Vulkan",
+        "coverage": "212 action IDs, 18 dragon breaths, 47 four-tier sets",
+        "actor_spill": "capped"
+      },
+      "before": "whelp-before.webp",
+      "after": "whelp-after.webp",
+      "before_label": "Vanilla",
+      "after_label": "Modern VFX All",
+      "metrics": {
+        "action_ids": 212,
+        "dragon_breaths": 18,
+        "four_tier_sets": 47,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "093-inferno",
+      "title": "Inferno (Full Coverage)",
+      "category": "Lighting & Shadows",
+      "scene": "spells/093-inferno",
+      "preset": "modern",
+      "settings": {
+        "renderer": "Vulkan",
+        "ability_id": 93,
+        "actor_spill": "capped"
+      },
+      "before": "093-inferno-before.webp",
+      "after": "093-inferno-after.webp",
+      "before_label": "Vanilla",
+      "after_label": "Modern VFX All",
+      "metrics": {
+        "action_ids": 212,
+        "dragon_breaths": 18,
+        "four_tier_sets": 47,
+        "validation": "0 VUIDs"
+      }
+    }
+  ]
+}

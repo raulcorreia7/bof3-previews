@@ -1,0 +1,27 @@
+{
+  "name": "bof3-previews",
+  "private": true,
+  "description": "Visual before/after previews and 3D model showcase for Breath of Fire III remastering.",
+  "license": "LicenseRef-MITNC-1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/*.test.ts\"",
+    "lint": "tsc -p ."
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.11",
+    "solid-js": "1.9.20",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-solid": "2.11.17",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
