@@ -2,6 +2,17 @@
   "schema": 1,
   "shorts": [
     {
+      "id": "dynamic-water-fx",
+      "title": "Dynamic Water, Atmosphere & Auras (Stacked on #289)",
+      "tag": "Atmosphere",
+      "summary": "Six-scene wipe reel comparing base #289 against periodic ocean current, caustics, refraction, night sky glints, translucent fishing sheets, and drifting forest mist (real USA disc SLUS-00422, 2x Vulkan, 0 VUIDs).",
+      "video": "shorts/dynamic-water-fx.mp4",
+      "poster": "shorts/dynamic-water-fx-poster.webp",
+      "duration": 11.4,
+      "size_kb": 1001,
+      "related_track": "cinematic-atmosphere"
+    },
+    {
       "id": "gaist-corona-live",
       "title": "Gaist Duel Corona Loop (Live 16:9 HUD-Free Capture)",
       "tag": "Live Gameplay",
