@@ -16,7 +16,10 @@ https://raulcorreia7.github.io/bof3-previews/
 ## Preview and media standards
 
 - Validate every manifest against `schema: 1` using `zod/mini` in `src/previews/schema.ts`.
-- Encode clips in `Shorts` as H.264 MP4s with `+faststart` (`<= 2.5 MB`) and optional companion looping GIFs (`<= 1.5 MB`, 480px to 640px, 10 to 15 fps). Any audio track must be 100% original procedural ambient audio (`hasAudio: true`, `audioNote: "Original procedural ambient audio; no retail game audio"`, AAC 96k stereo). Never commit retail game audio.
+- Encode clips in `Shorts` as H.264 MP4s with `+faststart` (`<= 2.0 MB`, full complete animation cycle with clean lead-in and settle hold) and ALWAYS include a companion looping GIF (`<= 1.2 MB`, 480px to 640px, 10 to 15 fps, two-pass `palettegen`/`paletteuse`). Every active non-archived track in `catalog.json` must resolve to a linked MP4 + GIF in `shorts/manifest.json`.
+- **Unobstructed full-preview animations (no fake wipe bars)**: Generate animated GIFs and full-frame MP4 shorts as clean, full, unobstructed previews that play smoothly from start to a proper complete ending (no artificial vertical wipe lines cutting across animated GIFs).
+- **Both Stills and Playable Animations on every track card**: Keep interactive Before/After stills sliders alongside inline `Video` / `GIF` playback with Play/Pause, Replay, Loop toggle, Unmute/Mute sound toggle, and synchronized `After` | `Before` | `Both Playing` comparison whenever paired before/after media exists.
+- Any audio track must be 100% original procedural ambient audio (`hasAudio: true`, `audioNote: "Original procedural ambient audio; no retail game audio"`, AAC 96k stereo). Never commit retail game audio.
 - Keep comparisons honest with real-disc captures, clear before/after labels, zoom targets, and reproducible in-game settings.
 
 ## Visual, asset, and UI PR evidence standard

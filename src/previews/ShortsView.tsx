@@ -73,7 +73,7 @@ function ShortCard(props: {
       (entries) => {
         const visible = entries.some((e) => e.isIntersecting);
         if (visible) {
-          void video.play().catch(() => {});
+          void video.play()?.catch(() => {});
         } else {
           video.pause();
         }
@@ -88,7 +88,7 @@ function ShortCard(props: {
     const video = videoRef;
     if (!video) return;
     if (video.paused) {
-      void video.play().catch(() => {});
+      void video.play()?.catch(() => {});
     } else {
       video.pause();
     }
@@ -100,7 +100,7 @@ function ShortCard(props: {
     if (videoRef) {
       videoRef.muted = next;
       videoRef.volume = volume();
-      if (!next && videoRef.paused) void videoRef.play().catch(() => {});
+      if (!next && videoRef.paused) void videoRef.play()?.catch(() => {});
     }
   };
 

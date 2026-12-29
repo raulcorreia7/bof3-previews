@@ -169,9 +169,9 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest parses with compact MP4s (<=2.5MB), GIFs (<=1.5MB), and audio metadata", () => {
+test("shorts manifest parses with compact MP4s (<=2.0MB), GIFs (<=1.2MB), audio metadata, and 100% active track coverage", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
-  assert.ok(shorts.length >= 13);
+  assert.ok(shorts.length >= 28, `expected >= 28 shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
   for (const required of [
     "dynamic-water-fx",
@@ -192,18 +192,29 @@ test("shorts manifest parses with compact MP4s (<=2.5MB), GIFs (<=1.5MB), and au
     const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
     const sizeBytes = statSync(videoFile).size;
     assert.ok(
-      sizeBytes > 0 && sizeBytes <= 2.5 * 1024 * 1024,
-      `${item.id} exceeds 2.5MB: ${sizeBytes}`,
+      sizeBytes > 0 && sizeBytes <= 2.0 * 1024 * 1024,
+      `${item.id} exceeds 2.0MB: ${sizeBytes}`,
     );
-    if (item.gifSrc) {
-      assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
-      const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
-      const gifBytes = statSync(gifFile).size;
-      assert.ok(
-        gifBytes > 0 && gifBytes <= 1.5 * 1024 * 1024,
-        `${item.id} gif exceeds 1.5MB: ${gifBytes}`,
-      );
-    }
+    assert.ok(item.gifSrc, `${item.id} must include companion GIF`);
+    assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
+    const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
+    const gifBytes = statSync(gifFile).size;
+    assert.ok(
+      gifBytes > 0 && gifBytes <= 1.2 * 1024 * 1024,
+      `${item.id} gif exceeds 1.2MB: ${gifBytes}`,
+    );
+    assert.equal(item.hasAudio, true, `${item.id} must mark hasAudio: true`);
+  }
+
+  // 100% of active non-archived tracks in catalog.json must resolve to a valid MP4 + GIF
+  const catalog = parseCatalog(readJson("catalog.json"));
+  const activeTracks = catalog.tracks.filter((t) => !t.archived);
+  const byTrack = new Set(shorts.map((s) => s.relatedTrack).filter(Boolean));
+  for (const track of activeTracks) {
+    assert.ok(
+      byTrack.has(track.id),
+      `active track ${track.id} is missing a linked short (MP4 + GIF) in shorts/manifest.json`,
+    );
   }
 });
 

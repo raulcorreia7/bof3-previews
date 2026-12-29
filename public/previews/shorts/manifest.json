@@ -21,12 +21,16 @@
       "id": "openbof3-v130-craft-feel",
       "title": "OpenBOF3 v1.3.0 Smooth Shadow & Walking Loop (16:9 Balanced)",
       "tag": "Lighting & Shadows",
-      "summary": "Silent 24 fps real-disc Vulkan capture in Dauna Mine showcasing temporally smoothed feathered shadows with zero walking pop-in and 16-light priority sovereignty (0 VUIDs).",
+      "summary": "24 fps real-disc Vulkan capture in Dauna Mine showcasing temporally smoothed feathered shadows with zero walking pop-in and 16-light priority sovereignty (0 VUIDs).",
       "video": "shorts/openbof3-v130-craft-feel.mp4",
       "poster": "shorts/openbof3-v130-craft-feel-poster.webp",
-      "duration": 2.0,
-      "size_kb": 552,
-      "related_track": "openbof3-v130-craft-feel"
+      "duration": 2,
+      "size_kb": 577,
+      "related_track": "openbof3-v130-craft-feel",
+      "gif": "shorts/openbof3-v130-craft-feel.gif",
+      "gif_size_kb": 1162,
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio"
     },
     {
       "id": "lighting-shadows-showcase",
@@ -41,7 +45,7 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 12.6,
       "size_kb": 1606,
-      "gif_size_kb": 1399,
+      "gif_size_kb": 1178,
       "related_track": "cinematic-atmosphere",
       "related_matrix": {
         "ds": "shadows",
@@ -63,7 +67,7 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 9.3,
       "size_kb": 927,
-      "gif_size_kb": 1345,
+      "gif_size_kb": 1073,
       "related_track": "seamless-transitions"
     },
     {
@@ -128,7 +132,9 @@
         "scene": "area-136",
         "a": "vanilla",
         "b": "modern"
-      }
+      },
+      "gif": "shorts/black-ship-lighting.gif",
+      "gif_size_kb": 307
     },
     {
       "id": "cinematic-atmosphere",
@@ -142,7 +148,9 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 7.8,
       "size_kb": 1144,
-      "related_track": "cinematic-atmosphere"
+      "related_track": "cinematic-atmosphere",
+      "gif": "shorts/cinematic-atmosphere.gif",
+      "gif_size_kb": 958
     },
     {
       "id": "wave4-materials",
@@ -162,7 +170,9 @@
         "scene": "area-136",
         "a": "vanilla",
         "b": "modern"
-      }
+      },
+      "gif": "shorts/wave4-materials.gif",
+      "gif_size_kb": 1163
     },
     {
       "id": "gaist-wings",
@@ -176,7 +186,9 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 7,
       "size_kb": 675,
-      "related_track": "gaist-contours"
+      "related_track": "gaist-contours",
+      "gif": "shorts/gaist-wings.gif",
+      "gif_size_kb": 972
     },
     {
       "id": "spell-vfx",
@@ -190,7 +202,9 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 7.4,
       "size_kb": 855,
-      "related_track": "spell-vfx"
+      "related_track": "spell-vfx",
+      "gif": "shorts/spell-vfx.gif",
+      "gif_size_kb": 817
     },
     {
       "id": "world-map-60hz",
@@ -204,7 +218,9 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 1.6,
       "size_kb": 515,
-      "related_track": "camera-interp"
+      "related_track": "camera-interp",
+      "gif": "shorts/world-map-60hz.gif",
+      "gif_size_kb": 1017
     },
     {
       "id": "dauna-elevator-fix",
@@ -217,7 +233,9 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 1.9,
       "size_kb": 145,
-      "related_track": "elevator-fix"
+      "related_track": "elevator-fix",
+      "gif": "shorts/dauna-elevator-fix.gif",
+      "gif_size_kb": 1113
     },
     {
       "id": "myria-elevator-fix",
@@ -230,7 +248,229 @@
       "audioNote": "Original procedural ambient audio; no retail game audio",
       "duration": 1.9,
       "size_kb": 138,
-      "related_track": "elevator-fix"
+      "related_track": "elevator-fix",
+      "gif": "shorts/myria-elevator-fix.gif",
+      "gif_size_kb": 1144
+    },
+    {
+      "id": "shadow-sovereignty",
+      "title": "Battle Shadows & Grounded Auras",
+      "tag": "Lighting & Shadows",
+      "summary": "Unobstructed full-frame showcase across Dauna Whelp Breath, Momo Cannon & Mage Goo Burn, and Angler Thunder Strike showing preserved cast shadows and grounded aura washes (161/161 samples, 0 VUIDs).",
+      "video": "shorts/shadow-sovereignty.mp4",
+      "poster": "shorts/shadow-sovereignty-poster.webp",
+      "gif": "shorts/shadow-sovereignty.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 6,
+      "size_kb": 1203,
+      "gif_size_kb": 1123,
+      "related_track": "shadow-sovereignty"
+    },
+    {
+      "id": "unlit-lanterns",
+      "title": "Dauna Unlit Lantern Culling",
+      "tag": "Lighting & Shadows",
+      "pr": "#298",
+      "summary": "Full-frame crossfade showcase comparing extinguished Dauna lanterns (areas 032 and 034) before and after active flame index gating removes phantom amber emission (0 VUIDs).",
+      "video": "shorts/unlit-lanterns.mp4",
+      "poster": "shorts/unlit-lanterns-poster.webp",
+      "gif": "shorts/unlit-lanterns.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 494,
+      "gif_size_kb": 1048,
+      "related_track": "unlit-lanterns"
+    },
+    {
+      "id": "sky-bounds",
+      "title": "Outdoor Sky-Key & Sheltered Rooms",
+      "tag": "Lighting & Shadows",
+      "pr": "#295",
+      "summary": "Full-frame crossfade across Honey balcony (047) and Wyndia Castle garden (039) restoring outdoor daylight while keeping covered rooms sheltered (0 VUIDs).",
+      "video": "shorts/sky-bounds.mp4",
+      "poster": "shorts/sky-bounds-poster.webp",
+      "gif": "shorts/sky-bounds.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 872,
+      "gif_size_kb": 989,
+      "related_track": "sky-bounds"
+    },
+    {
+      "id": "actor-pigment",
+      "title": "Actor Pigment Protection & Coverage Post",
+      "tag": "Lighting & Shadows",
+      "pr": "#288",
+      "summary": "Full-frame crossfade across Dark Lab crystal light and Hall of Fire Momo showing single per-channel linear pigment cap protection with non-actor RGB unchanged (0 VUIDs).",
+      "video": "shorts/actor-pigment.mp4",
+      "poster": "shorts/actor-pigment-poster.webp",
+      "gif": "shorts/actor-pigment.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 1003,
+      "gif_size_kb": 1096,
+      "related_track": "actor-pigment"
+    },
+    {
+      "id": "room-key",
+      "title": "Indoor Room-Key Shadow Steering",
+      "tag": "Lighting & Shadows",
+      "pr": "#285",
+      "summary": "Full-frame crossfade across Cedar Woods (#005 window) and Wyndia (#041 candle) showing indoor directional shadows steered toward real light openings (0 VUIDs).",
+      "video": "shorts/room-key.mp4",
+      "poster": "shorts/room-key-poster.webp",
+      "gif": "shorts/room-key.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 654,
+      "gif_size_kb": 1096,
+      "related_track": "room-key"
+    },
+    {
+      "id": "carrier-surfaces",
+      "title": "Hall of Fire Dodai Carrier Surfaces",
+      "tag": "Lighting & Shadows",
+      "pr": "#284",
+      "summary": "Full-frame crossfade across Hall of Fire Dodai fights 18 and 19 promoting stone texels to shadow receivers and removing rider self-reveal halos (0 VUIDs).",
+      "video": "shorts/carrier-surfaces.mp4",
+      "poster": "shorts/carrier-surfaces-poster.webp",
+      "gif": "shorts/carrier-surfaces.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 416,
+      "gif_size_kb": 689,
+      "related_track": "carrier-surfaces"
+    },
+    {
+      "id": "radiance-bleed",
+      "title": "Radiance Cascade Bleed Fix",
+      "tag": "Lighting & Shadows",
+      "summary": "Full-frame crossfade across Cedar Woods night and Dauna Mine lantern eliminating radiance cascade light bleed across sprite silhouettes (17,046 to 0 px at 4x).",
+      "video": "shorts/radiance-bleed.mp4",
+      "poster": "shorts/radiance-bleed-poster.webp",
+      "gif": "shorts/radiance-bleed.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 557,
+      "gif_size_kb": 1037,
+      "related_track": "radiance-bleed"
+    },
+    {
+      "id": "dark-lab-dev-room",
+      "title": "Dark Chrysm Lab v2 Lighting",
+      "tag": "Lighting & Shadows",
+      "summary": "Full-frame crossfade across the Dark Chrysm Lab hub and observatory comparing Vanilla against Diorama dynamic lighting, colored obelisk GI bounce, and illuminated consoles (0 VUIDs).",
+      "video": "shorts/dark-lab-dev-room.mp4",
+      "poster": "shorts/dark-lab-dev-room-poster.webp",
+      "gif": "shorts/dark-lab-dev-room.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 1409,
+      "gif_size_kb": 828,
+      "related_track": "dark-lab-dev-room"
+    },
+    {
+      "id": "battle-reveals",
+      "title": "Battle Occlusion: Fresnel Glass & Chrysm Echo",
+      "tag": "Spells & VFX",
+      "pr": "#308",
+      "summary": "Full-frame crossfade across Beyd & Zig (Fresnel Glass) and Dragon Lord (Chrysm Echo) revealing occluded battle actors while keeping foreground occluders readable (0 VUIDs).",
+      "video": "shorts/battle-reveals.mp4",
+      "poster": "shorts/battle-reveals-poster.webp",
+      "gif": "shorts/battle-reveals.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 795,
+      "gif_size_kb": 1031,
+      "related_track": "battle-reveals"
+    },
+    {
+      "id": "spell-vfx-all",
+      "title": "Modern Spell VFX (Full Coverage)",
+      "tag": "Spells & VFX",
+      "pr": "#282",
+      "summary": "Full-frame crossfade across Whelp Dragon Breath and Inferno showcasing full-roster modern battle VFX coverage with actor-spill capped and 0 VUIDs.",
+      "video": "shorts/spell-vfx-all.mp4",
+      "poster": "shorts/spell-vfx-all-poster.webp",
+      "gif": "shorts/spell-vfx-all.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 498,
+      "gif_size_kb": 723,
+      "related_track": "spell-vfx-all"
+    },
+    {
+      "id": "guardian-party",
+      "title": "Sample 9 Native 2+1 Guardian Party HUD",
+      "tag": "Boss & Widescreen",
+      "pr": "#281",
+      "summary": "Full-frame crossfade across Sample 9 (fight 47) command and sword arc frames showing native 2+1 party gauges with curved wing contours (0 outside-panel pixels).",
+      "video": "shorts/guardian-party.mp4",
+      "poster": "shorts/guardian-party-poster.webp",
+      "gif": "shorts/guardian-party.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 660,
+      "gif_size_kb": 819,
+      "related_track": "guardian-party"
+    },
+    {
+      "id": "stage-landings",
+      "title": "Preview Stage Landings & Scenic Overlooks",
+      "tag": "UI, Fonts & Native Layouts",
+      "pr": "#293",
+      "summary": "Full-frame crossfade across Lighthouse Outside (076) and Hall of Fire (079) scenic overlooks with preview-only terrain-drop follower clearance.",
+      "video": "shorts/stage-landings.mp4",
+      "poster": "shorts/stage-landings-poster.webp",
+      "gif": "shorts/stage-landings.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 1158,
+      "gif_size_kb": 931,
+      "related_track": "stage-landings"
+    },
+    {
+      "id": "mods-ui",
+      "title": "Mods Manager & Live Preview UI",
+      "tag": "UI, Fonts & Native Layouts",
+      "pr": "#302",
+      "summary": "Full-frame crossfade across the redesigned Mods overlay and Atmosphere/Lighting Live Preview dock with bulk controls (0 VUIDs).",
+      "video": "shorts/mods-ui.mp4",
+      "poster": "shorts/mods-ui-poster.webp",
+      "gif": "shorts/mods-ui.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 1151,
+      "gif_size_kb": 1184,
+      "related_track": "mods-ui"
+    },
+    {
+      "id": "modern-font",
+      "title": "BOF3 Modern Font & 1440p UI",
+      "tag": "UI, Fonts & Native Layouts",
+      "summary": "Full-frame crossfade across Settings and Mods overlays at 1440p showing built-in BOF3 Modern Regular and Bold typeface readability (0 VUIDs).",
+      "video": "shorts/modern-font.mp4",
+      "poster": "shorts/modern-font-poster.webp",
+      "gif": "shorts/modern-font.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "duration": 5,
+      "size_kb": 682,
+      "gif_size_kb": 1120,
+      "related_track": "modern-font"
     }
   ]
 }

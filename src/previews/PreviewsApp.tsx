@@ -289,7 +289,7 @@ export function PreviewsApp(props: {
     setHeroMuted(next);
     if (heroVideoRef) {
       heroVideoRef.muted = next;
-      if (!next) void heroVideoRef.play().catch(() => {});
+      if (!next) void heroVideoRef.play()?.catch(() => {});
     }
   };
 

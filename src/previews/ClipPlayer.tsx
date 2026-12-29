@@ -5,6 +5,8 @@ import {
   Music,
   Pause,
   Play,
+  Repeat,
+  RotateCcw,
   Volume2,
   VolumeX,
 } from "lucide-solid";
@@ -28,6 +30,7 @@ export function ClipPlayer(props: {
 }) {
   const [paused, setPaused] = createSignal(false);
   const [muted, setMuted] = createSignal(true);
+  const [looping, setLooping] = createSignal(true);
   const [volume, setVolume] = createSignal(0.65);
   const [speed, setSpeed] = createSignal<number>(1);
   const [currentTime, setCurrentTime] = createSignal(0);
@@ -70,6 +73,28 @@ export function ClipPlayer(props: {
     }
   });
 
+  const togglePlayPause = () => {
+    if (!videoRef) {
+      setPaused((v) => !v);
+      return;
+    }
+    if (videoRef.paused) {
+      void videoRef.play()?.catch(() => {});
+      setPaused(false);
+    } else {
+      videoRef.pause();
+      setPaused(true);
+    }
+  };
+
+  const replayVideo = () => {
+    if (!videoRef) return;
+    videoRef.currentTime = 0;
+    setCurrentTime(0);
+    setPaused(false);
+    void videoRef.play()?.catch(() => {});
+  };
+
   const toggleSound = () => {
     const next = !muted();
     setMuted(next);
@@ -77,7 +102,7 @@ export function ClipPlayer(props: {
       videoRef.muted = next;
       videoRef.volume = volume();
       if (!next && videoRef.paused) {
-        void videoRef.play().catch(() => {});
+        void videoRef.play()?.catch(() => {});
       }
     }
   };
@@ -116,7 +141,41 @@ export function ClipPlayer(props: {
             <Show when={props.entry.preset}>
               {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}
             </Show>
-            <Show when={isVideo() && props.entry.hasAudio}>
+            <Show when={isVideo()}>
+            <button
+              type="button"
+              class="btn-icon"
+              aria-pressed={!paused()}
+              onClick={togglePlayPause}
+              title={paused() ? "Play clip" : "Pause clip"}
+            >
+              <Show when={paused()} fallback={<Pause class="size-3.5" />}>
+                <Play class="size-3.5" />
+              </Show>
+              <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon"
+              onClick={replayVideo}
+              title="Replay from start"
+            >
+              <RotateCcw class="size-3.5" />
+              <span class="max-sm:hidden">Replay</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon"
+              aria-pressed={looping()}
+              onClick={() => setLooping((v) => !v)}
+              title={looping() ? "Loop enabled (click to stop at end)" : "Loop off (plays once to end)"}
+            >
+              <Repeat class="size-3.5" />
+              <span class="max-sm:hidden">{looping() ? "Loop" : "Once"}</span>
+            </button>
+          </Show>
+
+          <Show when={isVideo() && props.entry.hasAudio}>
               <span
                 class="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent"
                 title={props.entry.audioNote ?? "Original procedural ambient audio; no retail game audio"}
@@ -140,6 +199,40 @@ export function ClipPlayer(props: {
                 <Play class="size-3.5" />
               </Show>
               <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
+            </button>
+          </Show>
+
+          <Show when={isVideo()}>
+            <button
+              type="button"
+              class="btn-icon"
+              aria-pressed={!paused()}
+              onClick={togglePlayPause}
+              title={paused() ? "Play clip" : "Pause clip"}
+            >
+              <Show when={paused()} fallback={<Pause class="size-3.5" />}>
+                <Play class="size-3.5" />
+              </Show>
+              <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon"
+              onClick={replayVideo}
+              title="Replay from start"
+            >
+              <RotateCcw class="size-3.5" />
+              <span class="max-sm:hidden">Replay</span>
+            </button>
+            <button
+              type="button"
+              class="btn-icon"
+              aria-pressed={looping()}
+              onClick={() => setLooping((v) => !v)}
+              title={looping() ? "Loop enabled (click to stop at end)" : "Loop off (plays once to end)"}
+            >
+              <Repeat class="size-3.5" />
+              <span class="max-sm:hidden">{looping() ? "Loop" : "Once"}</span>
             </button>
           </Show>
 
@@ -235,10 +328,15 @@ export function ClipPlayer(props: {
             src={src()}
             poster={props.entry.posterSrc}
             controls
-            loop
+            loop={looping()}
             muted={muted()}
             playsinline
             class="block h-full w-full object-contain"
+            onPlay={() => setPaused(false)}
+            onPause={() => setPaused(true)}
+            onEnded={() => {
+              if (!looping()) setPaused(true);
+            }}
             onLoadedMetadata={(e) => {
               e.currentTarget.playbackRate = speed();
               e.currentTarget.volume = volume();

@@ -4,13 +4,24 @@ import {
   Archive,
   ArrowUpRight,
   ChevronDown,
+  Columns2,
   Copy,
   Diff,
   ExternalLink,
+  Film,
+  Image as ImageIcon,
   LayoutGrid,
+  Music,
+  Pause,
+  Play,
+  Repeat,
+  RotateCcw,
   Rows3,
   Search,
   ShieldCheck,
+  Sparkles,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-solid";
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
@@ -65,6 +76,14 @@ export function TracksView(props: {
   const [showArchived, setShowArchived] = createSignal(false);
   const [ledgerOpen, setLedgerOpen] = createSignal(false);
   const [trackDetailsOpen, setTrackDetailsOpen] = createSignal(false);
+  const [mediaTab, setMediaTab] = createSignal<"pictures" | "video" | "gif">("pictures");
+  const [selectedShortId, setSelectedShortId] = createSignal<string | null>(null);
+  const [playCompareMode, setPlayCompareMode] = createSignal<"after" | "before" | "both">("after");
+  const [inlineLoop, setInlineLoop] = createSignal(true);
+  const [inlineMuted, setInlineMuted] = createSignal(true);
+  const [inlinePaused, setInlinePaused] = createSignal(false);
+  const [gifReplayKey, setGifReplayKey] = createSignal(0);
+  let inlineVideoRef: HTMLVideoElement | undefined;
   let searchInputRef: HTMLInputElement | undefined;
 
   onMount(() => {
@@ -191,6 +210,10 @@ export function TracksView(props: {
 
   const selectTrack = (trackId: string) => {
     setTrackDetailsOpen(false);
+    setMediaTab("pictures");
+    setSelectedShortId(null);
+    setPlayCompareMode("after");
+    setInlinePaused(false);
     props.onUpdateUrl({ view: "tracks", track: trackId, item: null });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -705,27 +728,427 @@ export function TracksView(props: {
                       </div>
                     </div>
 
-                    {/* Related Audio Motion Reels directly on the canonical PR card */}
-                    <Show when={(props.shorts ?? []).filter((s) => s.relatedTrack === track().id).length > 0}>
-                      <div class="flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-2.5 text-xs">
-                        <span class="text-mute font-medium">Motion Reels:</span>
-                        <For each={(props.shorts ?? []).filter((s) => s.relatedTrack === track().id)}>
-                          {(reel) => (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                props.onUpdateUrl({ view: "shorts", short: reel.id }, true)
-                              }
-                              class="btn-icon rounded-full border-accent/40 bg-accent/8 px-2.5 py-0.5 text-[11px] text-accent"
-                            >
-                              <span>{reel.title}</span>
-                              <span class="text-[10px] opacity-75">({reel.duration.toFixed(1)}s)</span>
-                              <ArrowUpRight class="size-3" />
-                            </button>
-                          )}
-                        </For>
-                      </div>
-                    </Show>
+                    {/* Inline Media Switcher: Pictures (Before/After) | Video | GIF + Filmstrip */}
+                    {(() => {
+                      const trackShorts = createMemo(() =>
+                        (props.shorts ?? []).filter((s) => s.relatedTrack === track().id),
+                      );
+                      const activeShort = createMemo(() => {
+                        const list = trackShorts();
+                        if (list.length === 0) return null;
+                        const picked = selectedShortId();
+                        return list.find((s) => s.id === picked) ?? list[0] ?? null;
+                      });
+                      const pairedEntry = createMemo(() => firstCompare() ?? null);
+                      const pairedFirst = createMemo(() => pairedEntry()?.pairs[0] ?? null);
+                      const toggleInlinePlay = () => {
+                        const v = inlineVideoRef;
+                        if (!v) return;
+                        if (v.paused) {
+                          void v.play()?.catch(() => {});
+                          setInlinePaused(false);
+                        } else {
+                          v.pause();
+                          setInlinePaused(true);
+                        }
+                      };
+                      const replayInline = () => {
+                        if (mediaTab() === "gif") {
+                          setGifReplayKey((k) => k + 1);
+                          return;
+                        }
+                        const v = inlineVideoRef;
+                        if (!v) return;
+                        v.currentTime = 0;
+                        setInlinePaused(false);
+                        void v.play()?.catch(() => {});
+                      };
+
+                      return (
+                        <Show when={trackShorts().length > 0}>
+                          <div class="flex flex-col gap-3 border-t border-line/60 pt-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <div
+                                class="inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-bg/70 p-0.5"
+                                role="tablist"
+                                aria-label="Track media mode"
+                              >
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={mediaTab() === "pictures"}
+                                  onClick={() => setMediaTab("pictures")}
+                                  class="btn-icon rounded-lg px-2.5 py-1 text-xs"
+                                  classList={{
+                                    "border-accent/60 bg-accent/15 text-accent font-semibold":
+                                      mediaTab() === "pictures",
+                                  }}
+                                >
+                                  <ImageIcon class="size-3.5" />
+                                  <span>Pictures</span>
+                                  <span class="rounded-full bg-track px-1.5 text-[10px] tabular-nums">
+                                    {track().entries.length}
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={mediaTab() === "video"}
+                                  onClick={() => {
+                                    setMediaTab("video");
+                                    setInlinePaused(false);
+                                  }}
+                                  class="btn-icon rounded-lg px-2.5 py-1 text-xs"
+                                  classList={{
+                                    "border-accent/60 bg-accent/15 text-accent font-semibold":
+                                      mediaTab() === "video",
+                                  }}
+                                >
+                                  <Film class="size-3.5" />
+                                  <span>Video</span>
+                                  <span class="rounded-full bg-track px-1.5 text-[10px] tabular-nums">
+                                    {trackShorts().length}
+                                  </span>
+                                </button>
+                                <Show when={activeShort()?.gifSrc}>
+                                  <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={mediaTab() === "gif"}
+                                    onClick={() => setMediaTab("gif")}
+                                    class="btn-icon rounded-lg px-2.5 py-1 text-xs"
+                                    classList={{
+                                      "border-accent/60 bg-accent/15 text-accent font-semibold":
+                                        mediaTab() === "gif",
+                                    }}
+                                  >
+                                    <Sparkles class="size-3.5" />
+                                    <span>GIF</span>
+                                  </button>
+                                </Show>
+                              </div>
+
+                              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                <Show when={trackShorts().length > 1 && mediaTab() !== "pictures"}>
+                                  <For each={trackShorts()}>
+                                    {(reel) => (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedShortId(reel.id);
+                                          setInlinePaused(false);
+                                        }}
+                                        class="btn-icon rounded-full px-2.5 py-0.5 text-[11px]"
+                                        classList={{
+                                          "border-accent/60 bg-accent/12 text-accent font-medium":
+                                            activeShort()?.id === reel.id,
+                                        }}
+                                      >
+                                        <span class="max-w-[14rem] truncate">{reel.title}</span>
+                                        <span class="text-[10px] opacity-75">
+                                          {reel.duration.toFixed(1)}s
+                                        </span>
+                                      </button>
+                                    )}
+                                  </For>
+                                </Show>
+                                <Show when={activeShort()}>
+                                  {(reel) => (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        props.onUpdateUrl({ view: "shorts", short: reel().id }, true)
+                                      }
+                                      class="btn-icon rounded-full px-2 py-0.5 text-[11px] text-mute hover:text-accent"
+                                      title="Open in full Shorts view"
+                                    >
+                                      <span>Shorts view</span>
+                                      <ArrowUpRight class="size-3" />
+                                    </button>
+                                  )}
+                                </Show>
+                              </div>
+                            </div>
+
+                            {/* Filmstrip thumbnail switcher for multiple pictures */}
+                            <Show when={mediaTab() === "pictures" && track().entries.length > 1}>
+                              <div
+                                class="flex gap-2 overflow-x-auto pb-1"
+                                aria-label="Scene filmstrip thumbnails"
+                              >
+                                <For each={track().entries.slice(0, 12)}>
+                                  {(item) => {
+                                    const thumbSrc =
+                                      item.pairs[0]?.afterSrc ?? item.posterSrc ?? item.clipSrc;
+                                    return (
+                                      <Show when={thumbSrc}>
+                                        {(src) => (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              const el = document.getElementById(
+                                                `item-${item.trackId}-${item.id}`,
+                                              );
+                                              el?.scrollIntoView({
+                                                behavior: "smooth",
+                                                block: "center",
+                                              });
+                                            }}
+                                            class="group relative h-12 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-black transition hover:border-accent"
+                                            title={item.title}
+                                          >
+                                            <img
+                                              src={src()}
+                                              alt={item.title}
+                                              loading="lazy"
+                                              class="block h-full w-full object-cover opacity-85 transition group-hover:opacity-100"
+                                            />
+                                          </button>
+                                        )}
+                                      </Show>
+                                    );
+                                  }}
+                                </For>
+                              </div>
+                            </Show>
+
+                            {/* Inline Complete-Cycle Video / GIF Player with After | Before | Both Playing */}
+                            <Show when={mediaTab() !== "pictures" && activeShort()}>
+                              {(reel) => (
+                                <div class="flex flex-col gap-2.5 rounded-2xl border border-line bg-bg/75 p-3">
+                                  <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="min-w-0 flex-1">
+                                      <p class="text-sm font-semibold text-ink">{reel().title}</p>
+                                      <p class="text-xs text-mute">
+                                        {reel().summary}
+                                      </p>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1">
+                                      <Show when={pairedFirst()}>
+                                        <div
+                                          class="inline-flex items-center gap-0.5 rounded-lg border border-line bg-card p-0.5"
+                                          role="group"
+                                          aria-label="Playback comparison mode"
+                                        >
+                                          <button
+                                            type="button"
+                                            class="btn-icon rounded-md px-2 py-0.5 text-[11px]"
+                                            classList={{
+                                              "border-accent/55 bg-accent/15 text-accent font-medium":
+                                                playCompareMode() === "after",
+                                            }}
+                                            aria-pressed={playCompareMode() === "after"}
+                                            onClick={() => setPlayCompareMode("after")}
+                                          >
+                                            <span>After</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            class="btn-icon rounded-md px-2 py-0.5 text-[11px]"
+                                            classList={{
+                                              "border-accent/55 bg-accent/15 text-accent font-medium":
+                                                playCompareMode() === "before",
+                                            }}
+                                            aria-pressed={playCompareMode() === "before"}
+                                            onClick={() => setPlayCompareMode("before")}
+                                          >
+                                            <span>Before</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            class="btn-icon rounded-md px-2 py-0.5 text-[11px]"
+                                            classList={{
+                                              "border-accent/55 bg-accent/15 text-accent font-medium":
+                                                playCompareMode() === "both",
+                                            }}
+                                            aria-pressed={playCompareMode() === "both"}
+                                            onClick={() => setPlayCompareMode("both")}
+                                          >
+                                            <Columns2 class="size-3" />
+                                            <span>Both Playing</span>
+                                          </button>
+                                        </div>
+                                      </Show>
+
+                                      <Show when={mediaTab() === "video"}>
+                                        <button
+                                          type="button"
+                                          class="btn-icon px-2 py-0.5 text-[11px]"
+                                          onClick={toggleInlinePlay}
+                                        >
+                                          <Show
+                                            when={inlinePaused()}
+                                            fallback={<Pause class="size-3" />}
+                                          >
+                                            <Play class="size-3" />
+                                          </Show>
+                                          <span>{inlinePaused() ? "Play" : "Pause"}</span>
+                                        </button>
+                                      </Show>
+                                      <button
+                                        type="button"
+                                        class="btn-icon px-2 py-0.5 text-[11px]"
+                                        onClick={replayInline}
+                                        title="Replay from beginning"
+                                      >
+                                        <RotateCcw class="size-3" />
+                                        <span>Replay</span>
+                                      </button>
+                                      <Show when={mediaTab() === "video"}>
+                                        <button
+                                          type="button"
+                                          class="btn-icon px-2 py-0.5 text-[11px]"
+                                          aria-pressed={inlineLoop()}
+                                          onClick={() => setInlineLoop((v) => !v)}
+                                          title={
+                                            inlineLoop()
+                                              ? "Loop on (click to play once to end)"
+                                              : "Play once to end"
+                                          }
+                                        >
+                                          <Repeat class="size-3" />
+                                          <span>{inlineLoop() ? "Loop" : "Once"}</span>
+                                        </button>
+                                      </Show>
+                                      <Show when={mediaTab() === "video" && reel().hasAudio}>
+                                        <button
+                                          type="button"
+                                          class="btn-icon px-2 py-0.5 text-[11px]"
+                                          classList={{
+                                            "border-accent/60 bg-accent/15 text-accent":
+                                              !inlineMuted(),
+                                          }}
+                                          aria-pressed={!inlineMuted()}
+                                          onClick={() => {
+                                            const next = !inlineMuted();
+                                            setInlineMuted(next);
+                                            if (inlineVideoRef) {
+                                              inlineVideoRef.muted = next;
+                                              if (!next && inlineVideoRef.paused) {
+                                                void inlineVideoRef.play()?.catch(() => {});
+                                              }
+                                            }
+                                          }}
+                                          title="Original procedural ambient audio; zero retail game audio"
+                                        >
+                                          <Show
+                                            when={inlineMuted()}
+                                            fallback={<Volume2 class="size-3" />}
+                                          >
+                                            <VolumeX class="size-3" />
+                                          </Show>
+                                          <span>{inlineMuted() ? "Sound" : "Audio On"}</span>
+                                        </button>
+                                      </Show>
+                                    </div>
+                                  </div>
+
+                                  <div
+                                    class="grid gap-2"
+                                    classList={{
+                                      "grid-cols-1": playCompareMode() !== "both",
+                                      "grid-cols-1 md:grid-cols-2": playCompareMode() === "both",
+                                    }}
+                                  >
+                                    <Show
+                                      when={
+                                        (playCompareMode() === "before" ||
+                                          playCompareMode() === "both") &&
+                                        pairedFirst()
+                                      }
+                                    >
+                                      {(pair) => (
+                                        <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
+                                          <img
+                                            src={pair().beforeSrc}
+                                            alt={`${reel().title} (${pair().beforeLabel})`}
+                                            class="block h-full w-full object-contain"
+                                          />
+                                          <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                                            {pair().beforeLabel}
+                                          </span>
+                                        </div>
+                                      )}
+                                    </Show>
+
+                                    <Show
+                                      when={
+                                        playCompareMode() === "after" ||
+                                        playCompareMode() === "both"
+                                      }
+                                    >
+                                      <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
+                                        <Show
+                                          when={mediaTab() === "video"}
+                                          fallback={
+                                            <For each={[`${reel().id}-${gifReplayKey()}`]}>
+                                              {() => (
+                                                <img
+                                                  src={reel().gifSrc}
+                                                  alt={`${reel().title} looping preview GIF`}
+                                                  class="block h-full w-full object-contain"
+                                                />
+                                              )}
+                                            </For>
+                                          }
+                                        >
+                                          <video
+                                            ref={inlineVideoRef}
+                                            src={reel().videoSrc}
+                                            poster={reel().posterSrc}
+                                            controls
+                                            autoplay
+                                            loop={inlineLoop()}
+                                            muted={inlineMuted()}
+                                            playsinline
+                                            onPlay={() => setInlinePaused(false)}
+                                            onPause={() => setInlinePaused(true)}
+                                            onEnded={() => {
+                                              if (!inlineLoop()) setInlinePaused(true);
+                                            }}
+                                            class="block h-full w-full object-contain"
+                                          />
+                                        </Show>
+                                        <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white">
+                                          {mediaTab() === "gif" ? "GIF Loop" : "Full Animation"}
+                                        </span>
+                                      </div>
+                                    </Show>
+                                  </div>
+
+                                  <details class="text-[11px] text-mute">
+                                    <summary class="cursor-pointer select-none hover:text-ink">
+                                      Clip details ({reel().duration.toFixed(1)}s{reel().hasAudio ? ", original procedural audio" : ""})
+                                    </summary>
+                                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                                      <span class="rounded-full border border-line bg-card px-2 py-0.5 tabular-nums">
+                                        {reel().duration.toFixed(1)}s complete cycle
+                                      </span>
+                                      <span class="rounded-full border border-line bg-card px-2 py-0.5 tabular-nums">
+                                        MP4 {reel().sizeKb} KB
+                                      </span>
+                                      <Show when={reel().gifSizeKb}>
+                                        {(kb) => (
+                                          <span class="rounded-full border border-line bg-card px-2 py-0.5 tabular-nums">
+                                            GIF {kb()} KB
+                                          </span>
+                                        )}
+                                      </Show>
+                                      <Show when={reel().hasAudio}>
+                                        <span class="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-accent">
+                                          <Music class="size-3" />
+                                          <span>Original procedural ambient audio</span>
+                                        </span>
+                                      </Show>
+                                    </div>
+                                  </details>
+                                </div>
+                              )}
+                            </Show>
+                          </div>
+                        </Show>
+                      );
+                    })()}
 
                     {/* Collapsible PR / QA Verification Drawer */}
                     <Collapsible open={trackDetailsOpen()} onOpenChange={setTrackDetailsOpen}>
