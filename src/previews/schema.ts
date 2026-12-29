@@ -12,6 +12,7 @@ export const CATEGORIES = [
   "Spells & VFX",
   "Boss & Widescreen",
   "Transitions, Motion & Audio",
+  "Dev Room & Tools",
   "UI, Fonts & Native Layouts",
   "Modern Assets",
 ] as const;

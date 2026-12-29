@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "track": "dauna-mine-lanterns",
+  "title": "Dauna Mine Suspended Cage Lanterns",
+  "base_commit": "0d22a1417b59e232d06e76ff89127ba9ea9e6f4b",
+  "commit": "dd6f79bb46c6e8e131c6ce60186112ab8eece7aa",
+  "entries": [
+    {
+      "id": "mine-stairwell-lantern",
+      "title": "Dauna Mine (#002) / Lower Stair Landing",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "before": "before/mine-stairwell.webp",
+      "after": "after/mine-stairwell.webp",
+      "zoom": "zoom/mine-stairwell.webp",
+      "before_label": "Before",
+      "after_label": "Projected Cage Pool",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 374682,
+        "zoom_changed_px": 137756,
+        "peak_channel_delta": 99
+      }
+    },
+    {
+      "id": "mine-gallery-lantern",
+      "title": "Dauna Mine (#024) / Crystal Gallery Walkway",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "before": "before/mine-gallery.webp",
+      "after": "after/mine-gallery.webp",
+      "zoom": "zoom/mine-gallery.webp",
+      "before_label": "Before",
+      "after_label": "Projected Cage Pool",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 243362,
+        "zoom_changed_px": 112783,
+        "peak_channel_delta": 76
+      }
+    },
+    {
+      "id": "mine-rails-lantern",
+      "title": "Dauna Mine Levels (#109) / Hanging Lantern Pool",
+      "category": "Lighting & Shadows",
+      "scene": "area_109",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "before": "before/mine-rails.webp",
+      "after": "after/mine-rails.webp",
+      "zoom": "zoom/mine-rails.webp",
+      "before_label": "Before",
+      "after_label": "Projected Cage Pool",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 267888,
+        "zoom_changed_px": 123100,
+        "peak_channel_delta": 58
+      }
+    },
+    {
+      "id": "mine-extinguished-control",
+      "title": "Dauna Mine (#032) / Extinguished Lantern Control",
+      "category": "Lighting & Shadows",
+      "scene": "area_032",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "before": "before/reference-garr.webp",
+      "after": "after/reference-garr.webp",
+      "zoom": "zoom/reference-garr.webp",
+      "before_label": "Before",
+      "after_label": "After (0 px Control)",
+      "metrics": {
+        "vblank": 4250,
+        "changed_px": 0,
+        "peak_channel_delta": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "track": "water-clouds-fix",
+  "title": "Middle Sea Cloud Shadows & Water Depth",
+  "base_commit": "8ffb8924b12c8a1a60af0024af9880ca64f005a6",
+  "entries": [
+    {
+      "id": "middle-sea-night-live",
+      "title": "Middle Sea Night Cloud Seam Fix (16:9)",
+      "category": "Water & Atmosphere",
+      "scene": "area_121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9",
+        "day_night_cycle": "night",
+        "water_fx": "strong"
+      },
+      "clip": "../shorts/v0153-water-clouds-night-after.mp4",
+      "before_video": "../shorts/v0153-water-clouds-night-before.mp4",
+      "after_video": "../shorts/v0153-water-clouds-night-after.mp4",
+      "poster": "../shorts/v0153-water-clouds-night-poster.webp",
+      "gif": "../shorts/v0153-water-clouds-night.gif",
+      "before_label": "Before (Green Seam)",
+      "after_label": "Fixed Night Water",
+      "resolution": "1280x720",
+      "hasAudio": false,
+      "metrics": {
+        "night_core_rgb": "(0,36,29) -> (3,25,36)",
+        "frame_delta_lsb": "4.21 -> 2.49",
+        "vanilla_parity": "0 LSB (20/20)"
+      }
+    },
+    {
+      "id": "middle-sea-day-live",
+      "title": "Middle Sea Day Cloud Reflections (16:9)",
+      "category": "Water & Atmosphere",
+      "scene": "area_121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9",
+        "day_night_cycle": "day",
+        "water_fx": "strong"
+      },
+      "clip": "../shorts/v0153-water-clouds-day-after.mp4",
+      "before_video": "../shorts/v0153-water-clouds-day-before.mp4",
+      "after_video": "../shorts/v0153-water-clouds-day-after.mp4",
+      "poster": "../shorts/v0153-water-clouds-day-poster.webp",
+      "gif": "../shorts/v0153-water-clouds-day.gif",
+      "before_label": "Before (Flat Dark Patch)",
+      "after_label": "Fixed Ripples & Sky",
+      "resolution": "1280x720",
+      "hasAudio": false,
+      "metrics": {
+        "day_core_rgb": "(0,36,29) -> (15,61,59)",
+        "frame_delta_lsb": "6.68 -> 6.24",
+        "validation": "0 VUIDs (3-GPU)"
+      }
+    },
+    {
+      "id": "middle-sea-night-still",
+      "title": "Middle Sea / Night Cloud Seam Still (16:9)",
+      "category": "Water & Atmosphere",
+      "scene": "area_121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4240,
+        "day_night_cycle": "night"
+      },
+      "before": "middle-sea-night-before.webp",
+      "after": "middle-sea-night-after.webp",
+      "before_label": "Before (Ungraded Green Seam)",
+      "after_label": "Fixed Night Grade",
+      "metrics": {
+        "night_core_rgb": "(0,36,29) -> (3,25,36)",
+        "hud_controls": "byte-identical"
+      }
+    },
+    {
+      "id": "middle-sea-day-still",
+      "title": "Middle Sea / Noon Cloud Shadow Still (16:9)",
+      "category": "Water & Atmosphere",
+      "scene": "area_121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4240,
+        "day_night_cycle": "day"
+      },
+      "before": "middle-sea-before.webp",
+      "after": "middle-sea-after.webp",
+      "before_label": "Before (Flat Patch)",
+      "after_label": "Fixed Water Depth",
+      "metrics": {
+        "day_core_rgb": "(0,36,29) -> (15,61,59)",
+        "sunlit_reference_rgb": "(15,80,75) preserved"
+      }
+    },
+    {
+      "id": "middle-sea-golden-still",
+      "title": "Middle Sea / Golden Hour Cloud Still (16:9)",
+      "category": "Water & Atmosphere",
+      "scene": "area_121",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4240,
+        "day_night_cycle": "golden"
+      },
+      "before": "middle-sea-golden-before.webp",
+      "after": "middle-sea-golden-after.webp",
+      "before_label": "Before",
+      "after_label": "Fixed Golden Hour Grade",
+      "metrics": {
+        "vanilla_parity": "0 LSB (20/20)",
+        "validation": "0 VUIDs (NVIDIA, RADV, SwiftShader)"
+      }
+    }
+  ]
+}

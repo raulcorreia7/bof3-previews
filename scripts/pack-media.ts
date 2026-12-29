@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
@@ -32,7 +32,7 @@ function usage(): void {
 Outputs crisp >=1280px H.264 (+faststart, <=3.5MB, real engine audio via AAC 128k or silent -an) and >=720px per-frame 256-color full-cycle GIFs (<=8MB).`);
 }
 
-function hasAudioStream(input: string): boolean {
+function probeAudioCodec(input: string): string | null {
   try {
     const out = execFileSync(
       "ffprobe",
@@ -42,7 +42,7 @@ function hasAudioStream(input: string): boolean {
         "-select_streams",
         "a:0",
         "-show_entries",
-        "stream=codec_type",
+        "stream=codec_name",
         "-of",
         "csv=p=0",
         input,
@@ -51,9 +51,9 @@ function hasAudioStream(input: string): boolean {
     )
       .toString()
       .trim();
-    return out.length > 0;
+    return out.length > 0 ? out : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -94,12 +94,15 @@ function encodeMp4(input: string, output: string, fps = 30, muteAudio = false): 
       : width % 2 !== 0 || height % 2 !== 0
         ? "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"
         : "format=yuv420p";
-  const keepAudio = !muteAudio && hasAudioStream(input);
+  const audioCodec = muteAudio ? null : probeAudioCodec(input);
+  const keepAudio = audioCodec !== null;
 
   for (const crf of ["19", "22", "24", "26", "28"]) {
     const tmp = `${output}.tmp.mp4`;
     const audioArgs = keepAudio
-      ? ["-map", "0:v:0", "-map", "0:a:0", "-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+      ? audioCodec === "aac"
+        ? ["-map", "0:v:0", "-map", "0:a:0", "-c:a", "copy"]
+        : ["-map", "0:v:0", "-map", "0:a:0", "-c:a", "aac", "-b:a", "128k", "-ac", "2"]
       : ["-map", "0:v:0", "-an"];
 
     const args = [
@@ -170,6 +173,19 @@ function probeDuration(input: string): number {
   }
 }
 
+function moveFile(src: string, dest: string): void {
+  try {
+    renameSync(src, dest);
+  } catch (err: unknown) {
+    if (err instanceof Error && "code" in err && (err as NodeJS.ErrnoException).code === "EXDEV") {
+      copyFileSync(src, dest);
+      rmSync(src, { force: true });
+      return;
+    }
+    throw err;
+  }
+}
+
 function encodeGif(inputMp4: string, outputGif: string, width = 760, fps = 15): void {
   mkdirSync(dirname(outputGif), { recursive: true });
   const td = mkdtempSync(join(tmpdir(), "bof3-gif-"));
@@ -209,14 +225,14 @@ function encodeGif(inputMp4: string, outputGif: string, width = 760, fps = 15): 
       run("ffmpeg", ["-y", "-v", "error", "-i", inputMp4, "-lavfi", vf, tmp]);
       const sz = statSync(tmp).size;
       if (sz <= MAX_GIF_BYTES) {
-        renameSync(tmp, outputGif);
+        moveFile(tmp, outputGif);
         console.log(
           `Encoded ${basename(outputGif)}: ${a.w}px @${a.f}fps 256c ${a.mode}/${a.dither} (${Math.round(sz / 1024)} KB)`,
         );
         return;
       }
     }
-    renameSync(tmp, outputGif);
+    moveFile(tmp, outputGif);
     console.warn(
       `Warning: ${basename(outputGif)} exceeded 8MB cap (${Math.round(statSync(outputGif).size / 1024)} KB)`,
     );
@@ -247,7 +263,7 @@ if (cmd === "single" && rest.length >= 2) {
   const beforeIn = resolve(rest[0]!);
   const afterIn = resolve(rest[1]!);
   const prefix = resolve(rest[2]!);
-  encodeMp4(beforeIn, `${prefix}-before.mp4`, fps, true);
+  encodeMp4(beforeIn, `${prefix}-before.mp4`, fps, false);
   encodeMp4(afterIn, `${prefix}-after.mp4`, fps, false);
   encodePoster(`${prefix}-after.mp4`, `${prefix}-poster.webp`);
   encodeGif(`${prefix}-after.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));

@@ -2,6 +2,66 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "universal-shadows",
+      "project": "enhanced",
+      "title": "Universal Grounded Character Shadows",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "universal-shadows/manifest.json",
+      "summary": "Removes detached indoor shadows such as Rei's hip patch in Myria Station (422 -> 0 px, tracked RMS 6.08 -> 0.80) and grounds stances under sunlight, dark grates, and large bosses. 96/96 Vanilla byte-identical (0 LSB), 3-GPU Vulkan validation (0 VUIDs)."
+    },
+    {
+      "id": "dauna-mine-lanterns",
+      "project": "enhanced",
+      "title": "Dauna Mine Suspended Cage Lanterns",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "dauna-mine-lanterns/manifest.json",
+      "summary": "Projects volumetric amber light pools from hanging glass cage lanterns onto Dauna Mine stairs, walkways, and rail corridors while keeping extinguished lanterns byte-identical (0 px change)."
+    },
+    {
+      "id": "water-clouds-fix",
+      "project": "enhanced",
+      "title": "Middle Sea Cloud Shadows & Water Depth",
+      "category": "Water & Atmosphere",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "water-clouds-fix/manifest.json",
+      "summary": "Preserves ripples, water depth, diffuse sky reflection, and consistent time-of-day grading beneath moving Middle Sea cloud shadows, eliminating bright green night seams. 20/20 Vanilla byte-identical (0 LSB), 3-GPU Vulkan validation (0 VUIDs)."
+    },
+    {
+      "id": "vfx-cohesion",
+      "project": "enhanced",
+      "title": "Kyrie 105 & Spell VFX Cohesion",
+      "category": "Spells & VFX",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "vfx-cohesion/manifest.json",
+      "summary": "Fixes stationary light shafts and diamond sigils left stuck on sprites during Kyrie (105) and stages authentic captures for Weretiger (064), Head Cracker (128), Paralyzer (139), and Restore Form (217). 42/42 Vanilla byte-identical (0 LSB), 0 VUIDs."
+    },
+    {
+      "id": "dev-room-sandbox",
+      "project": "enhanced",
+      "title": "Authentic Dev Room Sandbox",
+      "category": "Dev Room & Tools",
+      "kind": "manifest",
+      "pr": "#317",
+      "manifest": "dev-room-sandbox/manifest.json",
+      "summary": "Stages retail characters, dragon forms, scripted bosses, battle spells, and field rooms inside the in-game Dev Room with bookmark return, live Vanilla/HD compare, and deterministic capture. 31/31 Vanilla byte-identical (0 LSB), 0 VUIDs."
+    },
+    {
+      "id": "sprite-composition",
+      "project": "enhanced",
+      "title": "Unified Sprite Composition (Schema 2)",
+      "category": "Boss & Widescreen",
+      "kind": "manifest",
+      "pr": "#317",
+      "manifest": "sprite-composition/manifest.json",
+      "summary": "Data-driven schema 2 sprite composition across all 44 Gaist and Sample 9 wing poses (28 open, 11 raised, 2 bent) with full-cycle attack, Corona, and recovery pairs, zero detached tips, and byte-exact Vanilla parity (0 LSB, 0 VUIDs)."
+    },
+    {
       "id": "luminous-materials",
       "project": "enhanced",
       "title": "Luminous Materials (Chrysm, Angel Tower & Hall of Fire)",
@@ -105,9 +165,9 @@
       "title": "Actor Color Balance & Crisp Alpha",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#288",
+      "pr": "#288 / #323",
       "manifest": "actor-pigment/manifest.json",
-      "summary": "Caps bright lighting spillover on characters so sprites keep their original colors while weather, bloom, and glow stay clean over the scene.",
+      "summary": "Caps bright lighting spillover on characters so sprites keep their original colors while weather, bloom, and glow stay clean over the scene. Myria Station #168 updated with the PR #323 grounded shadow fix.",
       "project": "enhanced"
     },
     {

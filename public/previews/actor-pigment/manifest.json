@@ -87,8 +87,8 @@
     },
     {
       "id": "area-168-pigment",
-      "title": "Myria Station   /   The party on the metal deck",
-      "category": "Bugfixes",
+      "title": "Myria Station (#168) / Party Deck & Grounded Shadow Fix",
+      "category": "Lighting & Shadows",
       "scene": "area_168",
       "preset": "diorama",
       "settings": {
@@ -113,16 +113,14 @@
       "before": "before/area-168.webp",
       "after": "after/area-168.webp",
       "zoom": "zoom/area-168.webp",
-      "before_label": "Before",
-      "after_label": "Protected paint",
+      "before_label": "Before (Detached Hip Patch)",
+      "after_label": "Fixed (PR #323 Grounded Shadow)",
       "metrics": {
         "vblank": 4250,
-        "changed_px": 26548,
-        "peak_luma_drop": 22.8,
-        "peak_luma_gain": 4.4,
-        "detail_changed_px": 23672,
-        "detail_peak_luma_drop": 22.8,
-        "detail_mean_luma_drop": 0.623
+        "hip_patch_px": "422 -> 0",
+        "cast_px": "45 -> 1,225",
+        "tracked_walk_rms": "6.08 -> 0.80",
+        "see_track": "universal-shadows (PR #323)"
       }
     },
     {

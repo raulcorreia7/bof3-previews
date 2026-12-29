@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "track": "dev-room-sandbox",
+  "title": "Authentic Dev Room Sandbox",
+  "base_commit": "64c9f75be59cec9d21d220774048569076a44e50",
+  "entries": [
+    {
+      "id": "gaist-compare-live",
+      "title": "Gaist Duel: Vanilla vs 2D HD+ (Sandbox Replay)",
+      "category": "Dev Room & Tools",
+      "scene": "fight_35",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "frames": 120,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0153-devroom-gaist-compare-after.mp4",
+      "before_video": "../shorts/v0153-devroom-gaist-compare-before.mp4",
+      "after_video": "../shorts/v0153-devroom-gaist-compare-after.mp4",
+      "poster": "../shorts/v0153-devroom-gaist-compare-poster.webp",
+      "gif": "../shorts/v0153-devroom-gaist-compare.gif",
+      "before_label": "Vanilla",
+      "after_label": "2D HD+",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "frames": 120,
+        "vanilla_parity": "0 LSB (31/31)"
+      }
+    },
+    {
+      "id": "trygon-accession-live",
+      "title": "Trygon Dragon Accession (stage trygon)",
+      "category": "Dev Room & Tools",
+      "scene": "sandbox/trygon",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "command": "devroom stage trygon"
+      },
+      "clip": "../shorts/v0153-devroom-trygon.mp4",
+      "poster": "../shorts/v0153-devroom-trygon-poster.webp",
+      "gif": "../shorts/v0153-devroom-trygon.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "frames": 220,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "flare-sample9-live",
+      "title": "Flare Loop vs Sample 9 (spell 91 Adult 47 loop)",
+      "category": "Dev Room & Tools",
+      "scene": "fight_47",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "command": "devroom spell 91 Adult 47 loop"
+      },
+      "clip": "../shorts/v0153-devroom-flare-sample9.mp4",
+      "poster": "../shorts/v0153-devroom-flare-sample9-poster.webp",
+      "gif": "../shorts/v0153-devroom-flare-sample9.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "frames": 200,
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "black-ship-return-live",
+      "title": "Black Ship Stage & Bookmark Return (stage ship@450)",
+      "category": "Dev Room & Tools",
+      "scene": "area_136",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "command": "devroom stage ship@450"
+      },
+      "clip": "../shorts/v0153-devroom-black-ship-return.mp4",
+      "poster": "../shorts/v0153-devroom-black-ship-return-poster.webp",
+      "gif": "../shorts/v0153-devroom-black-ship-return.gif",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "frames": 180,
+        "repeat_audio_match": "324,388 stereo frames byte-identical"
+      }
+    },
+    {
+      "id": "black-ship-capture-still",
+      "title": "Black Ship / Live Pair Capture",
+      "category": "Dev Room & Tools",
+      "scene": "area_136",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "command": "devroom capture"
+      },
+      "before": "black-ship-before.webp",
+      "after": "black-ship-after.webp",
+      "before_label": "Vanilla",
+      "after_label": "2D HD+",
+      "metrics": {
+        "repeatability": "byte-identical PNG, TOML, and PCM"
+      }
+    },
+    {
+      "id": "gaist-capture-still",
+      "title": "Gaist Boss / Live Pair Capture",
+      "category": "Dev Room & Tools",
+      "scene": "fight_35",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "command": "devroom boss 35"
+      },
+      "before": "gaist-before.webp",
+      "after": "gaist-after.webp",
+      "before_label": "Vanilla",
+      "after_label": "2D HD+",
+      "metrics": {
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "sandbox-panel-ui",
+      "title": "Control Room / Sandbox Panel UI",
+      "category": "Dev Room & Tools",
+      "scene": "devroom/sandbox",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "hotkey": "F9 > Control Room > Sandbox"
+      },
+      "clip": "sandbox-panel.webp",
+      "metrics": {
+        "sandbox_assertions": "47/47 passed"
+      }
+    },
+    {
+      "id": "abilities-panel-ui",
+      "title": "Training Hall / Abilities Staging UI",
+      "category": "Dev Room & Tools",
+      "scene": "devroom/abilities",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "hotkey": "F9 > Training Hall > Abilities"
+      },
+      "clip": "abilities-panel.webp",
+      "metrics": {
+        "actions_listed": 247
+      }
+    }
+  ]
+}

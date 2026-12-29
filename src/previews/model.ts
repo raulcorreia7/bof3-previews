@@ -211,6 +211,9 @@ export function normalizeCategory(value: string): PreviewCategory {
   ) {
     return "Transitions, Motion & Audio";
   }
+  if (lower.includes("dev room") || lower.includes("sandbox") || lower.includes("tool")) {
+    return "Dev Room & Tools";
+  }
   if (
     lower.includes("ui") ||
     lower.includes("hud") ||

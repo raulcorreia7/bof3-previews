@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "track": "sprite-composition",
+  "title": "Unified Sprite Composition (Schema 2)",
+  "base_commit": "833565b7afd87b512c103ba5ddfeea878aba793f",
+  "entries": [
+    {
+      "id": "gaist-wings-schema2-live",
+      "title": "Gaist Full-Cycle Attack & Corona (Schema 2 Wings)",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "fps": 30,
+        "schema": 2,
+        "pack": "gaist-wings-complete.zip (v2.0.0)"
+      },
+      "clip": "../shorts/gaist-wings-stitch-after.mp4",
+      "before_video": "../shorts/gaist-wings-stitch-before.mp4",
+      "after_video": "../shorts/gaist-wings-stitch-after.mp4",
+      "poster": "../shorts/gaist-wings-stitch-poster.webp",
+      "gif": "../shorts/gaist-wings-stitch.gif",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "resolution": "1280x720",
+      "hasAudio": false,
+      "metrics": {
+        "frames": 358,
+        "bank_poses": "44 audited (28 open, 11 raised, 2 bent, 0 disconnected px)",
+        "vanilla_parity": "0 LSB byte-identical (6 stills + 2 VRAM dumps)",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "sample9-wings-schema2-live",
+      "title": "Sample 9 Full-Cycle Attack & Corona (Schema 2 Wings)",
+      "category": "Boss & Widescreen",
+      "scene": "fight_47",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "fps": 30,
+        "schema": 2,
+        "pack": "gaist-wings-complete.zip (v2.0.0)"
+      },
+      "clip": "../shorts/sample9-wings-stitch-after.mp4",
+      "before_video": "../shorts/sample9-wings-stitch-before.mp4",
+      "after_video": "../shorts/sample9-wings-stitch-after.mp4",
+      "poster": "../shorts/sample9-wings-stitch-poster.webp",
+      "gif": "../shorts/sample9-wings-stitch.gif",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "resolution": "1280x720",
+      "hasAudio": false,
+      "metrics": {
+        "frames": 363,
+        "bank_poses": "44 audited (0 disconnected px, 0 detached tips)",
+        "vanilla_parity": "0 LSB byte-identical",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "gaist-open-still",
+      "title": "Gaist (Fight 35) / Open Wing Stance",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "schema": 2
+      },
+      "before": "gaist-open-before.webp",
+      "after": "gaist-open-after.webp",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "metrics": {
+        "changed_px_range": "23,188 to 29,069 per frame"
+      }
+    },
+    {
+      "id": "gaist-corona-still",
+      "title": "Gaist (Fight 35) / Corona Cast Pose",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "schema": 2
+      },
+      "before": "gaist-corona-before.webp",
+      "after": "gaist-corona-after.webp",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "metrics": {
+        "corona_overlay_vblank": 7742
+      }
+    },
+    {
+      "id": "sample9-open-still",
+      "title": "Sample 9 (Fight 47) / Open Wing Stance",
+      "category": "Boss & Widescreen",
+      "scene": "fight_47",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "schema": 2
+      },
+      "before": "sample9-open-before.webp",
+      "after": "sample9-open-after.webp",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "metrics": {
+        "changed_px_range": "22,715 to 28,680 per frame"
+      }
+    },
+    {
+      "id": "sample9-corona-still",
+      "title": "Sample 9 (Fight 47) / Corona Cast Pose",
+      "category": "Boss & Widescreen",
+      "scene": "fight_47",
+      "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "schema": 2
+      },
+      "before": "sample9-corona-before.webp",
+      "after": "sample9-corona-after.webp",
+      "before_label": "Before (Retail Cut)",
+      "after_label": "Schema 2 Complete Wings",
+      "metrics": {
+        "corona_overlay_vblank": 4792
+      }
+    }
+  ]
+}

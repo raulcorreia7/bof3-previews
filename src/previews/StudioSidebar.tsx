@@ -18,6 +18,7 @@ import {
   Sparkles,
   Sun,
   Tag,
+  Wrench,
   X,
 } from "lucide-solid";
 import { createMemo, createSignal, For, type JSX, Match, Show, Switch } from "solid-js";
@@ -52,6 +53,8 @@ function DomainIcon(props: { category?: PreviewCategory }) {
       return <Monitor class="size-3.5 shrink-0 text-indigo-300" />;
     case "Transitions, Motion & Audio":
       return <Film class="size-3.5 shrink-0 text-accent" />;
+    case "Dev Room & Tools":
+      return <Wrench class="size-3.5 shrink-0 text-cyan-300" />;
     case "UI, Fonts & Native Layouts":
       return <LayoutPanelTop class="size-3.5 shrink-0 text-emerald-300" />;
     case "Modern Assets":

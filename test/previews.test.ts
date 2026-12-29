@@ -77,6 +77,12 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
 
   const ids = new Set(catalog.tracks.map((t) => t.id));
   for (const required of [
+    "universal-shadows",
+    "dauna-mine-lanterns",
+    "water-clouds-fix",
+    "vfx-cohesion",
+    "dev-room-sandbox",
+    "sprite-composition",
     "luminous-materials",
     "dynamic-water-fx",
     "angler-thunder",
@@ -134,6 +140,7 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
   assert.ok(counts["Spells & VFX"] >= 2);
   assert.ok(counts["Boss & Widescreen"] >= 10);
   assert.ok(counts["Transitions, Motion & Audio"] >= 6);
+  assert.ok(counts["Dev Room & Tools"] >= 4);
   assert.ok(counts["UI, Fonts & Native Layouts"] >= 5);
   assert.ok(counts["Modern Assets"] >= 12);
   assert.equal(
@@ -144,6 +151,7 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
       + counts["Spells & VFX"]
       + counts["Boss & Widescreen"]
       + counts["Transitions, Motion & Audio"]
+      + counts["Dev Room & Tools"]
       + counts["UI, Fonts & Native Layouts"]
       + counts["Modern Assets"],
   );
@@ -447,8 +455,8 @@ test("spells manifest parses full 241-entry audit with valid assets, loops, and 
   const fixed = filterSpells(manifest.spells, { status: "Fixed" });
   const anomalies = filterSpells(manifest.spells, { status: "Anomaly / Needs Review" });
   assert.equal(verified.length, 189);
-  assert.equal(fixed.length, 48);
-  assert.equal(anomalies.length, 4);
+  assert.equal(fixed.length, 52);
+  assert.equal(anomalies.length, 0);
 
   for (const sp of manifest.spells) {
     assert.ok(assetExists(sp.beforeSrc), `missing spell before ${sp.beforeSrc}`);
@@ -461,15 +469,20 @@ test("spells manifest parses full 241-entry audit with valid assets, loops, and 
       const loopBytes = statSync(join(PREVIEWS_DIR, sp.gifSrc.replace(/^\.\//, ""))).size;
       assert.ok(loopBytes > 0 && loopBytes <= 1024 * 1024, `${sp.id} loop exceeds 1MB: ${loopBytes}`);
     }
+    if (sp.mp4Src) {
+      assert.ok(assetExists(sp.mp4Src), `missing spell mp4 ${sp.mp4Src}`);
+    }
     assert.ok(sp.finding.length > 20, `${sp.id} must include honest audit finding`);
   }
 
-  for (const id of ["064-weretiger", "128-head-cracker", "139-paralyzer", "217-restore-form"]) {
-    assert.ok(anomalies.some((s) => s.id === id), `missing anomaly ${id}`);
+  for (const id of ["064-weretiger", "105-kyrie", "128-head-cracker", "139-paralyzer", "217-restore-form"]) {
+    const sp = fixed.find((s) => s.id === id);
+    assert.ok(sp, `missing PR #323 resolved spell ${id}`);
+    assert.equal(sp.trackId, "vfx-cohesion");
+    assert.ok(sp.mp4Src, `${id} must link full-cycle MP4`);
   }
   assert.ok(fixed.some((s) => s.id === "aura-poison"));
   assert.ok(fixed.some((s) => s.id === "098-lightning"));
-  assert.ok(fixed.some((s) => s.id === "105-kyrie"));
 
   const dragons = filterSpells(manifest.spells, { family: "Dragon Breath" });
   assert.equal(dragons.length, 13);

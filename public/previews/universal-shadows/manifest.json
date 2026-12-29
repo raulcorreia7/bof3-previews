@@ -1,0 +1,305 @@
+{
+  "schema": 1,
+  "track": "universal-shadows",
+  "title": "Universal Grounded Character Shadows",
+  "base_commit": "64c9f75be59cec9d21d220774048569076a44e50",
+  "entries": [
+    {
+      "id": "myria-168-walk-live",
+      "title": "Myria Station Deck Walk (#168)",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0153-shadows-myria-168-after.mp4",
+      "before_video": "../shorts/v0153-shadows-myria-168-before.mp4",
+      "after_video": "../shorts/v0153-shadows-myria-168-after.mp4",
+      "poster": "../shorts/v0153-shadows-myria-168-poster.webp",
+      "gif": "../shorts/v0153-shadows-myria-168.gif",
+      "before_label": "Before (Detached Hip Patch)",
+      "after_label": "Grounded Shadow",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "hip_patch_px": "422 -> 0",
+        "cast_px": "45 -> 1,225",
+        "tracked_walk_rms": "6.08 -> 0.80",
+        "vanilla_parity": "0 LSB (96/96)"
+      }
+    },
+    {
+      "id": "myria-174-walk-live",
+      "title": "Myria Station Dark Grate Walk (#174)",
+      "category": "Lighting & Shadows",
+      "scene": "area_174",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0153-shadows-myria-174-after.mp4",
+      "before_video": "../shorts/v0153-shadows-myria-174-before.mp4",
+      "after_video": "../shorts/v0153-shadows-myria-174-after.mp4",
+      "poster": "../shorts/v0153-shadows-myria-174-poster.webp",
+      "gif": "../shorts/v0153-shadows-myria-174.gif",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "grate_shadow_px": "2,763 -> 4,460",
+        "party_contact_mean": "2.61/3.89/0.73 -> 4.68/5.96/2.02",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "cedar-003-walk-live",
+      "title": "Cedar Woods Sunlit Walk (#003)",
+      "category": "Lighting & Shadows",
+      "scene": "area_003",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0153-shadows-cedar-003-after.mp4",
+      "before_video": "../shorts/v0153-shadows-cedar-003-before.mp4",
+      "after_video": "../shorts/v0153-shadows-cedar-003-after.mp4",
+      "poster": "../shorts/v0153-shadows-cedar-003-poster.webp",
+      "gif": "../shorts/v0153-shadows-cedar-003.gif",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "lighting": "Outdoor solar stance contact",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "dauna-002-walk-live",
+      "title": "Dauna Mine Lantern Walk (#002)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0153-shadows-dauna-002-after.mp4",
+      "before_video": "../shorts/v0153-shadows-dauna-002-before.mp4",
+      "after_video": "../shorts/v0153-shadows-dauna-002-after.mp4",
+      "poster": "../shorts/v0153-shadows-dauna-002-poster.webp",
+      "gif": "../shorts/v0153-shadows-dauna-002.gif",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "lighting": "Enclosed indoor lanterns",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "angler-fight36-live",
+      "title": "Angler Boss Contact Shadow (Fight 36)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0153-shadows-angler-fight36-after.mp4",
+      "before_video": "../shorts/v0153-shadows-angler-fight36-before.mp4",
+      "after_video": "../shorts/v0153-shadows-angler-fight36-after.mp4",
+      "poster": "../shorts/v0153-shadows-angler-fight36-poster.webp",
+      "gif": "../shorts/v0153-shadows-angler-fight36.gif",
+      "before_label": "Before (Missing Contact)",
+      "after_label": "Grounded Boss Shadow",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "angler_contact_mean": "0.00 -> 12.10",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "myria-168-crop",
+      "title": "Myria Station (#168) / 2x Party Close-Up",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "crops/area-168-before.webp",
+      "after": "crops/area-168-after.webp",
+      "before_label": "Before (Detached Hip Patch)",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "hip_patch_px": "422 -> 0",
+        "cast_px": "45 -> 1,225",
+        "tracked_walk_rms": "6.08 -> 0.80"
+      }
+    },
+    {
+      "id": "myria-168-still",
+      "title": "Myria Station (#168) / Full Frame",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "stills/area-168-before.webp",
+      "after": "stills/area-168-after.webp",
+      "zoom": "crops/area-168-after.webp",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "hip_patch_px": "422 -> 0",
+        "cast_px": "45 -> 1,225",
+        "party_contact_mean": "25.94/32.24/17.79 -> 26.99/38.55/21.05"
+      }
+    },
+    {
+      "id": "myria-174-still",
+      "title": "Myria Station (#174) / Dark Metal Grate",
+      "category": "Lighting & Shadows",
+      "scene": "area_174",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "stills/area-174-before.webp",
+      "after": "stills/area-174-after.webp",
+      "zoom": "crops/area-174-after.webp",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "grate_shadow_px": "2,763 -> 4,460",
+        "party_contact_mean": "2.61/3.89/0.73 -> 4.68/5.96/2.02"
+      }
+    },
+    {
+      "id": "angler-fight36-still",
+      "title": "Angler Battle (Fight 36) / Extended Combatant Grounding",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4494,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "stills/fight-36-before.webp",
+      "after": "stills/fight-36-after.webp",
+      "zoom": "crops/fight-36-after.webp",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "angler_contact_mean": "0.00 -> 12.10",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "gaist-fight35-still",
+      "title": "Gaist Battle (Fight 35) / Large Boss Ground Contact",
+      "category": "Lighting & Shadows",
+      "scene": "fight_35",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 7500,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "stills/fight-35-before.webp",
+      "after": "stills/fight-35-after.webp",
+      "zoom": "crops/fight-35-after.webp",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "exposed_foot_probe": "0.00 -> 20.46",
+        "gaist_region_mean": "0.03 -> 0.84"
+      }
+    },
+    {
+      "id": "cedar-003-still",
+      "title": "Cedar Woods (#003) / Outdoor Solar Contact",
+      "category": "Lighting & Shadows",
+      "scene": "area_003",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "hide_painted_shadows": true,
+        "shadow_strength": 135
+      },
+      "before": "stills/area-003-before.webp",
+      "after": "stills/area-003-after.webp",
+      "zoom": "crops/area-003-after.webp",
+      "before_label": "Before",
+      "after_label": "Grounded Shadow",
+      "metrics": {
+        "lighting": "Outdoor sunlight",
+        "vanilla_parity": "0 LSB (96/96)"
+      }
+    }
+  ]
+}

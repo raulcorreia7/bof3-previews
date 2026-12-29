@@ -5,60 +5,6 @@
   "commit": "ef4cfc626f2a99195e799547c5d29664949ef89f",
   "entries": [
     {
-      "id": "gaist-wings-stitch-live",
-      "title": "Gaist duel (fight 35) stitched wing live-motion compare",
-      "category": "Boss & Widescreen",
-      "scene": "fight/35",
-      "preset": "enhanced-21x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "21:9",
-        "fps": 30,
-        "validation": "0 VUIDs"
-      },
-      "clip": "../shorts/gaist-wings-stitch-after.mp4",
-      "before_video": "../shorts/gaist-wings-stitch-before.mp4",
-      "after_video": "../shorts/gaist-wings-stitch-after.mp4",
-      "poster": "../shorts/gaist-wings-stitch-poster.webp",
-      "gif": "../shorts/gaist-wings-stitch.gif",
-      "before_label": "Before (Base Stitch)",
-      "after_label": "Fixed Wing Stitch (After)",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "Original engine playback audio"
-      }
-    },
-    {
-      "id": "sample9-wings-stitch-live",
-      "title": "Sample 9 (fight 47) stitched wing live-motion compare",
-      "category": "Boss & Widescreen",
-      "scene": "fight/47",
-      "preset": "enhanced-21x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "21:9",
-        "fps": 30,
-        "validation": "0 VUIDs"
-      },
-      "clip": "../shorts/sample9-wings-stitch-after.mp4",
-      "before_video": "../shorts/sample9-wings-stitch-before.mp4",
-      "after_video": "../shorts/sample9-wings-stitch-after.mp4",
-      "poster": "../shorts/sample9-wings-stitch-poster.webp",
-      "gif": "../shorts/sample9-wings-stitch.gif",
-      "before_label": "Before (Base Stitch)",
-      "after_label": "Fixed Wing Stitch (After)",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "Original engine playback audio"
-      }
-    },
-    {
       "id": "live-pack-gaist-16x9",
       "title": "Gaist duel (fight 35) 16:9 Enhanced live sprite_extensions mod pack",
       "category": "Enhancements",

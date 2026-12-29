@@ -50,6 +50,8 @@ export const VISUAL_PR_LEDGER: PrLedgerEntry[] = [
   { pr: "#307", title: "Dynamic Water FX & Auras", domain: "Water & Atmosphere", status: "Live proof", target: { view: "compare", track: "dynamic-water-fx" } },
   { pr: "#308", title: "Battle Glass / Chrysm Echo", domain: "Spells & VFX", status: "Live proof", target: { view: "compare", track: "battle-reveals" } },
   { pr: "#309", title: "Seamless Transitions", domain: "Transitions, Motion & Audio", status: "Live proof", target: { view: "compare", track: "seamless-transitions" } },
+  { pr: "#317", title: "Dev Room Sandbox & Sprite Composition", domain: "Dev Room & Tools", status: "Live proof", target: { view: "compare", track: "dev-room-sandbox" } },
+  { pr: "#323", title: "Grounded Shadows, Water Clouds & Spell VFX Cohesion", domain: "Lighting & Shadows", status: "Live proof", target: { view: "compare", track: "universal-shadows" } },
 ];
 
 export function extractQaBadges(summary = ""): string[] {
