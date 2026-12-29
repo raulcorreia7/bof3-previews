@@ -109,6 +109,14 @@
       "summary": "Eliminates field elevator shimmer and texture flicker (commit 70a6e693): Area 031 Dauna roof jitter 0.2256 -> 0.00855 px, Area 186 Myria deck edge every-VBlank peak RGB flicker 73 -> 3 across 17 frames in all 30 enhanced combinations, 156/156 Vanilla frames byte-identical, 0 VUIDs."
     },
     {
+      "id": "gaist-contours",
+      "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "gaist-contours/manifest.json",
+      "summary": "Joint-relative full-wing contours for Gaist (fight 35) and Sample 9 (fight 47) with 41 shared wing poses reconstructed from the mounted retail sheet and palette with zero external artwork, plus Dragon Lord folded donor and 16:10/16:9 lateral space; works independently of Diorama Details across 176 validated Vulkan runs (0 VUIDs)."
+    },
+    {
       "id": "gaist-widescreen",
       "title": "Typed Boss SpriteCompletion & Widescreen Edge-Anchor Framing",
       "category": "Bugfixes",
