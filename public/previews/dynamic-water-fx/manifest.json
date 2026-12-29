@@ -26,7 +26,7 @@
       "gif": "../shorts/v0150-ocean.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 4,
         "frames": 120,
@@ -55,7 +55,7 @@
       "gif": "../shorts/v0150-river.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 4,
         "frames": 120,
@@ -84,7 +84,7 @@
       "gif": "../shorts/v0150-fishing.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 4,
         "frames": 120,
@@ -113,7 +113,7 @@
       "gif": "../shorts/v0150-rain.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 3,
         "frames": 90,

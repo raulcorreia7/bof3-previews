@@ -27,7 +27,7 @@
       "gif": "../shorts/world-map-60hz.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 3,
         "frames": 180,

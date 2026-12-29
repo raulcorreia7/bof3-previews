@@ -28,7 +28,7 @@
       "gif": "../shorts/v0150-cedar-woods.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 3,
         "frames": 90,
@@ -58,7 +58,7 @@
       "gif": "../shorts/v0150-wyndia.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 4,
         "frames": 120,
@@ -85,10 +85,9 @@
       "poster": "../shorts/v0152-wind-desert-sandstorm-poster.webp",
       "gif": "../shorts/v0152-wind-desert-sandstorm.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 6.0,
+        "duration_s": 6,
         "frames": 360,
         "vuid_count": 0
       }
@@ -113,10 +112,9 @@
       "poster": "../shorts/v0152-wind-yraall-dust-poster.webp",
       "gif": "../shorts/v0152-wind-yraall-dust.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 6.0,
+        "duration_s": 6,
         "frames": 360,
         "vuid_count": 0
       }
@@ -141,10 +139,9 @@
       "poster": "../shorts/v0152-wind-mcneil-interior-control-poster.webp",
       "gif": "../shorts/v0152-wind-mcneil-interior-control.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 6.0,
+        "duration_s": 6,
         "frames": 360,
         "vuid_count": 0
       }

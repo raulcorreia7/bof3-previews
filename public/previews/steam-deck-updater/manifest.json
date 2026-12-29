@@ -26,7 +26,7 @@
       "gif": "../shorts/v0150-steam-deck-updater.gif",
       "resolution": "1280x800",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 5,
         "frames": 150,
@@ -55,7 +55,7 @@
       "gif": "../shorts/v0150-updater-720p.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 5,
         "frames": 150,

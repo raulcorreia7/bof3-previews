@@ -25,10 +25,9 @@
       "poster": "../shorts/v0152-occlusion-whelp-backlit-rim-poster.webp",
       "gif": "../shorts/v0152-occlusion-whelp-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 4.0,
+        "duration_s": 4,
         "frames": 240,
         "vuid_count": 0
       }
@@ -53,10 +52,9 @@
       "poster": "../shorts/v0152-occlusion-whelp-dither-stipple-poster.webp",
       "gif": "../shorts/v0152-occlusion-whelp-dither-stipple.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 4.0,
+        "duration_s": 4,
         "frames": 240,
         "vuid_count": 0
       }
@@ -81,10 +79,9 @@
       "poster": "../shorts/v0152-occlusion-whelp-soft-cutaway-poster.webp",
       "gif": "../shorts/v0152-occlusion-whelp-soft-cutaway.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 4.0,
+        "duration_s": 4,
         "frames": 240,
         "vuid_count": 0
       }
@@ -109,10 +106,9 @@
       "poster": "../shorts/v0152-occlusion-gaist-backlit-rim-poster.webp",
       "gif": "../shorts/v0152-occlusion-gaist-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 4.0,
+        "duration_s": 4,
         "frames": 240,
         "vuid_count": 0
       }
@@ -137,10 +133,9 @@
       "poster": "../shorts/v0152-occlusion-sample9-control-poster.webp",
       "gif": "../shorts/v0152-occlusion-sample9-control.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
-        "duration_s": 4.0,
+        "duration_s": 4,
         "frames": 240,
         "vuid_count": 0
       }

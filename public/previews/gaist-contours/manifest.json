@@ -24,11 +24,10 @@
       "before_label": "Before (Base Stitch)",
       "after_label": "Fixed Wing Stitch (After)",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "original procedural stereo AAC"
+        "audio": "silent"
       }
     },
     {
@@ -51,11 +50,10 @@
       "before_label": "Before (Base Stitch)",
       "after_label": "Fixed Wing Stitch (After)",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "seam_alignment": "zero crest gap across full motion cycle",
-        "audio": "original procedural stereo AAC"
+        "audio": "silent"
       }
     },
     {

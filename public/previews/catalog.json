@@ -7,8 +7,9 @@
       "title": "Luminous Materials (Chrysm, Angel Tower & Hall of Fire)",
       "category": "Lighting & Shadows",
       "kind": "manifest",
+      "pr": "#323",
       "manifest": "luminous-materials/manifest.json",
-      "summary": "Side-by-side motion captures of Dauna Mine crystal fractures, the Angel Tower seal, and Hall of Fire lava with material-aware glow and rising embers."
+      "summary": "Lossless 1280x720 before/after stills with 2x crops and motion captures of Dauna Mine crystals, the Angel Tower seal, and Hall of Fire lava."
     },
     {
       "id": "dynamic-water-fx",
@@ -44,6 +45,7 @@
       "title": "Battle Shadows & Grounded Auras",
       "category": "Lighting & Shadows",
       "kind": "manifest",
+      "pr": "#312",
       "manifest": "shadow-sovereignty/manifest.json",
       "summary": "Keeps battle cast shadows and grounded aura washes visible during bright attacks and flashes, including Whelp Breath, Mage Goo Burn, and Iceblast.",
       "project": "enhanced"
@@ -53,7 +55,7 @@
       "title": "Cinematic Atmosphere, Weather & Materials",
       "category": "Water & Atmosphere",
       "kind": "manifest",
-      "pr": "#289",
+      "pr": "#289 / #323",
       "manifest": "cinematic-atmosphere/manifest.json",
       "summary": "Balanced filmic color grading with cool shade, warm highlights, a continuous sun path, wet-stone storm cooling, and gentle depth haze.",
       "project": "enhanced"
@@ -133,6 +135,7 @@
       "title": "Light Bleed Fix Around Sprites",
       "category": "Bug Fixes",
       "kind": "manifest",
+      "pr": "#279",
       "manifest": "radiance-bleed/manifest.json",
       "summary": "Removes unwanted light bleed around character silhouettes across preset comparisons.",
       "project": "enhanced"
@@ -142,6 +145,7 @@
       "title": "Dark Chrysm Lab Lighting",
       "category": "Lighting & Shadows",
       "kind": "manifest",
+      "pr": "#279",
       "manifest": "dark-lab-dev-room/manifest.json",
       "summary": "Compares Vanilla, HD-2D, and Diorama lighting in the Dark Chrysm Lab hub and observatory, with colored obelisk bounce and lit consoles.",
       "project": "enhanced"
@@ -151,7 +155,7 @@
       "title": "Battle Occlusion: Frosted Glass & Chrysm Echo",
       "category": "Spells & VFX",
       "kind": "manifest",
-      "pr": "#308",
+      "pr": "#308 / #323",
       "manifest": "battle-reveals/manifest.json",
       "summary": "Reveals battle characters hidden behind scenery with subtle frosted edges or rising glints while keeping foreground objects clear.",
       "project": "enhanced"
@@ -213,6 +217,7 @@
       "category": "Boss & Widescreen",
       "kind": "manifest",
       "archived": true,
+      "pr": "#281",
       "manifest": "gaist-fix/manifest.json",
       "summary": "Earlier duel torch flame and Cliff Gaist captures across four presets. Kept archived so existing image links stay valid.",
       "project": "enhanced"
@@ -222,7 +227,7 @@
       "title": "Seamless Scene & Battle Transitions",
       "category": "Transitions, Motion & Audio",
       "kind": "manifest",
-      "pr": "#309",
+      "pr": "#309 / #323",
       "manifest": "seamless-transitions/manifest.json",
       "summary": "Frame-by-frame transition strips and a continuous reel covering exploration, battle entry, spell casting, victory, menus, and returning to the field.",
       "project": "enhanced"
@@ -242,6 +247,7 @@
       "title": "Elevator Shimmer & Flicker Fix",
       "category": "Bug Fixes",
       "kind": "manifest",
+      "pr": "#279",
       "manifest": "elevator-fix/manifest.json",
       "summary": "Steadies the moving lifts at Dauna Mine and Myria Station, removing roof jitter and edge flicker while keeping classic visuals unchanged.",
       "project": "enhanced"
@@ -271,6 +277,7 @@
       "title": "BOF3 Modern Font & 1440p Menus",
       "category": "UI, Fonts & Native Layouts",
       "kind": "manifest",
+      "pr": "#279",
       "manifest": "modern-font/manifest.json",
       "summary": "Built-in BOF3 Modern Regular and Bold fonts (218 glyphs, 299 kerning pairs) shown in Settings and Mods menus at 1440p and 720p at 200% scale.",
       "project": "enhanced"
@@ -281,6 +288,7 @@
       "title": "Steam Deck & Desktop Updater UI",
       "category": "UI, Fonts & Native Layouts",
       "kind": "manifest",
+      "pr": "#316",
       "manifest": "steam-deck-updater/manifest.json",
       "summary": "Live motion and stills of the built-in updater on Steam Deck (1280x800) and desktop (1280x720), showing focus states, release notes, and download progress."
     }

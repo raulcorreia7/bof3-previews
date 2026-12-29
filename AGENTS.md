@@ -14,10 +14,11 @@ https://raulcorreia7.github.io/bof3-previews/
 ## Preview and media standards
 
 - Validate every manifest against `schema: 1` using `zod/mini` in `src/previews/schema.ts`.
-- Encode ONLY true live engine-captured motion videos in `shorts/` as crisp `>= 1280x720` (`>= 24fps`) H.264 MP4s with `+faststart` (`<= 3.5 MB`) and companion looping GIFs (`>= 720px` wide, `>= 15fps`, `<= 3.5 MB`, two-pass `palettegen`/`paletteuse`) via `npm run pack-media`. Never generate fake still-image crossfade or Ken-Burns slideshow videos; stills-only tracks display high-res Before/After stills cleanly until true live-motion captures arrive.
+- Encode ONLY true live engine-captured motion videos in `shorts/` as crisp `>= 1280x720` (`>= 24fps`) H.264 MP4s with `+faststart` (`<= 3.5 MB`) and companion full-cycle looping GIFs (target `>= 720px` wide at `15fps`, `<= 8 MB`, preferring per-frame 256-color `stats_mode=single` + `paletteuse=new=1:dither=floyd_steinberg:diff_mode=rectangle`, stepping down dither/scale/fps only for long or full-screen clips to stay within `8 MB`) via `npm run pack-media`. Never generate fake still-image crossfade or Ken-Burns slideshow videos, never truncate GIF durations, and never crunch GIFs below 256 colors; stills-only tracks display high-res Before/After stills cleanly until true live-motion captures arrive.
 - **Unobstructed full-preview animations (no fake wipe bars)**: Generate animated GIFs and full-frame MP4 shorts as clean, full, unobstructed previews that play smoothly from start to a proper complete ending (no artificial vertical wipe lines cutting across animated GIFs).
-- **Synchronized Before/After Live-Motion Pairs**: Tracks with paired live captures include matched-duration `*-before.mp4` and `*-after.mp4` pairs (`>= 1280x720`, `<= 3.5 MB`) played in lockstep (`CompareStage.tsx`) with `Side-by-Side`, live `Wipe`, `Before`, `After`, and `GIF` modes.
-- Any audio track must be 100% original procedural ambient audio (`hasAudio: true`, `audioNote: "Original procedural ambient audio; no retail game audio"`, AAC 96k stereo). Never commit retail game audio.
+- **Synchronized Before/After Live-Motion Pairs**: Tracks with paired live captures include matched-duration `*-before.mp4` and `*-after.mp4` pairs (`>= 1280px` wide, `<= 3.5 MB`) played in lockstep (`CompareStage.tsx`) with `Side-by-Side`, live `Wipe`, `Before`, `After`, and `GIF` modes.
+- **Real original engine playback audio only (zero fake audio)**: Preserve real engine playback audio captured with `--audio-out` cleanly as AAC 128k stereo (`hasAudio: true`, `audioNote: "Original engine playback audio"`). Never inject synthetic/generated/procedural `aevalsrc` or `anullsrc` audio; if a capture is video-only, encode it cleanly silent with `-an` (`hasAudio: false`, omitting `audioNote`).
+- **Direct Discord-playable URLs**: Always publish direct GitHub Pages MP4 URLs (`https://raulcorreia7.github.io/bof3-previews/shorts/<name>.mp4`) with `+faststart` and `<= 3.5 MB` so clips embed and play directly in Discord.
 - Keep comparisons honest with real-disc captures, clear before/after labels, zoom targets, and reproducible in-game settings.
 
 ## Visual, asset, and UI PR evidence standard
@@ -25,7 +26,7 @@ https://raulcorreia7.github.io/bof3-previews/
 - Structure PRs as `## Summary`, `## Visual Proof`, and `## Verification`.
 - Host allowlisted visual proof in `raulcorreia7/bof3-previews` (never `bof3-status`) and embed HTTP-200 verified raw URLs directly in the PR body.
 - Include before/after lossless WebP comparisons with 2x crops and shareable track links, covering setting, aspect (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`), preset, and Vanilla 0-LSB control permutations.
-- Attach compact looping MP4 (`<= 2.5 MB`, `-movflags +faststart`) and optional GIF (`<= 1.5 MB`) shorts for animated, motion, water, battle, or UI-feel changes. Any included audio must be original procedural synthesis only.
+- Attach compact looping MP4 (`<= 3.5 MB`, `-movflags +faststart`, direct Discord-playable Pages URL) and full-cycle per-frame 256-color GIF (`<= 8 MB`) shorts for animated, motion, water, battle, or UI-feel changes. Preserve real original engine playback audio (`--audio-out`) only; never inject fake generated/procedural audio.
 - **Per-spell VFX validation rule**: Every spell, breath, status aura, or battle VFX change must be individually selectable, animated (looping GIF or MP4), previewable (before/after slider + Pixel-Diff mode), and validated in `public/previews/spells/manifest.json` (`schema: 1`) with honest visual bug checklist items (`shadows_preserved`, `grounded_anchor`, `no_stray_pixels`, `vanilla_parity`) and empirical finding notes. Never bundle spells into an uninspectable contact sheet alone.
 
 ## UI and layout craft

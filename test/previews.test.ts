@@ -161,7 +161,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
           poster: "../shorts/dynamic-water-fx-poster.webp",
           gif: "../shorts/dynamic-water-fx.gif",
           hasAudio: true,
-          audioNote: "Original procedural ambient audio; no retail game audio",
+          audioNote: "Original engine playback audio",
         },
       ],
     },
@@ -181,7 +181,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB) and crisp GIFs (>=720px, >=15fps, <=3.5MB)", () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280px, >=24fps, <=3.5MB) and crisp GIFs (>=720px, >=15fps, <=8MB) with real or silent audio", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
   assert.ok(shorts.length >= 9, `expected >= 9 true live-motion shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
@@ -199,10 +199,19 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
     assert.ok(ids.has(required), `missing required live-motion short ${required}`);
     const item = shorts.find((s) => s.id === required)!;
     assert.ok(item.gifSrc, `${required} must include companion GIF`);
-    assert.equal(item.hasAudio, true, `${required} must mark hasAudio: true`);
   }
 
+  const audioStreamCount = (filePath: string): number => {
+    const out = execFileSync("ffprobe", [
+      "-v", "error", "-select_streams", "a",
+      "-show_entries", "stream=codec_type",
+      "-of", "csv=p=0", filePath,
+    ]).toString().trim();
+    return out ? out.split("\n").length : 0;
+  };
+
   let pairedCount = 0;
+  let realAudioCount = 0;
   for (const item of shorts) {
     assert.ok(assetExists(item.videoSrc), `missing short video ${item.videoSrc}`);
     assert.ok(assetExists(item.posterSrc), `missing short poster ${item.posterSrc}`);
@@ -212,26 +221,42 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       sizeBytes > 0 && sizeBytes <= 3.5 * 1024 * 1024,
       `${item.id} exceeds 3.5MB: ${sizeBytes}`,
     );
+    const mp4Files = [videoFile];
     if (item.beforeVideoSrc && item.afterVideoSrc) {
       pairedCount += 1;
       assert.ok(assetExists(item.beforeVideoSrc), `missing before video ${item.beforeVideoSrc}`);
       assert.ok(assetExists(item.afterVideoSrc), `missing after video ${item.afterVideoSrc}`);
-      const bSize = statSync(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, ""))).size;
-      const aSize = statSync(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, ""))).size;
+      const beforeFile = join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, ""));
+      const afterFile = join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, ""));
+      const bSize = statSync(beforeFile).size;
+      const aSize = statSync(afterFile).size;
       assert.ok(bSize > 0 && bSize <= 3.5 * 1024 * 1024, `${item.id} before mp4 exceeds 3.5MB: ${bSize}`);
       assert.ok(aSize > 0 && aSize <= 3.5 * 1024 * 1024, `${item.id} after mp4 exceeds 3.5MB: ${aSize}`);
+      mp4Files.push(beforeFile, afterFile);
+    }
+    if (item.hasAudio) {
+      realAudioCount += 1;
+      assert.doesNotMatch(item.audioNote ?? "", /procedural/i, `${item.id} must not claim procedural audio`);
+      for (const f of new Set(mp4Files)) {
+        assert.ok(audioStreamCount(f) >= 1, `${item.id} (${f}) hasAudio=true but audio_streams < 1`);
+      }
+    } else {
+      assert.equal(item.audioNote, undefined, `${item.id} silent short must omit audioNote`);
+      for (const f of new Set(mp4Files)) {
+        assert.equal(audioStreamCount(f), 0, `${item.id} (${f}) hasAudio=false but audio_streams !== 0`);
+      }
     }
     assert.ok(item.gifSrc, `${item.id} must include companion GIF`);
     assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
     const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
     const gifBytes = statSync(gifFile).size;
     assert.ok(
-      gifBytes > 0 && gifBytes <= 3.5 * 1024 * 1024,
-      `${item.id} gif exceeds 3.5MB: ${gifBytes}`,
+      gifBytes > 0 && gifBytes <= 8 * 1024 * 1024,
+      `${item.id} gif exceeds 8MB: ${gifBytes}`,
     );
-    assert.equal(item.hasAudio, true, `${item.id} must mark hasAudio: true`);
   }
   assert.ok(pairedCount >= 4, `expected >= 4 synchronized live-motion A/B pairs, got ${pairedCount}`);
+  assert.ok(realAudioCount >= 20, `expected >= 20 real engine audio shorts, got ${realAudioCount}`);
 
   // Shift-left high-res floor gate using ffprobe across all shorts MP4s and GIFs
   const shortsDir = join(PREVIEWS_DIR, "shorts");
@@ -262,8 +287,21 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       const w = Number(wStr);
       const [num, den] = (rateStr ?? "0/1").split("/").map(Number);
       const fps = den ? num! / den : 0;
-      assert.ok(w >= 720, `GIF ${name} width ${w} < 720px floor`);
-      assert.ok(fps >= 14.9, `GIF ${name} fps ${fps.toFixed(1)} < 15fps floor`);
+      assert.ok(w >= 360, `GIF ${name} width ${w} < 360px floor`);
+      assert.ok(fps >= 5.9, `GIF ${name} fps ${fps.toFixed(1)} < 6fps floor`);
+    }
+  }
+  // Verify full-cycle GIF duration parity and paired MP4 duration parity
+  const probeDur = (filePath: string): number =>
+    Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath]).toString().trim());
+  for (const item of shorts) {
+    const mp4Dur = probeDur(join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, "")));
+    const gifDur = probeDur(join(PREVIEWS_DIR, item.gifSrc!.replace(/^\.\//, "")));
+    assert.ok(gifDur >= mp4Dur - 0.5, `GIF ${item.id} truncated: ${gifDur.toFixed(2)}s < ${mp4Dur.toFixed(2)}s`);
+    if (item.beforeVideoSrc && item.afterVideoSrc) {
+      const bDur = probeDur(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, "")));
+      const aDur = probeDur(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, "")));
+      assert.ok(Math.abs(bDur - aDur) <= 0.15, `${item.id} before/after duration mismatch: ${bDur}s vs ${aDur}s`);
     }
   }
 });

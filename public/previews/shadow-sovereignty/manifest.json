@@ -27,7 +27,7 @@
       "gif": "../shorts/v0150-whelp-breath.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 6,
         "frames": 180,
@@ -56,7 +56,7 @@
       "gif": "../shorts/v0150-momo.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 3,
         "frames": 90,
@@ -85,7 +85,7 @@
       "gif": "../shorts/v0150-mage-goo.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 4,
         "frames": 120,

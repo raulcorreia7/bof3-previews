@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 
-const MAX_BYTES = Math.floor(3.45 * 1024 * 1024);
+const MAX_MP4_BYTES = Math.floor(3.45 * 1024 * 1024);
+const MAX_GIF_BYTES = 8 * 1024 * 1024;
 
 function run(cmd, args) {
   execFileSync(cmd, args, { stdio: "inherit" });
@@ -12,11 +13,11 @@ function run(cmd, args) {
 
 function usage() {
   console.log(`Usage:
-  npm run pack-media -- single <input.mp4> <out-prefix> [--fps 30|60]
-  npm run pack-media -- pair <before.mp4> <after.mp4> <out-prefix> [--fps 30]
-  npm run pack-media -- gif <input.mp4> <out.gif> [--width 720] [--fps 15]
+  npm run pack-media -- single <input.mp4> <out-prefix> [--fps 30|60] [--width 760]
+  npm run pack-media -- pair <before.mp4> <after.mp4> <out-prefix> [--fps 30] [--width 760]
+  npm run pack-media -- gif <input.mp4> <out.gif> [--width 760] [--fps 15]
 
-Outputs crisp 1280x720 H.264 (+faststart, <=3.5MB, original procedural AAC audio) and >=720px two-pass palettegen GIFs (<=3.5MB).`);
+Outputs crisp >=1280px H.264 (+faststart, <=3.5MB, real engine audio via AAC 128k or silent -an) and >=720px per-frame 256-color full-cycle GIFs (<=8MB).`);
 }
 
 function hasAudioStream(input) {
@@ -34,51 +35,43 @@ function hasAudioStream(input) {
   }
 }
 
-function probeDuration(input) {
+function probeVideoSize(input) {
   try {
     const out = execFileSync(
       "ffprobe",
-      ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", input],
+      ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", input],
       { stdio: ["ignore", "pipe", "ignore"] },
     )
       .toString()
       .trim();
-    const d = Number(out);
-    return Number.isFinite(d) && d > 0 ? d : 3.0;
+    const [w, h] = out.split(",").map(Number);
+    return { width: Number.isFinite(w) ? w : 1280, height: Number.isFinite(h) ? h : 720 };
   } catch {
-    return 3.0;
+    return { width: 1280, height: 720 };
   }
 }
 
 function encodeMp4(input, output, fps = 30, muteAudio = false) {
   mkdirSync(dirname(output), { recursive: true });
+  const { width, height } = probeVideoSize(input);
   const vf =
-    "scale=1280:720:force_original_aspect_ratio=decrease:flags=lanczos," +
-    "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=#0b0f16,format=yuv420p";
-  const inputHasAudio = hasAudioStream(input);
-  const dur = probeDuration(input);
-  const fadeOutStart = Math.max(0.1, dur - 0.25).toFixed(2);
-  // Subtle 100% original procedural stereo ambient bed when source is video-only (zero retail audio)
-  const synthExpr = muteAudio
-    ? `anullsrc=r=48000:cl=stereo:d=${dur.toFixed(2)}`
-    : `aevalsrc='0.014*sin(2*PI*110*t)+0.008*sin(2*PI*165*t)+0.005*sin(2*PI*220*t+0.4*sin(2*PI*0.7*t))|0.014*sin(2*PI*110.4*t)+0.008*sin(2*PI*164.6*t)+0.005*sin(2*PI*220.6*t+0.4*cos(2*PI*0.6*t))':s=48000:d=${dur.toFixed(2)}`;
+    width < 1280
+      ? "scale=1280:-2:flags=lanczos,format=yuv420p"
+      : width % 2 !== 0 || height % 2 !== 0
+        ? "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p"
+        : "format=yuv420p";
+  const keepAudio = !muteAudio && hasAudioStream(input);
 
-  for (const crf of ["19", "22", "24", "26"]) {
+  for (const crf of ["19", "22", "24", "26", "28"]) {
     const tmp = `${output}.tmp.mp4`;
-    const inputArgs = inputHasAudio
-      ? ["-i", input]
-      : ["-i", input, "-f", "lavfi", "-i", synthExpr];
-    const audioFilterArgs = inputHasAudio
-      ? muteAudio
-        ? ["-af", "volume=0"]
-        : []
-      : muteAudio
-        ? ["-map", "0:v:0", "-map", "1:a:0"]
-        : ["-map", "0:v:0", "-map", "1:a:0", "-af", `lowpass=f=900,afade=t=in:d=0.18,afade=t=out:st=${fadeOutStart}:d=0.22`];
+    const audioArgs = keepAudio
+      ? ["-map", "0:v:0", "-map", "0:a:0", "-c:a", "aac", "-b:a", "128k", "-ac", "2"]
+      : ["-map", "0:v:0", "-an"];
 
     const args = [
       "-y",
-      ...inputArgs,
+      "-i",
+      input,
       "-vf",
       vf,
       "-r",
@@ -91,22 +84,17 @@ function encodeMp4(input, output, fps = 30, muteAudio = false) {
       crf,
       "-pix_fmt",
       "yuv420p",
-      ...audioFilterArgs,
-      "-c:a",
-      "aac",
-      "-b:a",
-      "96k",
-      "-ac",
-      "2",
-      "-shortest",
+      ...audioArgs,
       "-movflags",
       "+faststart",
       tmp,
     ];
     run("ffmpeg", args);
-    if (statSync(tmp).size <= MAX_BYTES || crf === "26") {
+    if (statSync(tmp).size <= MAX_MP4_BYTES || crf === "28") {
       renameSync(tmp, output);
-      console.log(`Encoded ${basename(output)}: ${Math.round(statSync(output).size / 1024)} KB (crf ${crf})`);
+      console.log(
+        `Encoded ${basename(output)}: ${Math.round(statSync(output).size / 1024)} KB (crf ${crf}, audio=${keepAudio ? "engine" : "silent"})`,
+      );
       return;
     }
     rmSync(tmp, { force: true });
@@ -132,34 +120,72 @@ function encodePoster(inputMp4, outputWebp) {
   console.log(`Encoded ${basename(outputWebp)}: ${Math.round(statSync(outputWebp).size / 1024)} KB`);
 }
 
+function probeDuration(input) {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", input],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .toString()
+      .trim();
+    const d = Number(out);
+    return Number.isFinite(d) && d > 0 ? d : 3.0;
+  } catch {
+    return 3.0;
+  }
+}
+
 function encodeGif(inputMp4, outputGif, width = 760, fps = 15) {
   mkdirSync(dirname(outputGif), { recursive: true });
   const td = mkdtempSync(join(tmpdir(), "bof3-gif-"));
-  const pal = join(td, "pal.png");
   const tmp = join(td, "out.gif");
+  const targetFps = Math.max(fps, 15);
+  const dur = probeDuration(inputMp4);
+  // Always keep full cycle duration and 256 colors; prefer per-frame palettes (stats_mode=single, new=1).
   const attempts = [
-    { w: width, f: Math.max(fps, 15), colors: 256, dither: "sierra2_4a", dur: null },
-    { w: 720, f: 15, colors: 256, dither: "sierra2_4a", dur: null },
-    { w: 720, f: 15, colors: 160, dither: "bayer:bayer_scale=3", dur: 4.0 },
-    { w: 720, f: 15, colors: 128, dither: "bayer:bayer_scale=4", dur: 3.0 },
-    { w: 720, f: 15, colors: 64, dither: "bayer:bayer_scale=5", dur: 2.2 },
+    ...(dur <= 8.0
+      ? [
+          { w: width, f: targetFps, mode: "single", dither: "floyd_steinberg" },
+          { w: Math.min(width, 720), f: 15, mode: "single", dither: "floyd_steinberg" },
+          { w: 720, f: 15, mode: "single", dither: "bayer:bayer_scale=3" },
+          { w: 720, f: 15, mode: "single", dither: "bayer:bayer_scale=5" },
+        ]
+      : []),
+    { w: 720, f: 15, mode: "diff", dither: "bayer:bayer_scale=5" },
+    { w: 720, f: 15, mode: "diff", dither: "none" },
+    { w: 720, f: 12, mode: "diff", dither: "bayer:bayer_scale=5" },
+    { w: 640, f: 12, mode: "diff", dither: "bayer:bayer_scale=5" },
+    { w: 640, f: 10, mode: "diff", dither: "bayer:bayer_scale=5" },
+    { w: 480, f: 10, mode: "diff", dither: "bayer:bayer_scale=5" },
+    { w: 480, f: 8, mode: "diff", dither: "none" },
+    { w: 360, f: 6, mode: "diff", dither: "none" },
   ];
+  const seen = new Set();
   try {
     for (const a of attempts) {
-      const tArgs = a.dur ? ["-t", String(a.dur)] : [];
-      const vfPal = `fps=${a.f},scale=${a.w}:-1:flags=lanczos,palettegen=max_colors=${a.colors}:stats_mode=diff`;
-      const vfUse = `fps=${a.f},scale=${a.w}:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=${a.dither}:diff_mode=rectangle`;
-      run("ffmpeg", ["-y", ...tArgs, "-i", inputMp4, "-vf", vfPal, pal]);
-      run("ffmpeg", ["-y", ...tArgs, "-i", inputMp4, "-i", pal, "-lavfi", vfUse, tmp]);
-      if (statSync(tmp).size <= MAX_BYTES) {
+      const key = `${a.w}x${a.f}:${a.mode}:${a.dither}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const useNew = a.mode === "single" ? "new=1:" : "";
+      const vf =
+        `fps=${a.f},scale=${a.w}:-1:flags=lanczos,split[s0][s1];` +
+        `[s0]palettegen=max_colors=256:stats_mode=${a.mode}:reserve_transparent=0[p];` +
+        `[s1][p]paletteuse=${useNew}dither=${a.dither}:diff_mode=rectangle`;
+      run("ffmpeg", ["-y", "-v", "error", "-i", inputMp4, "-lavfi", vf, tmp]);
+      const sz = statSync(tmp).size;
+      if (sz <= MAX_GIF_BYTES) {
         renameSync(tmp, outputGif);
         console.log(
-          `Encoded ${basename(outputGif)}: ${a.w}px @${a.f}fps (${Math.round(statSync(outputGif).size / 1024)} KB)`,
+          `Encoded ${basename(outputGif)}: ${a.w}px @${a.f}fps 256c ${a.mode}/${a.dither} (${Math.round(sz / 1024)} KB)`,
         );
         return;
       }
     }
     renameSync(tmp, outputGif);
+    console.warn(
+      `Warning: ${basename(outputGif)} exceeded 8MB cap (${Math.round(statSync(outputGif).size / 1024)} KB)`,
+    );
   } finally {
     rmSync(td, { recursive: true, force: true });
   }

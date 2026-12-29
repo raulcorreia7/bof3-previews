@@ -15,12 +15,12 @@
       "poster": "shorts/v0151-angler-thunder-clap-poster.webp",
       "gif": "shorts/v0151-angler-thunder-clap.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 10.03,
-      "size_kb": 2865,
-      "gif_size_kb": 2294,
-      "related_track": "angler-thunder"
+      "hasAudio": false,
+      "duration": 10,
+      "size_kb": 2740,
+      "gif_size_kb": 8173,
+      "related_track": "angler-thunder",
+      "pr": "#310 / decomp#4126"
     },
     {
       "id": "v0151-angler-thunder-strike",
@@ -36,12 +36,12 @@
       "poster": "shorts/v0151-angler-thunder-strike-poster.webp",
       "gif": "shorts/v0151-angler-thunder-strike.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 8.37,
-      "size_kb": 1835,
-      "gif_size_kb": 3294,
-      "related_track": "angler-thunder"
+      "size_kb": 1731,
+      "gif_size_kb": 6674,
+      "related_track": "angler-thunder",
+      "pr": "#310 / decomp#4126"
     },
     {
       "id": "v0151-angler-frost-breath",
@@ -57,12 +57,12 @@
       "poster": "shorts/v0151-angler-frost-breath-poster.webp",
       "gif": "shorts/v0151-angler-frost-breath.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 11.07,
-      "size_kb": 3166,
-      "gif_size_kb": 3314,
-      "related_track": "angler-thunder"
+      "size_kb": 3029,
+      "gif_size_kb": 6067,
+      "related_track": "angler-thunder",
+      "pr": "#310 / decomp#4126"
     },
     {
       "id": "v0151-recovery-stallion-utmost",
@@ -78,12 +78,12 @@
       "poster": "shorts/v0151-recovery-stallion-utmost-poster.webp",
       "gif": "shorts/v0151-recovery-stallion-utmost.gif",
       "resolution": "1280x960",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 13.87,
-      "size_kb": 3159,
-      "gif_size_kb": 2579,
-      "related_track": "angler-thunder"
+      "size_kb": 2986,
+      "gif_size_kb": 7387,
+      "related_track": "angler-thunder",
+      "pr": "#310 / decomp#4126"
     },
     {
       "id": "v0151-recovery-dragon-zombie",
@@ -99,12 +99,12 @@
       "poster": "shorts/v0151-recovery-dragon-zombie-poster.webp",
       "gif": "shorts/v0151-recovery-dragon-zombie.gif",
       "resolution": "1280x960",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 13.87,
-      "size_kb": 2606,
-      "gif_size_kb": 3263,
-      "related_track": "angler-thunder"
+      "size_kb": 2434,
+      "gif_size_kb": 5982,
+      "related_track": "angler-thunder",
+      "pr": "#310 / decomp#4126"
     },
     {
       "id": "v0151-transition-camp-to-map",
@@ -120,12 +120,12 @@
       "poster": "shorts/v0151-transition-camp-to-map-poster.webp",
       "gif": "shorts/v0151-transition-camp-to-map.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 4.35,
-      "size_kb": 1494,
-      "gif_size_kb": 3042,
-      "related_track": "seamless-transitions"
+      "size_kb": 1440,
+      "gif_size_kb": 5171,
+      "related_track": "seamless-transitions",
+      "pr": "#323"
     },
     {
       "id": "v0151-transition-map-to-village",
@@ -141,12 +141,12 @@
       "poster": "shorts/v0151-transition-map-to-village-poster.webp",
       "gif": "shorts/v0151-transition-map-to-village.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.68,
-      "size_kb": 1924,
-      "gif_size_kb": 3241,
-      "related_track": "seamless-transitions"
+      "hasAudio": false,
+      "duration": 4.63,
+      "size_kb": 1866,
+      "gif_size_kb": 7661,
+      "related_track": "seamless-transitions",
+      "pr": "#323"
     },
     {
       "id": "v0151-transition-party-menu",
@@ -162,12 +162,12 @@
       "poster": "shorts/v0151-transition-party-menu-poster.webp",
       "gif": "shorts/v0151-transition-party-menu.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 4.02,
-      "size_kb": 854,
-      "gif_size_kb": 3514,
-      "related_track": "seamless-transitions"
+      "size_kb": 804,
+      "gif_size_kb": 7972,
+      "related_track": "seamless-transitions",
+      "pr": "#323"
     },
     {
       "id": "v0151-alive-ryu-slash",
@@ -183,12 +183,12 @@
       "poster": "shorts/v0151-alive-ryu-slash-poster.webp",
       "gif": "shorts/v0151-alive-ryu-slash.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 1.52,
-      "size_kb": 187,
+      "size_kb": 168,
       "gif_size_kb": 1064,
-      "related_track": "seamless-transitions"
+      "related_track": "seamless-transitions",
+      "pr": "#323"
     },
     {
       "id": "v0151-alive-battle-miss",
@@ -204,12 +204,12 @@
       "poster": "shorts/v0151-alive-battle-miss-poster.webp",
       "gif": "shorts/v0151-alive-battle-miss.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 3.2,
-      "size_kb": 693,
+      "size_kb": 654,
       "gif_size_kb": 1767,
-      "related_track": "seamless-transitions"
+      "related_track": "seamless-transitions",
+      "pr": "#323"
     },
     {
       "id": "v0152-occlusion-whelp-backlit-rim",
@@ -225,12 +225,12 @@
       "poster": "shorts/v0152-occlusion-whelp-backlit-rim-poster.webp",
       "gif": "shorts/v0152-occlusion-whelp-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.0,
-      "size_kb": 261,
+      "hasAudio": false,
+      "duration": 4,
+      "size_kb": 211,
       "gif_size_kb": 1136,
-      "related_track": "battle-reveals"
+      "related_track": "battle-reveals",
+      "pr": "#323"
     },
     {
       "id": "v0152-occlusion-whelp-dither-stipple",
@@ -246,12 +246,12 @@
       "poster": "shorts/v0152-occlusion-whelp-dither-stipple-poster.webp",
       "gif": "shorts/v0152-occlusion-whelp-dither-stipple.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.0,
-      "size_kb": 297,
+      "hasAudio": false,
+      "duration": 4,
+      "size_kb": 247,
       "gif_size_kb": 1189,
-      "related_track": "battle-reveals"
+      "related_track": "battle-reveals",
+      "pr": "#323"
     },
     {
       "id": "v0152-occlusion-whelp-soft-cutaway",
@@ -267,12 +267,12 @@
       "poster": "shorts/v0152-occlusion-whelp-soft-cutaway-poster.webp",
       "gif": "shorts/v0152-occlusion-whelp-soft-cutaway.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.0,
-      "size_kb": 268,
+      "hasAudio": false,
+      "duration": 4,
+      "size_kb": 218,
       "gif_size_kb": 1097,
-      "related_track": "battle-reveals"
+      "related_track": "battle-reveals",
+      "pr": "#323"
     },
     {
       "id": "v0152-occlusion-gaist-backlit-rim",
@@ -288,12 +288,12 @@
       "poster": "shorts/v0152-occlusion-gaist-backlit-rim-poster.webp",
       "gif": "shorts/v0152-occlusion-gaist-backlit-rim.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.0,
-      "size_kb": 847,
+      "hasAudio": false,
+      "duration": 4,
+      "size_kb": 798,
       "gif_size_kb": 2112,
-      "related_track": "battle-reveals"
+      "related_track": "battle-reveals",
+      "pr": "#323"
     },
     {
       "id": "v0152-occlusion-sample9-control",
@@ -309,12 +309,12 @@
       "poster": "shorts/v0152-occlusion-sample9-control-poster.webp",
       "gif": "shorts/v0152-occlusion-sample9-control.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 4.0,
-      "size_kb": 457,
-      "gif_size_kb": 3491,
-      "related_track": "battle-reveals"
+      "hasAudio": false,
+      "duration": 4,
+      "size_kb": 407,
+      "gif_size_kb": 6972,
+      "related_track": "battle-reveals",
+      "pr": "#323"
     },
     {
       "id": "v0152-wind-desert-sandstorm",
@@ -330,12 +330,12 @@
       "poster": "shorts/v0152-wind-desert-sandstorm-poster.webp",
       "gif": "shorts/v0152-wind-desert-sandstorm.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 6.0,
-      "size_kb": 793,
+      "hasAudio": false,
+      "duration": 6,
+      "size_kb": 718,
       "gif_size_kb": 2293,
-      "related_track": "cinematic-atmosphere"
+      "related_track": "cinematic-atmosphere",
+      "pr": "#323"
     },
     {
       "id": "v0152-wind-yraall-dust",
@@ -351,12 +351,12 @@
       "poster": "shorts/v0152-wind-yraall-dust-poster.webp",
       "gif": "shorts/v0152-wind-yraall-dust.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 6.0,
-      "size_kb": 779,
+      "hasAudio": false,
+      "duration": 6,
+      "size_kb": 703,
       "gif_size_kb": 1291,
-      "related_track": "cinematic-atmosphere"
+      "related_track": "cinematic-atmosphere",
+      "pr": "#323"
     },
     {
       "id": "v0152-wind-mcneil-interior-control",
@@ -372,12 +372,12 @@
       "poster": "shorts/v0152-wind-mcneil-interior-control-poster.webp",
       "gif": "shorts/v0152-wind-mcneil-interior-control.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 6.0,
-      "size_kb": 418,
+      "hasAudio": false,
+      "duration": 6,
+      "size_kb": 343,
       "gif_size_kb": 596,
-      "related_track": "cinematic-atmosphere"
+      "related_track": "cinematic-atmosphere",
+      "pr": "#323"
     },
     {
       "id": "luminous-chrysm-fracture",
@@ -394,11 +394,12 @@
       "gif": "shorts/luminous-chrysm-fracture.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 21.2,
-      "size_kb": 2996,
-      "gif_size_kb": 1235,
-      "related_track": "luminous-materials"
+      "size_kb": 2918,
+      "gif_size_kb": 8098,
+      "related_track": "luminous-materials",
+      "pr": "#323"
     },
     {
       "id": "luminous-angel-tower",
@@ -415,11 +416,12 @@
       "gif": "shorts/luminous-angel-tower.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 18.7,
-      "size_kb": 3067,
-      "gif_size_kb": 2544,
-      "related_track": "luminous-materials"
+      "size_kb": 3039,
+      "gif_size_kb": 7532,
+      "related_track": "luminous-materials",
+      "pr": "#323"
     },
     {
       "id": "luminous-hall-of-fire",
@@ -436,11 +438,12 @@
       "gif": "shorts/luminous-hall-of-fire.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 7.9,
-      "size_kb": 1351,
-      "gif_size_kb": 2264,
-      "related_track": "luminous-materials"
+      "audioNote": "Original engine playback audio",
+      "duration": 7.87,
+      "size_kb": 1264,
+      "gif_size_kb": 7353,
+      "related_track": "luminous-materials",
+      "pr": "#323"
     },
     {
       "id": "openbof3-v130-craft-feel",
@@ -450,12 +453,11 @@
       "video": "shorts/openbof3-v130-craft-feel.mp4",
       "poster": "shorts/openbof3-v130-craft-feel-poster.webp",
       "duration": 2,
-      "size_kb": 577,
+      "size_kb": 552,
       "related_track": "openbof3-v130-craft-feel",
       "gif": "shorts/openbof3-v130-craft-feel.gif",
-      "gif_size_kb": 3542,
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "gif_size_kb": 6599,
+      "hasAudio": false,
       "resolution": "1280x720",
       "project": "openbof3"
     },
@@ -474,10 +476,9 @@
       "poster": "shorts/gaist-wings-stitch-poster.webp",
       "gif": "shorts/gaist-wings-stitch.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 1.9,
-      "size_kb": 386,
+      "size_kb": 362,
       "gif_size_kb": 1926,
       "related_track": "gaist-contours"
     },
@@ -496,10 +497,9 @@
       "poster": "shorts/sample9-wings-stitch-poster.webp",
       "gif": "shorts/sample9-wings-stitch.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "duration": 1.9,
-      "size_kb": 214,
+      "size_kb": 190,
       "gif_size_kb": 1194,
       "related_track": "gaist-contours"
     },
@@ -512,11 +512,10 @@
       "video": "shorts/gaist-corona-live.mp4",
       "poster": "shorts/gaist-corona-live-poster.webp",
       "gif": "shorts/gaist-corona-live.gif",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 8.8,
-      "size_kb": 2622,
-      "gif_size_kb": 3115,
+      "hasAudio": false,
+      "duration": 8.85,
+      "size_kb": 2510,
+      "gif_size_kb": 6734,
       "related_track": "gaist-contours",
       "related_matrix": {
         "ds": "presets",
@@ -536,11 +535,10 @@
       "video": "shorts/gaist-framing-compare.mp4",
       "poster": "shorts/gaist-framing-compare-poster.webp",
       "gif": "shorts/gaist-framing-compare.gif",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
-      "duration": 8.8,
-      "size_kb": 2298,
-      "gif_size_kb": 2553,
+      "hasAudio": false,
+      "duration": 8.83,
+      "size_kb": 2187,
+      "gif_size_kb": 7252,
       "related_track": "gaist-contours",
       "related_matrix": {
         "ds": "presets",
@@ -570,17 +568,18 @@
       "gif": "shorts/v0150-crystal.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
       "size_kb": 1822,
-      "gif_size_kb": 3355,
+      "gif_size_kb": 7948,
       "related_track": "luminous-materials",
       "related_matrix": {
         "ds": "aspect-ratios",
         "scene": "crystal",
         "a": "4x3",
         "b": "16x9"
-      }
+      },
+      "pr": "#323"
     },
     {
       "id": "v0150-whelp-breath",
@@ -597,11 +596,12 @@
       "gif": "shorts/v0150-whelp-breath.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 6,
-      "size_kb": 3110,
-      "gif_size_kb": 3497,
-      "related_track": "shadow-sovereignty"
+      "size_kb": 3111,
+      "gif_size_kb": 5573,
+      "related_track": "shadow-sovereignty",
+      "pr": "#312"
     },
     {
       "id": "v0150-ocean",
@@ -619,10 +619,10 @@
       "gif": "shorts/v0150-ocean.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
-      "size_kb": 3324,
-      "gif_size_kb": 3454,
+      "size_kb": 3325,
+      "gif_size_kb": 7639,
       "related_track": "dynamic-water-fx"
     },
     {
@@ -641,10 +641,10 @@
       "gif": "shorts/v0150-river.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
       "size_kb": 3247,
-      "gif_size_kb": 3166,
+      "gif_size_kb": 7784,
       "related_track": "dynamic-water-fx"
     },
     {
@@ -663,10 +663,10 @@
       "gif": "shorts/v0150-fishing.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
-      "size_kb": 2059,
-      "gif_size_kb": 3488,
+      "size_kb": 2060,
+      "gif_size_kb": 6879,
       "related_track": "dynamic-water-fx"
     },
     {
@@ -685,10 +685,10 @@
       "gif": "shorts/v0150-rain.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
-      "size_kb": 2096,
-      "gif_size_kb": 2939,
+      "size_kb": 2097,
+      "gif_size_kb": 5433,
       "related_track": "dynamic-water-fx",
       "related_matrix": {
         "ds": "aspect-ratios",
@@ -713,10 +713,10 @@
       "gif": "shorts/v0150-black-ship.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
       "size_kb": 1587,
-      "gif_size_kb": 3377,
+      "gif_size_kb": 7802,
       "related_track": "mount-lighting",
       "related_matrix": {
         "ds": "aspect-ratios",
@@ -741,10 +741,10 @@
       "gif": "shorts/v0150-cedar-woods.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
-      "size_kb": 1815,
-      "gif_size_kb": 3134,
+      "size_kb": 1816,
+      "gif_size_kb": 3129,
       "related_track": "cinematic-atmosphere",
       "related_matrix": {
         "ds": "aspect-ratios",
@@ -769,10 +769,10 @@
       "gif": "shorts/v0150-wyndia.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
       "size_kb": 2928,
-      "gif_size_kb": 2709,
+      "gif_size_kb": 6998,
       "related_track": "cinematic-atmosphere"
     },
     {
@@ -791,10 +791,10 @@
       "gif": "shorts/v0150-lit-lanterns.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
       "size_kb": 1694,
-      "gif_size_kb": 3370,
+      "gif_size_kb": 6640,
       "related_track": "mount-lighting"
     },
     {
@@ -813,10 +813,10 @@
       "gif": "shorts/v0150-unlit-lanterns.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
       "size_kb": 1071,
-      "gif_size_kb": 3296,
+      "gif_size_kb": 7122,
       "related_track": "unlit-lanterns"
     },
     {
@@ -835,10 +835,10 @@
       "gif": "shorts/v0150-transitions.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 33,
-      "size_kb": 2974,
-      "gif_size_kb": 3410,
+      "size_kb": 2975,
+      "gif_size_kb": 5217,
       "related_track": "seamless-transitions"
     },
     {
@@ -857,10 +857,10 @@
       "gif": "shorts/v0150-angler.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 8,
       "size_kb": 2517,
-      "gif_size_kb": 2898,
+      "gif_size_kb": 4590,
       "related_track": "angler-thunder"
     },
     {
@@ -878,11 +878,12 @@
       "gif": "shorts/v0150-momo.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
       "size_kb": 431,
       "gif_size_kb": 1175,
-      "related_track": "shadow-sovereignty"
+      "related_track": "shadow-sovereignty",
+      "pr": "#312"
     },
     {
       "id": "v0150-mage-goo",
@@ -899,11 +900,12 @@
       "gif": "shorts/v0150-mage-goo.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 4,
-      "size_kb": 1006,
+      "size_kb": 1007,
       "gif_size_kb": 2240,
-      "related_track": "shadow-sovereignty"
+      "related_track": "shadow-sovereignty",
+      "pr": "#312"
     },
     {
       "id": "dauna-elevator-fix",
@@ -920,11 +922,12 @@
       "gif": "shorts/dauna-elevator-fix.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
       "size_kb": 543,
       "gif_size_kb": 1624,
-      "related_track": "elevator-fix"
+      "related_track": "elevator-fix",
+      "pr": "#279"
     },
     {
       "id": "myria-elevator-fix",
@@ -941,11 +944,12 @@
       "gif": "shorts/myria-elevator-fix.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 2.5,
       "size_kb": 612,
-      "gif_size_kb": 3520,
-      "related_track": "elevator-fix"
+      "gif_size_kb": 4212,
+      "related_track": "elevator-fix",
+      "pr": "#279"
     },
     {
       "id": "world-map-60hz",
@@ -963,10 +967,10 @@
       "gif": "shorts/world-map-60hz.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 3,
       "size_kb": 2424,
-      "gif_size_kb": 3142,
+      "gif_size_kb": 7589,
       "related_track": "camera-interp"
     },
     {
@@ -984,11 +988,12 @@
       "gif": "shorts/v0150-steam-deck-updater.gif",
       "resolution": "1280x800",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 5,
       "size_kb": 1028,
-      "gif_size_kb": 2879,
-      "related_track": "steam-deck-updater"
+      "gif_size_kb": 8074,
+      "related_track": "steam-deck-updater",
+      "pr": "#316"
     },
     {
       "id": "v0150-updater-720p",
@@ -1005,11 +1010,12 @@
       "gif": "shorts/v0150-updater-720p.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "duration": 5,
-      "size_kb": 1041,
-      "gif_size_kb": 3341,
-      "related_track": "steam-deck-updater"
+      "size_kb": 1042,
+      "gif_size_kb": 7189,
+      "related_track": "steam-deck-updater",
+      "pr": "#316"
     }
   ]
 }

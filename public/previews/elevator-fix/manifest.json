@@ -27,7 +27,7 @@
       "gif": "../shorts/dauna-elevator-fix.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 3,
         "frames": 90,
@@ -56,7 +56,7 @@
       "gif": "../shorts/myria-elevator-fix.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 2.5,
         "frames": 75,

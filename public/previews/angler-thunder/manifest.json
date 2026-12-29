@@ -23,8 +23,7 @@
       "poster": "../shorts/v0151-angler-thunder-clap-poster.webp",
       "gif": "../shorts/v0151-angler-thunder-clap.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "duration_s": 10.03,
         "frames": 301,
@@ -51,8 +50,7 @@
       "poster": "../shorts/v0151-angler-thunder-strike-poster.webp",
       "gif": "../shorts/v0151-angler-thunder-strike.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "duration_s": 8.37,
         "frames": 251,
@@ -79,8 +77,7 @@
       "poster": "../shorts/v0151-angler-frost-breath-poster.webp",
       "gif": "../shorts/v0151-angler-frost-breath.gif",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "duration_s": 11.07,
         "frames": 332,
@@ -107,8 +104,7 @@
       "poster": "../shorts/v0151-recovery-stallion-utmost-poster.webp",
       "gif": "../shorts/v0151-recovery-stallion-utmost.gif",
       "resolution": "1280x960",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "duration_s": 13.87,
         "frames": 416,
@@ -135,8 +131,7 @@
       "poster": "../shorts/v0151-recovery-dragon-zombie-poster.webp",
       "gif": "../shorts/v0151-recovery-dragon-zombie.gif",
       "resolution": "1280x960",
-      "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "hasAudio": false,
       "metrics": {
         "duration_s": 13.87,
         "frames": 416,
@@ -165,7 +160,7 @@
       "gif": "../shorts/v0150-angler.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "audioNote": "Original engine playback audio",
       "metrics": {
         "duration_s": 8,
         "frames": 240,
