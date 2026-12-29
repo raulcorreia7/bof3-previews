@@ -19,7 +19,7 @@
       "kind": "manifest",
       "pr": "#323",
       "manifest": "dauna-mine-lanterns/manifest.json",
-      "summary": "Projects volumetric amber light pools from hanging glass cage lanterns onto Dauna Mine stairs, walkways, and rail corridors while keeping extinguished lanterns byte-identical (0 px change)."
+      "summary": "Native 1280x720 real-audio motion pairs and lossless stills showing volumetric amber light pools from hanging glass cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors, plus an extinguished control (0 px delta)."
     },
     {
       "id": "water-clouds-fix",

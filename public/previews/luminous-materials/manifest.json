@@ -49,7 +49,11 @@
       "gif": "../shorts/luminous-chrysm-fracture.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original engine playback audio"
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720",
+        "note": "Contains original bright chrysm fracture flash"
+      }
     },
     {
       "id": "angel-tower",
@@ -66,7 +70,11 @@
       "gif": "../shorts/luminous-angel-tower.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original engine playback audio"
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720",
+        "note": "Contains original bright Deis seal release flash"
+      }
     },
     {
       "id": "hall-of-fire",
@@ -83,7 +91,10 @@
       "gif": "../shorts/luminous-hall-of-fire.gif",
       "resolution": "1280x720",
       "hasAudio": true,
-      "audioNote": "Original engine playback audio"
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720"
+      }
     },
     {
       "id": "chrysm-heart-luminous-gallery",
