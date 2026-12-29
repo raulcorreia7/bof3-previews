@@ -196,3 +196,17 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   assert.match(cineRepro.toml, /shadow_strength = 135/);
   assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
 });
+
+test("interactive Layout Lab exists with all 20 permutations and valid sibling assets", () => {
+  const labPath = join(PREVIEWS_DIR, "layout-lab/index.html");
+  assert.ok(existsSync(labPath), "missing public/previews/layout-lab/index.html");
+  const html = readFileSync(labPath, "utf8");
+  for (let id = 1; id <= 20; id += 1) {
+    assert.match(html, new RegExp(`id:\\s*${id},`), `missing layout permutation #${id}`);
+  }
+  const refs = [...html.matchAll(/"\.\.\/([^"]+\.webp)"/g)].map((m) => m[1]!);
+  assert.ok(refs.length >= 5, "expected sibling webp scene references");
+  for (const rel of refs) {
+    assert.ok(existsSync(join(PREVIEWS_DIR, rel)), `missing layout-lab asset ${rel}`);
+  }
+});

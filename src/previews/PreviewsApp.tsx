@@ -3,6 +3,7 @@ import {
   Film,
   FolderGit2,
   Grid3x3,
+  LayoutGrid,
   Monitor,
   Moon,
   Share2,
@@ -181,8 +182,16 @@ export function PreviewsApp(props: {
             </Tabs.List>
           </Tabs>
 
-          {/* Share & Theme */}
+          {/* Layout Lab, Share & Theme */}
           <div class="flex items-center gap-1.5">
+            <a
+              href="./layout-lab/"
+              class="btn px-2.5 py-1 text-xs"
+              title="Open interactive 20-permutation native Layout Lab"
+            >
+              <LayoutGrid class="size-3.5" />
+              <span class="max-sm:hidden">Layout Lab (20)</span>
+            </a>
             <button
               type="button"
               class="btn border-accent/50 px-2.5 py-1 text-xs text-accent"
