@@ -6,6 +6,23 @@
   "commit": "ff55fde649027462c5af4ea616dd88157eb275a3",
   "entries": [
     {
+      "id": "zero-judder-frames",
+      "title": "Zero-Judder pacing proof strip (Field, Cage Lift, World Map, Battle Pan, Damage Digits)",
+      "category": "Transitions, Motion & Audio",
+      "scene": "frames-10400-to-61270",
+      "preset": "60hz-v2",
+      "settings": {
+        "renderer": "Vulkan",
+        "refresh": "60 Hz",
+        "validation": "0 VUIDs"
+      },
+      "clip": "zero-judder-frames.webp",
+      "metrics": {
+        "pr": "#299",
+        "pivot_drift": "0 px"
+      }
+    },
+    {
       "id": "world-map-60hz-v2",
       "title": "World Map 60 Hz camera interpolation comparison (94-frame animated WebP)",
       "category": "Lighting & Shadows",

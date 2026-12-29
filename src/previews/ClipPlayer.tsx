@@ -1,15 +1,17 @@
 import {
   Clock,
-  Copy,
   ExternalLink,
-  Link2,
   Maximize2,
+  Music,
   Pause,
   Play,
+  Volume2,
+  VolumeX,
 } from "lucide-solid";
 import { createEffect, createSignal, For, Show } from "solid-js";
 import type { PreviewEntry } from "./model.ts";
-import { formatTimestamp } from "./urlState.ts";
+import { ShareMenu } from "./ShareMenu.tsx";
+import { buildShareUrl, formatItemRef, formatTimestamp } from "./urlState.ts";
 
 export const isVideoSrc = (src: string) => /\.(mp4|webm|ogg)$/i.test(src);
 
@@ -22,9 +24,11 @@ export function ClipPlayer(props: {
   initialTime?: number | null;
   onOpenLightbox: (entry: PreviewEntry, currentTime?: number | null) => void;
   onCopyClipLink: (entry: PreviewEntry, timestamp?: number | null) => void;
-  onCopyMediaUrl: (src: string) => void;
+  onCopyMediaUrl?: (src: string) => void;
 }) {
   const [paused, setPaused] = createSignal(false);
+  const [muted, setMuted] = createSignal(true);
+  const [volume, setVolume] = createSignal(0.65);
   const [speed, setSpeed] = createSignal<number>(1);
   const [currentTime, setCurrentTime] = createSignal(0);
   let videoRef: HTMLVideoElement | undefined;
@@ -52,16 +56,46 @@ export function ClipPlayer(props: {
 
   createEffect(() => {
     const video = videoRef;
+    if (video) {
+      video.muted = muted();
+      video.volume = volume();
+    }
+  });
+
+  createEffect(() => {
+    const video = videoRef;
     const t = props.initialTime;
     if (video && t !== null && t !== undefined && video.readyState >= 1) {
       applyInitialTime(video);
     }
   });
 
+  const toggleSound = () => {
+    const next = !muted();
+    setMuted(next);
+    if (videoRef) {
+      videoRef.muted = next;
+      videoRef.volume = volume();
+      if (!next && videoRef.paused) {
+        void videoRef.play().catch(() => {});
+      }
+    }
+  };
+
+  const shareUrl = () =>
+    typeof window !== "undefined"
+      ? buildShareUrl(window.location.href, {
+          view: "tracks",
+          track: props.entry.trackId,
+          item: formatItemRef(props.entry.trackId, props.entry.id),
+          t: isVideo() && currentTime() > 0 ? currentTime() : null,
+        })
+      : undefined;
+
   return (
     <article
       id={`item-${props.entry.trackId}-${props.entry.id}`}
-      class="card flex flex-col gap-3 p-3.5 transition-colors"
+      class="card flex flex-col gap-3 p-3.5 transition-all"
       classList={{
         "border-accent ring-1 ring-accent/40": Boolean(props.highlighted),
         "p-3 gap-2": Boolean(props.compact),
@@ -73,7 +107,7 @@ export function ClipPlayer(props: {
             {props.entry.title}
           </h3>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-mute">
-            <span class="rounded border border-line bg-bg px-1.5 py-0.5 text-ink">
+            <span class="rounded-full border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-ink">
               {props.entry.category}
             </span>
             <Show when={props.entry.scene}>
@@ -81,6 +115,15 @@ export function ClipPlayer(props: {
             </Show>
             <Show when={props.entry.preset}>
               {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}
+            </Show>
+            <Show when={isVideo() && props.entry.hasAudio}>
+              <span
+                class="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent"
+                title={props.entry.audioNote ?? "Original procedural ambient audio; no retail game audio"}
+              >
+                <Music class="size-3" />
+                <span>Original ambient audio</span>
+              </span>
             </Show>
           </div>
         </div>
@@ -100,16 +143,26 @@ export function ClipPlayer(props: {
             </button>
           </Show>
 
-          <button
-            type="button"
-            class="btn-icon"
-            title="Copy shareable clip link"
-            aria-label={`Copy link to ${props.entry.title}`}
-            onClick={() => props.onCopyClipLink(props.entry, null)}
-          >
-            <Link2 class="size-3.5" />
-            <span class="max-sm:hidden">Link</span>
-          </button>
+          <Show when={isVideo() && props.entry.hasAudio}>
+            <button
+              type="button"
+              class="btn-icon"
+              classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
+              aria-pressed={!muted()}
+              onClick={toggleSound}
+              title={muted() ? "Unmute original procedural audio" : "Mute audio"}
+            >
+              <Show when={muted()} fallback={<Volume2 class="size-3.5" />}>
+                <VolumeX class="size-3.5" />
+              </Show>
+              <span class="eq-bars" classList={{ "eq-bars-muted": muted() }} aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span class="max-sm:hidden">{muted() ? "Sound" : "Muted off"}</span>
+            </button>
+          </Show>
 
           <Show when={isVideo()}>
             <button
@@ -123,19 +176,19 @@ export function ClipPlayer(props: {
             </button>
           </Show>
 
-          <Show when={src()}>
-            {(mediaSrc) => (
-              <button
-                type="button"
-                class="btn-icon"
-                title="Copy direct media file URL"
-                onClick={() => props.onCopyMediaUrl(mediaSrc())}
-              >
-                <Copy class="size-3.5" />
-                <span class="max-sm:hidden">Media URL</span>
-              </button>
-            )}
-          </Show>
+          <ShareMenu
+            compact={true}
+            payload={{
+              title: props.entry.title,
+              domain: props.entry.category,
+              trackId: props.entry.trackId,
+              preset: props.entry.preset,
+              deepLink: shareUrl(),
+              mp4Path: isVideo() ? src() : undefined,
+              gifPath: props.entry.gifSrc,
+              imagePath: !isVideo() ? src() : undefined,
+            }}
+          />
 
           <button
             type="button"
@@ -164,7 +217,7 @@ export function ClipPlayer(props: {
         </div>
       </div>
 
-      <div class="relative aspect-4/3 w-full overflow-hidden rounded-md border border-line bg-black">
+      <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
         <Show
           when={isVideo()}
           fallback={
@@ -183,39 +236,61 @@ export function ClipPlayer(props: {
             poster={props.entry.posterSrc}
             controls
             loop
-            muted
+            muted={muted()}
             playsinline
             class="block h-full w-full object-contain"
             onLoadedMetadata={(e) => {
               e.currentTarget.playbackRate = speed();
+              e.currentTarget.volume = volume();
               applyInitialTime(e.currentTarget);
+            }}
+            onVolumeChange={(e) => {
+              setMuted(e.currentTarget.muted);
+              setVolume(e.currentTarget.volume);
             }}
             onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
           />
         </Show>
         <Show when={!isVideo()}>
-          <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 text-xs font-medium text-white backdrop-blur-xs">
-            {paused() ? "Paused" : "Animated WebP"}
+          <span class="pointer-events-none absolute top-2 left-2 rounded-full bg-black/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
+            {paused() ? "Paused" : "Lossless Board"}
           </span>
         </Show>
       </div>
 
       <Show when={isVideo()}>
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-mute">
-          <div class="flex items-center gap-1" role="group" aria-label="Playback speed">
-            <span class="mr-1">Speed:</span>
-            <For each={PLAYBACK_SPEEDS}>
-              {(rate) => (
-                <button
-                  type="button"
-                  class="btn-icon px-1.5 py-0.5 text-[11px] tabular-nums"
-                  aria-pressed={speed() === rate}
-                  onClick={() => setSpeed(rate)}
-                >
-                  {rate}x
-                </button>
-              )}
-            </For>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1" role="group" aria-label="Playback speed">
+              <span class="mr-0.5">Speed:</span>
+              <For each={PLAYBACK_SPEEDS}>
+                {(rate) => (
+                  <button
+                    type="button"
+                    class="btn-icon px-1.5 py-0.5 text-[11px] tabular-nums"
+                    aria-pressed={speed() === rate}
+                    onClick={() => setSpeed(rate)}
+                  >
+                    {rate}x
+                  </button>
+                )}
+              </For>
+            </div>
+            <Show when={props.entry.hasAudio && !muted()}>
+              <label class="inline-flex items-center gap-1.5 text-[11px]">
+                <span>Vol</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume()}
+                  onInput={(e) => setVolume(Number(e.currentTarget.value))}
+                  aria-label="Audio volume"
+                  class="w-16 accent-[var(--accent)]"
+                />
+              </label>
+            </Show>
           </div>
           <span class="tabular-nums">Time: {formatTimestamp(currentTime())}</span>
         </div>
@@ -226,12 +301,12 @@ export function ClipPlayer(props: {
           !props.compact && (props.entry.metrics.length > 0 || props.entry.settings.length > 0)
         }
       >
-        <div class="flex flex-col gap-2 border-t border-line pt-2.5 text-xs">
+        <div class="flex flex-col gap-2 border-t border-line/70 pt-2.5 text-xs">
           <Show when={props.entry.metrics.length > 0}>
             <div class="flex flex-wrap gap-1.5">
               <For each={props.entry.metrics}>
                 {(metric) => (
-                  <span class="inline-flex items-baseline gap-1 rounded border border-line bg-bg px-2 py-0.5 tabular-nums">
+                  <span class="inline-flex items-baseline gap-1 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
                     <span class="text-mute">{metric.label}:</span>
                     <strong class="font-medium text-ink">{metric.value}</strong>
                   </span>

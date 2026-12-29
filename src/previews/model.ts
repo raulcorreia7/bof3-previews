@@ -55,6 +55,9 @@ export interface PreviewEntry {
   zoom?: ZoomSpec;
   clipSrc?: string;
   posterSrc?: string;
+  gifSrc?: string;
+  hasAudio?: boolean;
+  audioNote?: string;
   viewerSrc?: string;
   renders: RenderBoard[];
 }
@@ -64,6 +67,7 @@ export interface PreviewTrack {
   title: string;
   category: PreviewCategory;
   archived?: boolean;
+  pr?: string;
   summary?: string;
   baseCommit?: string;
   commit?: string;
@@ -77,6 +81,7 @@ export interface CatalogTrack {
   category: PreviewCategory;
   kind: "manifest" | "viewer";
   archived?: boolean;
+  pr?: string;
   summary?: string;
   manifest?: string;
   viewer?: string;
@@ -96,8 +101,13 @@ export interface ShortItem {
   summary: string;
   videoSrc: string;
   posterSrc: string;
+  gifSrc?: string;
+  hasAudio?: boolean;
+  audioNote?: string;
+  pr?: string;
   duration: number;
   sizeKb: number;
+  gifSizeKb?: number;
   relatedTrack?: string;
   relatedMatrix?: {
     ds: string;
@@ -136,19 +146,42 @@ const CATEGORY_SET = new Set<string>(CATEGORIES);
 export function normalizeCategory(value: string): PreviewCategory {
   if (CATEGORY_SET.has(value) && value !== "All") return value as PreviewCategory;
   const lower = value.toLowerCase();
-  if (lower.includes("light") || lower.includes("shadow") || lower.includes("bleed")) {
+  if (lower.includes("water") || lower.includes("atmosphere") || lower.includes("weather")) {
+    return "Water & Atmosphere";
+  }
+  if (lower.includes("spell") || lower.includes("vfx") || lower.includes("breath")) {
+    return "Spells & VFX";
+  }
+  if (lower.includes("boss") || lower.includes("widescreen") || lower.includes("gaist")) {
+    return "Boss & Widescreen";
+  }
+  if (
+    lower.includes("transition") ||
+    lower.includes("motion") ||
+    lower.includes("audio") ||
+    lower.includes("camera") ||
+    lower.includes("clip") ||
+    lower.includes("anim") ||
+    lower.includes("elevator")
+  ) {
+    return "Transitions, Motion & Audio";
+  }
+  if (
+    lower.includes("ui") ||
+    lower.includes("hud") ||
+    lower.includes("layout") ||
+    lower.includes("party") ||
+    lower.includes("font")
+  ) {
+    return "UI, Fonts & Native Layouts";
+  }
+  if (lower.includes("asset") || lower.includes("pack") || lower.includes("texture")) {
+    return "Modern Assets";
+  }
+  if (lower.includes("light") || lower.includes("shadow") || lower.includes("bleed") || lower.includes("lantern")) {
     return "Lighting & Shadows";
   }
-  if (lower.includes("bug") || lower.includes("fix")) return "Bugfixes";
-  if (lower.includes("asset") || lower.includes("pack") || lower.includes("texture")) {
-    return "Asset Packs";
-  }
-  if (lower.includes("3d") || lower.includes("model") || lower.includes("character")) {
-    return "3D Models";
-  }
-  if (lower.includes("ui") || lower.includes("font") || lower.includes("hud")) return "UI & Fonts";
-  if (lower.includes("clip") || lower.includes("video") || lower.includes("anim")) return "Clips";
-  return "Bugfixes";
+  return "Lighting & Shadows";
 }
 
 function formatKey(key: string): string {
@@ -173,9 +206,19 @@ function toMetricItems(record?: Record<string, Scalar>): MetricItem[] {
 }
 
 export function resolveAsset(baseDir: string, path: string): string {
-  if (/^(https?:|\/|\.\/|\.\.\/)/.test(path)) return path;
+  if (/^(https?:|\/)/.test(path)) return path;
   const cleanBase = baseDir.replace(/\/+$/, "");
   const cleanPath = path.replace(/^\/+/, "");
+  if (path.startsWith("../") || path.startsWith("./")) {
+    if (!cleanBase) return path;
+    const baseParts = cleanBase.split("/").filter(Boolean);
+    for (const part of path.split("/")) {
+      if (part === "." || part === "") continue;
+      if (part === "..") baseParts.pop();
+      else baseParts.push(part);
+    }
+    return `./${baseParts.join("/")}`;
+  }
   return cleanBase ? `./${cleanBase}/${cleanPath}` : `./${cleanPath}`;
 }
 
@@ -200,6 +243,7 @@ export function parseCatalog(raw: unknown): Catalog {
       category: normalizeCategory(track.category),
       kind: track.kind,
       archived: track.archived ?? false,
+      pr: track.pr,
       summary: track.summary,
       manifest: track.manifest,
       viewer: track.viewer,
@@ -244,7 +288,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
   if (frozen.success) {
     const data = frozen.data;
     const entries: PreviewEntry[] = data.entries.map((entry) => {
-      const category = normalizeCategory(entry.category);
+      const category = catalogTrack.category;
       const isClip = Boolean(entry.clip) && !entry.before && !entry.after;
       const pairs: ComparePair[] = entry.before && entry.after
         ? [
@@ -291,6 +335,9 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
         zoom,
         clipSrc: entry.clip ? resolveAsset(baseDir, entry.clip) : undefined,
         posterSrc: entry.poster ? resolveAsset(baseDir, entry.poster) : undefined,
+        gifSrc: entry.gif ? resolveAsset(baseDir, entry.gif) : undefined,
+        hasAudio: entry.hasAudio ?? false,
+        audioNote: entry.audioNote,
         renders: [],
       };
     });
@@ -299,6 +346,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
       title: data.title || catalogTrack.title,
       category: catalogTrack.category,
       archived: catalogTrack.archived ?? false,
+      pr: catalogTrack.pr,
       summary: catalogTrack.summary,
       baseCommit: data.base_commit,
       commit: data.commit,
@@ -372,6 +420,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
     title: catalogTrack.title,
     category: catalogTrack.category,
     archived: catalogTrack.archived ?? false,
+    pr: catalogTrack.pr,
     summary: catalogTrack.summary,
     overviewImage: wave.comparison ? resolveAsset(baseDir, wave.comparison) : undefined,
     entries,
@@ -411,8 +460,13 @@ export function parseShortsManifest(raw: unknown): ShortItem[] {
     summary: item.summary,
     videoSrc: resolveAsset("", item.video),
     posterSrc: resolveAsset("", item.poster),
+    gifSrc: item.gif ? resolveAsset("", item.gif) : undefined,
+    hasAudio: item.hasAudio ?? false,
+    audioNote: item.audioNote,
+    pr: item.pr,
     duration: item.duration,
     sizeKb: item.size_kb,
+    gifSizeKb: item.gif_size_kb,
     relatedTrack: item.related_track,
     relatedMatrix: item.related_matrix,
   }));

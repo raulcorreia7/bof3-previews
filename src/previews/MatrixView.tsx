@@ -9,9 +9,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Diff,
   Grid2x2,
   LayoutGrid,
-  Link2,
   Maximize2,
   MoveHorizontal,
   SlidersHorizontal,
@@ -21,6 +21,7 @@ import { LightboxModal } from "./LightboxModal.tsx";
 import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack } from "./model.ts";
 import { buildMatrixRepro } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
+import { ShareMenu } from "./ShareMenu.tsx";
 import { copyToClipboard } from "./toast.tsx";
 import {
   buildShareUrl,
@@ -143,6 +144,10 @@ export function MatrixView(props: {
       } else if (event.key === " " && props.urlState.layout === "slider") {
         event.preventDefault();
         props.onUpdateUrl({ a: activeB(), b: activeA() });
+      } else if ((event.key === "d" || event.key === "D") && props.urlState.layout === "slider") {
+        event.preventDefault();
+        setLightboxMode("diff");
+        setLightboxOpen(true);
       } else if ((event.key === "z" || event.key === "Z") && props.urlState.layout === "slider") {
         event.preventDefault();
         setLightboxMode("slider");
@@ -223,7 +228,7 @@ export function MatrixView(props: {
       id: scene.id,
       trackId: ds.id,
       title: `${scene.label} (${activeScale()})`,
-      category: "Asset Packs",
+      category: "Modern Assets",
       kind: "compare",
       scene: scene.subtitle,
       preset: `${permLabel(aId)} vs ${permLabel(bId)}`,
@@ -248,7 +253,7 @@ export function MatrixView(props: {
     const track: PreviewTrack = {
       id: ds.id,
       title: ds.title,
-      category: "Asset Packs",
+      category: "Modern Assets",
       entries: ds.scenes.map((s) => ({
         ...entry,
         id: s.id,
@@ -296,14 +301,30 @@ export function MatrixView(props: {
             <Show when={reproSnippet()}>
               {(snippet) => <RunInGamePopover snippet={snippet()} />}
             </Show>
-            <button
-              type="button"
-              class="btn border-accent/60 text-xs text-accent"
-              onClick={copyMatrixLink}
-            >
-              <Link2 class="size-3.5" />
-              <span>Copy matrix link</span>
-            </button>
+            <ShareMenu
+              accent={true}
+              label="Share"
+              payload={{
+                title: `${activeDataset()?.title ?? "Matrix"}: ${activeScene()?.label ?? ""}`,
+                domain: "Compare Matrix",
+                pairLabel: `${permLabel(activeA())} vs ${permLabel(activeB())}`,
+                preset: activeScale(),
+                cli: reproSnippet()?.cli,
+                urlState: {
+                  view: "matrix",
+                  ds: activeDataset()?.id ?? null,
+                  scene: activeScene()?.id ?? null,
+                  layout: props.urlState.layout,
+                  a: activeA(),
+                  b: activeB(),
+                  multi: activeMulti(),
+                  scale: activeScale(),
+                  split: props.urlState.split,
+                  pixel: props.urlState.pixel,
+                },
+                imagePath: permSrc(activeB()),
+              }}
+            />
           </div>
         </div>
 
@@ -458,6 +479,18 @@ export function MatrixView(props: {
               </button>
 
               <Show when={props.urlState.layout === "slider"}>
+                <button
+                  type="button"
+                  class="btn-icon border-rose-500/45 text-rose-300"
+                  onClick={() => {
+                    setLightboxMode("diff");
+                    setLightboxOpen(true);
+                  }}
+                  title="Open Pixel-Diff Bug-Hunting Mode (D)"
+                >
+                  <Diff class="size-3.5" />
+                  <span>Diff</span>
+                </button>
                 <button
                   type="button"
                   class="btn-icon"

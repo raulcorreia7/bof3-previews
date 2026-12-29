@@ -7,7 +7,7 @@ export type AppView = (typeof APP_VIEWS)[number];
 export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
 export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
 
-export const VIEW_MODES = ["slider", "side", "toggle", "onion", "zoom"] as const;
+export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom"] as const;
 export type ViewMode = (typeof VIEW_MODES)[number];
 
 const APP_VIEW_SET = new Set<string>(APP_VIEWS);
@@ -299,6 +299,7 @@ export function subscribeUrlState(listener: (state: UrlState) => void): () => vo
 
 interface SearchableEntry {
   trackId: string;
+  trackPr: string;
   trackTitle: string;
   trackSummary: string;
   entryId: string;
@@ -320,6 +321,7 @@ export function searchTracks(tracks: PreviewTrack[], query: string): PreviewTrac
     for (const entry of track.entries) {
       docs.push({
         trackId: track.id,
+        trackPr: track.pr ?? "",
         trackTitle: track.title,
         trackSummary: track.summary ?? "",
         entryId: entry.id,
@@ -336,6 +338,7 @@ export function searchTracks(tracks: PreviewTrack[], query: string): PreviewTrac
 
   const fuse = new Fuse(docs, {
     keys: [
+      { name: "trackPr", weight: 2.6 },
       { name: "title", weight: 2.2 },
       { name: "trackTitle", weight: 2.0 },
       { name: "scene", weight: 1.8 },

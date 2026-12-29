@@ -126,11 +126,11 @@ test("parseItemRef and formatItemRef handle standard entries and viewer render b
     entryId: "area-039-90-67-mount-lighting",
   });
 
-  const renderRef = formatItemRef("ryu-adult-3d", "ryu-adult-3d-studio", 2);
-  assert.equal(renderRef, "ryu-adult-3d/ryu-adult-3d-studio:render:2");
+  const renderRef = formatItemRef("guardian-party", "battle-47-command-guardian-party", 2);
+  assert.equal(renderRef, "guardian-party/battle-47-command-guardian-party:render:2");
   assert.deepEqual(parseItemRef(renderRef), {
-    trackId: "ryu-adult-3d",
-    entryId: "ryu-adult-3d-studio",
+    trackId: "guardian-party",
+    entryId: "battle-47-command-guardian-party",
     renderIndex: 2,
   });
 
@@ -173,11 +173,19 @@ test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   );
 });
 
-test("fuzzy search matches track titles, scenes, presets, and metrics", () => {
+test("parseUrlState round-trips diff inspection mode", () => {
+  const diffState = parseUrlState("?view=tracks&track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=diff");
+  assert.equal(diffState.mode, "diff");
+  assert.deepEqual(parseUrlState(serializeUrlState(diffState)), diffState);
+});
+
+test("fuzzy search matches track titles, PR numbers, scenes, presets, and metrics", () => {
   const tracks = loadAllTracks();
-  assert.equal(tracks[0]?.id, "modern-assets");
-  const ryu = tracks.find((t) => t.id === "ryu-adult-3d");
-  assert.equal(ryu?.archived, true);
+  assert.equal(tracks[0]?.id, "dynamic-water-fx");
+  assert.ok(!tracks.some((t) => t.id === "ryu-adult-3d"));
+
+  const pr309 = searchTracks(tracks, "#309");
+  assert.ok(pr309.some((t) => t.id === "seamless-transitions"));
 
   const area039 = searchTracks(tracks, "area_039");
   assert.ok(area039.some((t) => t.id === "mount-lighting"));

@@ -1,12 +1,16 @@
+import { Collapsible } from "@kobalte/core/collapsible";
 import { Tabs } from "@kobalte/core/tabs";
 import {
   Archive,
+  ArrowUpRight,
+  ChevronDown,
   Copy,
+  Diff,
   ExternalLink,
   LayoutGrid,
-  Link2,
   Rows3,
   Search,
+  ShieldCheck,
   X,
 } from "lucide-solid";
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
@@ -24,6 +28,8 @@ import {
 } from "./model.ts";
 import { buildTrackRepro } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
+import { extractQaBadges, VISUAL_PR_LEDGER } from "./share.ts";
+import { ShareMenu } from "./ShareMenu.tsx";
 import { copyToClipboard } from "./toast.tsx";
 import {
   buildShareUrl,
@@ -35,27 +41,30 @@ import {
   type UrlState,
   type ViewMode,
 } from "./urlState.ts";
-import { ViewerCard } from "./ViewerCard.tsx";
 
 const GROUP_ORDER: PreviewCategory[] = [
-  "Asset Packs",
   "Lighting & Shadows",
-  "UI & Fonts",
-  "Bugfixes",
-  "Clips",
-  "3D Models",
+  "Water & Atmosphere",
+  "Spells & VFX",
+  "Boss & Widescreen",
+  "Transitions, Motion & Audio",
+  "UI, Fonts & Native Layouts",
+  "Modern Assets",
 ];
 
+import type { ShortItem } from "./model.ts";
 export function TracksView(props: {
   tracks: PreviewTrack[];
+  shorts?: ShortItem[];
   urlState: UrlState;
   onUpdateUrl: (updater: Partial<UrlState> | ((prev: UrlState) => UrlState), push?: boolean) => void;
 }) {
   const [compact, setCompact] = createSignal(false);
   const [showArchived, setShowArchived] = createSignal(false);
+  const [ledgerOpen, setLedgerOpen] = createSignal(false);
+  const [trackDetailsOpen, setTrackDetailsOpen] = createSignal(false);
   let searchInputRef: HTMLInputElement | undefined;
 
-  // Global "/" search, Left/Right track step, Space flip, Z zoom, P pixel inside TracksView
   onMount(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (props.urlState.item || document.querySelector('[role="dialog"]')) return;
@@ -91,7 +100,7 @@ export function TracksView(props: {
           event.preventDefault();
           props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }));
         } else if (
-          (event.key === "z" || event.key === "Z" || event.key === " ") &&
+          (event.key === "d" || event.key === "D" || event.key === "z" || event.key === "Z" || event.key === " ") &&
           !(event.key === " " && (tag === "button" || tag === "a" || role === "tab"))
         ) {
           const firstCompare = current?.entries.find((e) => e.kind === "compare");
@@ -100,11 +109,13 @@ export function TracksView(props: {
             openCompareLightbox({
               entry: firstCompare,
               mode:
-                event.key === " "
-                  ? "toggle"
-                  : firstCompare.zoom
-                    ? "zoom"
-                    : "slider",
+                event.key === "d" || event.key === "D"
+                  ? "diff"
+                  : event.key === " "
+                    ? "toggle"
+                    : firstCompare.zoom
+                      ? "zoom"
+                      : "slider",
               split: 50,
             });
           }
@@ -153,7 +164,6 @@ export function TracksView(props: {
     return groups;
   });
 
-  // Single active track rendered at a time (zero 130-slider DOM dump!)
   const activeTrack = createMemo<PreviewTrack | null>(() => {
     const list = filteredTracks();
     if (list.length === 0) return null;
@@ -178,16 +188,9 @@ export function TracksView(props: {
   });
 
   const selectTrack = (trackId: string) => {
+    setTrackDetailsOpen(false);
     props.onUpdateUrl({ view: "tracks", track: trackId, item: null });
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const copyTrackLink = (trackId: string) => {
-    const url = buildShareUrl(window.location.href, {
-      view: "tracks",
-      track: trackId,
-    });
-    void copyToClipboard(url, "Track link copied");
   };
 
   const openCompareLightbox = (payload: CompareActionPayload) => {
@@ -204,18 +207,6 @@ export function TracksView(props: {
       }),
       true,
     );
-  };
-
-  const copyCompareLink = (payload: CompareActionPayload) => {
-    const url = buildShareUrl(window.location.href, {
-      view: "tracks",
-      track: payload.entry.trackId,
-      item: formatItemRef(payload.entry.trackId, payload.entry.id),
-      mode: payload.mode,
-      pair: payload.pairId ?? null,
-      split: payload.split,
-    });
-    void copyToClipboard(url, "Comparison link copied");
   };
 
   const openClipLightbox = (entry: PreviewEntry, currentTime?: number | null) => {
@@ -254,81 +245,195 @@ export function TracksView(props: {
   };
 
   return (
-    <div class="mx-auto max-w-[90rem] px-4 pt-4 pb-16">
-      {/* Filter & Search sub-bar */}
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-        <div class="flex flex-wrap items-center gap-1">
-          <Tabs
-            value={props.urlState.cat}
-            onChange={(val) =>
-              props.onUpdateUrl({ view: "tracks", cat: val as PreviewCategory, track: null })
-            }
-          >
-            <Tabs.List class="flex flex-wrap items-center gap-1" aria-label="Filter tracks by category">
-              <For each={visibleCategories()}>
-                {(tab) => (
-                  <Tabs.Trigger value={tab} class="btn px-2 py-0.5 text-xs">
-                    <span>{tab}</span>
-                    <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
-                      {counts()[tab]}
-                    </span>
-                  </Tabs.Trigger>
-                )}
-              </For>
-            </Tabs.List>
-          </Tabs>
-          <Show when={archivedTracks().length > 0}>
-            <button
-              type="button"
-              class="btn px-2 py-0.5 text-xs text-mute"
-              aria-pressed={showArchived()}
-              onClick={() => setShowArchived((v) => !v)}
+    <div class="mx-auto max-w-[90rem] px-3 pt-4 pb-16 sm:px-4">
+      {/* Filter, Search & PR Ledger sub-bar */}
+      <div class="mb-4 flex flex-col gap-3 border-b border-line pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1">
+            <Tabs
+              value={props.urlState.cat}
+              onChange={(val) =>
+                props.onUpdateUrl({ view: "tracks", cat: val as PreviewCategory, track: null })
+              }
             >
-              <Archive class="size-3" />
-              <span>Archived</span>
-              <span class="rounded bg-track px-1.25 py-0.25 text-[11px] text-mute tabular-nums">
-                {archivedTracks().length}
-              </span>
-            </button>
-          </Show>
-        </div>
+              <Tabs.List class="flex flex-wrap items-center gap-1" aria-label="Filter tracks by domain">
+                <For each={visibleCategories()}>
+                  {(tab) => (
+                    <Tabs.Trigger value={tab} class="btn rounded-full px-2.5 py-0.5 text-xs">
+                      <span>{tab}</span>
+                      <span class="rounded-full bg-track px-1.5 py-0.25 text-[10px] text-mute tabular-nums">
+                        {counts()[tab]}
+                      </span>
+                    </Tabs.Trigger>
+                  )}
+                </For>
+              </Tabs.List>
+            </Tabs>
 
-        <div class="flex flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-initial">
-          <div class="relative min-w-[11rem] flex-1 sm:w-60 sm:flex-initial">
-            <Search class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-mute" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={props.urlState.q}
-              onInput={(e) => props.onUpdateUrl({ view: "tracks", q: e.currentTarget.value })}
-              placeholder="Search tracks, scenes... (/)"
-              aria-label="Fuzzy search PR tracks"
-              class="w-full rounded-md border border-line bg-card py-1 pr-7 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
-            />
-            <Show when={props.urlState.q}>
+            <Show when={archivedTracks().length > 0}>
               <button
                 type="button"
-                class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-mute hover:text-ink"
-                onClick={() => props.onUpdateUrl({ q: "" })}
-                aria-label="Clear search"
+                class="btn rounded-full px-2.5 py-0.5 text-xs text-mute"
+                aria-pressed={showArchived()}
+                onClick={() => setShowArchived((v) => !v)}
               >
-                <X class="size-3.5" />
+                <Archive class="size-3" />
+                <span>Archived</span>
+                <span class="rounded-full bg-track px-1.5 text-[10px] tabular-nums">
+                  {archivedTracks().length}
+                </span>
               </button>
             </Show>
           </div>
 
-          <button
-            type="button"
-            class="btn px-2 py-1 text-xs"
-            aria-pressed={compact()}
-            onClick={() => setCompact((v) => !v)}
-          >
-            <Show when={compact()} fallback={<LayoutGrid class="size-3.5" />}>
-              <Rows3 class="size-3.5" />
-            </Show>
-            <span class="max-md:hidden">{compact() ? "Compact" : "Detailed"}</span>
-          </button>
+          <div class="flex flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-initial">
+            <button
+              type="button"
+              class="btn rounded-full px-2.5 py-1 text-xs"
+              aria-expanded={ledgerOpen()}
+              aria-pressed={ledgerOpen()}
+              onClick={() => setLedgerOpen((v) => !v)}
+            >
+              <ShieldCheck class="size-3.5 text-emerald-400" />
+              <span>PR Index ({VISUAL_PR_LEDGER.length})</span>
+              <ChevronDown
+                class="size-3 transition-transform"
+                classList={{ "rotate-180": ledgerOpen() }}
+              />
+            </button>
+
+            <div class="relative min-w-[10rem] flex-1 sm:w-56 sm:flex-initial">
+              <Search class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-mute" />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={props.urlState.q}
+                onInput={(e) => props.onUpdateUrl({ view: "tracks", q: e.currentTarget.value })}
+                placeholder="Search PR #, scene... (/)"
+                aria-label="Fuzzy search PR tracks"
+                class="w-full rounded-full border border-line bg-card py-1 pr-7 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
+              />
+              <Show when={props.urlState.q}>
+                <button
+                  type="button"
+                  class="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-0.5 text-mute hover:text-ink"
+                  onClick={() => props.onUpdateUrl({ q: "" })}
+                  aria-label="Clear search"
+                >
+                  <X class="size-3.5" />
+                </button>
+              </Show>
+            </div>
+
+            <button
+              type="button"
+              class="btn rounded-full px-2.5 py-1 text-xs"
+              aria-pressed={compact()}
+              onClick={() => setCompact((v) => !v)}
+            >
+              <Show when={compact()} fallback={<LayoutGrid class="size-3.5" />}>
+                <Rows3 class="size-3.5" />
+              </Show>
+              <span class="max-md:hidden">{compact() ? "Compact" : "Detailed"}</span>
+            </button>
+          </div>
         </div>
+
+        {/* Expandable Visual PR Coverage Ledger */}
+        <Collapsible open={ledgerOpen()} onOpenChange={setLedgerOpen}>
+          <Collapsible.Content class="rounded-2xl border border-line bg-card/85 p-3.5 shadow-inner">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-ink">
+                Visual, Lighting, Water, VFX, Motion &amp; UI PR Index
+              </span>
+              <span class="text-mute">
+                Click any live PR to jump directly to its proofs or Layout Lab
+              </span>
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <For each={VISUAL_PR_LEDGER}>
+                {(item) => {
+                  const statusClass = () => {
+                    if (item.status === "Live proof") {
+                      return "border-emerald-500/35 bg-emerald-500/12 text-emerald-300";
+                    }
+                    if (item.status === "Layout Lab") {
+                      return "border-accent/40 bg-accent/12 text-accent";
+                    }
+                    if (item.status === "Shorts audio") {
+                      return "border-indigo-400/40 bg-indigo-500/12 text-indigo-300";
+                    }
+                    return "border-amber-500/35 bg-amber-500/10 text-amber-300";
+                  };
+
+                  const content = () => (
+                    <div class="flex h-full flex-col justify-between gap-1.5 rounded-xl border border-line bg-bg/70 p-2.5 text-left transition hover:border-accent/55">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-mono text-[11px] font-semibold text-accent">
+                          {item.pr}
+                        </span>
+                        <span class={`rounded-full border px-1.5 py-0.25 text-[10px] font-medium ${statusClass()}`}>
+                          {item.status}
+                        </span>
+                      </div>
+                      <p class="text-xs font-medium text-ink">{item.title}</p>
+                      <div class="flex items-center justify-between gap-1 text-[10px] text-mute">
+                        <span class="truncate">{item.note ?? item.domain}</span>
+                        <Show when={item.target}>
+                          <ArrowUpRight class="size-3 shrink-0 text-accent" />
+                        </Show>
+                      </div>
+                    </div>
+                  );
+
+                  return (
+                    <Show
+                      when={item.target}
+                      fallback={<div>{content()}</div>}
+                    >
+                      {(target) => {
+                        const t = target();
+                        if ("href" in t) {
+                          return (
+                            <a href={t.href} class="hover:no-underline">
+                              {content()}
+                            </a>
+                          );
+                        }
+                        if (t.view === "shorts") {
+                          return (
+                            <button
+                              type="button"
+                              class="cursor-pointer text-left"
+                              onClick={() => props.onUpdateUrl({ view: "shorts" }, true)}
+                            >
+                              {content()}
+                            </button>
+                          );
+                        }
+                        return (
+                          <button
+                            type="button"
+                            class="cursor-pointer text-left"
+                            onClick={() => {
+                              setLedgerOpen(false);
+                              props.onUpdateUrl(
+                                { view: "tracks", cat: "All", track: t.track, item: null },
+                                true,
+                              );
+                            }}
+                          >
+                            {content()}
+                          </button>
+                        );
+                      }}
+                    </Show>
+                  );
+                }}
+              </For>
+            </div>
+          </Collapsible.Content>
+        </Collapsible>
       </div>
 
       {/* Mobile track selector */}
@@ -338,7 +443,7 @@ export function TracksView(props: {
         </label>
         <select
           id="mobile-track-select"
-          class="w-full rounded-md border border-line bg-card px-3 py-1.5 text-sm text-ink"
+          class="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink"
           value={activeTrack()?.id ?? ""}
           onChange={(e) => {
             if (e.currentTarget.value) selectTrack(e.currentTarget.value);
@@ -350,6 +455,7 @@ export function TracksView(props: {
                 <For each={group.tracks}>
                   {(track) => (
                     <option value={track.id}>
+                      {track.pr ? `[${track.pr}] ` : ""}
                       {track.title} ({track.entries.length})
                     </option>
                   )}
@@ -360,7 +466,7 @@ export function TracksView(props: {
         </select>
       </div>
 
-      <div class="flex items-start gap-6">
+      <div class="flex items-start gap-5">
         {/* Left Track Navigator (Desktop) */}
         <aside
           aria-label="PR Tracks"
@@ -370,7 +476,7 @@ export function TracksView(props: {
             <For each={groupedTracks()}>
               {(group) => (
                 <div>
-                  <div class="mb-1.5 flex items-center justify-between px-2 text-[11px] font-semibold tracking-wider text-mute uppercase">
+                  <div class="mb-1.5 flex items-center justify-between px-2 text-[10px] font-semibold tracking-wider text-mute uppercase">
                     <span>{group.category}</span>
                     <span class="tabular-nums">{group.tracks.length}</span>
                   </div>
@@ -379,28 +485,27 @@ export function TracksView(props: {
                       {(track) => {
                         const isActive = () => activeTrack()?.id === track.id;
                         return (
-                          <li class="group flex items-center gap-1">
+                          <li>
                             <button
                               type="button"
                               onClick={() => selectTrack(track.id)}
-                              class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-xs transition-colors"
+                              class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
                               classList={{
                                 "bg-accent/15 font-medium text-accent": isActive(),
                                 "text-ink/85 hover:bg-card hover:text-ink": !isActive(),
                               }}
                             >
-                              <span class="truncate">{track.title}</span>
-                              <span class="shrink-0 rounded bg-track px-1.25 py-0.25 text-[10px] text-mute tabular-nums">
+                              <span class="min-w-0 flex-1 truncate">
+                                <Show when={track.pr}>
+                                  <span class="mr-1 font-mono text-[10px] text-accent/90">
+                                    {track.pr}
+                                  </span>
+                                </Show>
+                                {track.title}
+                              </span>
+                              <span class="shrink-0 rounded-full bg-track px-1.5 py-0.25 text-[10px] text-mute tabular-nums">
                                 {track.entries.length}
                               </span>
-                            </button>
-                            <button
-                              type="button"
-                              class="rounded p-1 text-mute opacity-0 transition-opacity group-hover:opacity-100 hover:bg-card hover:text-accent focus-visible:opacity-100"
-                              title={`Copy link to ${track.title}`}
-                              onClick={() => copyTrackLink(track.id)}
-                            >
-                              <Link2 class="size-3.5" />
                             </button>
                           </li>
                         );
@@ -430,97 +535,208 @@ export function TracksView(props: {
               </div>
             }
           >
-            {(track) => (
-              <section id={track().id} class="flex flex-col gap-4">
-                <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-3">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h2 class="text-lg font-semibold text-ink sm:text-xl">{track().title}</h2>
-                      <span class="rounded border border-line bg-card px-1.5 py-0.5 text-[11px] text-mute">
-                        {track().category}
-                      </span>
-                      <span class="rounded bg-track px-1.5 py-0.5 text-[11px] text-mute tabular-nums">
-                        {track().entries.length} {track().entries.length === 1 ? "item" : "items"}
-                      </span>
-                      <Show when={shortCommit(track().baseCommit) && shortCommit(track().commit)}>
-                        <span class="rounded border border-line bg-card px-1.5 py-0.5 font-mono text-[11px] text-mute">
-                          {shortCommit(track().baseCommit)}..{shortCommit(track().commit)}
-                        </span>
-                      </Show>
-                    </div>
-                    <Show when={track().summary}>
-                      {(summary) => (
-                        <p class="mt-1 max-w-4xl text-sm leading-relaxed text-mute">{summary()}</p>
-                      )}
-                    </Show>
-                  </div>
+            {(track) => {
+              const qaBadges = createMemo(() => extractQaBadges(track().summary));
+              const repro = createMemo(() => buildTrackRepro(track()));
+              const firstCompare = createMemo(() =>
+                track().entries.find((e) => e.kind === "compare"),
+              );
+              const overview = createMemo(() => track().overviewImage);
 
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <RunInGamePopover snippet={buildTrackRepro(track())} />
-                    <button
-                      type="button"
-                      class="btn-icon"
-                      onClick={() => copyTrackLink(track().id)}
-                    >
-                      <Link2 class="size-3.5" />
-                      <span>Copy link</span>
-                    </button>
-                    <Show when={track().overviewImage}>
-                      {(overview) => (
-                        <>
+              return (
+                <section id={track().id} class="flex flex-col gap-4">
+                  <div class="card flex flex-col gap-3 p-4">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <Show when={track().pr}>
+                            {(pr) => (
+                              <button
+                                type="button"
+                                onClick={() => setTrackDetailsOpen((v) => !v)}
+                                class="pr-badge cursor-pointer hover:border-accent"
+                                title="Expand PR verification & repro details"
+                              >
+                                {pr()}
+                                <ChevronDown
+                                  class="ml-0.5 size-2.5 transition-transform"
+                                  classList={{ "rotate-180": trackDetailsOpen() }}
+                                />
+                              </button>
+                            )}
+                          </Show>
                           <button
                             type="button"
-                            class="btn-icon"
-                            onClick={() => copyRawAssetUrl(overview(), "Contact sheet URL copied")}
+                            onClick={() =>
+                              props.onUpdateUrl({ view: "tracks", cat: track().category, track: null })
+                            }
+                            class="cursor-pointer rounded-full border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-mute transition hover:border-accent hover:text-ink"
+                            title={`Filter to ${track().category}`}
                           >
-                            <Copy class="size-3.5" />
-                            <span>Sheet URL</span>
+                            {track().category}
                           </button>
-                          <a
-                            href={overview()}
-                            target="_blank"
-                            rel="noreferrer"
-                            class="btn-icon"
-                          >
-                            <ExternalLink class="size-3.5" />
-                            <span>Contact sheet</span>
-                          </a>
-                        </>
-                      )}
+                          <For each={qaBadges()}>
+                            {(badge) => (
+                              <button
+                                type="button"
+                                onClick={() => setTrackDetailsOpen((v) => !v)}
+                                class="qa-pill cursor-pointer hover:border-emerald-400"
+                                title="View QA attestation details"
+                              >
+                                {badge}
+                              </button>
+                            )}
+                          </For>
+                          <Show when={shortCommit(track().baseCommit) && shortCommit(track().commit)}>
+                            <button
+                              type="button"
+                              onClick={() => setTrackDetailsOpen((v) => !v)}
+                              class="cursor-pointer rounded-full border border-line bg-bg/70 px-2 py-0.5 font-mono text-[10px] text-mute hover:border-accent"
+                            >
+                              {shortCommit(track().baseCommit)}..{shortCommit(track().commit)}
+                            </button>
+                          </Show>
+                        </div>
+
+                        <h2 class="mt-1.5 text-lg font-bold tracking-tight text-ink sm:text-xl">
+                          {track().title}
+                        </h2>
+                        <Show when={track().summary}>
+                          {(summary) => (
+                            <p class="mt-1 max-w-4xl text-sm leading-relaxed text-mute">
+                              {summary()}
+                            </p>
+                          )}
+                        </Show>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <Show when={firstCompare()}>
+                          {(fc) => (
+                            <button
+                              type="button"
+                              class="btn-icon border-rose-500/45 text-rose-300"
+                              onClick={() =>
+                                openCompareLightbox({
+                                  entry: fc(),
+                                  mode: "diff",
+                                  split: 50,
+                                })
+                              }
+                              title="Open first comparison in Pixel-Diff Bug-Hunting Mode (D)"
+                            >
+                              <Diff class="size-3.5" />
+                              <span class="max-sm:hidden">Diff Mode</span>
+                            </button>
+                          )}
+                        </Show>
+                        <RunInGamePopover snippet={repro()} />
+                        <ShareMenu
+                          accent={true}
+                          payload={{
+                            title: track().title,
+                            subtitle: track().summary?.slice(0, 140),
+                            pr: track().pr,
+                            domain: track().category,
+                            trackId: track().id,
+                            cli: repro().cli,
+                            urlState: { view: "tracks", track: track().id },
+                            imagePath: overview() ?? firstCompare()?.pairs[0]?.afterSrc,
+                          }}
+                        />
+                        <Show when={overview()}>
+                          {(ov) => (
+                            <a
+                              href={ov()}
+                              target="_blank"
+                              rel="noreferrer"
+                              class="btn-icon"
+                              title="Open full contact sheet in new tab"
+                            >
+                              <ExternalLink class="size-3.5" />
+                              <span class="max-md:hidden">Sheet</span>
+                            </a>
+                          )}
+                        </Show>
+                      </div>
+                    </div>
+
+                    {/* Related Audio Motion Reels directly on the canonical PR card */}
+                    <Show when={(props.shorts ?? []).filter((s) => s.relatedTrack === track().id).length > 0}>
+                      <div class="flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-2.5 text-xs">
+                        <span class="text-mute font-medium">Motion Reels:</span>
+                        <For each={(props.shorts ?? []).filter((s) => s.relatedTrack === track().id)}>
+                          {(reel) => (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                props.onUpdateUrl({ view: "shorts", short: reel.id }, true)
+                              }
+                              class="btn-icon rounded-full border-accent/40 bg-accent/8 px-2.5 py-0.5 text-[11px] text-accent"
+                            >
+                              <span>{reel.title}</span>
+                              <span class="text-[10px] opacity-75">({reel.duration.toFixed(1)}s)</span>
+                              <ArrowUpRight class="size-3" />
+                            </button>
+                          )}
+                        </For>
+                      </div>
                     </Show>
+
+                    {/* Collapsible PR / QA Verification Drawer */}
+                    <Collapsible open={trackDetailsOpen()} onOpenChange={setTrackDetailsOpen}>
+                      <Collapsible.Content class="flex flex-col gap-2.5 rounded-xl border border-line bg-bg/75 p-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="font-semibold text-ink">
+                            Verification &amp; Triage Details ({track().entries.length} items)
+                          </span>
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <Show when={track().id === "mods-ui"}>
+                              <a href="./layout-lab/" class="btn-icon text-accent">
+                                <span>Launch Layout Lab (20)</span>
+                                <ArrowUpRight class="size-3" />
+                              </a>
+                            </Show>
+                            <button
+                              type="button"
+                              class="btn-icon"
+                              onClick={() => void copyToClipboard(repro().cli, "CLI command copied")}
+                            >
+                              <Copy class="size-3" />
+                              <span>Copy CLI</span>
+                            </button>
+                          </div>
+                        </div>
+                        <pre class="overflow-x-auto rounded-lg border border-line bg-card p-2 font-mono text-[11px] text-ink">
+                          <code>{repro().cli}</code>
+                        </pre>
+                        <div class="flex flex-wrap gap-1 text-[11px] text-mute">
+                          <span>Scenes:</span>
+                          <For each={track().entries.slice(0, 10)}>
+                            {(e) => (
+                              <button
+                                type="button"
+                                class="cursor-pointer rounded bg-track px-1.5 py-0.5 text-ink hover:bg-accent/20 hover:text-accent"
+                                onClick={() => {
+                                  if (e.kind === "compare") {
+                                    openCompareLightbox({ entry: e, mode: "slider", split: 50 });
+                                  } else {
+                                    openClipLightbox(e, null);
+                                  }
+                                }}
+                              >
+                                {e.scene ?? e.id}
+                              </button>
+                            )}
+                          </For>
+                          <Show when={track().entries.length > 10}>
+                            <span class="px-1">+{track().entries.length - 10} more</span>
+                          </Show>
+                        </div>
+                      </Collapsible.Content>
+                    </Collapsible>
                   </div>
-                </div>
 
-                <For each={track().entries.filter((e) => e.kind === "viewer")}>
-                  {(entry) => (
-                    <ViewerCard
-                      entry={entry}
-                      onCopyViewerLink={(e) => copyTrackLink(e.trackId)}
-                      onOpenRenderLightbox={(e, renderIndex) =>
-                        props.onUpdateUrl(
-                          (prev) => ({
-                            ...prev,
-                            view: "tracks",
-                            track: e.trackId,
-                            item: formatItemRef(e.trackId, e.id, renderIndex),
-                          }),
-                          true,
-                        )
-                      }
-                      onCopyRenderLink={(e, renderIndex) => {
-                        const url = buildShareUrl(window.location.href, {
-                          view: "tracks",
-                          track: e.trackId,
-                          item: formatItemRef(e.trackId, e.id, renderIndex),
-                        });
-                        void copyToClipboard(url, "Render board link copied");
-                      }}
-                      onCopyRawAssetUrl={(src) => copyRawAssetUrl(src, "Render WebP URL copied")}
-                    />
-                  )}
-                </For>
-
-                <Show when={track().entries.some((e) => e.kind !== "viewer")}>
                   <div
                     class="grid grid-cols-1 gap-4"
                     classList={{
@@ -528,7 +744,7 @@ export function TracksView(props: {
                       "md:grid-cols-2 xl:grid-cols-3": compact(),
                     }}
                   >
-                    <For each={track().entries.filter((e) => e.kind !== "viewer")}>
+                    <For each={track().entries}>
                       {(entry) => {
                         const isTargetItem = () => {
                           const ref = parseItemRef(props.urlState.item);
@@ -540,10 +756,10 @@ export function TracksView(props: {
                             fallback={
                               <CompareSlider
                                 entry={entry}
+                                trackPr={track().pr}
                                 compact={compact()}
                                 highlighted={isTargetItem()}
                                 onOpenLightbox={openCompareLightbox}
-                                onCopyLink={copyCompareLink}
                               />
                             }
                           >
@@ -563,9 +779,9 @@ export function TracksView(props: {
                       }}
                     </For>
                   </div>
-                </Show>
-              </section>
-            )}
+                </section>
+              );
+            }}
           </Show>
         </main>
       </div>

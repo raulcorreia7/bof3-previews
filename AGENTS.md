@@ -16,20 +16,15 @@ https://raulcorreia7.github.io/bof3-previews/
 ## Preview and media standards
 
 - Validate every manifest against `schema: 1` using `zod/mini` in `src/previews/schema.ts`.
-- Encode clips in `Shorts` as silent H.264 MP4s with `+faststart` under 1.5 MB (`ClipPlayer.tsx`).
-- Keep comparisons honest with real-disc captures, clear before/after labels, zoom targets, and
-  reproducible in-game settings.
+- Encode clips in `Shorts` as H.264 MP4s with `+faststart` (`<= 2.5 MB`) and optional companion looping GIFs (`<= 1.5 MB`, 480px to 640px, 10 to 15 fps). Any audio track must be 100% original procedural ambient audio (`hasAudio: true`, `audioNote: "Original procedural ambient audio; no retail game audio"`, AAC 96k stereo). Never commit retail game audio.
+- Keep comparisons honest with real-disc captures, clear before/after labels, zoom targets, and reproducible in-game settings.
 
 ## Visual, asset, and UI PR evidence standard
 
 - Structure PRs as `## Summary`, `## Visual Proof`, and `## Verification`.
-- Host allowlisted visual proof in `raulcorreia7/bof3-previews` (never `bof3-status`) and embed
-  HTTP-200 verified raw URLs directly in the PR body.
-- Include before/after lossless WebP comparisons with 2x crops and shareable track links, covering
-  setting, aspect (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`), preset, and Vanilla 0-LSB control
-  permutations.
-- Attach compact silent looping MP4/GIF shorts (`<= 1.5 MB`, `-an -movflags +faststart`) for
-  animated, motion, water, battle, or UI-feel changes.
+- Host allowlisted visual proof in `raulcorreia7/bof3-previews` (never `bof3-status`) and embed HTTP-200 verified raw URLs directly in the PR body.
+- Include before/after lossless WebP comparisons with 2x crops and shareable track links, covering setting, aspect (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`), preset, and Vanilla 0-LSB control permutations.
+- Attach compact looping MP4 (`<= 2.5 MB`, `-movflags +faststart`) and optional GIF (`<= 1.5 MB`) shorts for animated, motion, water, battle, or UI-feel changes. Any included audio must be original procedural synthesis only.
 
 ## UI and layout craft
 

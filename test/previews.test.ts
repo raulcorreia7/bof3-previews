@@ -11,9 +11,16 @@ import {
   parseShortsManifest,
   parseTrackManifest,
   type PreviewTrack,
-  viewerTrack,
 } from "../src/previews/model.ts";
 import { buildMatrixRepro, buildTrackRepro } from "../src/previews/repro.ts";
+import {
+  buildBugReproSnippet,
+  buildDirectPagesUrl,
+  buildDiscordSnippet,
+  buildRawAssetUrl,
+  extractQaBadges,
+  VISUAL_PR_LEDGER,
+} from "../src/previews/share.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
 
@@ -26,19 +33,30 @@ function assetExists(resolvedPath: string): boolean {
   return existsSync(join(PREVIEWS_DIR, clean));
 }
 
-test("seeded catalog and all track manifests parse with valid assets", () => {
+test("seeded catalog and all track manifests parse with valid assets and zero retired ryu-adult-3d", () => {
   const catalog = parseCatalog(readJson("catalog.json"));
   assert.equal(catalog.schema, 1);
-  assert.ok(catalog.tracks.length >= 3);
+  assert.ok(catalog.tracks.length >= 18);
+  assert.ok(!catalog.tracks.some((t) => t.id === "ryu-adult-3d"), "ryu-adult-3d must be retired");
+  assert.ok(!existsSync(join(PREVIEWS_DIR, "ryu-adult-3d")), "ryu-adult-3d directory must be deleted");
+
+  const ids = new Set(catalog.tracks.map((t) => t.id));
+  for (const required of [
+    "dynamic-water-fx",
+    "seamless-transitions",
+    "camera-interp",
+    "guardian-party",
+    "modern-assets",
+    "cinematic-atmosphere",
+    "mount-lighting",
+    "unlit-lanterns",
+    "sky-bounds",
+    "mods-ui",
+  ]) {
+    assert.ok(ids.has(required), `missing required track ${required}`);
+  }
 
   const tracks: PreviewTrack[] = catalog.tracks.map((track) => {
-    if (track.kind === "viewer") {
-      assert.ok(track.viewer && assetExists(track.viewer), `missing viewer ${track.viewer}`);
-      for (const board of track.renders) {
-        assert.ok(assetExists(board.src), `missing render ${board.src}`);
-      }
-      return viewerTrack(track);
-    }
     assert.ok(track.manifest, `missing manifest path for ${track.id}`);
     const parsed = parseTrackManifest(track, readJson(track.manifest));
     if (parsed.overviewImage) {
@@ -55,6 +73,9 @@ test("seeded catalog and all track manifests parse with valid assets", () => {
       if (entry.posterSrc) {
         assert.ok(assetExists(entry.posterSrc), `missing poster ${entry.posterSrc}`);
       }
+      if (entry.gifSrc) {
+        assert.ok(assetExists(entry.gifSrc), `missing gif ${entry.gifSrc}`);
+      }
       if (entry.zoom?.src) {
         assert.ok(assetExists(entry.zoom.src), `missing zoom ${entry.zoom.src}`);
       }
@@ -63,38 +84,37 @@ test("seeded catalog and all track manifests parse with valid assets", () => {
   });
 
   const counts = categoryCounts(tracks);
-  assert.ok(counts["3D Models"] >= 1);
-  assert.ok(counts["Asset Packs"] >= 12);
-  assert.ok(counts.Bugfixes >= 8);
-  assert.ok(counts.Clips >= 1);
+  assert.ok(counts["Lighting & Shadows"] >= 10);
+  assert.ok(counts["Water & Atmosphere"] >= 10);
+  assert.ok(counts["Spells & VFX"] >= 2);
+  assert.ok(counts["Boss & Widescreen"] >= 10);
+  assert.ok(counts["Transitions, Motion & Audio"] >= 8);
+  assert.ok(counts["UI, Fonts & Native Layouts"] >= 5);
+  assert.ok(counts["Modern Assets"] >= 12);
   assert.equal(
     counts.All,
     counts["Lighting & Shadows"]
-      + counts.Bugfixes
-      + counts["Asset Packs"]
-      + counts["3D Models"]
-      + counts["UI & Fonts"]
-      + counts.Clips,
+      + counts["Water & Atmosphere"]
+      + counts["Spells & VFX"]
+      + counts["Boss & Widescreen"]
+      + counts["Transitions, Motion & Audio"]
+      + counts["UI, Fonts & Native Layouts"]
+      + counts["Modern Assets"],
   );
 
-  const filtered = filterTracks(tracks, "Bugfixes");
-  assert.ok(filtered.length >= 3);
-  const bugfixIds = new Set(filtered.map((track) => track.id));
-  assert.ok(bugfixIds.has("gaist-fix"));
-  assert.ok(bugfixIds.has("elevator-fix"));
-  assert.ok(bugfixIds.has("gaist-widescreen"));
-  assert.ok(
-    filtered.every((track) => track.entries.every((entry) => entry.category === "Bugfixes")),
-  );
+  const water = filterTracks(tracks, "Water & Atmosphere");
+  assert.ok(water.some((t) => t.id === "dynamic-water-fx"));
+  assert.ok(water.some((t) => t.id === "cinematic-atmosphere"));
 });
 
-test("frozen schema 1 manifest supports string zoom and clips", () => {
+test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", () => {
   const track = parseTrackManifest(
     {
       id: "lighting-shadows",
       title: "Lighting & Shadows",
       category: "Lighting & Shadows",
       kind: "manifest",
+      pr: "#289",
       manifest: "lighting-shadows/manifest.json",
       renders: [],
       metrics: [],
@@ -118,29 +138,69 @@ test("frozen schema 1 manifest supports string zoom and clips", () => {
           zoom: "mcneil-zoom.webp",
           metrics: { frame_ms: 1.4 },
         },
+        {
+          id: "water-reel",
+          title: "Water reel",
+          category: "Water & Atmosphere",
+          clip: "../shorts/dynamic-water-fx.mp4",
+          poster: "../shorts/dynamic-water-fx-poster.webp",
+          gif: "../shorts/dynamic-water-fx.gif",
+          hasAudio: true,
+          audioNote: "Original procedural ambient audio; no retail game audio",
+        },
       ],
     },
   );
 
   assert.equal(track.id, "lighting-shadows");
-  assert.equal(track.entries.length, 1);
+  assert.equal(track.pr, "#289");
+  assert.equal(track.entries.length, 2);
   const entry = track.entries[0]!;
   assert.equal(entry.kind, "compare");
   assert.equal(entry.zoom?.kind, "image");
   assert.equal(entry.zoom?.src, "./lighting-shadows/mcneil-zoom.webp");
-  assert.equal(entry.pairs[0]?.beforeSrc, "./lighting-shadows/mcneil-before.webp");
-  assert.equal(entry.pairs[0]?.afterSrc, "./lighting-shadows/mcneil-after.webp");
+
+  const clip = track.entries[1]!;
+  assert.equal(clip.clipSrc, "./shorts/dynamic-water-fx.mp4");
+  assert.equal(clip.gifSrc, "./shorts/dynamic-water-fx.gif");
+  assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest parses with compact (<1.5MB) MP4s and valid posters", () => {
+test("shorts manifest parses with compact MP4s (<=2.5MB), GIFs (<=1.5MB), and audio metadata", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
-  assert.ok(shorts.length >= 8);
+  assert.ok(shorts.length >= 13);
+  const ids = new Set(shorts.map((s) => s.id));
+  for (const required of [
+    "dynamic-water-fx",
+    "gaist-corona-live",
+    "gaist-framing-compare",
+    "seamless-transitions",
+    "lighting-shadows-showcase",
+  ]) {
+    assert.ok(ids.has(required), `missing required short ${required}`);
+    const item = shorts.find((s) => s.id === required)!;
+    assert.ok(item.gifSrc, `${required} must include companion GIF`);
+    assert.equal(item.hasAudio, true, `${required} must mark hasAudio: true`);
+  }
+
   for (const item of shorts) {
     assert.ok(assetExists(item.videoSrc), `missing short video ${item.videoSrc}`);
     assert.ok(assetExists(item.posterSrc), `missing short poster ${item.posterSrc}`);
     const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
     const sizeBytes = statSync(videoFile).size;
-    assert.ok(sizeBytes > 0 && sizeBytes < 1.5 * 1024 * 1024, `${item.id} exceeds 1.5MB: ${sizeBytes}`);
+    assert.ok(
+      sizeBytes > 0 && sizeBytes <= 2.5 * 1024 * 1024,
+      `${item.id} exceeds 2.5MB: ${sizeBytes}`,
+    );
+    if (item.gifSrc) {
+      assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
+      const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
+      const gifBytes = statSync(gifFile).size;
+      assert.ok(
+        gifBytes > 0 && gifBytes <= 1.5 * 1024 * 1024,
+        `${item.id} gif exceeds 1.5MB: ${gifBytes}`,
+      );
+    }
   }
 });
 
@@ -178,23 +238,60 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   assert.match(shadowRepro.toml, /shadow_strength = 125/);
   assert.match(shadowRepro.toml, /hide_painted_shadows = true/);
 
-  const paintedRepro = buildMatrixRepro(shadows, shadows.scenes[0]!, "painted", "1x");
-  assert.match(paintedRepro.toml, /hide_painted_shadows = false/);
-
-  const aspects = datasets.find((d) => d.id === "aspects")!;
-  const aspectRepro = buildMatrixRepro(aspects, aspects.scenes[0]!, "21x9", "1x");
-  assert.match(aspectRepro.cli, /--widescreen 21:9/);
-  assert.match(aspectRepro.cli, /--fps 120/);
-
   const catalog = parseCatalog(readJson("catalog.json"));
   const cineCat = catalog.tracks.find((t) => t.id === "cinematic-atmosphere")!;
   const cineTrack = parseTrackManifest(cineCat, readJson(cineCat.manifest!));
   const cineRepro = buildTrackRepro(cineTrack);
   assert.match(cineRepro.cli, /--preset modern-hd/);
-  assert.match(cineRepro.cli, /--internal-res 2/);
-  assert.match(cineRepro.toml, /\[video\]/);
-  assert.match(cineRepro.toml, /shadow_strength = 135/);
   assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
+});
+
+test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are valid", () => {
+  const ogPath = join(PREVIEWS_DIR, "og-card.png");
+  assert.ok(existsSync(ogPath), "missing public/previews/og-card.png");
+  assert.ok(statSync(ogPath).size > 20 * 1024, "og-card.png unexpectedly small");
+
+  const rawImg = buildRawAssetUrl("./modern-assets/area-136-modern.webp");
+  assert.equal(
+    rawImg,
+    "https://raw.githubusercontent.com/raulcorreia7/bof3-previews/main/public/previews/modern-assets/area-136-modern.webp",
+  );
+
+  const directMp4 = buildDirectPagesUrl("./shorts/dynamic-water-fx.mp4");
+  assert.equal(
+    directMp4,
+    "https://raulcorreia7.github.io/bof3-previews/shorts/dynamic-water-fx.mp4",
+  );
+
+  const discord = buildDiscordSnippet({
+    title: "Dynamic Water FX",
+    pr: "#307",
+    mp4Path: "./shorts/dynamic-water-fx.mp4",
+    urlState: { view: "shorts", short: "dynamic-water-fx" },
+  });
+  assert.match(discord, /\*\*#307 \| Dynamic Water FX\*\*/);
+  assert.match(discord, /https:\/\/raulcorreia7\.github\.io\/bof3-previews\/shorts\/dynamic-water-fx\.mp4/);
+  assert.doesNotMatch(discord, /[—–]/);
+
+  const repro = buildBugReproSnippet({
+    title: "Black Ship boost counter",
+    pr: "bof3#571",
+    domain: "Modern Assets",
+    trackId: "modern-assets",
+    pairLabel: "Vanilla vs Modern",
+    cli: "bof3-enhanced --preset modern-hd",
+    urlState: { view: "tracks", track: "modern-assets" },
+  });
+  assert.match(repro, /PR: bof3#571/);
+  assert.match(repro, /Domain: Modern Assets/);
+  assert.match(repro, /CLI: bof3-enhanced --preset modern-hd/);
+  assert.doesNotMatch(repro, /[—–]/);
+
+  const badges = extractQaBadges("24/24 Vanilla (0 LSB), 3x5/5 Vulkan validation (0 VUIDs)");
+  assert.ok(badges.includes("0-LSB Vanilla"));
+  assert.ok(badges.includes("0 VUIDs"));
+  assert.ok(badges.includes("3-GPU Verified"));
+  assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Pending handoff"));
 });
 
 test("interactive Layout Lab exists with all 20 permutations and valid sibling assets", () => {

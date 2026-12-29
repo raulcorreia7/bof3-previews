@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "track": "dynamic-water-fx",
+  "title": "Dynamic Water, Atmosphere & Auras",
+  "base_commit": "eb599744",
+  "entries": [
+    {
+      "id": "water-fx-short",
+      "title": "Six-scene animated wipe reel (Original ambient audio)",
+      "category": "Water & Atmosphere",
+      "scene": "areas 9/106/121/129/131/134",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/dynamic-water-fx.mp4",
+      "poster": "../shorts/dynamic-water-fx-poster.webp",
+      "gif": "../shorts/dynamic-water-fx.gif",
+      "hasAudio": true,
+      "audioNote": "Original procedural ambient audio; no retail game audio",
+      "metrics": {
+        "vanilla_control": "24/24 (0 LSB)",
+        "ctest": "55/55",
+        "radv_720p_mean": "10.230 ms (+0.038 ms)"
+      }
+    },
+    {
+      "id": "comparison-overview",
+      "title": "Six-scene overview board (BASE #289 vs PATCHED)",
+      "category": "Water & Atmosphere",
+      "scene": "overview",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "validation": "3x5/5 (0 VUIDs)"
+      },
+      "clip": "comparison.webp",
+      "metrics": {
+        "worst_p95": "12.470 ms",
+        "over_16_67ms": "0/2,880"
+      }
+    },
+    {
+      "id": "01-zig-boat",
+      "title": "Zig Boat / Periodic ocean current & hull ripples",
+      "category": "Water & Atmosphere",
+      "scene": "area/131",
+      "preset": "diorama",
+      "settings": { "vblank": 2128, "internal_res": 2 },
+      "clip": "01-zig-boat.webp",
+      "metrics": { "mean_lsb": 3.2, "peak_lsb": 48, "changed_px": "136k" }
+    },
+    {
+      "id": "02-middle-sea",
+      "title": "Middle Sea / Caustics, refraction & sky glint",
+      "category": "Water & Atmosphere",
+      "scene": "area/121",
+      "preset": "diorama",
+      "settings": { "vblank": 2128, "internal_res": 2 },
+      "clip": "02-middle-sea.webp",
+      "metrics": { "mean_lsb": 4.71, "peak_lsb": 51, "changed_px": "223k" }
+    },
+    {
+      "id": "03-fishing-dauna",
+      "title": "Fishing: Dauna / Translucent water sheets",
+      "category": "Water & Atmosphere",
+      "scene": "area/129",
+      "preset": "diorama",
+      "settings": { "vblank": 2152, "internal_res": 2 },
+      "clip": "03-fishing-dauna.webp",
+      "metrics": { "mean_lsb": 2.06, "peak_lsb": 22, "changed_px": "234k" }
+    },
+    {
+      "id": "07-rhapala-storm",
+      "title": "Rhapala Storm / Wet shoreline & storm swell",
+      "category": "Water & Atmosphere",
+      "scene": "rhapala-storm",
+      "preset": "diorama",
+      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "clip": "07-rhapala-storm.webp",
+      "metrics": { "validation": "0 VUIDs" }
+    },
+    {
+      "id": "08-cedar-rain",
+      "title": "Cedar Woods / Drifting rain sheets & puddles",
+      "category": "Water & Atmosphere",
+      "scene": "cedar-rain",
+      "preset": "diorama",
+      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "clip": "08-cedar-rain.webp",
+      "metrics": { "validation": "0 VUIDs" }
+    },
+    {
+      "id": "09-forest-mist",
+      "title": "Forest Mist / Layered drifting canopy fog",
+      "category": "Water & Atmosphere",
+      "scene": "area/9",
+      "preset": "diorama",
+      "settings": { "vblank": 2128, "internal_res": 2 },
+      "clip": "09-forest-mist.webp",
+      "metrics": { "mean_lsb": 1.91, "peak_lsb": 40, "changed_px": "279k" }
+    },
+    {
+      "id": "10-tidal-caves",
+      "title": "Tidal Caves / Underground caustic bounce",
+      "category": "Water & Atmosphere",
+      "scene": "area/106",
+      "preset": "diorama",
+      "settings": { "vblank": 2152, "internal_res": 2 },
+      "clip": "10-tidal-caves.webp",
+      "metrics": { "mean_lsb": 0.73, "peak_lsb": 53, "changed_px": "106k" }
+    },
+    {
+      "id": "14-black-ship",
+      "title": "Black Ship / Atmospheric haze & deck water sheen",
+      "category": "Water & Atmosphere",
+      "scene": "area/134",
+      "preset": "diorama",
+      "settings": { "vblank": 2152, "internal_res": 2 },
+      "clip": "14-black-ship.webp",
+      "metrics": { "mean_lsb": 2.53, "peak_lsb": 57, "changed_px": "108k" }
+    },
+    {
+      "id": "middle-sea-skies",
+      "title": "Middle Sea Skies / Night sky glints & horizon",
+      "category": "Water & Atmosphere",
+      "scene": "area/121",
+      "preset": "diorama",
+      "settings": { "internal_res": 2, "renderer": "Vulkan" },
+      "clip": "middle-sea-skies.webp",
+      "metrics": { "validation": "0 VUIDs" }
+    }
+  ]
+}

@@ -3,11 +3,12 @@ import * as z from "zod/mini";
 export const CATEGORIES = [
   "All",
   "Lighting & Shadows",
-  "Bugfixes",
-  "Asset Packs",
-  "3D Models",
-  "UI & Fonts",
-  "Clips",
+  "Water & Atmosphere",
+  "Spells & VFX",
+  "Boss & Widescreen",
+  "Transitions, Motion & Audio",
+  "UI, Fonts & Native Layouts",
+  "Modern Assets",
 ] as const;
 
 export type PreviewCategory = (typeof CATEGORIES)[number];
@@ -38,6 +39,9 @@ export const ManifestEntrySchema = z.object({
   zoom: z.optional(ZoomSchema),
   clip: z.optional(z.string()),
   poster: z.optional(z.string()),
+  gif: z.optional(z.string()),
+  hasAudio: z.optional(z.boolean()),
+  audioNote: z.optional(z.string()),
   metrics: z.optional(ScalarRecord),
 });
 
@@ -81,6 +85,7 @@ export const CatalogTrackSchema = z.object({
   category: z.string(),
   kind: z.enum(["manifest", "viewer"]),
   archived: z.optional(z.boolean()),
+  pr: z.optional(z.string()),
   summary: z.optional(z.string()),
   manifest: z.optional(z.string()),
   viewer: z.optional(z.string()),
@@ -100,8 +105,13 @@ export const ShortItemSchema = z.object({
   summary: z.string(),
   video: z.string(),
   poster: z.string(),
+  gif: z.optional(z.string()),
+  hasAudio: z.optional(z.boolean()),
+  audioNote: z.optional(z.string()),
+  pr: z.optional(z.string()),
   duration: z.number(),
   size_kb: z.number(),
+  gif_size_kb: z.optional(z.number()),
   related_track: z.optional(z.string()),
   related_matrix: z.optional(
     z.object({
