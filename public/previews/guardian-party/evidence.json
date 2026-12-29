@@ -1,0 +1,595 @@
+{
+  "schema": 1,
+  "track": "guardian-party",
+  "title": "Sample 9 / Room for the party",
+  "base_commit": "ef4cfc626f2a99195e799547c5d29664949ef89f",
+  "commit": "8b38ce861fb774ca52077098d51c6e4de2eb9ddc",
+  "entries": [
+    {
+      "id": "battle-47-command-guardian-party",
+      "title": "Sample 9 / Three readable party gauges",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-command.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "0071878f413d855c3cfe2df761cc307f8e6d90dd22bcee1b327f5a440c9350f7"
+      },
+      "after": {
+        "src": "after/battle-47-command.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "38f4bda842f125fa8032554c44209e205a317bf45fd000c9cb37c668d9065e32"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-command.webp",
+        "width": 980,
+        "height": 500,
+        "sha256": "ae9f2ea2e5af72b37ed2819e8ad132a4597f81bf1624ed5fe7a0bf9fd37b0d2c"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 131051,
+        "zoom_changed_px": 34896,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": false
+      }
+    },
+    {
+      "id": "battle-47-strike-guardian-party",
+      "title": "Attack / Space for the sword arc",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-strike.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "a5101dff616b1fef694207b900a3cb6a69602fae6d72568e014ff6e1cc8de62a"
+      },
+      "after": {
+        "src": "after/battle-47-strike.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "f07d0f8aaacebc52ee4984f785e1e1ba4d22643de310d329a796354b98c145af"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-strike.webp",
+        "width": 980,
+        "height": 456,
+        "sha256": "f367c040d9166159a4488d5de9ff063b0b60c85aceb07b2cf060a0d6a2bb444f"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 131051,
+        "zoom_changed_px": 33648,
+        "vblank": 4875,
+        "outside_panel_pixels": 0,
+        "photo_control": false,
+        "sfx_identical": true
+      }
+    },
+    {
+      "id": "battle-47-command-up-guardian-party",
+      "title": "Commands / Space for the menu",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-command-up.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "4b5f0274e1ddf872613bab59fb713220c78243541cc460b7c64a7a76127987de"
+      },
+      "after": {
+        "src": "after/battle-47-command-up.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "7393f14df36866ea58fe43c7bf0c5182ae20c3ec45eb28a3e30870fbfc5c08e9"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-command-up.webp",
+        "width": 1008,
+        "height": 640,
+        "sha256": "1bfe57b2b277071022f6456776a204b9997f00787f5014bb0d0c22bf2c584c00"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 130894,
+        "zoom_changed_px": 83218,
+        "vblank": 4620,
+        "outside_panel_pixels": 0,
+        "photo_control": false,
+        "sfx_identical": true
+      }
+    },
+    {
+      "id": "battle-47-command-down-guardian-party",
+      "title": "Commands / Second menu",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-command-down.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "3083a5727a738b250257a894c22f98091192d17ede75465f71237c58b04bc1f6"
+      },
+      "after": {
+        "src": "after/battle-47-command-down.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "3e01c2791a478aae659851f03b6d64848b192b2b0d68dedb6052168d70c312be"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-command-down.webp",
+        "width": 1008,
+        "height": 640,
+        "sha256": "9f42a494e582343f8538604d50b5ef5e6d567029a364cb43655c7b6d011faf4a"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 130720,
+        "zoom_changed_px": 83044,
+        "vblank": 4620,
+        "outside_panel_pixels": 0,
+        "photo_control": false,
+        "sfx_identical": true
+      }
+    },
+    {
+      "id": "battle-47-1080x720-guardian-party",
+      "title": "Sample 9 / 3 by 2",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-1080x720.webp",
+        "width": 1080,
+        "height": 720,
+        "sha256": "45187512164a4f8e83e39640e789b000622d7fabe83f8920eaeb35092c09596b"
+      },
+      "after": {
+        "src": "after/battle-47-1080x720.webp",
+        "width": 1080,
+        "height": 720,
+        "sha256": "23d63e8b419888f0fb140ee7cfdc149314d0a5c18016ea27239bf57dc41722ba"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-1080x720.webp",
+        "width": 1124,
+        "height": 656,
+        "sha256": "4d204a8b942d0a8c0f785380df3c1d1b8ce3a44344d3886ee1994beab9c3ab7d"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 129757,
+        "zoom_changed_px": 88580,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": false
+      }
+    },
+    {
+      "id": "battle-47-1152x720-guardian-party",
+      "title": "Sample 9 / 16 by 10",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-1152x720.webp",
+        "width": 1152,
+        "height": 720,
+        "sha256": "ebcaac990d4be2e11e0d0bc39d2a4a1eebc0160d39b91ac3801086032880ea16"
+      },
+      "after": {
+        "src": "after/battle-47-1152x720.webp",
+        "width": 1152,
+        "height": 720,
+        "sha256": "32d1232f3e2e5fe41554658069fb03d223c6d85f872e980be07d20e93c728776"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-1152x720.webp",
+        "width": 1128,
+        "height": 656,
+        "sha256": "d0b6928b1c2b8a9878b8235f734305dbe5e32e748983c2d6586641fd060ae159"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 130178,
+        "zoom_changed_px": 88784,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": false
+      }
+    },
+    {
+      "id": "battle-47-1600x400-guardian-party",
+      "title": "Sample 9 / 4 by 1",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-1600x400.webp",
+        "width": 1600,
+        "height": 400,
+        "sha256": "0fdfb8e5210f36a6d17dcc8f0e9f07d87153f6243af25b52348ab6913f50a4fe"
+      },
+      "after": {
+        "src": "after/battle-47-1600x400.webp",
+        "width": 1600,
+        "height": 400,
+        "sha256": "24e3b53e8cb24da42af8405632b35ab097771d625adf301f9ec977bea597bf38"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-1600x400.webp",
+        "width": 984,
+        "height": 408,
+        "sha256": "0c72b5fb65bcc0d3d9a378606a1c9cf8009a98a3f30b43e04af307c9fbaa8243"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 40243,
+        "zoom_changed_px": 35998,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": false
+      }
+    },
+    {
+      "id": "battle-47-original-guardian-party",
+      "title": "Control / Original 4 by 3",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-47-original.webp",
+        "width": 960,
+        "height": 720,
+        "sha256": "4e7ab278ae623913692f02541cc350fd80a8a991fcbb77bc56d43cc75005f97c"
+      },
+      "after": {
+        "src": "after/battle-47-original.webp",
+        "width": 960,
+        "height": 720,
+        "sha256": "4e7ab278ae623913692f02541cc350fd80a8a991fcbb77bc56d43cc75005f97c"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-original.webp",
+        "width": 1020,
+        "height": 492,
+        "sha256": "2d0e39e4319ebc269551519a5f1b0d404e236311fa5dc12ca43cf9169f4f45c4"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 0,
+        "zoom_changed_px": 0,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": true
+      }
+    },
+    {
+      "id": "battle-47-off-guardian-party",
+      "title": "Control / Wide boss framing off",
+      "category": "ui",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": false
+      },
+      "before": {
+        "src": "before/battle-47-off.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "39eca2f07298625c99ccaf96cb2f1596225abd8f69eb68ef20818781dea46f6a"
+      },
+      "after": {
+        "src": "after/battle-47-off.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "39eca2f07298625c99ccaf96cb2f1596225abd8f69eb68ef20818781dea46f6a"
+      },
+      "zoom": {
+        "src": "zoom/battle-47-off.webp",
+        "width": 1016,
+        "height": 492,
+        "sha256": "111c85e159982f0c6256ed2e3ca459d2d8947edde6d1a7bbd4581638e256a53d"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 0,
+        "zoom_changed_px": 0,
+        "vblank": 4494,
+        "outside_panel_pixels": 0,
+        "photo_control": true
+      }
+    },
+    {
+      "id": "battle-35-gaist-guardian-party",
+      "title": "Control / Gaist",
+      "category": "ui",
+      "scene": "fight_35",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-35-gaist.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "284c8c89950dfadf0813043bc930fe06dd6dbace301317f4848036c9f09fd014"
+      },
+      "after": {
+        "src": "after/battle-35-gaist.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "284c8c89950dfadf0813043bc930fe06dd6dbace301317f4848036c9f09fd014"
+      },
+      "zoom": {
+        "src": "zoom/battle-35-gaist.webp",
+        "width": 1064,
+        "height": 488,
+        "sha256": "337f8866902711de6f13eeee6ce692d230476310520a9c193b833010500d83b7"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 0,
+        "zoom_changed_px": 0,
+        "vblank": 7500,
+        "outside_panel_pixels": 0,
+        "photo_control": true
+      }
+    },
+    {
+      "id": "battle-52-dragon-guardian-party",
+      "title": "Control / Dragon Lord",
+      "category": "ui",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "look_preset": "modern_hd",
+        "scene_preset": "diorama",
+        "internal_res": 2,
+        "widescreen": "auto",
+        "motion_interpolation": "smooth",
+        "depth_of_field": "off",
+        "hide_painted_shadows": true,
+        "modern_lighting": true,
+        "modern_shadows": true,
+        "radiance_cascades": "high",
+        "soft_shadows": "high",
+        "day_night_cycle": "day",
+        "base_light": 100,
+        "light_intensity": 130,
+        "light_reach": 140,
+        "shadow_strength": 135,
+        "wide_boss_framing": true
+      },
+      "before": {
+        "src": "before/battle-52-dragon.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "61309a5f794565f509855226ce47347eb37027e0a0ff074147e59096480befbe"
+      },
+      "after": {
+        "src": "after/battle-52-dragon.webp",
+        "width": 1280,
+        "height": 720,
+        "sha256": "61309a5f794565f509855226ce47347eb37027e0a0ff074147e59096480befbe"
+      },
+      "zoom": {
+        "src": "zoom/battle-52-dragon.webp",
+        "width": 1064,
+        "height": 488,
+        "sha256": "eb14e1e33189e4c4bef64d8e2364791c4cd46b859deea14ee1a9db521e83b2d6"
+      },
+      "before_label": "Original gauges",
+      "after_label": "Native layout",
+      "metrics": {
+        "changed_px": 0,
+        "zoom_changed_px": 0,
+        "vblank": 8050,
+        "outside_panel_pixels": 0,
+        "photo_control": true
+      }
+    }
+  ]
+}

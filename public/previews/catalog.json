@@ -74,6 +74,14 @@
       "summary": "Joint-relative full-wing contours for Gaist (fight 35) and Sample 9 (fight 47) with 41 shared wing poses reconstructed from the mounted retail sheet and palette with zero external artwork, plus Dragon Lord folded donor and 16:10/16:9 lateral space; works independently of Diorama Details across 176 validated Vulkan runs (0 VUIDs)."
     },
     {
+      "id": "guardian-party",
+      "title": "Sample 9 Native 2+1 Guardian Party HUD",
+      "category": "UI & Fonts",
+      "kind": "manifest",
+      "manifest": "guardian-party/manifest.json",
+      "summary": "Native 2+1 party gauge and command-menu layout for Sample 9 (fight 47) on top of curved wing contours (commit 8b38ce86 on ef4cfc62): 11 lossless before/after pairs with 2x zoom crops across 16:9, 3:2, 16:10, and 4:1 plus exact 4:3, Wide Boss Framing off, Gaist, and Dragon Lord controls (0 outside-panel pixels)."
+    },
+    {
       "id": "gaist-widescreen",
       "title": "Typed Boss SpriteCompletion & Widescreen Edge-Anchor Framing",
       "category": "Bugfixes",
