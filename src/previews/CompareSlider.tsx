@@ -146,14 +146,31 @@ export function CompareSlider(props: {
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
           <h3 class="text-sm leading-snug font-semibold text-ink sm:text-base">
-            {props.entry.title}
+            <button
+              type="button"
+              onClick={() => props.onOpenLightbox(currentPayload())}
+              class="group inline-flex max-w-full cursor-pointer items-center gap-1.5 text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              title="Open in Fullscreen Lightbox"
+            >
+              <span class="truncate">{props.entry.title}</span>
+              <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
+            </button>
           </h3>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-mute">
             <span class="rounded-full border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-ink">
               {props.entry.category}
             </span>
             <Show when={props.entry.scene}>
-              {(scene) => <code class="rounded bg-track px-1.5 py-0.5">{scene()}</code>}
+              {(scene) => (
+                <button
+                  type="button"
+                  onClick={() => props.onOpenLightbox(currentPayload())}
+                  class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-xs text-mute transition-colors hover:bg-accent/15 hover:text-accent"
+                  title="Open in Fullscreen Lightbox"
+                >
+                  {scene()}
+                </button>
+              )}
             </Show>
             <Show when={props.entry.preset}>
               {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}

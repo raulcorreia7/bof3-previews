@@ -42,6 +42,22 @@ export function MatrixView(props: {
   const [dimsA, setDimsA] = createSignal<{ w: number; h: number } | null>(null);
   const [dimsB, setDimsB] = createSignal<{ w: number; h: number } | null>(null);
   let wipeStageRef: HTMLDivElement | undefined;
+  let tileDownX = 0;
+  let tileDownY = 0;
+
+  const onTilePointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    tileDownX = e.clientX;
+    tileDownY = e.clientY;
+  };
+
+  const openMatrixTileLightbox = (permId?: string, mode: ViewMode = "slider") => {
+    if (permId && permId !== activeB() && permId !== activeA()) {
+      props.onUpdateUrl({ b: permId });
+    }
+    setLightboxMode(mode);
+    setLightboxOpen(true);
+  };
 
   const formatRatio = (d: { w: number; h: number } | null) => {
     if (!d || d.h <= 0) return "";
@@ -258,6 +274,7 @@ export function MatrixView(props: {
     const ds = activeDataset();
     const scene = activeScene();
     const url = buildShareUrl(window.location.href, {
+      project: ds?.project ?? "enhanced",
       view: "matrix",
       ds: ds?.id ?? null,
       scene: scene?.id ?? null,
@@ -372,6 +389,7 @@ export function MatrixView(props: {
                 preset: activeScale(),
                 cli: reproSnippet()?.cli,
                 urlState: {
+                  project: activeDataset()?.project ?? "enhanced",
                   view: "matrix",
                   ds: activeDataset()?.id ?? null,
                   scene: activeScene()?.id ?? null,
@@ -653,7 +671,27 @@ export function MatrixView(props: {
           </Show>
         </div>
 
-        {/* Comparison Stage */}
+        {/* Clickable Active Scene Header + Comparison Stage */}
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => openMatrixTileLightbox(undefined, isAspectRatioCompare() ? "side" : "slider")}
+            class="group inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left text-sm font-semibold text-ink transition-colors hover:text-accent sm:text-base"
+            title="Open scene in Fullscreen Lightbox"
+          >
+            <span class="truncate">
+              {activeScene()?.label}
+              <Show when={activeScene()?.subtitle}>
+                {(sub) => <span class="ml-1.5 font-normal text-mute">({sub()})</span>}
+              </Show>
+            </span>
+            <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
+          </button>
+          <span class="text-xs text-mute">
+            Click title or any tile to inspect fullscreen
+          </span>
+        </div>
+
         <Show
           when={props.urlState.layout === "slider"}
           fallback={
@@ -669,7 +707,15 @@ export function MatrixView(props: {
                 {(permId) => (
                   <figure class="card flex flex-col gap-2 overflow-hidden p-3">
                     <div class="flex items-center justify-between gap-2 text-xs">
-                      <span class="font-semibold text-ink">{permLabel(permId)}</span>
+                      <button
+                        type="button"
+                        onClick={() => openMatrixTileLightbox(permId, "slider")}
+                        class="group inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left font-semibold text-ink transition-colors hover:text-accent"
+                        title={`Inspect ${activeScene()?.label ?? "scene"} (${permLabel(permId)}) in Fullscreen Lightbox`}
+                      >
+                        <span class="truncate">{permLabel(permId)}</span>
+                        <Maximize2 class="size-3 shrink-0 text-mute transition-colors group-hover:text-accent" />
+                      </button>
                       <button
                         type="button"
                         class="btn-icon px-1.5 py-0.5 text-[11px]"
@@ -684,12 +730,21 @@ export function MatrixView(props: {
                         <span>Raw URL</span>
                       </button>
                     </div>
-                    <div class="overflow-hidden rounded-md border border-line bg-black">
+                    <div
+                      onPointerDown={onTilePointerDown}
+                      onPointerUp={(e) => {
+                        if (Math.hypot(e.clientX - tileDownX, e.clientY - tileDownY) <= 5) {
+                          openMatrixTileLightbox(permId, "slider");
+                        }
+                      }}
+                      class="cursor-zoom-in overflow-hidden rounded-md border border-line bg-black select-none"
+                    >
                       <img
                         src={permSrc(permId)}
                         alt={`${activeScene()?.label} (${permLabel(permId)})`}
                         class="block h-auto w-full object-contain"
                         classList={{ "pixel-crisp": props.urlState.pixel }}
+                        draggable={false}
                       />
                     </div>
                   </figure>
@@ -702,7 +757,15 @@ export function MatrixView(props: {
             when={!isAspectRatioCompare()}
             fallback={
               <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div class="relative flex min-h-[48vh] flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3">
+                <div
+                  onPointerDown={onTilePointerDown}
+                  onPointerUp={(e) => {
+                    if (Math.hypot(e.clientX - tileDownX, e.clientY - tileDownY) <= 5) {
+                      openMatrixTileLightbox(undefined, "side");
+                    }
+                  }}
+                  class="relative flex min-h-[48vh] cursor-zoom-in flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3 select-none"
+                >
                   <img
                     src={permSrc(activeA())}
                     alt={`${activeScene()?.label} (${permLabel(activeA())})`}
@@ -717,7 +780,15 @@ export function MatrixView(props: {
                     A: {permLabel(activeA())} {dimsA() ? `· ${formatRatio(dimsA())}` : ""}
                   </span>
                 </div>
-                <div class="relative flex min-h-[48vh] flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3">
+                <div
+                  onPointerDown={onTilePointerDown}
+                  onPointerUp={(e) => {
+                    if (Math.hypot(e.clientX - tileDownX, e.clientY - tileDownY) <= 5) {
+                      openMatrixTileLightbox(undefined, "side");
+                    }
+                  }}
+                  class="relative flex min-h-[48vh] cursor-zoom-in flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-[#06090f] p-3 select-none"
+                >
                   <img
                     src={permSrc(activeB())}
                     alt={`${activeScene()?.label} (${permLabel(activeB())})`}

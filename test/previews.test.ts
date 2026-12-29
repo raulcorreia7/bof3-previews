@@ -189,6 +189,8 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
     "luminous-chrysm-fracture",
     "luminous-angel-tower",
     "luminous-hall-of-fire",
+    "gaist-wings-stitch",
+    "sample9-wings-stitch",
     "gaist-corona-live",
     "gaist-framing-compare",
     "openbof3-v130-craft-feel",
@@ -422,10 +424,34 @@ test("zero client-side fake layout-lab sandbox exists and mobile touch CSS holds
     !existsSync(join(PREVIEWS_DIR, "layout-lab")),
     "public/previews/layout-lab must be deleted (real engine captures only)",
   );
+  const catalogRaw = readFileSync(join(PREVIEWS_DIR, "catalog.json"), "utf8");
+  assert.doesNotMatch(catalogRaw, /layout[- ]lab/i, "catalog.json must not reference retired Layout Lab");
+
+  // Confirm zero unreferenced dead .gif files in spells/
+  const spellsDir = join(PREVIEWS_DIR, "spells");
+  const spellGifs = readdirSync(spellsDir).filter((f) => f.endsWith(".gif"));
+  assert.equal(spellGifs.length, 0, `unexpected dead spell GIFs: ${spellGifs.join(", ")}`);
 
   const css = readFileSync(fileURLToPath(new URL("../src/styles/app.css", import.meta.url)), "utf8");
   assert.match(css, /img-comparison-slider\.bof3-slider[^}]*touch-action:\s*none/, "slider must isolate touch drag");
   assert.match(css, /\.bof3-wipe-stage[^}]*touch-action:\s*none/, "wipe stage must isolate touch drag");
   assert.match(css, /min-height:\s*44px/, "app.css must enforce >=44px touch targets on coarse/mobile");
   assert.match(css, /touch-action:\s*pan-y/, "body must keep native vertical scroll");
+});
+
+test("project selector uses dropdown with enhanced default and scene titles/stills open Lightbox", () => {
+  const appSrc = readFileSync(fileURLToPath(new URL("../src/previews/PreviewsApp.tsx", import.meta.url)), "utf8");
+  assert.match(appSrc, /@kobalte\/core\/select/, "PreviewsApp must use accessible dropdown for project selection");
+  assert.match(appSrc, /data-project-selector/, "PreviewsApp must expose project selector trigger");
+
+  const stageSrc = readFileSync(fileURLToPath(new URL("../src/previews/CompareStage.tsx", import.meta.url)), "utf8");
+  assert.match(stageSrc, /onClick=\{\(\) => props\.onExpand\?\./, "CompareStage title must open Lightbox on click");
+  assert.match(stageSrc, /onStaticMediaPointerUp/, "CompareStage still/GIF views must open Lightbox on click");
+
+  const sliderSrc = readFileSync(fileURLToPath(new URL("../src/previews/CompareSlider.tsx", import.meta.url)), "utf8");
+  assert.match(sliderSrc, /onClick=\{\(\) => props\.onOpenLightbox\(currentPayload\(\)\)\}/, "CompareSlider title/badge must open Lightbox");
+
+  const tracksSrc = readFileSync(fileURLToPath(new URL("../src/previews/TracksView.tsx", import.meta.url)), "utf8");
+  assert.match(tracksSrc, /onDblClick=/, "TracksView scene pills must support double-click to open Lightbox");
+  assert.match(tracksSrc, /beforeVideoSrc=\{entry\(\)\.beforeVideoSrc\}/, "TracksView must pass paired clip videos to CompareStage");
 });

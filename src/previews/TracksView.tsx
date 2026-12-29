@@ -58,6 +58,11 @@ export function TracksView(props: {
   // Active stage selection: "motion" shows linked HD video/GIF pair; number is entry index
   const [stageSel, setStageSel] = createSignal<"motion" | number>("motion");
   const [activePairIdx, setActivePairIdx] = createSignal(0);
+  const [shortLightbox, setShortLightbox] = createSignal<{
+    track: PreviewTrack;
+    entry: PreviewEntry;
+    initialTime: number | null;
+  } | null>(null);
 
   let searchInputRef: HTMLInputElement | undefined;
 
@@ -682,13 +687,27 @@ export function TracksView(props: {
                                   fallback={
                                     <CompareStage
                                       title={entry().title}
+                                      beforeVideoSrc={entry().beforeVideoSrc}
+                                      afterVideoSrc={entry().afterVideoSrc}
                                       videoSrc={entry().clipSrc}
                                       posterSrc={entry().posterSrc}
                                       gifSrc={entry().gifSrc}
+                                      beforeLabel={entry().beforeLabel}
+                                      afterLabel={entry().afterLabel}
                                       hasAudio={entry().hasAudio}
                                       audioNote={entry().audioNote}
                                       pixel={props.urlState.pixel}
                                       autoplayInView={true}
+                                      initialFormat={
+                                        entry().clipSrc || entry().afterVideoSrc
+                                          ? "video"
+                                          : entry().gifSrc
+                                            ? "gif"
+                                            : "stills"
+                                      }
+                                      initialView={
+                                        entry().beforeVideoSrc && entry().afterVideoSrc ? "side" : "after"
+                                      }
                                       onExpand={(t) => openClipLightbox(entry(), t)}
                                       onCopyTimestamp={(t) => copyClipLink(entry(), t)}
                                     />
@@ -722,10 +741,15 @@ export function TracksView(props: {
                                         pixel={props.urlState.pixel}
                                         initialFormat="stills"
                                         initialView="wipe"
-                                        onExpand={() =>
+                                        onExpand={(_t, stageView) =>
                                           openCompareLightbox({
                                             entry: entry(),
-                                            mode: "slider",
+                                            mode:
+                                              stageView === "side"
+                                                ? "side"
+                                                : stageView === "diff"
+                                                  ? "diff"
+                                                  : "slider",
                                             pairId: p().id !== "default" ? p().id : undefined,
                                             split: 50,
                                           })
@@ -756,6 +780,33 @@ export function TracksView(props: {
                             initialTime={props.urlState.t}
                             initialFormat="video"
                             initialView={reel().beforeVideoSrc && reel().afterVideoSrc ? "side" : "after"}
+                            onExpand={(t) => {
+                              const r = reel();
+                              setShortLightbox({
+                                track: track(),
+                                entry: {
+                                  id: r.id,
+                                  trackId: track().id,
+                                  title: r.title,
+                                  category: track().category,
+                                  kind: "clip",
+                                  settings: [],
+                                  metrics: [],
+                                  pairs: [],
+                                  clipSrc: r.videoSrc,
+                                  posterSrc: r.posterSrc,
+                                  gifSrc: r.gifSrc,
+                                  beforeVideoSrc: r.beforeVideoSrc,
+                                  afterVideoSrc: r.afterVideoSrc,
+                                  beforeLabel: r.beforeLabel,
+                                  afterLabel: r.afterLabel,
+                                  hasAudio: r.hasAudio,
+                                  audioNote: r.audioNote,
+                                  renders: [],
+                                },
+                                initialTime: t > 0 ? t : null,
+                              });
+                            }}
                             onCopyTimestamp={(t) => {
                               const url = buildShareUrl(window.location.href, {
                                 project: props.project,
@@ -819,6 +870,20 @@ export function TracksView(props: {
                                     setStageSel(idx());
                                     setActivePairIdx(0);
                                   }}
+                                  onDblClick={() => {
+                                    setStageSel(idx());
+                                    setActivePairIdx(0);
+                                    if (entry.kind === "clip") {
+                                      openClipLightbox(entry, null);
+                                    } else {
+                                      openCompareLightbox({
+                                        entry,
+                                        mode: "slider",
+                                        split: 50,
+                                      });
+                                    }
+                                  }}
+                                  title="Click to select, double-click to open Fullscreen Lightbox"
                                   class="btn-icon shrink-0 rounded-lg px-2.5 py-1 text-xs"
                                   classList={{
                                     "border-accent/70 bg-accent/16 text-accent font-semibold":
@@ -901,6 +966,38 @@ export function TracksView(props: {
               );
             }}
             onCopyRawUrl={(src) => copyRawAssetUrl(src, "Raw image URL copied")}
+          />
+        )}
+      </Show>
+
+      {/* Motion Reel Lightbox */}
+      <Show when={shortLightbox()}>
+        {(target) => (
+          <LightboxModal
+            track={target().track}
+            entry={target().entry}
+            mode="slider"
+            pairId={null}
+            split={50}
+            pixel={props.urlState.pixel}
+            initialTime={target().initialTime}
+            onClose={() => setShortLightbox(null)}
+            onNavigate={() => {}}
+            onChangeMode={() => {}}
+            onChangePair={() => {}}
+            onChangeSplit={() => {}}
+            onTogglePixel={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
+            onCopyExactLink={(overrideTime) => {
+              const url = buildShareUrl(window.location.href, {
+                project: props.project,
+                view: "compare",
+                track: target().track.id,
+                short: target().entry.id,
+                t: overrideTime && overrideTime > 0 ? Math.round(overrideTime * 10) / 10 : null,
+              });
+              void copyToClipboard(url, "Motion reel link copied");
+            }}
+            onCopyRawUrl={(src) => copyRawAssetUrl(src, "Raw media URL copied")}
           />
         )}
       </Show>

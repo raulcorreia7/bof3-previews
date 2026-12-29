@@ -263,7 +263,7 @@
       "kind": "manifest",
       "pr": "#302",
       "manifest": "mods-ui/manifest.json",
-      "summary": "Redesigned Mods manager, Display, Atmosphere, and Visual FX overlays with bulk controls, Live Preview Peek docks, and 200% scale polish across 12 Vulkan captures (0 VUIDs). Explore all 20 native layout permutations in Layout Lab (#302 / #306).",
+      "summary": "Redesigned Mods manager, Display, Atmosphere, and Visual FX overlays with bulk controls, Live Preview Peek docks, and 200% scale polish across 12 real-disc Vulkan captures (0 VUIDs).",
       "project": "enhanced"
     },
     {

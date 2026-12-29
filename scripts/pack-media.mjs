@@ -19,17 +19,66 @@ function usage() {
 Outputs crisp 1280x720 H.264 (+faststart, <=3.5MB, original procedural AAC audio) and >=720px two-pass palettegen GIFs (<=3.5MB).`);
 }
 
+function hasAudioStream(input) {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      ["-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", input],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .toString()
+      .trim();
+    return out.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function probeDuration(input) {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", input],
+      { stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .toString()
+      .trim();
+    const d = Number(out);
+    return Number.isFinite(d) && d > 0 ? d : 3.0;
+  } catch {
+    return 3.0;
+  }
+}
+
 function encodeMp4(input, output, fps = 30, muteAudio = false) {
   mkdirSync(dirname(output), { recursive: true });
   const vf =
     "scale=1280:720:force_original_aspect_ratio=decrease:flags=lanczos," +
     "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=#0b0f16,format=yuv420p";
+  const inputHasAudio = hasAudioStream(input);
+  const dur = probeDuration(input);
+  const fadeOutStart = Math.max(0.1, dur - 0.25).toFixed(2);
+  // Subtle 100% original procedural stereo ambient bed when source is video-only (zero retail audio)
+  const synthExpr = muteAudio
+    ? `anullsrc=r=48000:cl=stereo:d=${dur.toFixed(2)}`
+    : `aevalsrc='0.014*sin(2*PI*110*t)+0.008*sin(2*PI*165*t)+0.005*sin(2*PI*220*t+0.4*sin(2*PI*0.7*t))|0.014*sin(2*PI*110.4*t)+0.008*sin(2*PI*164.6*t)+0.005*sin(2*PI*220.6*t+0.4*cos(2*PI*0.6*t))':s=48000:d=${dur.toFixed(2)}`;
+
   for (const crf of ["19", "22", "24", "26"]) {
     const tmp = `${output}.tmp.mp4`;
+    const inputArgs = inputHasAudio
+      ? ["-i", input]
+      : ["-i", input, "-f", "lavfi", "-i", synthExpr];
+    const audioFilterArgs = inputHasAudio
+      ? muteAudio
+        ? ["-af", "volume=0"]
+        : []
+      : muteAudio
+        ? ["-map", "0:v:0", "-map", "1:a:0"]
+        : ["-map", "0:v:0", "-map", "1:a:0", "-af", `lowpass=f=900,afade=t=in:d=0.18,afade=t=out:st=${fadeOutStart}:d=0.22`];
+
     const args = [
       "-y",
-      "-i",
-      input,
+      ...inputArgs,
       "-vf",
       vf,
       "-r",
@@ -42,13 +91,14 @@ function encodeMp4(input, output, fps = 30, muteAudio = false) {
       crf,
       "-pix_fmt",
       "yuv420p",
-      ...(muteAudio ? ["-af", "volume=0"] : []),
+      ...audioFilterArgs,
       "-c:a",
       "aac",
       "-b:a",
       "96k",
       "-ac",
       "2",
+      "-shortest",
       "-movflags",
       "+faststart",
       tmp,
@@ -61,6 +111,25 @@ function encodeMp4(input, output, fps = 30, muteAudio = false) {
     }
     rmSync(tmp, { force: true });
   }
+}
+
+function encodePoster(inputMp4, outputWebp) {
+  mkdirSync(dirname(outputWebp), { recursive: true });
+  run("ffmpeg", [
+    "-y",
+    "-ss",
+    "0.5",
+    "-i",
+    inputMp4,
+    "-frames:v",
+    "1",
+    "-c:v",
+    "libwebp",
+    "-quality",
+    "88",
+    outputWebp,
+  ]);
+  console.log(`Encoded ${basename(outputWebp)}: ${Math.round(statSync(outputWebp).size / 1024)} KB`);
 }
 
 function encodeGif(inputMp4, outputGif, width = 760, fps = 15) {
@@ -112,6 +181,7 @@ if (cmd === "single" && rest.length >= 2) {
   const prefix = resolve(rest[1]);
   if (!existsSync(input)) throw new Error(`Missing input: ${input}`);
   encodeMp4(input, `${prefix}.mp4`, fps, false);
+  encodePoster(`${prefix}.mp4`, `${prefix}-poster.webp`);
   encodeGif(`${prefix}.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "pair" && rest.length >= 3) {
   const beforeIn = resolve(rest[0]);
@@ -119,6 +189,7 @@ if (cmd === "single" && rest.length >= 2) {
   const prefix = resolve(rest[2]);
   encodeMp4(beforeIn, `${prefix}-before.mp4`, fps, true);
   encodeMp4(afterIn, `${prefix}-after.mp4`, fps, false);
+  encodePoster(`${prefix}-after.mp4`, `${prefix}-poster.webp`);
   encodeGif(`${prefix}-after.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "gif" && rest.length >= 2) {
   encodeGif(resolve(rest[0]), resolve(rest[1]), width, Math.min(fps, 18));

@@ -1,4 +1,7 @@
+import { Select } from "@kobalte/core/select";
 import {
+  Check,
+  ChevronDown,
   Grid3x3,
   Monitor,
   Moon,
@@ -219,24 +222,44 @@ export function PreviewsApp(props: {
               BOF3 Previews
             </button>
 
-            <nav
-              class="inline-flex items-center rounded-lg border border-line bg-card/85 p-0.5"
-              aria-label="Project selector"
+            <Select<ProjectId>
+              options={availableProjects()}
+              value={resolvedProject()}
+              onChange={(next) => {
+                if (next && next !== resolvedProject()) switchProject(next);
+              }}
+              itemComponent={(itemProps) => (
+                <Select.Item
+                  item={itemProps.item}
+                  class="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-ink outline-none data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold sm:min-h-0"
+                >
+                  <Select.ItemLabel class="whitespace-nowrap">
+                    {PROJECT_LABELS[itemProps.item.rawValue]}
+                  </Select.ItemLabel>
+                  <Select.ItemIndicator>
+                    <Check class="size-3.5 shrink-0 text-accent" />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              )}
             >
-              <For each={availableProjects()}>
-                {(proj) => (
-                  <button
-                    type="button"
-                    onClick={() => switchProject(proj)}
-                    data-selected={resolvedProject() === proj ? "" : undefined}
-                    aria-pressed={resolvedProject() === proj}
-                    class="kb-seg-tab px-2.5 py-1 text-xs whitespace-nowrap"
-                  >
-                    {PROJECT_LABELS[proj]}
-                  </button>
-                )}
-              </For>
-            </nav>
+              <Select.Trigger
+                aria-label="Project selector"
+                data-project-selector=""
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-card/90 px-2.5 py-1 text-xs font-medium text-ink transition-colors hover:border-accent/70 hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Select.Value<ProjectId> class="whitespace-nowrap">
+                  {(state) => PROJECT_LABELS[state.selectedOption()]}
+                </Select.Value>
+                <Select.Icon class="text-mute">
+                  <ChevronDown class="size-3.5" />
+                </Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content class="z-50 min-w-[10.5rem] rounded-lg border border-line bg-card p-1 shadow-xl">
+                  <Select.Listbox class="outline-none" />
+                </Select.Content>
+              </Select.Portal>
+            </Select>
           </div>
 
           {/* Project-Scoped View Tabs */}

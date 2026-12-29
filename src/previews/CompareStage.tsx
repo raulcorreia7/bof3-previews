@@ -48,7 +48,7 @@ export interface CompareStageProps {
   initialTime?: number | null;
   initialFormat?: CompareMediaFormat;
   initialView?: CompareStageView;
-  onExpand?: (currentTime: number) => void;
+  onExpand?: (currentTime: number, currentView?: CompareStageView) => void;
   onCopyTimestamp?: (currentTime: number) => void;
 }
 
@@ -316,6 +316,20 @@ export function CompareStage(props: CompareStageProps) {
 
   const canCompare = () => (isVideoFormat() && hasPairedVideos()) || (format() === "stills" && hasStills());
 
+  const onStaticMediaPointerDown = (e: PointerEvent) => {
+    if (!props.onExpand) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    downX = e.clientX;
+    downY = e.clientY;
+  };
+
+  const onStaticMediaPointerUp = (e: PointerEvent) => {
+    if (!props.onExpand) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) <= 5) {
+      props.onExpand(currentTime(), view());
+    }
+  };
+
   return (
     <div
       ref={rootRef}
@@ -339,6 +353,26 @@ export function CompareStage(props: CompareStageProps) {
       }}
       class="flex flex-col gap-2.5 outline-none"
     >
+      {/* Clickable Active Scene Title Bar */}
+      <div class="flex min-w-0 items-center justify-between gap-2">
+        <Show
+          when={props.onExpand}
+          fallback={
+            <h3 class="truncate text-sm font-semibold text-ink sm:text-base">{props.title}</h3>
+          }
+        >
+          <button
+            type="button"
+            onClick={() => props.onExpand?.(currentTime(), view())}
+            class="group inline-flex min-w-0 cursor-pointer items-center gap-1.5 text-left text-sm font-semibold text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent sm:text-base"
+            title="Open in Fullscreen Lightbox"
+          >
+            <span class="truncate">{props.title}</span>
+            <Maximize2 class="size-3.5 shrink-0 text-mute transition-colors group-hover:text-accent" />
+          </button>
+        </Show>
+      </div>
+
       {/* Clean Mode & Format Bar */}
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -509,7 +543,7 @@ export function CompareStage(props: CompareStageProps) {
             <button
               type="button"
               class="btn-icon text-xs"
-              onClick={() => props.onExpand?.(currentTime())}
+              onClick={() => props.onExpand?.(currentTime(), view())}
               title="Fullscreen inspection"
               aria-label={`Expand ${props.title}`}
             >
@@ -522,7 +556,12 @@ export function CompareStage(props: CompareStageProps) {
 
       {/* MEDIA VIEWPORT */}
       <Show when={format() === "gif" && props.gifSrc}>
-        <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-[#06090f]">
+        <div
+          onPointerDown={onStaticMediaPointerDown}
+          onPointerUp={onStaticMediaPointerUp}
+          class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-[#06090f] select-none"
+          classList={{ "cursor-zoom-in": Boolean(props.onExpand) }}
+        >
           <For each={[gifReplayKey()]}>
             {() => (
               <img
@@ -536,7 +575,12 @@ export function CompareStage(props: CompareStageProps) {
           </For>
           <button
             type="button"
-            onClick={replayAll}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              replayAll();
+            }}
             class="btn-icon absolute right-2.5 bottom-2.5 bg-black/75 text-white"
             title="Replay GIF"
           >
@@ -878,7 +922,12 @@ export function CompareStage(props: CompareStageProps) {
         </Show>
 
         <Show when={view() === "side"}>
-          <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+          <div
+            onPointerDown={onStaticMediaPointerDown}
+            onPointerUp={onStaticMediaPointerUp}
+            class="grid grid-cols-1 gap-2 select-none md:grid-cols-2"
+            classList={{ "cursor-zoom-in": Boolean(props.onExpand) }}
+          >
             <div class="relative overflow-hidden rounded-xl border border-line bg-[#06090f]">
               <img
                 src={props.beforeImgSrc}
@@ -907,7 +956,12 @@ export function CompareStage(props: CompareStageProps) {
         </Show>
 
         <Show when={view() === "before" || view() === "after"}>
-          <div class="relative overflow-hidden rounded-xl border border-line bg-[#06090f]">
+          <div
+            onPointerDown={onStaticMediaPointerDown}
+            onPointerUp={onStaticMediaPointerUp}
+            class="relative overflow-hidden rounded-xl border border-line bg-[#06090f] select-none"
+            classList={{ "cursor-zoom-in": Boolean(props.onExpand) }}
+          >
             <img
               src={view() === "before" ? props.beforeImgSrc : props.afterImgSrc}
               alt={`${props.title} (${view() === "before" ? beforeLabel() : afterLabel()})`}
@@ -922,7 +976,12 @@ export function CompareStage(props: CompareStageProps) {
         </Show>
 
         <Show when={view() === "diff"}>
-          <div class="relative overflow-hidden rounded-xl border border-rose-500/40 bg-[#06090f]">
+          <div
+            onPointerDown={onStaticMediaPointerDown}
+            onPointerUp={onStaticMediaPointerUp}
+            class="relative overflow-hidden rounded-xl border border-rose-500/40 bg-[#06090f] select-none"
+            classList={{ "cursor-zoom-in": Boolean(props.onExpand) }}
+          >
             <div
               class="relative w-full"
               style={{
