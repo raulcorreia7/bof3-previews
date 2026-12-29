@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "track": "sprite-contours",
+  "title": "Smooth Sprite Outlines",
+  "base_commit": "68e901b8d4160e1b6f1961d6180c9a5a4a77e144",
+  "commit": "9c6b3f907c34c95c802bc52fab911483db6abf8c",
+  "entries": [
+    {
+      "id": "outline-wings-live",
+      "title": "Dragon Lord 4x / Wing Contours in Motion (Target & Release)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 4,
+        "sprite_contours": true,
+        "dither": "deband"
+      },
+      "clip": "../shorts/v0153-sprite-outline-wings-after.mp4",
+      "before_video": "../shorts/v0153-sprite-outline-wings-before.mp4",
+      "after_video": "../shorts/v0153-sprite-outline-wings-after.mp4",
+      "poster": "../shorts/v0153-sprite-outline-wings-poster.webp",
+      "gif": "../shorts/v0153-sprite-outline-wings.gif",
+      "before_label": "Outlines Off",
+      "after_label": "Smooth Outlines On",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720 (4x internal)",
+        "duration_s": 6.02,
+        "note": "Includes a brief bright battle targeting pulse"
+      }
+    },
+    {
+      "id": "outline-walk-live",
+      "title": "Myria Station 2x / Party Walk Out and Back",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "sprite_contours": true,
+        "dither": "deband"
+      },
+      "clip": "../shorts/v0153-sprite-outline-walk-after.mp4",
+      "before_video": "../shorts/v0153-sprite-outline-walk-before.mp4",
+      "after_video": "../shorts/v0153-sprite-outline-walk-after.mp4",
+      "poster": "../shorts/v0153-sprite-outline-walk-poster.webp",
+      "gif": "../shorts/v0153-sprite-outline-walk.gif",
+      "before_label": "Outlines Off",
+      "after_label": "Smooth Outlines On",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720 (2x internal)",
+        "duration_s": 5.02,
+        "ownership_changes": 0
+      }
+    },
+    {
+      "id": "outline-sword-live",
+      "title": "Dauna Mine 3x / Field Sword Swing and Settle",
+      "category": "Lighting & Shadows",
+      "scene": "area_109",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "sprite_contours": true,
+        "dither": "deband"
+      },
+      "clip": "../shorts/v0153-sprite-outline-sword-after.mp4",
+      "before_video": "../shorts/v0153-sprite-outline-sword-before.mp4",
+      "after_video": "../shorts/v0153-sprite-outline-sword-after.mp4",
+      "poster": "../shorts/v0153-sprite-outline-sword-poster.webp",
+      "gif": "../shorts/v0153-sprite-outline-sword.gif",
+      "before_label": "Outlines Off",
+      "after_label": "Smooth Outlines On",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "capture": "Native 1280x720 (3x internal)",
+        "duration_s": 8.06,
+        "ownership_changes": 0
+      }
+    },
+    {
+      "id": "dragon-lord-crop",
+      "title": "Dragon Lord (4x) / 2x Wing Tip Edge Close-Up",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 4,
+        "vblank": 8050,
+        "sprite_contours": true
+      },
+      "before": "crops/dragon-lord-before.webp",
+      "after": "crops/dragon-lord-after.webp",
+      "before_label": "Outlines Off (2x Crop)",
+      "after_label": "Smooth Outlines On (2x Crop)",
+      "metrics": {
+        "boundary_energy_change": "-25.16%",
+        "changed_px": 3948,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "myria-crop",
+      "title": "Myria Station (2x) / 2x Party Silhouette Close-Up",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "sprite_contours": true
+      },
+      "before": "crops/myria-before.webp",
+      "after": "crops/myria-after.webp",
+      "before_label": "Outlines Off (2x Crop)",
+      "after_label": "Smooth Outlines On (2x Crop)",
+      "metrics": {
+        "boundary_energy_change": "-33.76%",
+        "changed_px": 3716,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "dragon-lord-still",
+      "title": "Dragon Lord (4x) / Wing Tips Full Frame",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 4,
+        "vblank": 8050,
+        "sprite_contours": true
+      },
+      "before": "before/dragon-lord.webp",
+      "after": "after/dragon-lord.webp",
+      "zoom": "zoom/dragon-lord.webp",
+      "before_label": "Off",
+      "after_label": "On",
+      "metrics": {
+        "boundary_energy_change": "-25.16%",
+        "changed_px": 3948,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "myria-still",
+      "title": "Myria Station (2x) / Party on Glazed Tiles",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "sprite_contours": true
+      },
+      "before": "before/myria.webp",
+      "after": "after/myria.webp",
+      "zoom": "zoom/myria.webp",
+      "before_label": "Off",
+      "after_label": "On",
+      "metrics": {
+        "boundary_energy_change": "-33.76%",
+        "changed_px": 3716,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "cafe-still",
+      "title": "Cafe (3x) / Cuffs and Boots Close-Up",
+      "category": "Lighting & Shadows",
+      "scene": "area_068",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4250,
+        "sprite_contours": true
+      },
+      "before": "before/cafe.webp",
+      "after": "after/cafe.webp",
+      "zoom": "zoom/cafe.webp",
+      "before_label": "Off",
+      "after_label": "On",
+      "metrics": {
+        "boundary_energy_change": "-30.41%",
+        "changed_px": 2073,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "whelp-still",
+      "title": "Dauna Mine (3x) / Whelp on the Timber Bridge",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4250,
+        "sprite_contours": true
+      },
+      "before": "before/whelp.webp",
+      "after": "after/whelp.webp",
+      "zoom": "zoom/whelp.webp",
+      "before_label": "Off",
+      "after_label": "On",
+      "metrics": {
+        "boundary_energy_change": "-21.51%",
+        "changed_px": 415,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    },
+    {
+      "id": "farm-still",
+      "title": "The Farm (4x) / Three Distinct Outlines in Grass",
+      "category": "Lighting & Shadows",
+      "scene": "area_013",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 4,
+        "vblank": 4250,
+        "sprite_contours": true
+      },
+      "before": "before/farm.webp",
+      "after": "after/farm.webp",
+      "zoom": "zoom/farm.webp",
+      "before_label": "Off",
+      "after_label": "On",
+      "metrics": {
+        "boundary_energy_change": "-5.20%",
+        "changed_px": 412,
+        "ownership_changes": 0,
+        "outside_edge_changes": 0
+      }
+    }
+  ]
+}

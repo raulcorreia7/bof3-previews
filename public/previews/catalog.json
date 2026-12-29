@@ -2,6 +2,16 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "sprite-contours",
+      "project": "enhanced",
+      "title": "Smooth Sprite Outlines",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "sprite-contours/manifest.json",
+      "summary": "Softens stair-stepped single-texel sprite silhouettes while keeping every interior pixel, shadow, and background edge untouched (0 ownership changes, 0 outside-edge changes). Includes 3 native 1280x720 real-audio clips and 5 lossless stills with 2x crops."
+    },
+    {
       "id": "universal-shadows",
       "project": "enhanced",
       "title": "Universal Grounded Character Shadows",
