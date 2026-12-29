@@ -141,6 +141,14 @@
       "summary": "Enforces a strict single per-channel linear pigment cap on actors while preserving world coverage alpha through weather particles, SSAA, Deband, DoF, Bloom, and Selective Glow (commit b110de03 on ced8a9e4): 4,241,852 replayed actor samples drop 479,814 over-cap pixels to 0 with non-actor RGB unchanged, 96/96 Vanilla controls byte-identical, and 5/5 NVIDIA, RADV, and SwiftShader validation (1,846,784 lighting assertions each, 0 VUIDs)."
     },
     {
+      "id": "stage-landings",
+      "title": "Preview Stage Landings & Scenic Overlooks",
+      "category": "Bugfixes",
+      "kind": "manifest",
+      "manifest": "stage-landings/manifest.json",
+      "summary": "Preview-only terrain-drop follower clearance in ResolveFieldLine plus explicit scenic overlooks for McNeil, Dauna Bais (034), Lighthouse Outside (076), and Hall of Fire (079) (commit 2cba2a82 on e8b0ac2e): 12 lossless 1280x720 before/after pairs with 2x crops, 534/534 fresh disc captures at 16:9 and 4:1, and all 55 encounters (including Dodai 18-20) and 12 Sanctuary rooms unchanged."
+    },
+    {
       "id": "gaist-contours",
       "title": "Joint-Relative Full-Wing Contours & Dragon Lord 16:9 Lateral Space",
       "category": "Bugfixes",
