@@ -173,10 +173,16 @@ test("buildShareUrl and resolveAbsoluteAssetUrl construct clean URLs", () => {
   );
 });
 
-test("parseUrlState round-trips diff inspection mode", () => {
+test("parseUrlState round-trips diff inspection mode and spell explorer deep links", () => {
   const diffState = parseUrlState("?view=tracks&track=mount-lighting&item=mount-lighting%2Farea-039-90-67-mount-lighting&mode=diff");
   assert.equal(diffState.mode, "diff");
   assert.deepEqual(parseUrlState(serializeUrlState(diffState)), diffState);
+
+  const spellState = parseUrlState("?view=tracks&domain=spells&spell=098-lightning");
+  assert.equal(spellState.view, "tracks");
+  assert.equal(spellState.cat, "Spells & VFX");
+  assert.equal(spellState.spell, "098-lightning");
+  assert.deepEqual(parseUrlState(serializeUrlState(spellState)), spellState);
 });
 
 test("fuzzy search matches track titles, PR numbers, scenes, presets, and metrics", () => {

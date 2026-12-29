@@ -25,6 +25,7 @@ https://raulcorreia7.github.io/bof3-previews/
 - Host allowlisted visual proof in `raulcorreia7/bof3-previews` (never `bof3-status`) and embed HTTP-200 verified raw URLs directly in the PR body.
 - Include before/after lossless WebP comparisons with 2x crops and shareable track links, covering setting, aspect (`4:3`, `16:10`, `16:9`, `21:9`/`4:1`), preset, and Vanilla 0-LSB control permutations.
 - Attach compact looping MP4 (`<= 2.5 MB`, `-movflags +faststart`) and optional GIF (`<= 1.5 MB`) shorts for animated, motion, water, battle, or UI-feel changes. Any included audio must be original procedural synthesis only.
+- **Per-spell VFX validation rule**: Every spell, breath, status aura, or battle VFX change must be individually selectable, animated (looping GIF or MP4), previewable (before/after slider + Pixel-Diff mode), and validated in `public/previews/spells/manifest.json` (`schema: 1`) with honest visual bug checklist items (`shadows_preserved`, `grounded_anchor`, `no_stray_pixels`, `vanilla_parity`) and empirical finding notes. Never bundle spells into an uninspectable contact sheet alone.
 
 ## UI and layout craft
 

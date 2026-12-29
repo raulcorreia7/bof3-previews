@@ -5,10 +5,12 @@ import {
   parseCatalog,
   parseMatrixManifest,
   parseShortsManifest,
+  parseSpellsManifest,
   parseTrackManifest,
   type PreviewTrack,
   resolveAsset,
   type ShortItem,
+  type SpellsManifest,
   viewerTrack,
 } from "./model.ts";
 import { PreviewsApp } from "./PreviewsApp.tsx";
@@ -25,18 +27,21 @@ interface LoadedGallery {
   shorts: ShortItem[];
   datasets: MatrixDataset[];
   tracks: PreviewTrack[];
+  spells: SpellsManifest;
 }
 
 async function loadPreviews(): Promise<LoadedGallery> {
-  const [catalogRaw, shortsRaw, matrixRaw] = await Promise.all([
+  const [catalogRaw, shortsRaw, matrixRaw, spellsRaw] = await Promise.all([
     fetchJson("./catalog.json"),
     fetchJson("./shorts/manifest.json"),
     fetchJson("./matrix.json"),
+    fetchJson("./spells/manifest.json"),
   ]);
 
   const catalog = parseCatalog(catalogRaw);
   const shorts = parseShortsManifest(shortsRaw);
   const datasets = parseMatrixManifest(matrixRaw);
+  const spells = parseSpellsManifest(spellsRaw);
 
   const tracks = await Promise.all(
     catalog.tracks.map(async (track) => {
@@ -49,7 +54,7 @@ async function loadPreviews(): Promise<LoadedGallery> {
     }),
   );
 
-  return { shorts, datasets, tracks };
+  return { shorts, datasets, tracks, spells };
 }
 
 function LoadError(props: { message: string }) {
@@ -77,9 +82,12 @@ function LoadError(props: { message: string }) {
 const host = document.getElementById("page");
 if (host) {
   loadPreviews()
-    .then(({ shorts, datasets, tracks }) => {
+    .then(({ shorts, datasets, tracks, spells }) => {
       host.replaceChildren();
-      render(() => <PreviewsApp shorts={shorts} datasets={datasets} tracks={tracks} />, host);
+      render(
+        () => <PreviewsApp shorts={shorts} datasets={datasets} tracks={tracks} spells={spells} />,
+        host,
+      );
     })
     .catch((error: unknown) => {
       const message = error instanceof Error ? error.message : String(error);

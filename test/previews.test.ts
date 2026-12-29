@@ -5,10 +5,12 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
   categoryCounts,
+  filterSpells,
   filterTracks,
   parseCatalog,
   parseMatrixManifest,
   parseShortsManifest,
+  parseSpellsManifest,
   parseTrackManifest,
   type PreviewTrack,
 } from "../src/previews/model.ts";
@@ -292,6 +294,33 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
   assert.ok(badges.includes("0 VUIDs"));
   assert.ok(badges.includes("3-GPU Verified"));
   assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Pending handoff"));
+});
+
+test("spells manifest parses with valid before/after WebPs, looping GIFs, and filters", () => {
+  const manifest = parseSpellsManifest(readJson("spells/manifest.json"));
+  assert.equal(manifest.spells.length, 8);
+  assert.ok(manifest.coverageSummary.cataloguedActionIds >= 212);
+  assert.ok(manifest.pendingSlots.length >= 8);
+
+  for (const sp of manifest.spells) {
+    assert.ok(assetExists(sp.beforeSrc), `missing spell before ${sp.beforeSrc}`);
+    assert.ok(assetExists(sp.afterSrc), `missing spell after ${sp.afterSrc}`);
+    assert.ok(sp.gifSrc && assetExists(sp.gifSrc), `missing spell gif ${sp.gifSrc}`);
+    const gifBytes = statSync(join(PREVIEWS_DIR, sp.gifSrc.replace(/^\.\//, ""))).size;
+    assert.ok(gifBytes > 0 && gifBytes <= 1024 * 1024, `${sp.id} gif exceeds 1MB: ${gifBytes}`);
+    assert.ok(sp.finding.length > 20, `${sp.id} must include honest audit finding`);
+  }
+
+  const anomalies = filterSpells(manifest.spells, { status: "Anomaly / Needs Review" });
+  assert.ok(anomalies.some((s) => s.id === "aura-poison"));
+  assert.ok(anomalies.some((s) => s.id === "098-lightning"));
+  assert.ok(anomalies.some((s) => s.id === "105-kyrie"));
+
+  const dragons = filterSpells(manifest.spells, { family: "Dragon Breath" });
+  assert.equal(dragons.length, 3);
+  const fire = filterSpells(manifest.spells, { element: "Fire" });
+  assert.ok(fire.some((s) => s.id === "093-inferno"));
+  assert.ok(fire.some((s) => s.id === "046-firebreath"));
 });
 
 test("interactive Layout Lab exists with all 20 permutations and valid sibling assets", () => {

@@ -28,7 +28,7 @@ import {
 } from "solid-js";
 import { applyMode, type Mode, saveMode, storedMode, watchSystemScheme } from "../theme/apply.ts";
 import { MatrixView } from "./MatrixView.tsx";
-import type { MatrixDataset, PreviewTrack, ShortItem } from "./model.ts";
+import type { MatrixDataset, PreviewTrack, ShortItem, SpellsManifest } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { ShortsView } from "./ShortsView.tsx";
 import { ToastHost } from "./toast.tsx";
@@ -75,6 +75,7 @@ export function PreviewsApp(props: {
   shorts: ShortItem[];
   datasets: MatrixDataset[];
   tracks: PreviewTrack[];
+  spells?: SpellsManifest;
 }) {
   const [themeMode, setThemeModeState] = createSignal<Mode>(storedMode());
   const [urlState, setUrlState] = createSignal<UrlState>(readWindowUrlState());
@@ -641,6 +642,7 @@ export function PreviewsApp(props: {
             <TracksView
               tracks={props.tracks}
               shorts={props.shorts}
+              spells={props.spells}
               urlState={urlState()}
               onUpdateUrl={updateUrlState}
             />

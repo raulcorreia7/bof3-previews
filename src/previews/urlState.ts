@@ -31,6 +31,7 @@ export interface UrlState {
   cat: PreviewCategory;
   q: string;
   track: string | null;
+  spell: string | null;
   focus: boolean;
   item: string | null;
   mode: ViewMode;
@@ -53,6 +54,7 @@ export const DEFAULT_URL_STATE: UrlState = {
   cat: "All",
   q: "",
   track: null,
+  spell: null,
   focus: false,
   item: null,
   mode: "slider",
@@ -113,15 +115,19 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   const params = new URLSearchParams(search);
 
   const rawCat = params.get("cat");
-  const cat: PreviewCategory = rawCat && CATEGORY_SET.has(rawCat)
-    ? (rawCat as PreviewCategory)
-    : "All";
+  const rawDomain = params.get("domain")?.toLowerCase();
+  const cat: PreviewCategory = rawDomain === "spells"
+    ? "Spells & VFX"
+    : rawCat && CATEGORY_SET.has(rawCat)
+      ? (rawCat as PreviewCategory)
+      : "All";
 
   const q = params.get("q") ?? "";
 
   const rawTrack = params.get("track")?.trim() || null;
   const cleanHash = hash.replace(/^#/, "").trim() || null;
   const track = rawTrack ?? cleanHash;
+  const spell = params.get("spell")?.trim() || null;
 
   const rawFocus = params.get("focus");
   const focus = rawFocus === "1" || rawFocus === "true";
@@ -173,7 +179,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   let view: AppView;
   if (rawView && APP_VIEW_SET.has(rawView)) {
     view = rawView as AppView;
-  } else if (track || item || cat !== "All" || q.trim() !== "") {
+  } else if (track || item || spell || rawDomain === "spells" || cat !== "All" || q.trim() !== "") {
     view = "tracks";
   } else if (ds || scene || a || b) {
     view = "matrix";
@@ -194,6 +200,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
     cat,
     q,
     track,
+    spell,
     focus,
     item,
     mode,
@@ -234,6 +241,7 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
     if (state.cat !== "All") params.set("cat", state.cat);
     if (state.q.trim() !== "") params.set("q", state.q.trim());
     if (state.track) params.set("track", state.track);
+    if (state.spell) params.set("spell", state.spell);
     if (state.focus && state.track) params.set("focus", "1");
     if (state.item) params.set("item", state.item);
     if (state.mode !== "slider") params.set("mode", state.mode);

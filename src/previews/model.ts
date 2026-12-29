@@ -5,10 +5,22 @@ import {
   MatrixManifestSchema,
   type PreviewCategory,
   ShortsManifestSchema,
+  SPELL_ELEMENTS,
+  SPELL_STATUSES,
+  type SpellElement,
+  SpellsManifestSchema,
+  type SpellStatus,
   WaveManifestSchema,
 } from "./schema.ts";
 
-export { CATEGORIES, type PreviewCategory };
+export {
+  CATEGORIES,
+  type PreviewCategory,
+  SPELL_ELEMENTS,
+  SPELL_STATUSES,
+  type SpellElement,
+  type SpellStatus,
+};
 
 export type Scalar = string | number | boolean;
 
@@ -470,6 +482,118 @@ export function parseShortsManifest(raw: unknown): ShortItem[] {
     relatedTrack: item.related_track,
     relatedMatrix: item.related_matrix,
   }));
+}
+
+export interface SpellChecklist {
+  shadowsPreserved: boolean;
+  groundedAnchor: boolean;
+  noStrayPixels: boolean;
+  vanillaParity: boolean;
+}
+
+export interface SpellItem {
+  id: string;
+  abilityId: number | null;
+  name: string;
+  element: string;
+  family: string;
+  status: "Verified" | "Fixed" | "Anomaly / Needs Review";
+  vblank?: number;
+  changedPx?: number;
+  beforeSrc: string;
+  afterSrc: string;
+  gifSrc?: string;
+  mp4Src?: string;
+  beforeLabel: string;
+  afterLabel: string;
+  checklist: SpellChecklist;
+  finding: string;
+  trackId?: string;
+  entryId?: string;
+  setting?: string;
+}
+
+export interface SpellPendingSlot {
+  element: string;
+  family: string;
+  examples: string;
+  status: string;
+}
+
+export interface SpellsManifest {
+  title: string;
+  auditSource?: string;
+  coverageSummary: {
+    captured: number;
+    cataloguedActionIds: number;
+    dragonBreaths: number;
+    fourTierSets: number;
+    pendingAuditNote: string;
+  };
+  spells: SpellItem[];
+  pendingSlots: SpellPendingSlot[];
+}
+
+export function parseSpellsManifest(raw: unknown): SpellsManifest {
+  const parsed = SpellsManifestSchema.parse(raw);
+  return {
+    title: parsed.title,
+    auditSource: parsed.audit_source,
+    coverageSummary: {
+      captured: parsed.coverage_summary.captured,
+      cataloguedActionIds: parsed.coverage_summary.catalogued_action_ids,
+      dragonBreaths: parsed.coverage_summary.dragon_breaths,
+      fourTierSets: parsed.coverage_summary.four_tier_sets,
+      pendingAuditNote: parsed.coverage_summary.pending_audit_note,
+    },
+    spells: parsed.spells.map((s) => ({
+      id: s.id,
+      abilityId: s.ability_id,
+      name: s.name,
+      element: s.element,
+      family: s.family,
+      status: s.status,
+      vblank: s.vblank,
+      changedPx: s.changed_px,
+      beforeSrc: resolveAsset("", s.before),
+      afterSrc: resolveAsset("", s.after),
+      gifSrc: s.gif ? resolveAsset("", s.gif) : undefined,
+      mp4Src: s.mp4 ? resolveAsset("", s.mp4) : undefined,
+      beforeLabel: s.before_label ?? "Before",
+      afterLabel: s.after_label ?? "Modern VFX",
+      checklist: {
+        shadowsPreserved: s.checklist.shadows_preserved,
+        groundedAnchor: s.checklist.grounded_anchor,
+        noStrayPixels: s.checklist.no_stray_pixels,
+        vanillaParity: s.checklist.vanilla_parity,
+      },
+      finding: s.finding,
+      trackId: s.track_id,
+      entryId: s.entry_id,
+      setting: s.setting,
+    })),
+    pendingSlots: parsed.pending_slots ?? [],
+  };
+}
+
+export function filterSpells(
+  spells: SpellItem[],
+  opts: { q?: string; element?: string; family?: string; status?: string },
+): SpellItem[] {
+  const q = (opts.q ?? "").trim().toLowerCase();
+  const element = opts.element ?? "All";
+  const family = opts.family ?? "All";
+  const status = opts.status ?? "All";
+  return spells.filter((s) => {
+    if (element !== "All" && s.element !== element) return false;
+    if (family !== "All" && s.family !== family) return false;
+    if (status !== "All" && s.status !== status) return false;
+    if (q) {
+      const hay = `${s.id} ${s.abilityId ?? ""} ${s.name} ${s.element} ${s.family} ${s.status} ${s.finding}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
 }
 
 export function parseMatrixManifest(raw: unknown): MatrixDataset[] {

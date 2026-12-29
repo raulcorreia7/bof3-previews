@@ -156,3 +156,78 @@ export const MatrixManifestSchema = z.object({
   schema: z.literal(1),
   datasets: z.array(MatrixDatasetSchema),
 });
+
+export const SPELL_ELEMENTS = [
+  "All",
+  "Fire",
+  "Ice",
+  "Thunder",
+  "Wind",
+  "Earth",
+  "Holy",
+  "Status",
+  "Dragon",
+  "Physical",
+] as const;
+
+export type SpellElement = (typeof SPELL_ELEMENTS)[number];
+
+export const SPELL_STATUSES = [
+  "All",
+  "Verified",
+  "Fixed",
+  "Anomaly / Needs Review",
+] as const;
+
+export type SpellStatus = (typeof SPELL_STATUSES)[number];
+
+export const SpellChecklistSchema = z.object({
+  shadows_preserved: z.boolean(),
+  grounded_anchor: z.boolean(),
+  no_stray_pixels: z.boolean(),
+  vanilla_parity: z.boolean(),
+});
+
+export const SpellItemSchema = z.object({
+  id: z.string(),
+  ability_id: z.nullable(z.number()),
+  name: z.string(),
+  element: z.string(),
+  family: z.string(),
+  status: z.enum(["Verified", "Fixed", "Anomaly / Needs Review"]),
+  vblank: z.optional(z.number()),
+  changed_px: z.optional(z.number()),
+  before: z.string(),
+  after: z.string(),
+  gif: z.optional(z.string()),
+  mp4: z.optional(z.string()),
+  before_label: z.optional(z.string()),
+  after_label: z.optional(z.string()),
+  checklist: SpellChecklistSchema,
+  finding: z.string(),
+  track_id: z.optional(z.string()),
+  entry_id: z.optional(z.string()),
+  setting: z.optional(z.string()),
+});
+
+export const SpellPendingSlotSchema = z.object({
+  element: z.string(),
+  family: z.string(),
+  examples: z.string(),
+  status: z.string(),
+});
+
+export const SpellsManifestSchema = z.object({
+  schema: z.literal(1),
+  title: z.string(),
+  audit_source: z.optional(z.string()),
+  coverage_summary: z.object({
+    captured: z.number(),
+    catalogued_action_ids: z.number(),
+    dragon_breaths: z.number(),
+    four_tier_sets: z.number(),
+    pending_audit_note: z.string(),
+  }),
+  spells: z.array(SpellItemSchema),
+  pending_slots: z.optional(z.array(SpellPendingSlotSchema)),
+});

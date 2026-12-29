@@ -52,10 +52,12 @@ const GROUP_ORDER: PreviewCategory[] = [
   "Modern Assets",
 ];
 
-import type { ShortItem } from "./model.ts";
+import type { ShortItem, SpellsManifest } from "./model.ts";
+import { SpellsExplorer } from "./SpellsExplorer.tsx";
 export function TracksView(props: {
   tracks: PreviewTrack[];
   shorts?: ShortItem[];
+  spells?: SpellsManifest;
   urlState: UrlState;
   onUpdateUrl: (updater: Partial<UrlState> | ((prev: UrlState) => UrlState), push?: boolean) => void;
 }) {
@@ -287,6 +289,25 @@ export function TracksView(props: {
           </div>
 
           <div class="flex flex-1 flex-wrap items-center justify-end gap-1.5 sm:flex-initial">
+            <Show when={props.spells}>
+              <button
+                type="button"
+                class="btn rounded-full border-accent/45 px-2.5 py-1 text-xs text-accent"
+                onClick={() =>
+                  props.onUpdateUrl(
+                    {
+                      view: "tracks",
+                      cat: "Spells & VFX",
+                      track: "spell-vfx",
+                      spell: props.urlState.spell ?? "093-inferno",
+                    },
+                    true,
+                  )
+                }
+              >
+                <span>Browse All Spells ({props.spells?.spells.length ?? 0})</span>
+              </button>
+            </Show>
             <button
               type="button"
               class="btn rounded-full px-2.5 py-1 text-xs"
@@ -545,6 +566,28 @@ export function TracksView(props: {
 
               return (
                 <section id={track().id} class="flex flex-col gap-4">
+                  <Show
+                    when={
+                      props.spells &&
+                      (track().category === "Spells & VFX" || Boolean(props.urlState.spell))
+                    }
+                  >
+                    <SpellsExplorer
+                      manifest={props.spells!}
+                      selectedSpellId={props.urlState.spell}
+                      onSelectSpell={(spellId) =>
+                        props.onUpdateUrl({
+                          view: "tracks",
+                          cat: "Spells & VFX",
+                          track: track().id,
+                          spell: spellId,
+                        })
+                      }
+                      onOpenLightbox={(entry, mode) =>
+                        openCompareLightbox({ entry, mode, split: 50 })
+                      }
+                    />
+                  </Show>
                   <div class="card flex flex-col gap-3 p-4">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                       <div class="min-w-0 flex-1">
