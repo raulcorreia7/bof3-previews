@@ -5,6 +5,8 @@ import {
   computeDriftRateFactor,
   isLoopWrapTransition,
   type SyncMediaElement,
+  type VideoFrameCallbackElement,
+  VideoSyncScheduler,
 } from "../src/previews/abVideoSync.ts";
 
 class MockMediaElement implements SyncMediaElement {
@@ -294,4 +296,117 @@ test("switching solo views preserves the visible time and recovers from late wai
   ctrl.requestPause();
   ctrl.setMode("before");
   assert.ok(before.paused && after.paused);
+});
+
+class MockVideoFrameElement extends MockMediaElement implements VideoFrameCallbackElement {
+  private nextHandle = 1;
+  pendingVfc = new Map<number, (now: number, metadata: unknown) => void>();
+  vfcCalls = 0;
+  cancelVfcCalls = 0;
+
+  requestVideoFrameCallback(cb: (now: number, metadata: unknown) => void): number {
+    this.vfcCalls += 1;
+    const handle = this.nextHandle++;
+    this.pendingVfc.set(handle, cb);
+    return handle;
+  }
+
+  cancelVideoFrameCallback(handle: number): void {
+    this.cancelVfcCalls += 1;
+    this.pendingVfc.delete(handle);
+  }
+
+  flushVfc(): void {
+    const entries = [...this.pendingVfc.entries()];
+    this.pendingVfc.clear();
+    for (const [, cb] of entries) {
+      cb(0, {});
+    }
+  }
+}
+
+test("VideoSyncScheduler uses requestVideoFrameCallback when playing, falls back to rAF, and stops while paused", () => {
+  const leader = new MockVideoFrameElement({ readyState: 4 });
+  leader.paused = false;
+
+  let running = true;
+  let ticks = 0;
+  let rafCalls = 0;
+  let cancelRafCalls = 0;
+  const pendingRaf = new Map<number, FrameRequestCallback>();
+  let nextRaf = 1;
+
+  const scheduler = new VideoSyncScheduler({
+    getLeader: () => leader,
+    shouldRun: () => running,
+    onTick: () => {
+      ticks += 1;
+    },
+    requestAnimationFrame: (cb) => {
+      rafCalls += 1;
+      const id = nextRaf++;
+      pendingRaf.set(id, cb);
+      return id;
+    },
+    cancelAnimationFrame: (id) => {
+      cancelRafCalls += 1;
+      pendingRaf.delete(id);
+    },
+  });
+
+  // Active playback schedules via requestVideoFrameCallback (zero rAF)
+  scheduler.start();
+  assert.equal(ticks, 1);
+  assert.equal(leader.vfcCalls, 1);
+  assert.equal(rafCalls, 0);
+  assert.equal(scheduler.isActive(), true);
+
+  // Firing rVFC triggers next tick and reschedules via rVFC
+  leader.flushVfc();
+  assert.equal(ticks, 2);
+  assert.equal(leader.vfcCalls, 2);
+  assert.equal(rafCalls, 0);
+
+  // Pausing stops polling completely and cancels pending rVFC handle
+  running = false;
+  scheduler.stop();
+  assert.equal(scheduler.isActive(), false);
+  assert.equal(leader.cancelVfcCalls, 1);
+  assert.equal(leader.pendingVfc.size, 0);
+  assert.equal(pendingRaf.size, 0);
+
+  // Starting while paused is a no-op
+  scheduler.start();
+  assert.equal(ticks, 2);
+  assert.equal(leader.vfcCalls, 2);
+  assert.equal(rafCalls, 0);
+
+  // Fallback to rAF when leader lacks requestVideoFrameCallback (or is buffering/paused)
+  const fallbackEl = new MockMediaElement({ readyState: 4 });
+  fallbackEl.paused = false;
+  let fallbackTicks = 0;
+  const fallbackScheduler = new VideoSyncScheduler({
+    getLeader: () => fallbackEl,
+    shouldRun: () => true,
+    onTick: () => {
+      fallbackTicks += 1;
+    },
+    requestAnimationFrame: (cb) => {
+      rafCalls += 1;
+      const id = nextRaf++;
+      pendingRaf.set(id, cb);
+      return id;
+    },
+    cancelAnimationFrame: (id) => {
+      cancelRafCalls += 1;
+      pendingRaf.delete(id);
+    },
+  });
+
+  fallbackScheduler.start();
+  assert.equal(fallbackTicks, 1);
+  assert.equal(rafCalls, 1);
+  fallbackScheduler.stop();
+  assert.equal(cancelRafCalls, 1);
+  assert.equal(pendingRaf.size, 0);
 });

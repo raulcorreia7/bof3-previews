@@ -41,10 +41,12 @@ import {
   EMPTY_INPUTS_STATE,
   formatStreamTelemetry,
   hasLiveEngineReady,
+  isAllowedRuntimeOrigin,
   isValidRuntimeUrl,
   makeLocalInputFile,
   parseSourcesToml,
   probeStudioServer,
+  resolveRuntimeOrigin,
   scanLocalFolderFiles,
   type StudioInputsState,
 } from "../src/previews/studioInputs.ts";
@@ -1049,4 +1051,43 @@ test("multi-repo PRs and tracks sort by real chronological timestamp/milestone o
   assert.equal(dualRefs.length, 2);
   assert.equal(dualRefs[0]?.repo, "bof3-enhanced");
   assert.equal(dualRefs[1]?.repo, "bof3-decomp");
+});
+
+test("LiveEngineViewport origin resolution and postMessage origin enforcement reject wildcard and untrusted origins", () => {
+  assert.equal(
+    resolveRuntimeOrigin("http://127.0.0.1:8765/runtime/index.html", "https://previews.example.com/"),
+    "http://127.0.0.1:8765",
+  );
+  assert.equal(
+    resolveRuntimeOrigin("/runtime/index.html", "https://previews.example.com/app/"),
+    "https://previews.example.com",
+  );
+  assert.equal(
+    resolveRuntimeOrigin("blob:https://previews.example.com/550e8400-e29b-41d4-a716-446655440000"),
+    "https://previews.example.com",
+  );
+  assert.equal(resolveRuntimeOrigin("blob:null/550e8400-e29b-41d4-a716-446655440000"), null);
+  assert.equal(resolveRuntimeOrigin("data:text/html,<h1>hi</h1>"), null);
+  assert.equal(resolveRuntimeOrigin("javascript:alert(1)"), null);
+  assert.equal(resolveRuntimeOrigin(undefined), null);
+
+  assert.equal(isAllowedRuntimeOrigin("http://127.0.0.1:8765", "http://127.0.0.1:8765"), true);
+  assert.equal(isAllowedRuntimeOrigin("https://evil.example", "http://127.0.0.1:8765"), false);
+  assert.equal(isAllowedRuntimeOrigin("null", null), false);
+  assert.equal(isAllowedRuntimeOrigin("null", "null"), false);
+
+  const viewportSrc = readFileSync(
+    join(process.cwd(), "src", "previews", "LiveEngineViewport.tsx"),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    viewportSrc,
+    /\.postMessage\([^)]*["']\*["']/,
+    "LiveEngineViewport must never use wildcard '*' targetOrigin in postMessage",
+  );
+  assert.match(
+    viewportSrc,
+    /isAllowedRuntimeOrigin\(event\.origin/,
+    "LiveEngineViewport must validate event.origin on inbound messages",
+  );
 });

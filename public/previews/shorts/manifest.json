@@ -1997,6 +1997,22 @@
       "size_kb": 1042,
       "related_track": "steam-deck-updater",
       "pr": "#316"
+    },
+    {
+      "id": "cooperative-shaders-stage2-live",
+      "project": "enhanced",
+      "title": "Stage 2 Cooperative Shaders: Live Vulkan Capture (720p)",
+      "tag": "Lighting & Shadows",
+      "summary": "4.02-second 1280x720 live Vulkan capture of the Stage 2 cooperative shader pipeline with original 44.1 kHz engine audio.",
+      "video": "shorts/cooperative-shaders-stage2-after.mp4",
+      "poster": "shorts/cooperative-shaders-stage2-poster.webp",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "duration": 4.02,
+      "size_kb": 1744,
+      "related_track": "cooperative-shaders-stage2",
+      "pr": "#323"
     }
   ]
 }
