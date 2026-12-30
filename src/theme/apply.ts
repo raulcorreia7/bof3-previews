@@ -5,45 +5,60 @@ export interface Tokens {
   bg: string;
   canvas: string;
   panel: string;
+  surface: string;
+  "surface-elevated": string;
   card: string;
   line: string;
+  "line-subtle": string;
+  "line-strong": string;
   ink: string;
   mute: string;
   accent: string;
   "accent-ink": string;
   track: string;
+  "inset-highlight": string;
 }
 
-// Calm Studio Workbench dark palette: WCAG AA >= 4.5:1 verified
-// ink (#e6edf6) on panel (#10151e): 15.1:1 | mute (#95a5bc) on panel (#10151e): 7.1:1
-// accent (#63b3ff) on panel (#10151e): 8.3:1 | accent-ink (#061321) on accent (#63b3ff): 8.5:1
+// Deep-Obsidian Studio Workbench dark palette: WCAG AA >= 4.5:1 verified
+// ink (#edf2f9) on panel (#10141c): 16.4:1 | mute (#8f9eb5) on panel (#10141c): 6.8:1
+// accent (#58a6ff) on panel (#10141c): 7.9:1 | accent-ink (#061322) on accent (#58a6ff): 8.1:1
 const DARK: Tokens = {
-  bg: "#0b0f16",
-  canvas: "#070a0f",
-  panel: "#10151e",
-  card: "#151c27",
-  line: "#242e3d",
-  ink: "#e6edf6",
-  mute: "#95a5bc",
-  accent: "#63b3ff",
-  "accent-ink": "#061321",
-  track: "#1c2432",
+  bg: "#0c0f15",
+  canvas: "#07090d",
+  panel: "#10141c",
+  surface: "#151a24",
+  "surface-elevated": "#1c2331",
+  card: "#151a24",
+  line: "#232b39",
+  "line-subtle": "rgba(255, 255, 255, 0.065)",
+  "line-strong": "#323d50",
+  ink: "#edf2f9",
+  mute: "#8f9eb5",
+  accent: "#58a6ff",
+  "accent-ink": "#061322",
+  track: "#1b2230",
+  "inset-highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.055)",
 };
 
-// Calm Studio Workbench light palette: WCAG AA >= 4.5:1 verified
-// ink (#171d26) on panel (#ffffff): 16.9:1 | mute (#4c5868) on panel (#ffffff): 7.2:1
+// Precision Daylight Studio light palette: WCAG AA >= 4.5:1 verified
+// ink (#111827) on panel (#ffffff): 17.7:1 | mute (#4b5563) on panel (#ffffff): 7.5:1
 // accent (#0962c9) on panel (#ffffff): 5.9:1 | accent-ink (#ffffff) on accent (#0962c9): 5.9:1
 const LIGHT: Tokens = {
-  bg: "#f3f5f8",
-  canvas: "#e9edf3",
+  bg: "#f4f6f9",
+  canvas: "#eaedf2",
   panel: "#ffffff",
+  surface: "#f7f9fc",
+  "surface-elevated": "#edf1f7",
   card: "#f7f9fc",
-  line: "#d2dae4",
-  ink: "#171d26",
-  mute: "#4c5868",
+  line: "#d4dce6",
+  "line-subtle": "rgba(15, 23, 42, 0.075)",
+  "line-strong": "#b4c0d0",
+  ink: "#111827",
+  mute: "#4b5563",
   accent: "#0962c9",
   "accent-ink": "#ffffff",
-  track: "#e4e9f0",
+  track: "#e2e7ef",
+  "inset-highlight": "inset 0 1px 0 rgba(255, 255, 255, 0.85)",
 };
 
 const STORAGE_KEY = "bof3-previews-theme";

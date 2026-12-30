@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-solid";
 import { createMemo, createSignal, For, type JSX, Match, Show, Switch } from "solid-js";
+import { Badge, Button, Kbd, Panel, SegmentedControl } from "../ui/index.ts";
 import {
   filterSpells,
   type MatrixDataset,
@@ -127,21 +128,19 @@ export interface StudioSidebarProps {
   searchInputRef?: (el: HTMLInputElement) => void;
 }
 
-const GROUP_OPTIONS: { id: GroupMode; label: string }[] = [
-  { id: "domain", label: "Domain" },
-  { id: "pr", label: "PR" },
-  { id: "release", label: "Release" },
-  { id: "assets", label: "Assets" },
+const GROUP_OPTIONS: { value: GroupMode; label: string }[] = [
+  { value: "domain", label: "Domain" },
+  { value: "pr", label: "PR" },
+  { value: "release", label: "Release" },
+  { value: "assets", label: "Assets" },
 ];
 
 export function StudioSidebar(props: StudioSidebarProps) {
-  // Track user-toggled collapse state by group id
   const [collapsedMap, setCollapsedMap] = createSignal<Record<string, boolean>>({});
 
   const isGroupOpen = (group: ExplorerGroup) => {
     const explicit = collapsedMap()[group.id];
     if (explicit !== undefined) return !explicit;
-    // In Assets mode, expand active track or all tracks when searching
     if (group.kind === "assets") {
       if (props.searchQuery.trim().length > 0) return true;
       return group.trackId === props.activeTrackId;
@@ -184,21 +183,21 @@ export function StudioSidebar(props: StudioSidebarProps) {
     props.searchQuery.trim().length > 0;
 
   return (
-    <div class="flex h-full min-h-0 flex-col bg-panel text-ink">
+    <Panel>
       {/* Top Pinned Explorer Header: Project Selector + Search + Media Pills + Grouping */}
-      <div class="shrink-0 space-y-2.5 border-b border-line px-3 py-2.5">
+      <div class="shrink-0 space-y-2.5 border-b border-line-subtle px-3 py-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0 flex-1">{props.projectSelector}</div>
           <Show when={props.onCloseDrawer}>
             {(close) => (
-              <button
-                type="button"
-                class="btn-icon shrink-0 px-1.5"
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => close()()}
                 aria-label="Close Explorer sidebar"
               >
                 <X class="size-4" />
-              </button>
+              </Button>
             )}
           </Show>
         </div>
@@ -219,7 +218,7 @@ export function StudioSidebar(props: StudioSidebarProps) {
                   : "Filter tracks, PRs, scenes..."
             }
             aria-label="Filter Explorer items"
-            class="w-full rounded-lg border border-line bg-bg py-1.5 pr-12 pl-8 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
+            class="h-8 w-full rounded-lg border border-line bg-bg pr-14 pl-8 text-xs text-ink shadow-[inset_0_1px_2px_rgba(0,0,0,0.25)] placeholder:text-mute/80 transition-colors focus:border-accent focus:outline-none"
           />
           <Show
             when={props.searchQuery}
@@ -228,9 +227,9 @@ export function StudioSidebar(props: StudioSidebarProps) {
                 type="button"
                 onClick={props.onOpenPalette}
                 title="Open Command Palette (Ctrl+K or /)"
-                class="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[10px] text-mute hover:border-accent/60 hover:text-ink"
+                class="absolute top-1/2 right-1.5 -translate-y-1/2 cursor-pointer transition-opacity hover:opacity-100"
               >
-                Ctrl+K
+                <Kbd>Ctrl+K</Kbd>
               </button>
             }
           >
@@ -247,105 +246,108 @@ export function StudioSidebar(props: StudioSidebarProps) {
 
         {/* Compact Media Filter Pills: All | Motion | Stills | Matrix | Spells */}
         <div class="flex flex-wrap items-center gap-1" role="group" aria-label="Media filter">
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="xs"
             onClick={() => {
               if (props.view !== "compare") props.onSwitchView("compare");
               props.onSelectMediaFilter("all");
             }}
             aria-pressed={props.view === "compare" && props.mediaFilter === "all"}
-            class="btn-icon px-2 py-0.5 text-[11px]"
           >
             <span>All</span>
-            <span class="text-[10px] opacity-75 tabular-nums">{props.mediaCounts.all}</span>
-          </button>
+            <span class="font-mono text-[10px] opacity-75 tabular-nums">
+              {props.mediaCounts.all}
+            </span>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="xs"
             onClick={() => {
               if (props.view !== "compare") props.onSwitchView("compare");
               props.onSelectMediaFilter("motion");
             }}
             aria-pressed={props.view === "compare" && props.mediaFilter === "motion"}
-            class="btn-icon px-2 py-0.5 text-[11px]"
           >
             <Film class="size-3" />
             <span>Motion</span>
-            <span class="text-[10px] opacity-75 tabular-nums">{props.mediaCounts.motion}</span>
-          </button>
+            <span class="font-mono text-[10px] opacity-75 tabular-nums">
+              {props.mediaCounts.motion}
+            </span>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="xs"
             onClick={() => {
               if (props.view !== "compare") props.onSwitchView("compare");
               props.onSelectMediaFilter("stills");
             }}
             aria-pressed={props.view === "compare" && props.mediaFilter === "stills"}
-            class="btn-icon px-2 py-0.5 text-[11px]"
           >
             <ImageIcon class="size-3" />
             <span>Stills</span>
-            <span class="text-[10px] opacity-75 tabular-nums">{props.mediaCounts.stills}</span>
-          </button>
+            <span class="font-mono text-[10px] opacity-75 tabular-nums">
+              {props.mediaCounts.stills}
+            </span>
+          </Button>
 
           <Show when={props.hasMatrix}>
-            <button
-              type="button"
+            <Button
+              variant="subtle"
+              size="xs"
               onClick={() => props.onSwitchView("matrix")}
               aria-pressed={props.view === "matrix"}
-              class="btn-icon px-2 py-0.5 text-[11px]"
             >
               <Grid3x3 class="size-3" />
               <span>Matrix</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={props.hasSpells}>
-            <button
-              type="button"
+            <Button
+              variant="subtle"
+              size="xs"
               onClick={() => props.onSwitchView("spells")}
               aria-pressed={props.view === "spells"}
-              class="btn-icon px-2 py-0.5 text-[11px]"
             >
               <Sparkles class="size-3" />
               <span>Spells</span>
-            </button>
+            </Button>
           </Show>
         </div>
 
         {/* 4-Way Grouping Mode Switcher (Compare view) */}
         <Show when={props.view === "compare"}>
-          <div
-            class="grid grid-cols-4 gap-0.5 rounded-lg border border-line bg-bg p-0.5"
-            role="group"
-            aria-label="Group Explorer by"
-          >
-            <For each={GROUP_OPTIONS}>
-              {(opt) => (
-                <button
-                  type="button"
-                  onClick={() => props.onGroupModeChange(opt.id)}
-                  data-selected={props.groupMode === opt.id ? "" : undefined}
-                  aria-pressed={props.groupMode === opt.id}
-                  class="kb-seg-tab px-1.5 py-1 text-center text-[11px] font-medium"
-                >
-                  {opt.label}
-                </button>
-              )}
-            </For>
-          </div>
+          <SegmentedControl
+            options={GROUP_OPTIONS}
+            value={props.groupMode}
+            onChange={props.onGroupModeChange}
+            ariaLabel="Group Explorer by"
+            size="xs"
+            tone="surface"
+            fullWidth
+          />
         </Show>
 
         {/* Active Domain / PR Filter Pill Banner */}
-        <Show when={props.view === "compare" && (props.activeCat !== "All" || Boolean(props.activePrFilter))}>
-          <div class="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-accent/40 bg-accent/10 px-2 py-1 text-[11px] text-accent">
+        <Show
+          when={
+            props.view === "compare" &&
+            (props.activeCat !== "All" || Boolean(props.activePrFilter))
+          }
+        >
+          <div class="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] text-accent">
             <span class="truncate font-medium">
-              {props.activePrFilter ? `Filtered: PR #${props.activePrFilter}` : `Domain: ${props.activeCat}`}
+              {props.activePrFilter
+                ? `Filtered: PR #${props.activePrFilter}`
+                : `Domain: ${props.activeCat}`}
             </span>
             <button
               type="button"
               onClick={props.onClearFilters}
-              class="cursor-pointer rounded px-1 font-semibold hover:bg-accent/20"
+              class="cursor-pointer rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors hover:bg-accent/20"
               aria-label="Reset Explorer filters"
             >
               Reset
@@ -362,16 +364,12 @@ export function StudioSidebar(props: StudioSidebarProps) {
             <Show
               when={props.groups.length > 0}
               fallback={
-                <div class="px-2 py-6 text-center text-xs text-mute">
+                <div class="px-2 py-8 text-center text-xs text-mute">
                   <p>No items match the current filter.</p>
                   <Show when={hasActiveFilter()}>
-                    <button
-                      type="button"
-                      class="btn mt-2.5 text-xs"
-                      onClick={props.onClearFilters}
-                    >
+                    <Button variant="secondary" size="sm" class="mt-2.5" onClick={props.onClearFilters}>
                       Reset filters
-                    </button>
+                    </Button>
                   </Show>
                 </div>
               }
@@ -385,15 +383,15 @@ export function StudioSidebar(props: StudioSidebarProps) {
                         open={open()}
                         onOpenChange={(nextOpen) => toggleGroup(group.id, !nextOpen)}
                       >
-                        <div class="flex items-center gap-0.5 rounded-md px-1 py-0.5 hover:bg-card/70">
-                          <Collapsible.Trigger class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left text-[11px] font-semibold tracking-wide text-mute transition-colors hover:text-ink">
+                        <div class="flex items-center gap-0.5 rounded-md px-1 py-0.5 transition-colors hover:bg-surface/75">
+                          <Collapsible.Trigger class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left text-[11px] font-semibold tracking-tight text-mute transition-colors hover:text-ink">
                             <ChevronRight
-                              class="size-3 shrink-0 transition-transform duration-150"
+                              class="size-3 shrink-0 text-mute/75 transition-transform duration-150"
                               classList={{ "rotate-90": open() }}
                             />
                             <GroupIcon group={group} />
                             <span class="min-w-0 flex-1 truncate">{group.label}</span>
-                            <span class="shrink-0 rounded bg-track px-1.25 py-0.25 text-[10px] font-medium text-mute tabular-nums">
+                            <span class="shrink-0 rounded bg-track/90 px-1.5 py-0.25 font-mono text-[10px] font-medium text-mute tabular-nums">
                               {group.kind === "assets" ? group.itemCount : group.tracks.length}
                             </span>
                           </Collapsible.Trigger>
@@ -412,7 +410,7 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                   }}
                                   title={`Deep-link filter to PR #${prNum()}`}
                                   aria-label={`Filter to PR #${prNum()}`}
-                                  class="cursor-pointer rounded px-1 py-0.5 font-mono text-[10px] transition-colors"
+                                  class="cursor-pointer rounded px-1.5 py-0.5 font-mono text-[10px] transition-colors"
                                   classList={{
                                     "bg-accent/20 text-accent font-semibold":
                                       props.activePrFilter === prNum(),
@@ -430,7 +428,7 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                       rel="noreferrer"
                                       title={`Open ${group.label} on GitHub`}
                                       aria-label={`Open ${group.label} on GitHub`}
-                                      class="rounded p-1 text-mute hover:bg-track hover:text-accent"
+                                      class="rounded p-1 text-mute transition-colors hover:bg-track hover:text-accent"
                                     >
                                       <ExternalLink class="size-3" />
                                     </a>
@@ -441,11 +439,11 @@ export function StudioSidebar(props: StudioSidebarProps) {
                           </Show>
                         </div>
 
-                        <Collapsible.Content class="mt-0.5 pl-3">
+                        <Collapsible.Content class="mt-0.5 pl-2.5">
                           <Show
                             when={group.kind !== "assets"}
                             fallback={
-                              <ul class="flex flex-col gap-0.5 border-l border-line/70 pl-2">
+                              <ul class="flex flex-col gap-0.5 border-l border-line-subtle pl-2">
                                 <For each={group.tracks[0]?.assets ?? []}>
                                   {(asset) => {
                                     const isActive = () =>
@@ -461,10 +459,12 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                             }
                                             props.onCloseDrawer?.();
                                           }}
-                                          class="touch-target flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs transition-colors"
+                                          class="touch-target relative flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2 py-1 text-left text-xs transition-colors"
                                           classList={{
-                                            "bg-accent/16 font-medium text-accent": isActive(),
-                                            "text-ink/85 hover:bg-card/80 hover:text-ink": !isActive(),
+                                            "border-accent/35 bg-accent/14 font-medium text-accent shadow-[var(--inset-highlight)]":
+                                              isActive(),
+                                            "border-transparent text-ink/85 hover:bg-surface/80 hover:text-ink":
+                                              !isActive(),
                                           }}
                                         >
                                           <Show
@@ -484,7 +484,7 @@ export function StudioSidebar(props: StudioSidebarProps) {
                               </ul>
                             }
                           >
-                            <ul class="flex flex-col gap-0.5 border-l border-line/70 pl-2">
+                            <ul class="flex flex-col gap-0.5 border-l border-line-subtle pl-2">
                               <For each={group.tracks}>
                                 {(row) => {
                                   const isActive = () => props.activeTrackId === row.track.id;
@@ -496,15 +496,17 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                           props.onSelectTrack(row.track.id);
                                           props.onCloseDrawer?.();
                                         }}
-                                        class="touch-target flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
+                                        class="touch-target relative flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2 py-1.5 text-left text-xs transition-colors"
                                         classList={{
-                                          "bg-accent/16 font-medium text-accent": isActive(),
-                                          "text-ink/85 hover:bg-card/80 hover:text-ink": !isActive(),
+                                          "border-accent/35 bg-accent/14 font-medium text-accent shadow-[var(--inset-highlight)]":
+                                            isActive(),
+                                          "border-transparent text-ink/85 hover:bg-surface/80 hover:text-ink":
+                                            !isActive(),
                                         }}
                                       >
                                         <span class="min-w-0 flex-1 truncate">
                                           <Show when={group.kind !== "pr" && row.track.pr}>
-                                            <span class="mr-1 font-mono text-[10px] text-accent/90">
+                                            <span class="mr-1.5 font-mono text-[10px] font-semibold text-accent/90 tabular-nums">
                                               {row.track.pr}
                                             </span>
                                           </Show>
@@ -519,7 +521,7 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                               <Film class="size-3" />
                                             </span>
                                           </Show>
-                                          <span class="rounded bg-track px-1 py-0.25 text-[10px] text-mute tabular-nums">
+                                          <span class="rounded bg-track/90 px-1.25 py-0.25 font-mono text-[10px] text-mute tabular-nums">
                                             {row.assetCount}
                                           </span>
                                         </span>
@@ -547,17 +549,17 @@ export function StudioSidebar(props: StudioSidebarProps) {
                   const isActiveDs = () => props.activeDatasetId === ds.id;
                   return (
                     <Collapsible defaultOpen={true}>
-                      <div class="flex items-center rounded-md px-1 py-0.5 hover:bg-card/70">
-                        <Collapsible.Trigger class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left text-[11px] font-semibold tracking-wide text-mute hover:text-ink">
+                      <div class="flex items-center rounded-md px-1 py-0.5 hover:bg-surface/75">
+                        <Collapsible.Trigger class="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 py-1 text-left text-[11px] font-semibold tracking-tight text-mute hover:text-ink">
                           <Grid3x3 class="size-3.5 shrink-0 text-accent" />
                           <span class="min-w-0 flex-1 truncate">{ds.title}</span>
-                          <span class="shrink-0 rounded bg-track px-1.25 py-0.25 text-[10px] tabular-nums">
+                          <span class="shrink-0 rounded bg-track/90 px-1.5 py-0.25 font-mono text-[10px] tabular-nums">
                             {ds.scenes.length}
                           </span>
                         </Collapsible.Trigger>
                       </div>
-                      <Collapsible.Content class="mt-0.5 pl-3">
-                        <ul class="flex flex-col gap-0.5 border-l border-line/70 pl-2">
+                      <Collapsible.Content class="mt-0.5 pl-2.5">
+                        <ul class="flex flex-col gap-0.5 border-l border-line-subtle pl-2">
                           <For each={ds.scenes}>
                             {(scene) => {
                               const selected = () =>
@@ -570,10 +572,12 @@ export function StudioSidebar(props: StudioSidebarProps) {
                                       props.onSelectMatrix(ds.id, scene.id);
                                       props.onCloseDrawer?.();
                                     }}
-                                    class="touch-target flex w-full cursor-pointer flex-col rounded-md px-2 py-1 text-left text-xs transition-colors"
+                                    class="touch-target flex w-full cursor-pointer flex-col rounded-md border px-2 py-1.5 text-left text-xs transition-colors"
                                     classList={{
-                                      "bg-accent/16 font-medium text-accent": selected(),
-                                      "text-ink/85 hover:bg-card/80 hover:text-ink": !selected(),
+                                      "border-accent/35 bg-accent/14 font-medium text-accent":
+                                        selected(),
+                                      "border-transparent text-ink/85 hover:bg-surface/80 hover:text-ink":
+                                        !selected(),
                                     }}
                                   >
                                     <span class="truncate">{scene.label}</span>
@@ -599,17 +603,22 @@ export function StudioSidebar(props: StudioSidebarProps) {
           {/* SPELLS TREE */}
           <Match when={props.view === "spells" && props.spellsManifest}>
             <div class="flex flex-col gap-2">
-              <div class="flex flex-wrap gap-1 px-1" role="group" aria-label="Filter spells by element">
+              <div
+                class="flex flex-wrap gap-1 px-1"
+                role="group"
+                aria-label="Filter spells by element"
+              >
                 <For each={SPELL_ELEMENTS}>
                   {(el) => (
-                    <button
-                      type="button"
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      class="h-6 px-1.5 text-[10px]"
                       onClick={() => props.onSpellElementChange(el)}
                       aria-pressed={props.spellElement === el}
-                      class="btn-icon px-1.5 py-0.5 text-[10px]"
                     >
                       {el}
-                    </button>
+                    </Button>
                   )}
                 </For>
               </div>
@@ -618,15 +627,16 @@ export function StudioSidebar(props: StudioSidebarProps) {
                   value={props.spellStatus}
                   onChange={(e) => props.onSpellStatusChange(e.currentTarget.value)}
                   aria-label="Filter spells by review status"
-                  class="w-full rounded-md border border-line bg-bg px-2 py-1 text-xs text-ink"
+                  class="h-8 w-full rounded-lg border border-line bg-bg px-2 text-xs text-ink focus:border-accent focus:outline-none"
                 >
                   <For each={SPELL_STATUSES}>
                     {(st) => <option value={st}>{st === "All" ? "All Statuses" : st}</option>}
                   </For>
                 </select>
               </div>
-              <div class="px-1 text-[10px] font-medium text-mute tabular-nums">
-                Showing {filteredSpells().length} of {props.spellsManifest?.spells.length ?? 0} spells
+              <div class="px-1 font-mono text-[10px] font-medium text-mute tabular-nums">
+                Showing {filteredSpells().length} of {props.spellsManifest?.spells.length ?? 0}{" "}
+                spells
               </div>
               <ul class="flex flex-col gap-0.5">
                 <For each={filteredSpells()}>
@@ -640,15 +650,16 @@ export function StudioSidebar(props: StudioSidebarProps) {
                             props.onSelectSpell(sp.id);
                             props.onCloseDrawer?.();
                           }}
-                          class="touch-target flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors"
+                          class="touch-target flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md border px-2 py-1.5 text-left text-xs transition-colors"
                           classList={{
-                            "bg-accent/16 font-medium text-accent": selected(),
-                            "text-ink/85 hover:bg-card/80 hover:text-ink": !selected(),
+                            "border-accent/35 bg-accent/14 font-medium text-accent": selected(),
+                            "border-transparent text-ink/85 hover:bg-surface/80 hover:text-ink":
+                              !selected(),
                           }}
                         >
                           <span class="min-w-0 flex-1 truncate">
                             <Show when={sp.abilityId !== null}>
-                              <span class="mr-1 font-mono text-[10px] text-accent/90">
+                              <span class="mr-1.5 font-mono text-[10px] text-accent/90 tabular-nums">
                                 {String(sp.abilityId).padStart(3, "0")}
                               </span>
                             </Show>
@@ -674,20 +685,22 @@ export function StudioSidebar(props: StudioSidebarProps) {
       </div>
 
       {/* Bottom Explorer Status: Archived Toggle + Studio Inputs Indicator */}
-      <div class="shrink-0 space-y-1.5 border-t border-line px-3 py-2">
+      <div class="shrink-0 space-y-1.5 border-t border-line-subtle bg-bg/35 px-3 py-2.5">
         <Show when={props.view === "compare" && props.archivedCount > 0}>
-          <button
-            type="button"
+          <Button
+            variant="subtle"
+            size="sm"
+            fullWidth
+            class="justify-between text-[11px]"
             onClick={props.onToggleArchived}
             aria-pressed={props.showArchived}
-            class="btn-icon w-full justify-between text-[11px]"
           >
             <span class="inline-flex items-center gap-1.5">
               <Archive class="size-3.5" />
               <span>Archived tracks</span>
             </span>
-            <span class="tabular-nums">{props.archivedCount}</span>
-          </button>
+            <span class="font-mono text-[10px] tabular-nums">{props.archivedCount}</span>
+          </Button>
         </Show>
 
         <Show when={props.onOpenInputs}>
@@ -695,11 +708,12 @@ export function StudioSidebar(props: StudioSidebarProps) {
             <button
               type="button"
               onClick={() => openInputs()()}
-              class="btn-icon w-full flex-col items-stretch gap-0.5 rounded-lg px-2.5 py-1.5 text-left text-[11px]"
+              class="studio-btn flex w-full cursor-pointer flex-col items-stretch gap-1 rounded-lg border px-2.5 py-2 text-left text-[11px] shadow-[var(--inset-highlight)] transition-[background-color,border-color,transform] duration-120 active:scale-[0.985]"
               classList={{
-                "border-emerald-500/40 bg-emerald-500/10 text-emerald-300": Boolean(
-                  props.liveEngineReady,
-                ),
+                "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/65":
+                  Boolean(props.liveEngineReady),
+                "border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-elevated":
+                  !props.liveEngineReady,
               }}
             >
               <div class="flex items-center justify-between gap-2">
@@ -707,19 +721,17 @@ export function StudioSidebar(props: StudioSidebarProps) {
                   <HardDrive class="size-3.5 text-accent" />
                   <span>Studio Inputs</span>
                 </span>
-                <span
-                  class="rounded-full px-1.5 py-0.25 text-[10px] font-semibold"
-                  classList={{
-                    "bg-emerald-500/20 text-emerald-300": Boolean(props.liveEngineReady),
-                    "bg-track text-mute": !props.liveEngineReady,
-                  }}
+                <Badge
+                  variant={props.liveEngineReady ? "success" : "subtle"}
+                  size="xs"
+                  pill
                 >
                   {props.liveEngineReady
                     ? "Live Ready"
                     : (props.inputsActiveCount ?? 0) > 0
                       ? `${props.inputsActiveCount} attached`
                       : "Attach"}
-                </span>
+                </Badge>
               </div>
               <Show when={(props.inputsActiveCount ?? 0) > 0 && props.streamTelemetryText}>
                 {(tel) => (
@@ -730,6 +742,6 @@ export function StudioSidebar(props: StudioSidebarProps) {
           )}
         </Show>
       </div>
-    </div>
+    </Panel>
   );
 }

@@ -21,6 +21,7 @@ import {
   ZoomOut,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { Badge, Button, buttonStyles, Kbd } from "../ui/index.ts";
 import { isVideoSrc } from "./ClipPlayer.tsx";
 import type { PreviewEntry, PreviewTrack } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
@@ -545,38 +546,36 @@ export function LightboxModal(props: LightboxProps) {
           class="fixed inset-0 z-50 flex h-[100dvh] w-[100dvw] max-h-[100dvh] max-w-[100dvw] flex-col overflow-hidden bg-bg/96 backdrop-blur-md outline-none"
         >
           {/* Top toolbar - compact non-wrapping rows on 360px phones */}
-          <div class="shrink-0 flex flex-col gap-1.5 border-b border-line bg-card/92 px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:px-4 sm:py-2.5">
+          <div class="shrink-0 flex flex-col gap-1.5 border-b border-line bg-panel/95 px-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:px-4 sm:py-2">
             <div class="flex min-w-0 items-center justify-between gap-1.5 sm:flex-1 sm:justify-start sm:gap-2">
               <div class="flex shrink-0 items-center gap-1">
-                <button
-                  type="button"
-                  class="btn-icon px-1.5"
+                <Button
+                  variant="subtle"
+                  size="icon"
                   disabled={!navInfo().hasPrev}
-                  classList={{ "opacity-40 pointer-events-none": !navInfo().hasPrev }}
                   onClick={() => navInfo().goPrev()}
                   title="Previous (Left Arrow)"
                   aria-label="Previous item"
                 >
                   <ChevronLeft class="size-4" />
-                </button>
-                <span class="px-0.5 text-xs text-mute tabular-nums">
+                </Button>
+                <span class="px-1 font-mono text-xs text-mute tabular-nums">
                   {navInfo().index + 1}/{navInfo().total}
                 </span>
-                <button
-                  type="button"
-                  class="btn-icon px-1.5"
+                <Button
+                  variant="subtle"
+                  size="icon"
                   disabled={!navInfo().hasNext}
-                  classList={{ "opacity-40 pointer-events-none": !navInfo().hasNext }}
                   onClick={() => navInfo().goNext()}
                   title="Next (Right Arrow)"
                   aria-label="Next item"
                 >
                   <ChevronRight class="size-4" />
-                </button>
+                </Button>
               </div>
 
               <div class="min-w-0 flex-1">
-                <Dialog.Title class="truncate text-sm font-semibold text-ink sm:text-base">
+                <Dialog.Title class="truncate text-sm font-semibold tracking-tight text-ink sm:text-[15px]">
                   {isViewerRender()
                     ? `${cleanDisplayTitle(props.entry.title)} - ${activeRender()?.title ?? ""}`
                     : cleanDisplayTitle(props.entry.title)}
@@ -584,16 +583,16 @@ export function LightboxModal(props: LightboxProps) {
                 <div class="hidden flex-wrap items-center gap-1.5 text-xs text-mute sm:flex">
                   <span class="truncate">{props.track.title}</span>
                   <Show when={props.entry.scene}>
-                    {(scene) => <code class="rounded bg-track px-1.5 py-0.25">{scene()}</code>}
+                    {(scene) => <Badge variant="mono" size="xs">{scene()}</Badge>}
                   </Show>
                   <Show when={props.entry.preset}>
-                    {(preset) => <code class="rounded bg-track px-1.5 py-0.25">{preset()}</code>}
+                    {(preset) => <Badge variant="accent" size="xs">{preset()}</Badge>}
                   </Show>
                 </div>
               </div>
 
               <Dialog.CloseButton
-                class="btn-icon shrink-0 px-2 sm:hidden"
+                class={buttonStyles({ variant: "ghost", size: "icon", class: "sm:hidden" })}
                 title="Close (Esc)"
                 aria-label="Close Lightbox"
               >
@@ -601,155 +600,165 @@ export function LightboxModal(props: LightboxProps) {
               </Dialog.CloseButton>
             </div>
 
-            {/* Mode, Zoom (Fit | 1:1 | 2x | 4x), Share, Close */}
-            <div class="strip-scroll items-center gap-1">
+            {/* Mode, Zoom (Fit | 1.5x | 2x | 4x), Share, Close */}
+            <div class="strip-scroll items-center gap-1.5">
               <Show when={isCompare()}>
-                <div class="flex shrink-0 flex-nowrap items-center gap-1" role="group" aria-label="Inspection mode">
-                  <button
-                    type="button"
-                    class="btn-icon"
+                <div
+                  class="flex shrink-0 flex-nowrap items-center gap-0.5 rounded-lg border border-line bg-bg p-0.5"
+                  role="group"
+                  aria-label="Inspection mode"
+                >
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     aria-pressed={effectiveMode() === "slider"}
                     onClick={() => props.onChangeMode("slider")}
                     title="Slider (1)"
                   >
                     <SlidersHorizontal class="size-3.5" />
                     <span class="max-md:hidden">Slider</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     aria-pressed={effectiveMode() === "side"}
                     onClick={() => props.onChangeMode("side")}
                     title="Side-by-Side (2)"
                   >
                     <Columns2 class="size-3.5" />
                     <span class="max-md:hidden">Side</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     aria-pressed={effectiveMode() === "toggle"}
                     onClick={() => props.onChangeMode("toggle")}
                     title="Before/After Blink (3, Space, J)"
                   >
                     <FlipHorizontal2 class="size-3.5" />
                     <span class="max-md:hidden">Blink</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     aria-pressed={effectiveMode() === "onion"}
                     onClick={() => props.onChangeMode("onion")}
                     title="Onion Skin (4)"
                   >
                     <Layers class="size-3.5" />
                     <span class="max-md:hidden">Onion</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     aria-pressed={effectiveMode() === "diff"}
                     onClick={() => props.onChangeMode("diff")}
                     title="Highlight pixel differences (D / 5)"
                   >
                     <Diff class="size-3.5" />
                     <span class="max-md:hidden">Diff</span>
-                  </button>
+                  </Button>
                   <Show when={hasZoomCrop()}>
-                    <button
-                      type="button"
-                      class="btn-icon"
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       aria-pressed={effectiveMode() === "zoom"}
                       onClick={() => props.onChangeMode("zoom")}
                       title="2x Zoom Crop (6)"
                     >
                       <ZoomIn class="size-3.5" />
                       <span class="max-md:hidden">2x Crop</span>
-                    </button>
+                    </Button>
                   </Show>
                 </div>
               </Show>
 
               <Show when={!clipIsVideo()}>
                 <div class="hidden items-center gap-1 border-l border-line pl-1.5 sm:flex">
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5"
+                  <Button
+                    variant="subtle"
+                    size="icon"
+                    class="h-7 min-w-7"
                     onClick={() => panzoomInstance?.zoomOut()}
                     title="Zoom out (-)"
                     aria-label="Zoom out"
                   >
                     <ZoomOut class="size-3.5" />
-                  </button>
-                  <span class="min-w-[2.5rem] text-center text-xs text-ink tabular-nums">
+                  </Button>
+                  <span class="min-w-[2.6rem] text-center font-mono text-xs text-ink tabular-nums">
                     {zoomScale().toFixed(1)}x
                   </span>
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5"
+                  <Button
+                    variant="subtle"
+                    size="icon"
+                    class="h-7 min-w-7"
                     onClick={() => panzoomInstance?.zoomIn()}
                     title="Zoom in (+)"
                     aria-label="Zoom in"
                   >
                     <ZoomIn class="size-3.5" />
-                  </button>
+                  </Button>
                   <div class="hidden items-center gap-0.5 lg:flex" role="group" aria-label="Quick zoom presets">
-                    <button
-                      type="button"
-                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                    <Button
+                      variant="subtle"
+                      size="xs"
                       aria-pressed={zoomScale() <= 1.05}
                       onClick={() => setZoomTo(1)}
                       title="Fit to viewport (0)"
                     >
                       Fit
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      class="font-mono tabular-nums"
                       aria-pressed={Math.abs(zoomScale() - 1.5) < 0.15}
                       onClick={() => setZoomTo(1.5)}
                       title="1.5x zoom"
                     >
                       1.5x
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      class="font-mono tabular-nums"
                       aria-pressed={Math.abs(zoomScale() - 2) < 0.15}
                       onClick={() => setZoomTo(2)}
                       title="2x zoom"
                     >
                       2x
-                    </button>
-                    <button
-                      type="button"
-                      class="btn-icon px-1.5 py-0.5 text-[11px]"
+                    </Button>
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      class="font-mono tabular-nums"
                       aria-pressed={Math.abs(zoomScale() - 4) < 0.2}
                       onClick={() => setZoomTo(4)}
                       title="4x pixel inspection"
                     >
                       4x
-                    </button>
+                    </Button>
                   </div>
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5"
+                  <Button
+                    variant="subtle"
+                    size="icon"
+                    class="h-7 min-w-7"
                     onClick={() => setZoomTo(1)}
                     title="Reset zoom (0)"
                     aria-label="Reset zoom"
                   >
                     <RotateCcw class="size-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    size="xs"
                     aria-pressed={props.pixel}
                     onClick={() => props.onTogglePixel()}
                     title="Toggle sharp pixel scaling (P)"
                   >
                     <Grid2x2 class="size-3.5" />
                     <span class="max-xl:hidden">Pixel</span>
-                  </button>
+                  </Button>
                 </div>
               </Show>
 
@@ -774,7 +783,7 @@ export function LightboxModal(props: LightboxProps) {
               />
 
               <Dialog.CloseButton
-                class="btn-icon hidden shrink-0 px-2 sm:inline-flex"
+                class={buttonStyles({ variant: "subtle", size: "icon", class: "hidden sm:inline-flex" })}
                 title="Close (Esc)"
                 aria-label="Close Lightbox"
               >
@@ -1275,52 +1284,64 @@ export function LightboxModal(props: LightboxProps) {
           </div>
 
           {/* Bottom metrics, shortcuts & raw asset actions */}
-          <div class="shrink-0 flex items-center justify-between gap-2 border-t border-line bg-card/95 px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs sm:flex-wrap sm:px-4">
+          <div class="shrink-0 flex items-center justify-between gap-2 border-t border-line bg-panel/95 px-2.5 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs sm:flex-wrap sm:px-4">
             <div class="strip-scroll min-w-0 flex-1 items-center gap-1.5">
               <For each={props.entry.metrics.slice(0, 4)}>
                 {(metric) => (
-                  <span class="inline-flex shrink-0 items-baseline gap-1 rounded-full border border-line bg-bg px-2.5 py-1 whitespace-nowrap tabular-nums">
+                  <Badge variant="neutral" size="sm" pill class="shrink-0">
                     <span class="text-mute">{metric.label}:</span>
-                    <strong class="font-medium text-ink">{metric.value}</strong>
-                  </span>
+                    <strong class="font-mono text-[11px] font-medium text-ink">
+                      {metric.value}
+                    </strong>
+                  </Badge>
                 )}
               </For>
               <Show when={props.entry.metrics.length === 0 && props.entry.settings.length > 0}>
                 <For each={props.entry.settings.slice(0, 4)}>
                   {(item) => (
-                    <span class="shrink-0 whitespace-nowrap rounded-full border border-line bg-bg px-2.5 py-1 text-mute">
-                      {item.label}: <code class="text-ink">{item.value}</code>
-                    </span>
+                    <Badge variant="neutral" size="sm" pill class="shrink-0 text-mute">
+                      <span>{item.label}:</span>
+                      <code class="text-ink">{item.value}</code>
+                    </Badge>
                   )}
                 </For>
               </Show>
             </div>
 
             <div class="flex shrink-0 items-center gap-1.5">
-              <span class="hidden text-[11px] text-mute xl:inline">
-                Keys: Left/Right nav | 1-6 modes | D diff | Space/J blink | Z zoom | P pixel | Esc close
+              <span class="hidden items-center gap-1.5 text-[11px] text-mute xl:inline-flex">
+                <Kbd class="font-sans">←</Kbd>
+                <Kbd class="font-sans">→</Kbd> nav
+                <span class="text-line">·</span>
+                <Kbd>1-6</Kbd> modes
+                <span class="text-line">·</span>
+                <Kbd>Space</Kbd> blink
+                <span class="text-line">·</span>
+                <Kbd>Z</Kbd> zoom
+                <span class="text-line">·</span>
+                <Kbd>Esc</Kbd> close
               </span>
               <Show when={activeRawAssetSrc()}>
                 {(rawSrc) => (
                   <>
-                    <button
-                      type="button"
-                      class="btn-icon"
+                    <Button
+                      variant="subtle"
+                      size="xs"
                       onClick={() => props.onCopyRawUrl(rawSrc())}
                       aria-label="Copy raw asset URL"
                     >
-                      <Copy class="size-3.5" />
+                      <Copy class="size-3" />
                       <span class="max-sm:hidden">Raw URL</span>
-                    </button>
+                    </Button>
                     <a
                       href={rawSrc()}
                       target="_blank"
                       rel="noreferrer"
-                      class="btn-icon"
+                      class={buttonStyles({ variant: "subtle", size: "icon", class: "h-6.5 min-w-6.5" })}
                       title="Open raw asset in new tab"
                       aria-label="Open raw asset in new tab"
                     >
-                      <ExternalLink class="size-3.5" />
+                      <ExternalLink class="size-3" />
                     </a>
                   </>
                 )}

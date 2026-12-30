@@ -19,6 +19,7 @@ import {
   Show,
   Suspense,
 } from "solid-js";
+import { Badge, Button, SegmentedControl, SurfaceCard } from "../ui/index.ts";
 import type { CompareActionPayload } from "./CompareSlider.tsx";
 import {
   CompareStage,
@@ -301,19 +302,15 @@ export function TracksView(props: TracksViewProps) {
         when={props.activeTrack}
         fallback={
           <div class="flex flex-1 items-center justify-center p-6">
-            <div class="card max-w-md text-center">
-              <p class="text-sm font-medium text-ink">No previews match the current filter.</p>
+            <SurfaceCard class="max-w-md text-center">
+              <p class="text-sm font-semibold text-ink">No previews match the current filter.</p>
               <p class="mt-1 text-xs text-mute">
                 Try clearing the search query or switching media filter pills in the Explorer.
               </p>
-              <button
-                type="button"
-                class="btn mt-3 text-xs"
-                onClick={props.onResetFilters}
-              >
+              <Button variant="secondary" size="sm" class="mt-3" onClick={props.onResetFilters}>
                 Reset filters
-              </button>
-            </div>
+              </Button>
+            </SurfaceCard>
           </div>
         }
       >
@@ -330,51 +327,55 @@ export function TracksView(props: TracksViewProps) {
           return (
             <section id={track().id} class="flex min-h-0 min-w-0 flex-1 flex-col">
               {/* Subtle Studio Viewport Header Bar */}
-              <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line/80 bg-panel/50 px-3 py-1.5 sm:px-4">
+              <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-panel/55 px-3 py-1.5 sm:px-4">
                 <div class="flex min-w-0 flex-1 items-center gap-2">
-                  <h2 class="truncate text-xs font-semibold tracking-tight text-ink sm:text-sm">
+                  <h2 class="truncate text-xs font-semibold tracking-tight text-ink sm:text-[13px]">
                     {cleanDisplayTitle(track().title)}
                   </h2>
                   <Show when={track().pr}>
-                    {(pr) => <span class="pr-badge shrink-0">{pr()}</span>}
+                    {(pr) => (
+                      <Badge variant="pr" size="xs" class="shrink-0">
+                        {pr()}
+                      </Badge>
+                    )}
                   </Show>
                   <Show when={trackAssets().length > 1}>
-                    <span class="shrink-0 text-[11px] text-mute tabular-nums">
+                    <span class="shrink-0 font-mono text-[11px] text-mute tabular-nums">
                       {activeAssetIndex() + 1} / {trackAssets().length}
                     </span>
                   </Show>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <Show when={props.onRenderLive}>
                     {(renderLive) => (
-                      <button
-                        type="button"
-                        class="btn-icon border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] text-emerald-300"
+                      <Button
+                        variant="emerald"
+                        size="xs"
                         onClick={() => renderLive()()}
                         title="Render this scene live in Studio"
                       >
                         <Play class="size-3 fill-current" />
                         <span>Play Live</span>
-                      </button>
+                      </Button>
                     )}
                   </Show>
 
-                  <button
-                    type="button"
-                    class="btn-icon px-2 py-0.5 text-[11px]"
+                  <Button
+                    variant="subtle"
+                    size="xs"
                     aria-pressed={props.urlState.pixel}
                     onClick={() => props.onUpdateUrl((prev) => ({ ...prev, pixel: !prev.pixel }))}
                     title="Toggle sharp nearest-neighbor pixel scaling (P)"
                   >
                     <Grid2x2 class="size-3" />
                     <span class="max-sm:hidden">Pixel</span>
-                  </button>
+                  </Button>
 
                   <Show when={track().entries.length > 1}>
-                    <button
-                      type="button"
-                      class="btn-icon px-2 py-0.5 text-[11px]"
+                    <Button
+                      variant="subtle"
+                      size="xs"
                       aria-pressed={props.debugGrid}
                       onClick={props.onToggleDebugGrid}
                       title="Toggle Debug Grid showing all scenes (V)"
@@ -383,34 +384,30 @@ export function TracksView(props: TracksViewProps) {
                       <span>
                         {props.debugGrid
                           ? "Single Stage"
-                          : `Debug Grid (All ${track().entries.length})`}
+                          : `Debug Grid (${track().entries.length})`}
                       </span>
-                    </button>
+                    </Button>
                   </Show>
 
                   <Show when={props.debugGrid}>
-                    <div class="inline-flex items-center gap-0.5 rounded-md border border-line bg-bg p-0.5">
-                      <button
-                        type="button"
-                        class="btn-icon border-0 px-1.5 py-0.5 text-[11px]"
-                        aria-pressed={gridCols() === "1up"}
-                        onClick={() => setGridCols("1up")}
-                        title="1-Up Grid"
-                      >
-                        <Square class="size-3" />
-                        <span>1-Up</span>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn-icon border-0 px-1.5 py-0.5 text-[11px]"
-                        aria-pressed={gridCols() === "2up"}
-                        onClick={() => setGridCols("2up")}
-                        title="2-Up Grid"
-                      >
-                        <LayoutGrid class="size-3" />
-                        <span>2-Up</span>
-                      </button>
-                    </div>
+                    <SegmentedControl
+                      options={[
+                        {
+                          value: "1up" as const,
+                          label: "1-Up",
+                          icon: () => <Square class="size-3" />,
+                        },
+                        {
+                          value: "2up" as const,
+                          label: "2-Up",
+                          icon: () => <LayoutGrid class="size-3" />,
+                        },
+                      ]}
+                      value={gridCols()}
+                      onChange={setGridCols}
+                      ariaLabel="Grid columns"
+                      size="xs"
+                    />
                   </Show>
                 </div>
               </div>
@@ -606,22 +603,21 @@ export function TracksView(props: TracksViewProps) {
 
               {/* Compact Visual Bottom Scene Filmstrip */}
               <Show when={!props.debugGrid && trackAssets().length > 1}>
-                <div class="shrink-0 border-t border-line bg-panel/80 px-2.5 py-2 sm:px-3.5">
+                <div class="shrink-0 border-t border-line-subtle bg-panel/85 px-2.5 py-2 sm:px-3.5">
                   <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      class="btn-icon shrink-0 px-1.5"
+                    <Button
+                      variant="subtle"
+                      size="icon"
                       disabled={activeAssetIndex() <= 0}
-                      classList={{ "opacity-40 pointer-events-none": activeAssetIndex() <= 0 }}
                       onClick={() => stepScene(-1)}
                       aria-label="Previous scene"
                       title="Previous scene (Left Arrow)"
                     >
                       <ChevronLeft class="size-4" />
-                    </button>
+                    </Button>
 
                     <div
-                      class="filmstrip-scroll flex min-w-0 flex-1 items-stretch gap-1.5 overflow-x-auto pb-0.5"
+                      class="filmstrip-scroll flex min-w-0 flex-1 items-stretch gap-2 overflow-x-auto pb-0.5"
                       role="tablist"
                       aria-label="Track scene filmstrip"
                     >
@@ -651,13 +647,14 @@ export function TracksView(props: TracksViewProps) {
                                 }
                               }}
                               title={`${asset.title} (click to view, double-click for fullscreen)`}
-                              class="group flex w-36 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg border text-left transition-colors sm:w-40"
+                              class="group flex w-36 shrink-0 cursor-pointer flex-col overflow-hidden rounded-lg border text-left transition-[border-color,background-color,transform,box-shadow] duration-120 active:scale-[0.985] sm:w-40"
                               classList={{
-                                "border-accent bg-accent/14 ring-1 ring-accent/45": selected(),
-                                "border-line bg-bg/75 hover:border-accent/55": !selected(),
+                                "border-accent bg-accent/14 shadow-[0_0_0_1px_var(--accent)]":
+                                  selected(),
+                                "border-line bg-bg/85 hover:border-line-strong": !selected(),
                               }}
                             >
-                              <div class="relative aspect-video w-full overflow-hidden bg-[#05070b]">
+                              <div class="relative aspect-video w-full overflow-hidden bg-[#04060a]">
                                 <Show
                                   when={asset.thumbSrc}
                                   fallback={
@@ -677,14 +674,14 @@ export function TracksView(props: TracksViewProps) {
                                       alt=""
                                       loading="lazy"
                                       draggable={false}
-                                      class="block h-full w-full object-cover"
+                                      class="block h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                                     />
                                   )}
                                 </Show>
-                                <span class="pointer-events-none absolute top-1 left-1 rounded bg-black/78 px-1 py-0.25 font-mono text-[9px] font-semibold text-white tabular-nums">
+                                <span class="pointer-events-none absolute top-1 left-1 rounded bg-black/80 px-1 py-0.25 font-mono text-[9px] font-semibold text-white tabular-nums backdrop-blur-xs">
                                   {idx() + 1}
                                 </span>
-                                <span class="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/78 px-1 py-0.25 text-[9px] font-medium text-white">
+                                <span class="pointer-events-none absolute top-1 right-1 inline-flex items-center gap-0.5 rounded bg-black/80 px-1 py-0.25 text-[9px] font-medium text-white backdrop-blur-xs">
                                   <Show
                                     when={asset.isMotion}
                                     fallback={<ImageIcon class="size-2.5" />}
@@ -694,7 +691,7 @@ export function TracksView(props: TracksViewProps) {
                                   <span>{asset.isMotion ? "Motion" : "Still"}</span>
                                 </span>
                               </div>
-                              <div class="px-1.5 py-1">
+                              <div class="px-2 py-1">
                                 <div
                                   class="truncate text-[11px] leading-tight"
                                   classList={{
@@ -711,20 +708,16 @@ export function TracksView(props: TracksViewProps) {
                       </For>
                     </div>
 
-                    <button
-                      type="button"
-                      class="btn-icon shrink-0 px-1.5"
+                    <Button
+                      variant="subtle"
+                      size="icon"
                       disabled={activeAssetIndex() >= trackAssets().length - 1}
-                      classList={{
-                        "opacity-40 pointer-events-none":
-                          activeAssetIndex() >= trackAssets().length - 1,
-                      }}
                       onClick={() => stepScene(1)}
                       aria-label="Next scene"
                       title="Next scene (Right Arrow)"
                     >
                       <ChevronRight class="size-4" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </Show>

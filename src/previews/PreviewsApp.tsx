@@ -33,6 +33,7 @@ import {
   Switch,
 } from "solid-js";
 import { applyMode, type Mode, saveMode, storedMode, watchSystemScheme } from "../theme/apply.ts";
+import { Badge, Button, Kbd, SegmentedControl, type SegmentedOption, Tooltip } from "../ui/index.ts";
 import type { CompareStageView, StageMediaInfo } from "./CompareStage.tsx";
 import {
   filterTracks,
@@ -49,17 +50,18 @@ import {
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "./repro.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import {
+  autoWireStudioServer,
   type Bof3StageScenePayload,
   buildStageSceneFromMatrix,
   buildStageSceneFromSpell,
   buildStageSceneFromTrack,
   ByteRangeStreamHost,
   countActiveInputs,
+  discoverStudioServer,
   EMPTY_INPUTS_STATE,
   formatStreamTelemetry,
   hasLiveEngineReady,
   loadPersistedInputs,
-  probeStudioServer,
   savePersistedInputs,
   type StreamTelemetry,
   type StudioInputsState,
@@ -779,14 +781,14 @@ export function PreviewsApp(props: {
   onMount(() => {
     const unsub = subscribeUrlState((next) => setUrlState(next));
 
-    // Silent same-origin bof3-studio-server auto-detect (skip on static GitHub Pages host)
+    // Zero-config same-origin Studio Server auto-discovery (skip on static GitHub Pages host)
     const isStaticGithubPages =
       typeof window !== "undefined" && window.location.hostname.endsWith(".github.io");
     if (!isStaticGithubPages) {
-      void probeStudioServer("", { autoDetected: true }).then((detected) => {
+      void discoverStudioServer("", { autoDetected: true }).then((detected) => {
         if (detected.kind === "connected") {
           updateInputsState((prev) =>
-            prev.studioServer.kind === "connected" ? prev : { ...prev, studioServer: detected },
+            prev.studioServer.kind === "connected" ? prev : autoWireStudioServer(prev, detected),
           );
         }
       });
@@ -871,6 +873,34 @@ export function PreviewsApp(props: {
     });
   });
 
+  const viewNavOptions = createMemo<SegmentedOption<AppView>[]>(() => {
+    const opts: SegmentedOption<AppView>[] = [
+      {
+        value: "compare",
+        label: "Compare",
+        title: "Compare tracks and motion (1)",
+        icon: () => <SlidersHorizontal class="size-3.5" />,
+      },
+    ];
+    if (projectDatasets().length > 0) {
+      opts.push({
+        value: "matrix",
+        label: "Matrix",
+        title: "Compare matrix and aspect ratios (2)",
+        icon: () => <Grid3x3 class="size-3.5" />,
+      });
+    }
+    if (projectHasSpells()) {
+      opts.push({
+        value: "spells",
+        label: "Spells",
+        title: "Inspect 241 spell effects (3)",
+        icon: () => <Sparkles class="size-3.5" />,
+      });
+    }
+    return opts;
+  });
+
   // Reusable Project Selector (@kobalte/core/select, enhanced default)
   const renderProjectSelector = () => (
     <Select<ProjectId>
@@ -882,7 +912,7 @@ export function PreviewsApp(props: {
       itemComponent={(itemProps) => (
         <Select.Item
           item={itemProps.item}
-          class="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-ink outline-none data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold sm:min-h-0"
+          class="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs text-ink outline-none transition-colors data-[highlighted]:bg-accent/15 data-[highlighted]:text-accent data-[selected]:font-semibold sm:min-h-0"
         >
           <Select.ItemLabel class="whitespace-nowrap">
             {PROJECT_LABELS[itemProps.item.rawValue]}
@@ -896,7 +926,7 @@ export function PreviewsApp(props: {
       <Select.Trigger
         aria-label="Project selector"
         data-project-selector=""
-        class="flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent/70 hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+        class="studio-btn flex h-8 w-full cursor-pointer items-center justify-between gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink shadow-[var(--inset-highlight)] transition-colors hover:border-line-strong hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-accent"
       >
         <Select.Value<ProjectId> class="truncate">
           {(state) => PROJECT_LABELS[state.selectedOption()]}
@@ -906,7 +936,7 @@ export function PreviewsApp(props: {
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Content class="z-50 min-w-[12rem] rounded-lg border border-line bg-panel p-1 shadow-xl">
+        <Select.Content class="z-50 min-w-[12rem] rounded-xl border border-line-strong bg-panel/98 p-1 shadow-[var(--inset-highlight),0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-md">
           <Select.Listbox class="outline-none" />
         </Select.Content>
       </Select.Portal>
@@ -1052,28 +1082,35 @@ export function PreviewsApp(props: {
   return (
     <div class="flex min-h-screen flex-col bg-canvas text-ink">
       {/* Slim 48px Sticky Studio Top Toolbar (wraps cleanly on narrow phones with 0px overflow) */}
-      <header class="sticky top-0 z-30 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-line bg-panel/96 px-2 py-1 backdrop-blur-md md:h-12 md:flex-nowrap md:py-0 sm:px-3">
+      <header class="sticky top-0 z-30 flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b border-line bg-panel/94 px-2 py-1 shadow-[inset_0_-1px_0_var(--line-subtle)] backdrop-blur-md md:h-12 md:flex-nowrap md:py-0 sm:px-3">
         {/* Left: Explorer Toggle + Brand + Interactive Breadcrumb */}
-        <div class="flex min-w-0 flex-1 items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={toggleLeftSidebar}
-            aria-pressed={leftSidebarActive()}
-            aria-label={leftSidebarActive() ? "Hide Explorer sidebar" : "Show Explorer sidebar"}
-            title="Toggle Explorer sidebar ([)"
-            class="studio-tool-btn shrink-0 px-1.5"
-          >
-            <Show when={leftSidebarActive()} fallback={<PanelLeftOpen class="size-4" />}>
-              <PanelLeftClose class="size-4" />
-            </Show>
-          </button>
+        <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+          <Tooltip label="Toggle Explorer" shortcut="[">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleLeftSidebar}
+              aria-pressed={leftSidebarActive()}
+              aria-label={leftSidebarActive() ? "Hide Explorer sidebar" : "Show Explorer sidebar"}
+            >
+              <Show when={leftSidebarActive()} fallback={<PanelLeftOpen class="size-4" />}>
+                <PanelLeftClose class="size-4" />
+              </Show>
+            </Button>
+          </Tooltip>
 
           <button
             type="button"
             onClick={() => switchProject(resolvedProject())}
-            class="touch-target min-w-0 cursor-pointer truncate text-left text-xs font-bold tracking-tight text-ink transition-colors hover:text-accent sm:text-sm"
+            class="touch-target inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-left text-xs font-semibold tracking-tight text-ink whitespace-nowrap transition-colors hover:text-accent sm:text-[13px]"
           >
-            BOF3 Previews
+            <span
+              class="inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-accent/40 bg-accent/14 font-mono text-[10px] font-bold text-accent"
+              aria-hidden="true"
+            >
+              B3
+            </span>
+            <span>BOF3 Previews</span>
           </button>
 
           {/* Interactive Studio Breadcrumb: Project / Domain / Asset */}
@@ -1081,17 +1118,17 @@ export function PreviewsApp(props: {
             aria-label="Workspace breadcrumb"
             class="hidden min-w-0 items-center gap-1 overflow-hidden text-xs text-mute lg:flex"
           >
-            <span class="text-line">/</span>
+            <span class="text-line-strong">/</span>
             <button
               type="button"
               onClick={() => switchProject(resolvedProject())}
-              class="shrink-0 cursor-pointer truncate rounded px-1 py-0.5 text-ink/90 hover:bg-card hover:text-accent"
+              class="shrink-0 cursor-pointer truncate rounded-md px-1.5 py-0.5 text-ink/85 transition-colors hover:bg-surface hover:text-accent"
               title="Reset to project overview"
             >
               {PROJECT_LABELS[resolvedProject()]}
             </button>
 
-            <ChevronRight class="size-3 shrink-0 text-mute/70" />
+            <ChevronRight class="size-3 shrink-0 text-mute/60" />
             <button
               type="button"
               onClick={() => {
@@ -1107,7 +1144,7 @@ export function PreviewsApp(props: {
                   switchView(effectiveView());
                 }
               }}
-              class="max-w-[10rem] shrink-0 cursor-pointer truncate rounded px-1 py-0.5 hover:bg-card hover:text-ink"
+              class="max-w-[10rem] shrink-0 cursor-pointer truncate rounded-md px-1.5 py-0.5 transition-colors hover:bg-surface hover:text-ink"
               title={`Filter to ${breadcrumbDomain()}`}
             >
               {breadcrumbDomain()}
@@ -1116,11 +1153,11 @@ export function PreviewsApp(props: {
             <Show when={breadcrumbAsset()}>
               {(assetTitle) => (
                 <>
-                  <ChevronRight class="size-3 shrink-0 text-mute/70" />
+                  <ChevronRight class="size-3 shrink-0 text-mute/60" />
                   <button
                     type="button"
                     onClick={() => openActiveLightboxFn?.()}
-                    class="min-w-0 truncate rounded px-1 py-0.5 font-medium text-ink hover:bg-card hover:text-accent"
+                    class="min-w-0 cursor-pointer truncate rounded-md px-1.5 py-0.5 font-medium text-ink transition-colors hover:bg-surface hover:text-accent"
                     title={`${assetTitle()} (click for fullscreen)`}
                   >
                     {assetTitle()}
@@ -1132,133 +1169,107 @@ export function PreviewsApp(props: {
         </div>
 
         {/* Center: View Mode Switcher (Compare | Matrix | Spells) */}
-        <nav
-          class="order-last flex w-full shrink-0 items-center rounded-lg border border-line bg-bg p-0.5 md:order-none md:inline-flex md:w-auto"
-          aria-label="View navigation"
-        >
-          <button
-            type="button"
-            onClick={() => switchView("compare")}
-            data-selected={effectiveView() === "compare" ? "" : undefined}
-            aria-pressed={effectiveView() === "compare"}
-            class="kb-seg-tab inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-xs whitespace-nowrap md:flex-initial"
-            title="Compare tracks and motion (1)"
-          >
-            <SlidersHorizontal class="size-3.5" />
-            <span>Compare</span>
-          </button>
-
-          <Show when={projectDatasets().length > 0}>
-            <button
-              type="button"
-              onClick={() => switchView("matrix")}
-              data-selected={effectiveView() === "matrix" ? "" : undefined}
-              aria-pressed={effectiveView() === "matrix"}
-              class="kb-seg-tab inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-xs whitespace-nowrap md:flex-initial"
-              title="Compare matrix and aspect ratios (2)"
-            >
-              <Grid3x3 class="size-3.5" />
-              <span>Matrix</span>
-            </button>
-          </Show>
-
-          <Show when={projectHasSpells()}>
-            <button
-              type="button"
-              onClick={() => switchView("spells")}
-              data-selected={effectiveView() === "spells" ? "" : undefined}
-              aria-pressed={effectiveView() === "spells"}
-              class="kb-seg-tab inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-xs whitespace-nowrap md:flex-initial"
-              title="Inspect 241 spell effects (3)"
-            >
-              <Sparkles class="size-3.5" />
-              <span>Spells</span>
-            </button>
-          </Show>
+        <nav class="order-last w-full shrink-0 md:order-none md:w-auto" aria-label="View navigation">
+          <SegmentedControl
+            options={viewNavOptions()}
+            value={effectiveView()}
+            onChange={switchView}
+            ariaLabel="Workspace view"
+            size="sm"
+            tone="accent"
+            responsiveFullWidth
+          />
         </nav>
 
         {/* Right: Command Palette, Inputs, Focus Mode (F), Inspector (]), Share, Theme */}
         <div class="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            title="Command Palette (Ctrl+K or /)"
-            aria-label="Open Command Palette"
-            class="studio-tool-btn px-1.5"
-          >
-            <Search class="size-3.5" />
-            <kbd class="kbd max-xl:hidden">Ctrl+K</kbd>
-          </button>
+          <Tooltip label="Command Palette" shortcut="Ctrl+K">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="px-2"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open Command Palette"
+            >
+              <Search class="size-3.5" />
+              <Kbd class="max-xl:hidden">Ctrl+K</Kbd>
+            </Button>
+          </Tooltip>
 
-          <button
-            type="button"
-            onClick={() => setInputsDrawerOpen(true)}
-            aria-pressed={inputsDrawerOpen() || hasLiveEngineReady(inputsState())}
-            title="Studio Inputs: attach engine build, zero-copy disc, mods, and saves"
-            aria-label="Open Studio Inputs"
-            class="studio-tool-btn hidden px-1.5 sm:inline-flex"
-          >
-            <HardDrive class="size-3.5" />
-            <span class="max-md:hidden">Inputs</span>
-            <Show when={countActiveInputs(inputsState()) > 0}>
-              <span
-                class="rounded-full px-1 text-[10px] font-semibold tabular-nums"
-                classList={{
-                  "bg-emerald-500/20 text-emerald-300": hasLiveEngineReady(inputsState()),
-                  "bg-accent/20 text-accent": !hasLiveEngineReady(inputsState()),
-                }}
-              >
-                {countActiveInputs(inputsState())}
-              </span>
-            </Show>
-          </button>
+          <Tooltip label="Studio Inputs & Live Runtime">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="hidden px-2 sm:inline-flex"
+              onClick={() => setInputsDrawerOpen(true)}
+              aria-pressed={inputsDrawerOpen() || hasLiveEngineReady(inputsState())}
+              aria-label="Open Studio Inputs"
+            >
+              <HardDrive class="size-3.5" />
+              <span class="max-md:hidden">Inputs</span>
+              <Show when={countActiveInputs(inputsState()) > 0}>
+                <Badge
+                  variant={hasLiveEngineReady(inputsState()) ? "success" : "accent"}
+                  size="xs"
+                  pill
+                  class="px-1.5"
+                >
+                  {countActiveInputs(inputsState())}
+                </Badge>
+              </Show>
+            </Button>
+          </Tooltip>
 
-          <button
-            type="button"
-            onClick={toggleFocusMode}
-            aria-pressed={focusMode()}
-            title={focusMode() ? "Exit Focus Mode (F or Esc)" : "Focus Mode: 100% viewport (F)"}
-            aria-label={focusMode() ? "Exit Focus Mode" : "Enter Focus Mode"}
-            class="studio-tool-btn hidden px-1.5 md:inline-flex"
-          >
-            <Show when={focusMode()} fallback={<Maximize2 class="size-3.5" />}>
-              <Minimize2 class="size-3.5" />
-            </Show>
-            <span class="max-lg:hidden">{focusMode() ? "Exit Focus" : "Focus"}</span>
-          </button>
+          <Tooltip label={focusMode() ? "Exit Focus Mode" : "Focus Mode"} shortcut="F">
+            <Button
+              variant="ghost"
+              size="sm"
+              class="hidden px-2 md:inline-flex"
+              onClick={toggleFocusMode}
+              aria-pressed={focusMode()}
+              aria-label={focusMode() ? "Exit Focus Mode" : "Enter Focus Mode"}
+            >
+              <Show when={focusMode()} fallback={<Maximize2 class="size-3.5" />}>
+                <Minimize2 class="size-3.5" />
+              </Show>
+              <span class="max-lg:hidden">{focusMode() ? "Exit Focus" : "Focus"}</span>
+            </Button>
+          </Tooltip>
 
-          <button
-            type="button"
-            onClick={toggleRightInspector}
-            aria-pressed={rightInspectorActive()}
-            aria-label={rightInspectorActive() ? "Hide Inspector panel" : "Show Inspector panel"}
-            title="Toggle Studio Inspector (])"
-            class="studio-tool-btn px-1.5"
-          >
-            <Show when={rightInspectorActive()} fallback={<PanelRightOpen class="size-4" />}>
-              <PanelRightClose class="size-4" />
-            </Show>
-          </button>
+          <Tooltip label="Toggle Inspector" shortcut="]">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleRightInspector}
+              aria-pressed={rightInspectorActive()}
+              aria-label={rightInspectorActive() ? "Hide Inspector panel" : "Show Inspector panel"}
+            >
+              <Show when={rightInspectorActive()} fallback={<PanelRightOpen class="size-4" />}>
+                <PanelRightClose class="size-4" />
+              </Show>
+            </Button>
+          </Tooltip>
 
           <ShareMenu compact={true} payload={toolbarSharePayload()} />
 
-          <button
-            type="button"
-            class="studio-tool-btn px-1.5"
-            onClick={cycleTheme}
-            title={`Theme: ${THEME_LABEL[themeMode()]}`}
-            aria-label={`Cycle theme (current: ${THEME_LABEL[themeMode()]})`}
-          >
-            <Show when={themeMode() === "light"}>
-              <Sun class="size-3.5" />
-            </Show>
-            <Show when={themeMode() === "dark"}>
-              <Moon class="size-3.5" />
-            </Show>
-            <Show when={themeMode() === "auto"}>
-              <Monitor class="size-3.5" />
-            </Show>
-          </button>
+          <Tooltip label={`Theme: ${THEME_LABEL[themeMode()]}`}>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={cycleTheme}
+              aria-label={`Cycle theme (current: ${THEME_LABEL[themeMode()]})`}
+            >
+              <Show when={themeMode() === "light"}>
+                <Sun class="size-3.5" />
+              </Show>
+              <Show when={themeMode() === "dark"}>
+                <Moon class="size-3.5" />
+              </Show>
+              <Show when={themeMode() === "auto"}>
+                <Monitor class="size-3.5" />
+              </Show>
+            </Button>
+          </Tooltip>
         </div>
       </header>
 

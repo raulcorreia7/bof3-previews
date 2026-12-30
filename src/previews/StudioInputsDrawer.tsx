@@ -4,6 +4,7 @@ import {
   Cpu,
   Disc3,
   FolderArchive,
+  FolderOpen,
   HardDrive,
   Link2,
   Save,
@@ -14,18 +15,25 @@ import {
   X,
 } from "lucide-solid";
 import { createSignal, For, Show } from "solid-js";
+import { Badge, Button, buttonStyles, PanelSection, SectionLabel } from "../ui/index.ts";
 import {
+  applyLocalFolderScan,
   attachDiscFiles,
+  autoWireStudioServer,
+  discoverStudioServer,
   formatBytesCompact,
   formatStreamTelemetry,
   isValidDiscUrl,
   isValidRuntimeUrl,
   labelFromUrl,
+  type LocalFolderScanResult,
   makeLocalInputFile,
   parseSourcesToml,
-  probeStudioServer,
+  scanLocalFolderFiles,
+  STUDIO_SERVER_PRESETS,
   type StreamTelemetry,
   type StudioInputsState,
+  tryShowDirectoryPicker,
 } from "./studioInputs.ts";
 import { showToast } from "./toast.tsx";
 
@@ -43,6 +51,8 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
     props.state.studioServer.kind === "connected" ? props.state.studioServer.url : "",
   );
   const [probingServer, setProbingServer] = createSignal(false);
+  const [scanningFolder, setScanningFolder] = createSignal(false);
+  const [folderSummary, setFolderSummary] = createSignal<LocalFolderScanResult | null>(null);
   const [engineUrlDraft, setEngineUrlDraft] = createSignal(
     props.state.engine.kind === "url" ? props.state.engine.url : "",
   );
@@ -51,8 +61,16 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
   );
   const [urlError, setUrlError] = createSignal<string | null>(null);
 
-  const connectStudioServer = async () => {
-    const val = serverUrlDraft().trim();
+  let folderFallbackRef: HTMLInputElement | undefined;
+  let engineFileRef: HTMLInputElement | undefined;
+  let discFileRef: HTMLInputElement | undefined;
+  let sourcesTomlRef: HTMLInputElement | undefined;
+  let modsFileRef: HTMLInputElement | undefined;
+  let savesFileRef: HTMLInputElement | undefined;
+
+  const connectStudioServer = async (overrideUrl?: string) => {
+    const val = (overrideUrl !== undefined ? overrideUrl : serverUrlDraft()).trim();
+    if (overrideUrl !== undefined) setServerUrlDraft(val);
     if (val && !isValidRuntimeUrl(val)) {
       setUrlError("Studio Server URL must be https:// or a local/LAN/Tailscale http:// URL.");
       return;
@@ -60,9 +78,11 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
     setUrlError(null);
     setProbingServer(true);
     try {
-      const detected = await probeStudioServer(val, { autoDetected: false });
+      const detected = await discoverStudioServer(val, { autoDetected: false });
       if (detected.kind === "connected") {
-        props.onUpdateState((prev) => ({ ...prev, studioServer: detected }));
+        props.onUpdateState((prev) => autoWireStudioServer(prev, detected));
+        if (detected.engineUrl) setEngineUrlDraft(detected.engineUrl);
+        if (detected.discUrl) setDiscUrlDraft(detected.discUrl);
         showToast(`Connected to ${detected.label}`);
       } else {
         setUrlError(
@@ -74,11 +94,47 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
     }
   };
 
-  let engineFileRef: HTMLInputElement | undefined;
-  let discFileRef: HTMLInputElement | undefined;
-  let sourcesTomlRef: HTMLInputElement | undefined;
-  let modsFileRef: HTMLInputElement | undefined;
-  let savesFileRef: HTMLInputElement | undefined;
+  const applyScannedFiles = (files: File[], folderName?: string) => {
+    const scan = scanLocalFolderFiles(files, {
+      folderName,
+      createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+    });
+    setFolderSummary(scan);
+    const totalFound =
+      scan.counts.disc + scan.counts.mods + scan.counts.saves + scan.counts.engine;
+    if (totalFound === 0) {
+      setUrlError("No .bin/.iso/.cue disc, .pk4/.zip mods, .mcr/.srm saves, or WASM shell found in folder.");
+      return;
+    }
+    setUrlError(null);
+    props.onUpdateState((prev) => applyLocalFolderScan(prev, scan));
+    showToast(`Folder wired: ${scan.summaryLabel}`);
+  };
+
+  const handlePickLocalFolder = async () => {
+    setUrlError(null);
+    setScanningFolder(true);
+    try {
+      const result = await tryShowDirectoryPicker();
+      if (!result.supported) {
+        // Firefox / Safari / plain HTTP LAN fallback
+        folderFallbackRef?.click();
+        return;
+      }
+      if (result.cancelled) return;
+      applyScannedFiles(result.files, result.folderName);
+    } finally {
+      setScanningFolder(false);
+    }
+  };
+
+  const handleFolderFallbackChange = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    const rel = (files[0] as File & { webkitRelativePath?: string })?.webkitRelativePath;
+    const folderName = rel ? rel.split("/")[0] : undefined;
+    applyScannedFiles(files, folderName);
+  };
 
   const applyEngineUrl = () => {
     const val = engineUrlDraft().trim();
@@ -201,112 +257,149 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs" />
+        <Dialog.Overlay class="fixed inset-0 z-50 bg-black/72 backdrop-blur-xs" />
         <Dialog.Content
           aria-label="Studio Inputs workspace"
-          class="fixed top-0 right-0 bottom-0 z-50 flex w-[min(94vw,29rem)] max-w-full flex-col border-l border-line bg-panel text-ink shadow-2xl outline-none"
+          class="fixed top-0 right-0 bottom-0 z-50 flex w-[min(94vw,30rem)] max-w-full flex-col border-l border-line-strong bg-panel text-ink shadow-2xl outline-none"
         >
           {/* Drawer Header */}
-          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-4 py-3">
             <div class="min-w-0">
-              <Dialog.Title class="flex items-center gap-2 text-sm font-bold text-ink">
+              <Dialog.Title class="flex items-center gap-2 text-sm font-semibold tracking-tight text-ink">
                 <HardDrive class="size-4 text-accent" />
                 <span>Studio Inputs & Live Runtime</span>
               </Dialog.Title>
               <Dialog.Description class="mt-0.5 text-[11px] text-mute">
-                Attach your own engine build, disc image, mods, and saves locally.
+                Connect a Studio Server or pick a local game folder in 1 click.
               </Dialog.Description>
             </div>
-            <Dialog.CloseButton class="btn-icon px-1.5" aria-label="Close Studio Inputs">
+            <Dialog.CloseButton
+              class={buttonStyles({ variant: "ghost", size: "icon" })}
+              aria-label="Close Studio Inputs"
+            >
               <X class="size-4" />
             </Dialog.CloseButton>
           </div>
 
           <div class="toc-scroll min-h-0 flex-1 overflow-y-auto">
-            {/* Local Privacy & Zero-Copy Guarantee */}
-            <div class="studio-section bg-bg/50">
-              <div class="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 p-2.5 text-[11px] leading-relaxed text-ink">
-                <ShieldCheck class="mt-0.5 size-4 shrink-0 text-emerald-400" />
+            {/* Quick 1-Click Setup Strip: Select Local Folder + Connect Server */}
+            <PanelSection class="space-y-2.5 bg-bg/45">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  ref={folderFallbackRef}
+                  type="file"
+                  multiple
+                  {...({ webkitdirectory: "" } as Record<string, string>)}
+                  class="hidden"
+                  onChange={(e) => handleFolderFallbackChange(e.currentTarget.files)}
+                />
+                <Button
+                  variant="primary"
+                  size="md"
+                  fullWidth
+                  disabled={scanningFolder()}
+                  onClick={() => void handlePickLocalFolder()}
+                >
+                  <FolderOpen class="size-3.5" />
+                  <span>{scanningFolder() ? "Scanning..." : "Select Local Folder"}</span>
+                </Button>
+
+                <Button
+                  variant="secondary"
+                  size="md"
+                  fullWidth
+                  disabled={probingServer()}
+                  onClick={() => void connectStudioServer()}
+                >
+                  <Server class="size-3.5 text-accent" />
+                  <span>{probingServer() ? "Connecting..." : "Connect Server"}</span>
+                </Button>
+              </div>
+
+              <Show when={folderSummary()}>
+                {(summary) => (
+                  <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] text-emerald-300">
+                    <span class="flex min-w-0 items-center gap-1.5 truncate">
+                      <CheckCircle2 class="size-3.5 shrink-0" />
+                      <span class="truncate">
+                        {summary().folderName ? `${summary().folderName}: ` : "Folder: "}
+                        {summary().summaryLabel}
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </Show>
+
+              <div class="flex items-start gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/6 p-2.5 text-[11px] leading-relaxed text-mute">
+                <ShieldCheck class="mt-0.5 size-3.5 shrink-0 text-emerald-400" />
                 <div>
-                  <span class="font-semibold">Local only, zero uploads:</span> discs stream on
-                  demand via byte-range <code class="text-ink">File.slice()</code> without copying
-                  650 MB into memory. No retail files are bundled.
+                  <span class="font-medium text-ink">Local only, zero uploads:</span> discs stream
+                  on demand via byte-range <code class="text-ink">File.slice()</code> without copying
+                  650 MB into RAM.
                 </div>
               </div>
+
               <Show when={urlError()}>
                 {(err) => (
-                  <p class="mt-2 rounded-md border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300">
+                  <p class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-300">
                     {err()}
                   </p>
                 )}
               </Show>
-            </div>
+            </PanelSection>
 
             {/* Live Partial-Stream Telemetry Chip */}
-            <section class="studio-section space-y-2">
-              <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-                Live Stream Telemetry
-              </div>
-              <div class="rounded-lg border border-line bg-bg px-3 py-2 text-xs">
+            <PanelSection class="space-y-2">
+              <SectionLabel>Live Stream Telemetry</SectionLabel>
+              <div class="rounded-lg border border-line bg-bg px-3 py-2.5 text-xs">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <Show when={props.state.studioServer.kind === "connected"}>
-                    <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                    <Badge variant="success" pill>
                       <Server class="size-3" />
                       <span>Studio Server</span>
-                    </span>
+                    </Badge>
                   </Show>
-                  <span
-                    class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                    classList={{
-                      "border-emerald-500/40 bg-emerald-500/12 text-emerald-300":
-                        props.state.engine.kind !== "none",
-                      "border-line bg-panel text-mute": props.state.engine.kind === "none",
-                    }}
+                  <Badge
+                    variant={props.state.engine.kind !== "none" ? "success" : "subtle"}
+                    pill
                   >
                     <Cpu class="size-3" />
                     <span>
                       {props.state.engine.kind !== "none" ? "Engine Ready" : "No Engine"}
                     </span>
-                  </span>
-                  <span
-                    class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                    classList={{
-                      "border-emerald-500/40 bg-emerald-500/12 text-emerald-300":
-                        props.state.disc.kind !== "none",
-                      "border-line bg-panel text-mute": props.state.disc.kind === "none",
-                    }}
-                  >
+                  </Badge>
+                  <Badge variant={props.state.disc.kind !== "none" ? "success" : "subtle"} pill>
                     <Disc3 class="size-3" />
                     <span>{props.state.disc.kind !== "none" ? "Disc Ready" : "No Disc"}</span>
-                  </span>
+                  </Badge>
                   <Show when={props.state.mods.length > 0}>
-                    <span class="rounded-full border border-accent/40 bg-accent/12 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                    <Badge variant="accent" pill>
                       {props.state.mods.length} Mod{props.state.mods.length === 1 ? "" : "s"}
-                    </span>
+                    </Badge>
                   </Show>
                   <Show when={props.state.saves.length > 0}>
-                    <span class="rounded-full border border-accent/40 bg-accent/12 px-2 py-0.5 text-[10px] font-semibold text-accent">
+                    <Badge variant="accent" pill>
                       {props.state.saves.length} Save{props.state.saves.length === 1 ? "" : "s"}
-                    </span>
+                    </Badge>
                   </Show>
                 </div>
                 <div class="mt-2 font-mono text-[11px] text-ink tabular-nums">
                   {formatStreamTelemetry(props.telemetry)}
                 </div>
               </div>
-            </section>
+            </PanelSection>
 
-            {/* 0. Rust Studio Server (bof3-studio-server) Auto-Detect */}
-            <section class="studio-section space-y-2.5">
+            {/* 0. Rust Studio Server (bof3-studio-server) Auto-Detect + Quick Presets */}
+            <PanelSection class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Server class="size-3.5 text-accent" />
                   <span>Studio Server (bof3-studio-server)</span>
                 </div>
                 <Show when={props.state.studioServer.kind === "connected"}>
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[10px]"
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     onClick={() => {
                       setServerUrlDraft("");
                       props.onUpdateState((prev) => ({
@@ -316,14 +409,34 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                     }}
                   >
                     Disconnect
-                  </button>
+                  </Button>
                 </Show>
               </div>
-              <p class="text-[11px] text-mute">
-                Auto-probes same-origin <code class="text-ink">/api/v1/health</code> for instant
-                minimal-slice streaming, or connect a local Rust Studio Server URL. Falls back to
-                local <code class="text-ink">File.slice()</code> when standalone.
+              <p class="text-[11px] leading-relaxed text-mute">
+                Auto-wires same-origin <code class="text-ink">/api/v1/*</code> disc & engine
+                endpoints when hosted by Studio Server, or connect a local/LAN/Tailscale server.
               </p>
+
+              <Show when={props.state.studioServer.kind !== "connected"}>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <For each={STUDIO_SERVER_PRESETS}>
+                    {(preset) => (
+                      <Button
+                        variant="subtle"
+                        size="xs"
+                        disabled={probingServer()}
+                        onClick={() => void connectStudioServer(preset.url)}
+                        title={`Connect to ${preset.url}`}
+                      >
+                        <Server class="size-3 text-accent" />
+                        <span>{preset.label}</span>
+                        <span class="font-mono text-[10px] text-mute">{preset.hint}</span>
+                      </Button>
+                    )}
+                  </For>
+                </div>
+              </Show>
+
               <div class="flex gap-1.5">
                 <input
                   type="url"
@@ -336,50 +449,67 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   aria-label="Rust Studio Server URL"
                   class="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
                 />
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={probingServer()}
-                  class="btn shrink-0 text-xs"
                   onClick={() => void connectStudioServer()}
                 >
-                  <span>{probingServer() ? "Probing..." : "Connect"}</span>
-                </button>
+                  {probingServer() ? "Probing..." : "Connect"}
+                </Button>
               </div>
+
               <Show when={props.state.studioServer.kind === "connected"}>
-                <div class="flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
-                  <CheckCircle2 class="size-3.5 shrink-0" />
-                  <span class="truncate">
-                    {props.state.studioServer.kind === "connected"
-                      ? `${props.state.studioServer.label}${props.state.studioServer.autoDetected ? " (auto-detected)" : ""}${props.state.studioServer.version ? ` v${props.state.studioServer.version}` : ""}`
-                      : ""}
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
+                  <span class="flex min-w-0 items-center gap-1.5 truncate">
+                    <CheckCircle2 class="size-3.5 shrink-0" />
+                    <span class="truncate">
+                      {props.state.studioServer.kind === "connected"
+                        ? `${props.state.studioServer.label}${props.state.studioServer.autoDetected ? " (auto)" : ""}${props.state.studioServer.discSerial ? ` · ${props.state.studioServer.discSerial}` : ""}`
+                        : ""}
+                    </span>
                   </span>
+                  <Show
+                    when={
+                      props.state.studioServer.kind === "connected" &&
+                      (props.state.studioServer.discBytes ?? 0) > 0
+                    }
+                  >
+                    <span class="shrink-0 font-mono text-[10px] tabular-nums">
+                      {formatBytesCompact(
+                        props.state.studioServer.kind === "connected"
+                          ? (props.state.studioServer.discBytes ?? 0)
+                          : 0,
+                      )}
+                    </span>
+                  </Show>
                 </div>
               </Show>
-            </section>
+            </PanelSection>
 
             {/* 1. Engine Runtime Input */}
-            <section class="studio-section space-y-2.5">
+            <PanelSection class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Cpu class="size-3.5 text-accent" />
                   <span>1. Engine Runtime (WASM Web Shell)</span>
                 </div>
                 <Show when={props.state.engine.kind !== "none"}>
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[10px]"
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     onClick={() => {
                       setEngineUrlDraft("");
                       props.onUpdateState((prev) => ({ ...prev, engine: { kind: "none" } }));
                     }}
                   >
                     Clear
-                  </button>
+                  </Button>
                 </Show>
               </div>
               <p class="text-[11px] text-mute">
-                Point to a bof3-enhanced or OpenBOF3 web shell release, PR build URL, or local
-                dev server (e.g. http://127.0.0.1:8080/).
+                Point to a bof3-enhanced or OpenBOF3 web shell release, PR build URL, or local dev
+                server (e.g. http://127.0.0.1:8080/).
               </p>
               <div class="flex gap-1.5">
                 <input
@@ -393,10 +523,10 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   aria-label="Engine runtime web shell URL"
                   class="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
                 />
-                <button type="button" class="btn shrink-0 text-xs" onClick={applyEngineUrl}>
+                <Button variant="secondary" size="sm" onClick={applyEngineUrl}>
                   <Link2 class="size-3.5" />
                   <span>Attach</span>
-                </button>
+                </Button>
               </div>
 
               <div class="flex items-center justify-between gap-2">
@@ -408,18 +538,14 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   class="hidden"
                   onChange={(e) => handleEngineFiles(e.currentTarget.files)}
                 />
-                <button
-                  type="button"
-                  class="btn-icon text-xs"
-                  onClick={() => engineFileRef?.click()}
-                >
-                  <Upload class="size-3.5" />
+                <Button variant="subtle" size="xs" onClick={() => engineFileRef?.click()}>
+                  <Upload class="size-3" />
                   <span>Attach local runtime files (.html / .wasm)</span>
-                </button>
+                </Button>
               </div>
 
               <Show when={props.state.engine.kind !== "none"}>
-                <div class="flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
+                <div class="flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
                   <CheckCircle2 class="size-3.5 shrink-0" />
                   <span class="truncate">
                     Active:{" "}
@@ -429,26 +555,26 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   </span>
                 </div>
               </Show>
-            </section>
+            </PanelSection>
 
             {/* 2. Disc Input (Zero-Copy Partial Streaming) */}
-            <section class="studio-section space-y-2.5">
+            <PanelSection class="space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 text-xs font-semibold text-ink">
                   <Disc3 class="size-3.5 text-accent" />
                   <span>2. Disc Input (Zero-Copy Streaming)</span>
                 </div>
                 <Show when={props.state.disc.kind !== "none"}>
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[10px]"
+                  <Button
+                    variant="ghost"
+                    size="xs"
                     onClick={() => {
                       setDiscUrlDraft("");
                       props.onUpdateState((prev) => ({ ...prev, disc: { kind: "none" } }));
                     }}
                   >
                     Clear
-                  </button>
+                  </Button>
                 </Show>
               </div>
 
@@ -457,18 +583,14 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   ref={discFileRef}
                   type="file"
                   multiple
-                  accept=".cue,.bin,.iso,.bfs"
+                  accept=".cue,.bin,.iso,.img,.bfs"
                   class="hidden"
                   onChange={(e) => handleDiscFiles(e.currentTarget.files)}
                 />
-                <button
-                  type="button"
-                  class="btn text-xs"
-                  onClick={() => discFileRef?.click()}
-                >
+                <Button variant="secondary" size="sm" onClick={() => discFileRef?.click()}>
                   <Disc3 class="size-3.5 text-accent" />
-                  <span>Select .cue + .bin / .iso / .bfs</span>
-                </button>
+                  <span>Select .cue + .bin / .iso</span>
+                </Button>
 
                 <input
                   ref={sourcesTomlRef}
@@ -477,14 +599,10 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   class="hidden"
                   onChange={(e) => void handleSourcesTomlFile(e.currentTarget.files)}
                 />
-                <button
-                  type="button"
-                  class="btn-icon text-xs"
-                  onClick={() => sourcesTomlRef?.click()}
-                >
+                <Button variant="subtle" size="sm" onClick={() => sourcesTomlRef?.click()}>
                   <Upload class="size-3.5" />
                   <span>Load sources.toml</span>
-                </button>
+                </Button>
               </div>
 
               <div class="flex gap-1.5">
@@ -499,13 +617,13 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   aria-label="HTTP Range disc URL"
                   class="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
                 />
-                <button type="button" class="btn shrink-0 text-xs" onClick={applyDiscUrl}>
-                  <span>Attach</span>
-                </button>
+                <Button variant="secondary" size="sm" onClick={applyDiscUrl}>
+                  Attach
+                </Button>
               </div>
 
               <Show when={props.state.disc.kind !== "none"}>
-                <div class="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
+                <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-[11px] text-emerald-300">
                   <span class="flex min-w-0 items-center gap-1.5 truncate">
                     <CheckCircle2 class="size-3.5 shrink-0" />
                     <span class="truncate">
@@ -522,7 +640,7 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                       props.state.disc.totalBytes > 0
                     }
                   >
-                    <span class="shrink-0 font-mono tabular-nums">
+                    <span class="shrink-0 font-mono text-[10px] tabular-nums">
                       {formatBytesCompact(
                         props.state.disc.kind === "local" || props.state.disc.kind === "url"
                           ? props.state.disc.totalBytes
@@ -532,10 +650,10 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   </Show>
                 </div>
               </Show>
-            </section>
+            </PanelSection>
 
             {/* 3. Assets, Mods & Saves Input */}
-            <section class="studio-section space-y-2.5">
+            <PanelSection class="space-y-2.5">
               <div class="flex items-center gap-1.5 text-xs font-semibold text-ink">
                 <FolderArchive class="size-3.5 text-accent" />
                 <span>3. Assets, Mods & Saves (Local Only)</span>
@@ -550,48 +668,38 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   class="hidden"
                   onChange={(e) => handleModFiles(e.currentTarget.files)}
                 />
-                <button
-                  type="button"
-                  class="btn text-xs"
-                  onClick={() => modsFileRef?.click()}
-                >
+                <Button variant="secondary" size="sm" onClick={() => modsFileRef?.click()}>
                   <FolderArchive class="size-3.5 text-accent" />
-                  <span>Add Mods / Assets (.pk4, .zip)</span>
-                </button>
+                  <span>Add Mods (.pk4, .zip)</span>
+                </Button>
 
                 <input
                   ref={savesFileRef}
                   type="file"
                   multiple
-                  accept=".mcr,.bof3save,.sav"
+                  accept=".mcr,.mcd,.srm,.bof3save,.sav"
                   class="hidden"
                   onChange={(e) => handleSaveFiles(e.currentTarget.files)}
                 />
-                <button
-                  type="button"
-                  class="btn text-xs"
-                  onClick={() => savesFileRef?.click()}
-                >
+                <Button variant="secondary" size="sm" onClick={() => savesFileRef?.click()}>
                   <Save class="size-3.5 text-emerald-400" />
-                  <span>Add Saves (.mcr, .bof3save)</span>
-                </button>
+                  <span>Add Saves (.mcr, .mcd, .srm)</span>
+                </Button>
               </div>
 
               <Show when={props.state.mods.length > 0}>
                 <div class="space-y-1">
-                  <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-                    Attached Mods & Packs ({props.state.mods.length})
-                  </div>
+                  <SectionLabel>Attached Mods & Packs ({props.state.mods.length})</SectionLabel>
                   <For each={props.state.mods}>
                     {(mod) => (
-                      <div class="flex items-center justify-between gap-2 rounded-md border border-line bg-bg px-2.5 py-1 text-xs">
+                      <div class="flex items-center justify-between gap-2 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs">
                         <span class="min-w-0 flex-1 truncate">{mod.name}</span>
                         <span class="shrink-0 font-mono text-[10px] text-mute tabular-nums">
                           {formatBytesCompact(mod.size)}
                         </span>
                         <button
                           type="button"
-                          class="cursor-pointer rounded p-0.5 text-mute hover:text-rose-300"
+                          class="cursor-pointer rounded p-0.5 text-mute transition-colors hover:text-rose-300"
                           aria-label={`Remove ${mod.name}`}
                           onClick={() =>
                             props.onUpdateState((prev) => ({
@@ -610,16 +718,14 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
 
               <Show when={props.state.saves.length > 0}>
                 <div class="space-y-1">
-                  <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-                    Attached Saves ({props.state.saves.length})
-                  </div>
+                  <SectionLabel>Attached Saves ({props.state.saves.length})</SectionLabel>
                   <For each={props.state.saves}>
                     {(save) => (
-                      <div class="flex items-center justify-between gap-2 rounded-md border border-line bg-bg px-2.5 py-1 text-xs">
+                      <div class="flex items-center justify-between gap-2 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs">
                         <span class="min-w-0 flex-1 truncate">{save.name}</span>
                         <button
                           type="button"
-                          class="cursor-pointer rounded p-0.5 text-mute hover:text-rose-300"
+                          class="cursor-pointer rounded p-0.5 text-mute transition-colors hover:text-rose-300"
                           aria-label={`Remove ${save.name}`}
                           onClick={() =>
                             props.onUpdateState((prev) => ({
@@ -635,26 +741,33 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   </For>
                 </div>
               </Show>
-            </section>
+            </PanelSection>
           </div>
 
           {/* Drawer Footer */}
-          <div class="flex shrink-0 items-center justify-between gap-2 border-t border-line bg-bg/70 px-4 py-2.5">
-            <button
-              type="button"
-              class="btn-icon text-xs text-rose-300"
+          <div class="flex shrink-0 items-center justify-between gap-2 border-t border-line-subtle bg-bg/75 px-4 py-2.5">
+            <Button
+              variant="danger"
+              size="sm"
               onClick={() => {
                 setServerUrlDraft("");
                 setEngineUrlDraft("");
                 setDiscUrlDraft("");
+                setFolderSummary(null);
                 props.onResetAll();
                 showToast("All Studio inputs cleared");
               }}
             >
               <Trash2 class="size-3.5" />
               <span>Clear All</span>
-            </button>
-            <Dialog.CloseButton class="btn border-accent/60 text-xs text-accent">
+            </Button>
+            <Dialog.CloseButton
+              class={buttonStyles({
+                variant: "secondary",
+                size: "sm",
+                class: "border-accent/55 text-accent",
+              })}
+            >
               Done
             </Dialog.CloseButton>
           </div>

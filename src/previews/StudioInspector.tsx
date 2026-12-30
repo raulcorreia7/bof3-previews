@@ -1,4 +1,5 @@
 import {
+  Check,
   Columns2,
   Diff,
   ExternalLink,
@@ -9,13 +10,26 @@ import {
   Image as ImageIcon,
   Link2,
   Maximize2,
+  MessageSquare,
   Play,
   SlidersHorizontal,
   Sparkles,
   Tag,
+  Terminal,
   X,
 } from "lucide-solid";
-import { Show } from "solid-js";
+import { createSignal, Show } from "solid-js";
+import {
+  Badge,
+  badgeStyles,
+  Button,
+  buttonStyles,
+  Kbd,
+  Panel,
+  PanelHeader,
+  PanelSection,
+  SectionLabel,
+} from "../ui/index.ts";
 import type { CompareStageView, StageMediaInfo } from "./CompareStage.tsx";
 import {
   type MatrixDataset,
@@ -29,7 +43,7 @@ import {
 } from "./model.ts";
 import type { ReproSnippet } from "./repro.ts";
 import { RunInGamePopover } from "./RunInGamePopover.tsx";
-import { buildCanonicalMediaUrl, SITE_BASE_URL } from "./share.ts";
+import { buildCanonicalMediaUrl, buildDiscordSnippet, SITE_BASE_URL } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
 import { type AppView, buildShareUrl, type UrlState } from "./urlState.ts";
 import {
@@ -73,6 +87,19 @@ export interface StudioInspectorProps {
 }
 
 export function StudioInspector(props: StudioInspectorProps) {
+  const [copiedKey, setCopiedKey] = createSignal<string | null>(null);
+  let copyTimer: number | undefined;
+
+  const triggerCopy = async (key: string, text: string, toastMsg: string) => {
+    const ok = await copyToClipboard(text, toastMsg);
+    if (!ok) return;
+    setCopiedKey(key);
+    if (copyTimer !== undefined) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      setCopiedKey((cur) => (cur === key ? null : cur));
+    }, 1500);
+  };
+
   const milestone = () =>
     props.track ? deriveTrackMilestone(props.track, props.trackShorts ?? []) : null;
 
@@ -89,7 +116,9 @@ export function StudioInspector(props: StudioInspectorProps) {
   const summary = () => {
     if (props.view === "spells" && props.spell) return props.spell.finding;
     if (props.view === "matrix" && props.dataset) return props.dataset.summary;
-    return props.asset?.summary ?? props.track?.summary ?? "Engine-captured before and after preview.";
+    return (
+      props.asset?.summary ?? props.track?.summary ?? "Engine-captured before and after preview."
+    );
   };
 
   const domainLabel = () => {
@@ -120,7 +149,7 @@ export function StudioInspector(props: StudioInspectorProps) {
   const durationLabel = () => {
     const dur = props.mediaInfo?.duration ?? props.asset?.duration;
     if (dur && dur > 0) return formatDuration(dur);
-    if (props.view === "spells" && props.spell?.gifSrc) return "Looping GIF";
+    if (props.view === "spells" && props.spell?.gifSrc) return "Looping loop";
     if (props.asset?.isStillPair || props.view === "matrix") return "Still pair";
     return "Still capture";
   };
@@ -129,11 +158,12 @@ export function StudioInspector(props: StudioInspectorProps) {
     if (props.view === "compare" && props.asset?.isMotion && props.asset.hasAudio) {
       return "Engine audio";
     }
-    return "Silent visual capture";
+    return "Silent capture";
   };
 
   const mediaTypeBadge = () => {
-    if (props.view === "spells") return props.spell?.gifSrc ? "Animated Spell Loop" : "Spell Still Pair";
+    if (props.view === "spells")
+      return props.spell?.gifSrc ? "Animated Spell Loop" : "Spell Still Pair";
     if (props.view === "matrix") {
       return props.dataset?.compareKind === "aspect-ratio" ? "Aspect Matrix" : "Compare Matrix";
     }
@@ -189,8 +219,7 @@ export function StudioInspector(props: StudioInspectorProps) {
     Boolean(props.onStageViewChange) &&
     Boolean(props.asset?.isPairedMotion || props.asset?.isStillPair);
 
-  const canDiffMode = () =>
-    props.view === "compare" && Boolean(props.asset?.isStillPair);
+  const canDiffMode = () => props.view === "compare" && Boolean(props.asset?.isStillPair);
 
   const copyDeepLink = () => {
     const url = buildShareUrl(SITE_BASE_URL, {
@@ -198,51 +227,76 @@ export function StudioInspector(props: StudioInspectorProps) {
       project: props.project,
       view: props.view,
     });
-    void copyToClipboard(url, "Studio link copied");
+    void triggerCopy("link", url, "Studio link copied");
+  };
+
+  const copyDiscord = () => {
+    const snippet = buildDiscordSnippet(
+      {
+        title: heading(),
+        pr: props.view === "spells" ? "#282" : props.track?.pr,
+        domain: domainLabel(),
+        trackId: props.track?.id,
+        pairLabel: props.comparePairLabel,
+        cli: props.repro?.cli,
+        urlState: {
+          ...props.urlState,
+          project: props.project,
+          view: props.view,
+        },
+        mp4Path: afterMp4Src(),
+        beforeMp4Path: beforeMp4Src(),
+        gifPath: gifSrc(),
+        imagePath: afterImgSrc() ?? props.track?.overviewImage,
+        beforeImagePath: beforeImgSrc(),
+      },
+      SITE_BASE_URL,
+    );
+    void triggerCopy("discord", snippet, "Discord snippet copied");
   };
 
   return (
-    <div class="flex h-full min-h-0 flex-col bg-panel text-ink">
+    <Panel>
       {/* Inspector Header */}
-      <div class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
-        <span class="text-[11px] font-semibold tracking-wider text-mute uppercase">Inspector</span>
+      <PanelHeader>
+        <SectionLabel>Inspector</SectionLabel>
         <Show when={props.onCloseDrawer}>
           {(close) => (
-            <button
-              type="button"
-              class="btn-icon px-1.5"
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => close()()}
               aria-label="Close Inspector"
             >
               <X class="size-4" />
-            </button>
+            </Button>
           )}
         </Show>
-      </div>
+      </PanelHeader>
 
       <div class="toc-scroll min-h-0 flex-1 overflow-y-auto">
         {/* 1. Human Summary / What Changed */}
-        <section class="studio-section space-y-1.5">
-          <h3 class="text-sm leading-snug font-semibold text-ink">{heading()}</h3>
+        <PanelSection class="space-y-1.5">
+          <h3 class="text-[13px] leading-snug font-semibold tracking-tight text-ink">
+            {heading()}
+          </h3>
           <p class="text-xs leading-relaxed text-mute">{summary()}</p>
-        </section>
+        </PanelSection>
 
         {/* 2. Project, Domain & Linked PR / Milestone */}
-        <section class="studio-section space-y-2">
-          <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-            Project & Links
-          </div>
+        <PanelSection class="space-y-2.5">
+          <SectionLabel>Project & Provenance</SectionLabel>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="rounded-md border border-line bg-bg px-2 py-0.5 text-[11px] font-medium text-ink">
+            <Badge variant="neutral" size="sm">
               {PROJECT_LABELS[props.project]}
-            </span>
+            </Badge>
 
             <Show
               when={props.view === "compare" && props.track && props.onSelectDomain}
               fallback={
-                <span class="rounded-md border border-line bg-bg px-2 py-0.5 text-[11px] text-mute">
+                <Badge variant="subtle" size="sm">
                   {domainLabel()}
-                </span>
+                </Badge>
               }
             >
               <button
@@ -251,15 +305,19 @@ export function StudioInspector(props: StudioInspectorProps) {
                   if (props.track) props.onSelectDomain?.(props.track.category);
                 }}
                 title="Filter Explorer to this domain"
-                class="cursor-pointer rounded-md border border-line bg-bg px-2 py-0.5 text-[11px] text-ink transition-colors hover:border-accent/65 hover:text-accent"
+                class={badgeStyles({
+                  variant: "neutral",
+                  size: "sm",
+                  class: "cursor-pointer transition-colors hover:border-accent/65 hover:text-accent",
+                })}
               >
                 {domainLabel()}
               </button>
             </Show>
 
-            <span class="rounded-md border border-line/70 bg-track/70 px-2 py-0.5 text-[10px] font-medium text-mute">
+            <Badge variant="subtle" size="xs">
               {mediaTypeBadge()}
-            </span>
+            </Badge>
           </div>
 
           {/* Linked PR / Milestone */}
@@ -269,7 +327,11 @@ export function StudioInspector(props: StudioInspectorProps) {
                 href="https://github.com/raulcorreia7/bof3-enhanced/pull/282"
                 target="_blank"
                 rel="noreferrer"
-                class="pr-badge gap-1 hover:border-accent hover:no-underline"
+                class={badgeStyles({
+                  variant: "pr",
+                  size: "sm",
+                  class: "hover:border-accent hover:no-underline",
+                })}
               >
                 <GitPullRequest class="size-3" />
                 <span>PR #282</span>
@@ -283,10 +345,10 @@ export function StudioInspector(props: StudioInspectorProps) {
                   <Show
                     when={ms().isPr && ms().prNum}
                     fallback={
-                      <span class="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-2 py-0.5 text-[11px] font-medium text-ink">
+                      <Badge variant="neutral" size="sm">
                         <Tag class="size-3 text-amber-300" />
                         <span>{ms().label}</span>
-                      </span>
+                      </Badge>
                     }
                   >
                     {(prNum) => (
@@ -295,7 +357,11 @@ export function StudioInspector(props: StudioInspectorProps) {
                           type="button"
                           onClick={() => props.onSelectPr?.(prNum())}
                           title={`Group Explorer by PR #${prNum()}`}
-                          class="pr-badge cursor-pointer gap-1 hover:border-accent"
+                          class={badgeStyles({
+                            variant: "pr",
+                            size: "sm",
+                            class: "cursor-pointer hover:border-accent",
+                          })}
                         >
                           <GitPullRequest class="size-3" />
                           <span>PR {ms().label}</span>
@@ -307,7 +373,7 @@ export function StudioInspector(props: StudioInspectorProps) {
                               target="_blank"
                               rel="noreferrer"
                               title={`Open PR ${ms().label} on GitHub`}
-                              class="btn-icon px-1.5 py-0.5 text-[11px]"
+                              class={buttonStyles({ variant: "subtle", size: "xs" })}
                             >
                               <span>GitHub</span>
                               <ExternalLink class="size-3" />
@@ -319,10 +385,10 @@ export function StudioInspector(props: StudioInspectorProps) {
                   </Show>
                   <Show when={ms().isPr && ms().release}>
                     {(rel) => (
-                      <span class="inline-flex items-center gap-1 rounded-md border border-line bg-bg px-1.5 py-0.5 text-[10px] text-mute">
+                      <Badge variant="mono" size="xs">
                         <Tag class="size-2.5 text-amber-300" />
                         <span>{rel()}</span>
-                      </span>
+                      </Badge>
                     )}
                   </Show>
                 </>
@@ -330,14 +396,15 @@ export function StudioInspector(props: StudioInspectorProps) {
             </Show>
 
             <Show when={props.asset?.relatedMatrix && props.onOpenLinkedMatrix}>
-              <button
-                type="button"
+              <Button
+                variant="subtle"
+                size="xs"
+                class="text-accent"
                 onClick={() => props.onOpenLinkedMatrix?.(props.asset!.relatedMatrix!)}
-                class="btn-icon px-2 py-0.5 text-[11px] text-accent"
               >
                 <Grid3x3 class="size-3" />
                 <span>Linked Matrix</span>
-              </button>
+              </Button>
             </Show>
 
             <Show when={props.track?.overviewImage}>
@@ -346,7 +413,7 @@ export function StudioInspector(props: StudioInspectorProps) {
                   href={ov()}
                   target="_blank"
                   rel="noreferrer"
-                  class="btn-icon px-2 py-0.5 text-[11px]"
+                  class={buttonStyles({ variant: "subtle", size: "xs" })}
                 >
                   <ExternalLink class="size-3" />
                   <span>Overview Sheet</span>
@@ -354,22 +421,26 @@ export function StudioInspector(props: StudioInspectorProps) {
               )}
             </Show>
           </div>
-        </section>
+        </PanelSection>
 
-        {/* 3. Media Details */}
-        <section class="studio-section space-y-2">
-          <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-            Media Details
-          </div>
-          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
+        {/* 3. Media Telemetry / Details Card */}
+        <PanelSection class="space-y-2">
+          <SectionLabel>Media Details</SectionLabel>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-lg border border-line-subtle bg-bg/70 px-2.5 py-2 text-xs">
             <dt class="text-mute">Resolution</dt>
-            <dd class="text-right font-medium text-ink tabular-nums">{resolutionLabel()}</dd>
+            <dd class="text-right font-mono text-[11px] font-medium text-ink tabular-nums">
+              {resolutionLabel()}
+            </dd>
 
             <dt class="text-mute">Aspect</dt>
-            <dd class="text-right font-medium text-ink tabular-nums">{aspectRatioLabel()}</dd>
+            <dd class="text-right font-mono text-[11px] font-medium text-ink tabular-nums">
+              {aspectRatioLabel()}
+            </dd>
 
             <dt class="text-mute">Duration</dt>
-            <dd class="text-right font-medium text-ink tabular-nums">{durationLabel()}</dd>
+            <dd class="text-right font-mono text-[11px] font-medium text-ink tabular-nums">
+              {durationLabel()}
+            </dd>
 
             <dt class="text-mute">Audio</dt>
             <dd class="text-right font-medium text-ink">{audioLabel()}</dd>
@@ -387,7 +458,9 @@ export function StudioInspector(props: StudioInspectorProps) {
               {(preset) => (
                 <>
                   <dt class="text-mute">Preset</dt>
-                  <dd class="text-right font-medium text-ink">{preset()}</dd>
+                  <dd class="text-right font-mono text-[11px] font-medium text-accent">
+                    {preset()}
+                  </dd>
                 </>
               )}
             </Show>
@@ -403,53 +476,55 @@ export function StudioInspector(props: StudioInspectorProps) {
               )}
             </Show>
           </dl>
-        </section>
+        </PanelSection>
 
-        {/* 4. Quick Actions */}
-        <section class="studio-section space-y-2.5">
-          <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">
-            Quick Actions
-          </div>
+        {/* 4. Quick Actions & 1-Click Share / Repro */}
+        <PanelSection class="space-y-2.5">
+          <SectionLabel>Quick Actions</SectionLabel>
 
           <Show when={canCompareModes()}>
             <div class="grid grid-cols-2 gap-1" role="group" aria-label="Quick compare mode">
-              <button
-                type="button"
-                class="btn-icon justify-start text-xs"
+              <Button
+                variant="subtle"
+                size="xs"
+                class="h-7 justify-start"
                 aria-pressed={props.stageView === "wipe"}
                 onClick={() => props.onStageViewChange?.("wipe")}
               >
                 <SlidersHorizontal class="size-3.5" />
                 <span>Wipe</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon justify-start text-xs"
+              </Button>
+              <Button
+                variant="subtle"
+                size="xs"
+                class="h-7 justify-start"
                 aria-pressed={props.stageView === "side"}
                 onClick={() => props.onStageViewChange?.("side")}
               >
                 <Columns2 class="size-3.5" />
                 <span>Side-by-Side</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon justify-start text-xs"
+              </Button>
+              <Button
+                variant="subtle"
+                size="xs"
+                class="h-7 justify-start"
                 aria-pressed={props.stageView === "blink"}
                 onClick={() => props.onStageViewChange?.("blink")}
               >
                 <FlipHorizontal2 class="size-3.5" />
                 <span>Blink</span>
-              </button>
+              </Button>
               <Show when={canDiffMode()}>
-                <button
-                  type="button"
-                  class="btn-icon justify-start text-xs"
+                <Button
+                  variant="subtle"
+                  size="xs"
+                  class="h-7 justify-start"
                   aria-pressed={props.stageView === "diff"}
                   onClick={() => props.onStageViewChange?.("diff")}
                 >
                   <Diff class="size-3.5" />
                   <span>Diff</span>
-                </button>
+                </Button>
               </Show>
             </div>
           </Show>
@@ -457,77 +532,159 @@ export function StudioInspector(props: StudioInspectorProps) {
           <div class="flex flex-col gap-1.5">
             <Show when={props.onRenderLive}>
               {(renderLive) => (
-                <button
-                  type="button"
-                  class="btn w-full justify-start text-xs"
-                  classList={{
-                    "border-rose-500/45 bg-rose-500/12 text-rose-300": Boolean(props.liveMode),
-                    "border-emerald-500/45 bg-emerald-500/12 text-emerald-300": !props.liveMode,
-                  }}
+                <Button
+                  variant={props.liveMode ? "danger" : "emerald"}
+                  size="sm"
+                  fullWidth
+                  class="justify-start"
                   aria-pressed={Boolean(props.liveMode)}
                   onClick={() => renderLive()()}
                 >
                   <Play class="size-3.5 shrink-0 fill-current" />
                   <span>{props.liveMode ? "Stop & Unload" : "Play Live"}</span>
-                </button>
+                </Button>
               )}
             </Show>
 
-            <button
-              type="button"
-              class="btn w-full justify-start border-accent/45 text-xs text-accent"
+            <Button
+              variant="secondary"
+              size="sm"
+              fullWidth
+              class="justify-start border-accent/45 text-accent"
               onClick={props.onOpenLightbox}
             >
               <Maximize2 class="size-3.5 shrink-0" />
               <span>Fullscreen Lightbox</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              class="btn w-full justify-start text-xs"
-              onClick={copyDeepLink}
-            >
-              <Link2 class="size-3.5 shrink-0 text-accent" />
-              <span>Copy Studio Link</span>
-            </button>
+            {/* Primary 1-click Copy Actions: Copy Link | Copy Discord | Copy Repro */}
+            <div class="grid grid-cols-2 gap-1.5">
+              <Button
+                variant="secondary"
+                size="sm"
+                class="justify-start"
+                active={copiedKey() === "link"}
+                onClick={copyDeepLink}
+              >
+                <Show
+                  when={copiedKey() === "link"}
+                  fallback={<Link2 class="size-3.5 shrink-0 text-accent" />}
+                >
+                  <Check class="size-3.5 shrink-0 text-emerald-400" />
+                </Show>
+                <span class="truncate">
+                  {copiedKey() === "link" ? "Copied" : "Copy Link"}
+                </span>
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                class="justify-start"
+                active={copiedKey() === "discord"}
+                onClick={copyDiscord}
+              >
+                <Show
+                  when={copiedKey() === "discord"}
+                  fallback={<MessageSquare class="size-3.5 shrink-0 text-indigo-300" />}
+                >
+                  <Check class="size-3.5 shrink-0 text-emerald-400" />
+                </Show>
+                <span class="truncate">
+                  {copiedKey() === "discord" ? "Copied" : "Copy Discord"}
+                </span>
+              </Button>
+            </div>
+
+            <Show when={props.repro}>
+              {(repro) => (
+                <div class="grid grid-cols-2 gap-1.5">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    class="justify-start"
+                    active={copiedKey() === "repro"}
+                    onClick={() =>
+                      void triggerCopy("repro", repro().cli, "Repro CLI command copied")
+                    }
+                    title="Copy launch CLI command"
+                  >
+                    <Show
+                      when={copiedKey() === "repro"}
+                      fallback={<Terminal class="size-3.5 shrink-0 text-emerald-400" />}
+                    >
+                      <Check class="size-3.5 shrink-0 text-emerald-400" />
+                    </Show>
+                    <span class="truncate">
+                      {copiedKey() === "repro" ? "Copied" : "Copy Repro"}
+                    </span>
+                  </Button>
+                  <RunInGamePopover snippet={repro()} buttonLabel="Run in Game" fullWidth />
+                </div>
+              )}
+            </Show>
 
             <Show when={afterMp4Src()}>
               {(mp4) => (
-                <button
-                  type="button"
-                  class="btn w-full justify-start text-xs"
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  fullWidth
+                  class="justify-start text-ink"
+                  active={copiedKey() === "mp4"}
                   onClick={() =>
-                    void copyToClipboard(
+                    void triggerCopy(
+                      "mp4",
                       buildCanonicalMediaUrl(mp4()),
                       "Video URL (.mp4) copied for Discord",
                     )
                   }
                 >
-                  <Film class="size-3.5 shrink-0 text-accent" />
+                  <Show
+                    when={copiedKey() === "mp4"}
+                    fallback={<Film class="size-3.5 shrink-0 text-accent" />}
+                  >
+                    <Check class="size-3.5 shrink-0 text-emerald-400" />
+                  </Show>
                   <span class="truncate">
-                    {beforeMp4Src()
-                      ? "Copy After Video (.mp4, Discord)"
-                      : "Copy Video URL (.mp4, Discord)"}
+                    {copiedKey() === "mp4"
+                      ? "Video URL Copied"
+                      : beforeMp4Src()
+                        ? "Copy After Video (.mp4)"
+                        : "Copy Video URL (.mp4)"}
                   </span>
-                </button>
+                </Button>
               )}
             </Show>
 
             <Show when={beforeMp4Src()}>
               {(mp4) => (
-                <button
-                  type="button"
-                  class="btn w-full justify-start text-xs"
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  fullWidth
+                  class="justify-start"
+                  active={copiedKey() === "before-mp4"}
                   onClick={() =>
-                    void copyToClipboard(
+                    void triggerCopy(
+                      "before-mp4",
                       buildCanonicalMediaUrl(mp4()),
                       "Before Video URL (.mp4) copied",
                     )
                   }
                 >
-                  <Film class="size-3.5 shrink-0 text-mute" />
-                  <span class="truncate">Copy Before Video (.mp4)</span>
-                </button>
+                  <Show
+                    when={copiedKey() === "before-mp4"}
+                    fallback={<Film class="size-3.5 shrink-0 text-mute" />}
+                  >
+                    <Check class="size-3.5 shrink-0 text-emerald-400" />
+                  </Show>
+                  <span class="truncate">
+                    {copiedKey() === "before-mp4"
+                      ? "Before Video Copied"
+                      : "Copy Before Video (.mp4)"}
+                  </span>
+                </Button>
               )}
             </Show>
 
@@ -535,80 +692,98 @@ export function StudioInspector(props: StudioInspectorProps) {
               {(loop) => {
                 const isWebp = () => /\.webp$/i.test(loop());
                 return (
-                  <button
-                    type="button"
-                    class="btn w-full justify-start text-xs"
+                  <Button
+                    variant="subtle"
+                    size="sm"
+                    fullWidth
+                    class="justify-start text-ink"
+                    active={copiedKey() === "loop"}
                     onClick={() =>
-                      void copyToClipboard(
+                      void triggerCopy(
+                        "loop",
                         buildCanonicalMediaUrl(loop()),
                         isWebp() ? "Loop URL (.webp) copied" : "GIF URL (.gif) copied",
                       )
                     }
                   >
-                    <Sparkles class="size-3.5 shrink-0 text-amber-400" />
+                    <Show
+                      when={copiedKey() === "loop"}
+                      fallback={<Sparkles class="size-3.5 shrink-0 text-amber-400" />}
+                    >
+                      <Check class="size-3.5 shrink-0 text-emerald-400" />
+                    </Show>
                     <span class="truncate">
-                      {isWebp() ? "Copy Animated Loop (.webp)" : "Copy GIF URL (.gif)"}
+                      {copiedKey() === "loop"
+                        ? "Loop URL Copied"
+                        : isWebp()
+                          ? "Copy Animated Loop (.webp)"
+                          : "Copy GIF URL (.gif)"}
                     </span>
-                  </button>
+                  </Button>
                 );
               }}
             </Show>
 
             <Show when={afterImgSrc()}>
               {(img) => (
-                <button
-                  type="button"
-                  class="btn w-full justify-start text-xs"
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  fullWidth
+                  class="justify-start text-ink"
+                  active={copiedKey() === "img"}
                   onClick={() =>
-                    void copyToClipboard(
+                    void triggerCopy(
+                      "img",
                       buildCanonicalMediaUrl(img()),
                       "Image URL (.webp) copied",
                     )
                   }
                 >
-                  <ImageIcon class="size-3.5 shrink-0 text-emerald-400" />
+                  <Show
+                    when={copiedKey() === "img"}
+                    fallback={<ImageIcon class="size-3.5 shrink-0 text-emerald-400" />}
+                  >
+                    <Check class="size-3.5 shrink-0 text-emerald-400" />
+                  </Show>
                   <span class="truncate">
-                    {beforeImgSrc() ? "Copy After Image (.webp)" : "Copy Image URL (.webp)"}
+                    {copiedKey() === "img"
+                      ? "Image URL Copied"
+                      : beforeImgSrc()
+                        ? "Copy After Image (.webp)"
+                        : "Copy Image URL (.webp)"}
                   </span>
-                </button>
-              )}
-            </Show>
-
-            <Show when={props.repro}>
-              {(repro) => (
-                <div class="pt-0.5">
-                  <RunInGamePopover snippet={repro()} buttonLabel="Run in Game" />
-                </div>
+                </Button>
               )}
             </Show>
           </div>
-        </section>
+        </PanelSection>
 
-        {/* Keyboard Cheat-Sheet (subtle Studio touch) */}
-        <section class="studio-section hidden space-y-1.5 lg:block">
-          <div class="text-[10px] font-semibold tracking-wider text-mute uppercase">Shortcuts</div>
-          <div class="grid grid-cols-2 gap-1 text-[11px] text-mute">
+        {/* Keyboard Cheat-Sheet */}
+        <PanelSection class="hidden space-y-2 lg:block">
+          <SectionLabel>Shortcuts</SectionLabel>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-mute">
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">[</kbd> Explorer
+              <Kbd>[</Kbd> Explorer
             </span>
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">]</kbd> Inspector
+              <Kbd>]</Kbd> Inspector
             </span>
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">F</kbd> Focus
+              <Kbd>F</Kbd> Focus
             </span>
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">Ctrl+K</kbd> Jump
+              <Kbd>Ctrl+K</Kbd> Jump
             </span>
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">Space</kbd>/<kbd class="kbd">J</kbd> Blink
+              <Kbd>Space</Kbd>/<Kbd>J</Kbd> Blink
             </span>
             <span class="flex items-center gap-1.5">
-              <kbd class="kbd">←</kbd>/<kbd class="kbd">→</kbd> Scenes
+              <Kbd class="font-sans">←</Kbd>/<Kbd class="font-sans">→</Kbd> Scenes
             </span>
           </div>
-        </section>
+        </PanelSection>
       </div>
-    </div>
+    </Panel>
   );
 }

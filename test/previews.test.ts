@@ -26,7 +26,9 @@ import {
   VISUAL_PR_LEDGER,
 } from "../src/previews/share.ts";
 import {
+  applyLocalFolderScan,
   attachDiscFiles,
+  autoWireStudioServer,
   buildMountInputsMessage,
   buildPlaySlicePayload,
   buildStageSceneFromMatrix,
@@ -35,6 +37,7 @@ import {
   ByteRangeStreamHost,
   type ByteSliceSource,
   countActiveInputs,
+  discoverStudioServer,
   EMPTY_INPUTS_STATE,
   formatStreamTelemetry,
   hasLiveEngineReady,
@@ -42,6 +45,7 @@ import {
   makeLocalInputFile,
   parseSourcesToml,
   probeStudioServer,
+  scanLocalFolderFiles,
   type StudioInputsState,
 } from "../src/previews/studioInputs.ts";
 import {
@@ -852,6 +856,113 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
     fetchImpl: (async () => new Response("Not Found", { status: 404 })) as typeof fetch,
   });
   assert.equal(serverOffline.kind, "none");
+
+  // 6. Zero-config discoverStudioServer + autoWireStudioServer (/api/v1/*)
+  const requestedUrls: string[] = [];
+  const discovered = await discoverStudioServer("http://192.168.100.30:8765", {
+    autoDetected: true,
+    fetchImpl: (async (url: string | URL | Request) => {
+      const s = String(url);
+      requestedUrls.push(s);
+      if (s.endsWith("/api/v1/health")) {
+        return new Response(JSON.stringify({ ok: true, disc: true, capture: false }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (s.endsWith("/api/v1/disc/info")) {
+        return new Response(
+          JSON.stringify({ serial: "SLUS-00422", total_bytes: 442938048, sector_size: 2352 }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (s.endsWith("/api/v1/engines")) {
+        return new Response(JSON.stringify({ engines: [{ id: "bof3-enhanced", shell: "enhanced/index.html" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (s.endsWith("/api/v1/mods/list")) {
+        return new Response(JSON.stringify({ packs: [{ id: "wave4", name: "wave4.pk4", size: 4096 }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch,
+  });
+  assert.equal(discovered.kind, "connected");
+  assert.equal(requestedUrls.length, 4);
+  if (discovered.kind === "connected") {
+    assert.equal(discovered.discUrl, "http://192.168.100.30:8765/api/v1/disc/bin");
+    assert.equal(discovered.discSerial, "SLUS-00422");
+    assert.equal(discovered.discBytes, 442938048);
+    assert.equal(discovered.engineUrl, "http://192.168.100.30:8765/engines/enhanced/index.html");
+    assert.equal(discovered.serverMods?.length, 1);
+  }
+
+  const autoWired = autoWireStudioServer(EMPTY_INPUTS_STATE, discovered);
+  assert.equal(autoWired.disc.kind, "url");
+  if (autoWired.disc.kind === "url") {
+    assert.equal(autoWired.disc.url, "http://192.168.100.30:8765/api/v1/disc/bin");
+    assert.equal(autoWired.disc.totalBytes, 442938048);
+  }
+  assert.equal(autoWired.engine.kind, "url");
+  if (autoWired.engine.kind === "url") {
+    assert.equal(autoWired.engine.url, "http://192.168.100.30:8765/engines/enhanced/index.html");
+  }
+  assert.equal(hasLiveEngineReady(autoWired), true);
+
+  // When /api/v1/health returns 404 on static hosts, discoverStudioServer stops at 1 request
+  const offlineCalls: string[] = [];
+  const staticHost = await discoverStudioServer("", {
+    fetchImpl: (async (url: string | URL | Request) => {
+      offlineCalls.push(String(url));
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch,
+  });
+  assert.equal(staticHost.kind, "none");
+  assert.deepEqual(offlineCalls, ["/api/v1/health"]);
+
+  // 7. 1-click Local Game Folder scanner (disc + cue, mods, saves, local WASM shell)
+  const makeMockFile = (name: string, size: number): ByteSliceSource => ({
+    name,
+    size,
+    slice: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }),
+  });
+  const folderFiles: ByteSliceSource[] = [
+    makeMockFile("Breath of Fire III (USA).cue", 256),
+    makeMockFile("Breath of Fire III (USA) (Track 1).bin", 442_938_048),
+    makeMockFile("tiny-helper.bin", 1024),
+    makeMockFile("hd-sprites.pk4", 8_388_608),
+    makeMockFile("hd-portraits.zip", 4_194_304),
+    makeMockFile("slot1.mcr", 131_072),
+    makeMockFile("backup.srm", 65_536),
+    makeMockFile("index.html", 4096),
+    makeMockFile("bof3.wasm", 3_145_728),
+    makeMockFile("README.txt", 512),
+  ];
+  const scanned = scanLocalFolderFiles(folderFiles, {
+    folderName: "bof3-game",
+    createObjectUrl: (src) => `blob:local/${src.name}`,
+  });
+  assert.equal(scanned.counts.disc, 2, "cue + real >=10MB disc bin, excluding tiny unrelated bin");
+  assert.equal(scanned.counts.mods, 2);
+  assert.equal(scanned.counts.saves, 2);
+  assert.equal(scanned.counts.engine, 2);
+  assert.equal(scanned.engineEntryUrl, "blob:local/index.html");
+  assert.match(scanned.summaryLabel, /2 disc files · 2 mods · 2 saves · WASM engine/);
+
+  const wiredFromFolder = applyLocalFolderScan(EMPTY_INPUTS_STATE, scanned);
+  assert.equal(wiredFromFolder.disc.kind, "local");
+  assert.equal(wiredFromFolder.engine.kind, "local");
+  assert.equal(wiredFromFolder.mods.length, 2);
+  assert.equal(wiredFromFolder.saves.length, 2);
+  assert.equal(hasLiveEngineReady(wiredFromFolder), true);
+  // Applying same scan twice deduplicates mods/saves cleanly
+  const wiredTwice = applyLocalFolderScan(wiredFromFolder, scanned);
+  assert.equal(wiredTwice.mods.length, 2);
+  assert.equal(wiredTwice.saves.length, 2);
 });
 
 test("vite build uses relative base path for portable root and subpath static hosting", () => {

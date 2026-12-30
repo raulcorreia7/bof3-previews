@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
+import { Badge, Button, buttonStyles, Kbd } from "../ui/index.ts";
 import {
   type CommandPaletteItem,
   type PaletteItemKind,
@@ -91,13 +92,13 @@ export function CommandPalette(props: {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs" />
+        <Dialog.Overlay class="fixed inset-0 z-50 bg-black/72 backdrop-blur-xs" />
         <Dialog.Content
           aria-label="Command palette"
-          class="fixed top-[10vh] left-1/2 z-50 flex max-h-[78dvh] w-[min(94vw,40rem)] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-2xl outline-none"
+          class="fixed top-[10vh] left-1/2 z-50 flex max-h-[78dvh] w-[min(94vw,40rem)] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-line-strong bg-panel/98 shadow-[var(--inset-highlight),0_24px_64px_rgba(0,0,0,0.65)] backdrop-blur-md outline-none"
         >
           <Dialog.Title class="sr-only">Quick jump command palette</Dialog.Title>
-          <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
+          <div class="flex items-center gap-2.5 border-b border-line-subtle px-3.5 py-2.5">
             <Search class="size-4 shrink-0 text-mute" />
             <input
               ref={inputRef}
@@ -125,9 +126,10 @@ export function CommandPalette(props: {
               class="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-mute focus:outline-none"
             />
             <Show when={query()}>
-              <button
-                type="button"
-                class="btn-icon px-1.5 py-1"
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-6.5 min-w-6.5"
                 onClick={() => {
                   setQuery("");
                   setActiveIndex(0);
@@ -136,19 +138,27 @@ export function CommandPalette(props: {
                 aria-label="Clear query"
               >
                 <X class="size-3.5" />
-              </button>
+              </Button>
             </Show>
-            <Dialog.CloseButton class="btn-icon px-1.5 py-1" aria-label="Close command palette">
-              <span class="kbd">Esc</span>
+            <Dialog.CloseButton
+              class={buttonStyles({ variant: "ghost", size: "xs", class: "px-1" })}
+              aria-label="Close command palette"
+            >
+              <Kbd>Esc</Kbd>
             </Dialog.CloseButton>
           </div>
 
-          <div class="toc-scroll flex-1 overflow-y-auto p-1.5" role="listbox" aria-label="Search results">
+          <div
+            class="toc-scroll flex-1 overflow-y-auto p-1.5"
+            role="listbox"
+            aria-label="Search results"
+          >
             <Show
               when={results().length > 0}
               fallback={
                 <div class="px-4 py-8 text-center text-xs text-mute">
-                  No matches for "{query()}". Try a PR number (#307), release (v0.15.2), spell name, or scene.
+                  No matches for "{query()}". Try a PR number (#307), release (v0.15.2), spell name,
+                  or scene.
                 </div>
               }
             >
@@ -162,10 +172,10 @@ export function CommandPalette(props: {
                       aria-selected={isActive()}
                       onMouseEnter={() => setActiveIndex(idx())}
                       onClick={() => pick(item)}
-                      class="touch-target flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors"
+                      class="touch-target flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors"
                       classList={{
-                        "bg-accent/16 text-ink": isActive(),
-                        "text-ink/90 hover:bg-card/70": !isActive(),
+                        "border-accent/35 bg-accent/14 text-ink": isActive(),
+                        "border-transparent text-ink/90 hover:bg-surface/80": !isActive(),
                       }}
                     >
                       <div class="flex min-w-0 flex-1 items-center gap-2.5">
@@ -175,9 +185,13 @@ export function CommandPalette(props: {
                           <div class="truncate text-[11px] text-mute">{item.subtitle}</div>
                         </div>
                       </div>
-                      <span class="shrink-0 rounded border border-line bg-bg px-1.5 py-0.5 text-[10px] font-medium text-mute">
+                      <Badge
+                        variant={item.kind === "pr" ? "pr" : "subtle"}
+                        size="xs"
+                        class="shrink-0"
+                      >
                         {KIND_LABELS[item.kind]}
-                      </span>
+                      </Badge>
                     </button>
                   );
                 }}
@@ -185,9 +199,19 @@ export function CommandPalette(props: {
             </Show>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-bg/70 px-3 py-1.5 text-[11px] text-mute">
-            <span>Up/Down to move, Enter to jump, Esc to close</span>
-            <span class="tabular-nums">{results().length} shown</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line-subtle bg-bg/75 px-3.5 py-2 text-[11px] text-mute">
+            <span class="inline-flex items-center gap-1.5">
+              <Kbd class="font-sans">↑</Kbd>
+              <Kbd class="font-sans">↓</Kbd>
+              <span>navigate</span>
+              <span class="text-line">·</span>
+              <Kbd>Enter</Kbd>
+              <span>jump</span>
+              <span class="text-line">·</span>
+              <Kbd>Esc</Kbd>
+              <span>close</span>
+            </span>
+            <span class="font-mono text-[10px] tabular-nums">{results().length} results</span>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

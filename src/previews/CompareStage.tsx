@@ -1,4 +1,5 @@
 import {
+  Check,
   Clock,
   Columns2,
   Copy,
@@ -21,6 +22,7 @@ import {
   VolumeX,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
+import { Button, SegmentedControl, type SegmentedOption } from "../ui/index.ts";
 import { ABVideoSyncController, type ActiveSyncMode } from "./abVideoSync.ts";
 import { buildCanonicalMediaUrl } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
@@ -127,6 +129,18 @@ export function CompareStage(props: CompareStageProps) {
   const [currentTime, setCurrentTime] = createSignal(props.initialTime ?? 0);
   const [duration, setDuration] = createSignal(props.duration ?? 5);
   const [gifReplayKey, setGifReplayKey] = createSignal(0);
+  const [copiedUrlKey, setCopiedUrlKey] = createSignal<string | null>(null);
+  let copyTimer: number | undefined;
+
+  const flashCopy = async (key: string, url: string, toastMsg: string) => {
+    const ok = await copyToClipboard(url, toastMsg);
+    if (!ok) return;
+    setCopiedUrlKey(key);
+    if (copyTimer !== undefined) window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
+      setCopiedUrlKey((cur) => (cur === key ? null : cur));
+    }, 1500);
+  };
 
   let rootRef: HTMLDivElement | undefined;
   let wipeRef: HTMLDivElement | undefined;
@@ -445,12 +459,57 @@ export function CompareStage(props: CompareStageProps) {
     }
   };
 
+  const formatOptions = createMemo<SegmentedOption<CompareMediaFormat>[]>(() => {
+    const out: SegmentedOption<CompareMediaFormat>[] = [];
+    if (hasVideo()) {
+      out.push({ value: "video", label: "Video", icon: () => <Film class="size-3" /> });
+    }
+    if (hasGif()) {
+      out.push({ value: "gif", label: "GIF", icon: () => <Sparkles class="size-3" /> });
+    }
+    if (hasStills()) {
+      out.push({ value: "stills", label: "Stills", icon: () => <ImageIcon class="size-3" /> });
+    }
+    return out;
+  });
+
+  const compareViewOptions = createMemo<SegmentedOption<CompareStageView>[]>(() => {
+    const out: SegmentedOption<CompareStageView>[] = [
+      { value: "wipe", label: "Wipe", icon: () => <SlidersHorizontal class="size-3" /> },
+      { value: "side", label: "Side-by-Side", icon: () => <Columns2 class="size-3" /> },
+      {
+        value: "blink",
+        label: "Blink",
+        title: "Instant Before/After Blink (Space / J)",
+        icon: () => <FlipHorizontal2 class="size-3" />,
+      },
+      { value: "after", label: "After", class: "max-sm:hidden" },
+      { value: "before", label: "Before", class: "max-sm:hidden" },
+    ];
+    if (format() === "stills") {
+      out.push({ value: "diff", label: "Diff", icon: () => <Diff class="size-3" /> });
+    }
+    return out;
+  });
+
+  const handleStageModeSelect = (next: CompareStageView) => {
+    if (next === "blink") triggerBlink();
+    else setView(next);
+  };
+
+  const speedOptions: SegmentedOption<string>[] = PLAYBACK_SPEEDS.map((r) => ({
+    value: String(r),
+    label: `${r}x`,
+    title: `Playback speed ${r}x`,
+    class: "font-mono tabular-nums px-1.5",
+  }));
+
   return (
     <div
       ref={rootRef}
       tabIndex={0}
       data-sync-compare={isDualVideo() ? "true" : undefined}
-      class="flex min-w-0 flex-col gap-2 outline-none"
+      class="flex min-w-0 flex-col gap-2.5 outline-none"
     >
       {/* Compact Studio Viewport Control Strip: Clickable Scene Title + Mode & Format Controls */}
       <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
@@ -458,13 +517,15 @@ export function CompareStage(props: CompareStageProps) {
           <Show
             when={props.onExpand}
             fallback={
-              <h3 class="truncate text-sm font-semibold text-ink">{displayTitle()}</h3>
+              <h3 class="truncate text-sm font-semibold tracking-tight text-ink">
+                {displayTitle()}
+              </h3>
             }
           >
             <button
               type="button"
               onClick={() => props.onExpand?.(currentTime(), view())}
-              class="group inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 text-left text-sm font-semibold text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              class="group inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 text-left text-sm font-semibold tracking-tight text-ink transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               title="Open fullscreen lightbox"
             >
               <span class="truncate">{displayTitle()}</span>
@@ -476,191 +537,63 @@ export function CompareStage(props: CompareStageProps) {
         <div class="flex flex-wrap items-center gap-1.5">
           {/* Format switcher (only if multiple formats exist) */}
           <Show when={availableFormats().length > 1}>
-            <div
-              class="inline-flex items-center gap-0.5 rounded-lg border border-line bg-panel p-0.5"
+            <SegmentedControl
+              options={formatOptions()}
+              value={format()}
+              onChange={setFormat}
+              ariaLabel="Media format"
               role="tablist"
-              aria-label="Media format"
-            >
-              <Show when={hasVideo()}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={format() === "video"}
-                  onClick={() => setFormat("video")}
-                  class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                  classList={{ "bg-accent/18 text-accent font-semibold": format() === "video" }}
-                >
-                  <Film class="size-3.5" />
-                  <span>Video</span>
-                </button>
-              </Show>
-              <Show when={hasGif()}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={format() === "gif"}
-                  onClick={() => setFormat("gif")}
-                  class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                  classList={{ "bg-accent/18 text-accent font-semibold": format() === "gif" }}
-                >
-                  <Sparkles class="size-3.5" />
-                  <span>GIF</span>
-                </button>
-              </Show>
-              <Show when={hasStills()}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={format() === "stills"}
-                  onClick={() => setFormat("stills")}
-                  class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                  classList={{ "bg-accent/18 text-accent font-semibold": format() === "stills" }}
-                >
-                  <ImageIcon class="size-3.5" />
-                  <span>Stills</span>
-                </button>
-              </Show>
-            </div>
+              size="xs"
+            />
           </Show>
 
-          {/* Comparison mode pills: Wipe | Side-by-Side | Blink | After | Before | Diff */}
+          {/* Comparison mode tabs: Wipe | Side-by-Side | Blink | After | Before | Diff */}
           <Show when={canCompare()}>
-            <div
-              class="inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-line bg-panel p-0.5"
-              role="group"
-              aria-label="Comparison view"
-            >
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                aria-pressed={view() === "wipe"}
-                onClick={() => setView("wipe")}
-              >
-                <SlidersHorizontal class="size-3.5" />
-                <span>Wipe</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                aria-pressed={view() === "side"}
-                onClick={() => setView("side")}
-              >
-                <Columns2 class="size-3.5" />
-                <span>Side-by-Side</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                aria-pressed={view() === "blink"}
-                onClick={triggerBlink}
-                title="Instant Before/After Blink (Space / J)"
-              >
-                <FlipHorizontal2 class="size-3.5" />
-                <span>Blink</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs max-sm:hidden"
-                aria-pressed={view() === "after"}
-                onClick={() => setView("after")}
-              >
-                <span>After</span>
-              </button>
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs max-sm:hidden"
-                aria-pressed={view() === "before"}
-                onClick={() => setView("before")}
-              >
-                <span>Before</span>
-              </button>
-              <Show when={format() === "stills"}>
-                <button
-                  type="button"
-                  class="btn-icon rounded-md border-0 px-2 py-0.5 text-xs"
-                  aria-pressed={view() === "diff"}
-                  onClick={() => setView("diff")}
-                >
-                  <Diff class="size-3.5" />
-                  <span>Diff</span>
-                </button>
-              </Show>
-            </div>
+            <SegmentedControl
+              options={compareViewOptions()}
+              value={view()}
+              onChange={handleStageModeSelect}
+              ariaLabel="Comparison view"
+              size="xs"
+            />
           </Show>
 
           <Show when={canCompare() && view() === "wipe"}>
-            <button
-              type="button"
-              class="btn-icon text-xs"
+            <Button
+              variant="subtle"
+              size="xs"
               aria-pressed={hoverScrub()}
               onClick={() => setHoverScrub((v) => !v)}
               title="Move cursor to scrub (H)"
             >
-              <MousePointer2 class="size-3.5" />
+              <MousePointer2 class="size-3" />
               <span class="max-md:hidden">Hover</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={format() === "stills" && view() === "diff"}>
-            <For each={DIFF_GAINS}>
-              {(g) => (
-                <button
-                  type="button"
-                  class="btn-icon px-1.5 py-0.5 text-[11px] tabular-nums"
-                  aria-pressed={diffGain() === g}
-                  onClick={() => setDiffGain(g)}
-                >
-                  {g}x
-                </button>
-              )}
-            </For>
-          </Show>
-
-          <Show when={isVideoFormat()}>
-            <div
-              class="hidden items-center gap-0.5 rounded-lg border border-line bg-panel p-0.5 sm:inline-flex"
-              role="group"
-              aria-label="Frame step and speed"
-            >
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-1.5 py-0.5 text-xs"
-                onClick={() => stepFrame(-1)}
-                aria-label="Previous frame"
-                title="Previous frame (,)"
-              >
-                <SkipBack class="size-3.5" />
-              </button>
-              <button
-                type="button"
-                class="btn-icon rounded-md border-0 px-1.5 py-0.5 text-xs"
-                onClick={() => stepFrame(1)}
-                aria-label="Next frame"
-                title="Next frame (.)"
-              >
-                <SkipForward class="size-3.5" />
-              </button>
-              <For each={PLAYBACK_SPEEDS}>
-                {(rate) => (
-                  <button
-                    type="button"
-                    class="btn-icon rounded-md border-0 px-1.5 py-0.5 text-[11px] tabular-nums"
-                    aria-pressed={speed() === rate}
-                    onClick={() => setSpeed(rate)}
-                    title={`Playback speed ${rate}x`}
+            <div class="inline-flex items-center gap-0.5 rounded-lg border border-line bg-bg p-0.5">
+              <For each={DIFF_GAINS}>
+                {(g) => (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    class="h-6 px-1.5 font-mono tabular-nums"
+                    aria-pressed={diffGain() === g}
+                    onClick={() => setDiffGain(g)}
                   >
-                    {rate}x
-                  </button>
+                    {g}x
+                  </Button>
                 )}
               </For>
             </div>
           </Show>
 
           <Show when={isVideoFormat() && props.hasAudio === true}>
-            <button
-              type="button"
-              class="btn-icon text-xs"
-              classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
+            <Button
+              variant="subtle"
+              size="xs"
+              active={!muted()}
               aria-pressed={!muted()}
               onClick={toggleSound}
               title={muted() ? "Unmute engine audio" : "Mute engine audio"}
@@ -674,90 +607,104 @@ export function CompareStage(props: CompareStageProps) {
                 <span />
               </span>
               <span class="max-sm:hidden">{muted() ? "Engine audio" : "On"}</span>
-            </button>
+            </Button>
           </Show>
 
           {/* 1-click Discord-playable direct media copy */}
           <Show when={isVideoFormat() && (props.afterVideoSrc ?? effectiveVideoSrc())}>
             {(src) => (
-              <button
-                type="button"
-                class="btn-icon text-xs"
+              <Button
+                variant="subtle"
+                size="xs"
+                active={copiedUrlKey() === "mp4"}
                 onClick={() =>
-                  void copyToClipboard(
+                  void flashCopy(
+                    "mp4",
                     buildCanonicalMediaUrl(src()),
                     "Video URL (.mp4) copied for Discord",
                   )
                 }
                 title="Copy Video URL (.mp4, plays in Discord)"
               >
-                <Copy class="size-3.5" />
-                <span class="max-md:hidden">.mp4</span>
-              </button>
+                <Show when={copiedUrlKey() === "mp4"} fallback={<Copy class="size-3" />}>
+                  <Check class="size-3 text-emerald-400" />
+                </Show>
+                <span class="font-mono max-md:hidden">.mp4</span>
+              </Button>
             )}
           </Show>
 
           <Show when={props.gifSrc}>
             {(gif) => (
-              <button
-                type="button"
-                class="btn-icon text-xs"
+              <Button
+                variant="subtle"
+                size="xs"
+                active={copiedUrlKey() === "gif"}
                 onClick={() =>
-                  void copyToClipboard(
+                  void flashCopy(
+                    "gif",
                     buildCanonicalMediaUrl(gif()),
                     "GIF URL (.gif) copied for Discord",
                   )
                 }
                 title="Copy GIF URL (.gif, auto-plays in Discord)"
               >
-                <Sparkles class="size-3.5" />
-                <span class="max-md:hidden">.gif</span>
-              </button>
+                <Show when={copiedUrlKey() === "gif"} fallback={<Sparkles class="size-3" />}>
+                  <Check class="size-3 text-emerald-400" />
+                </Show>
+                <span class="font-mono max-md:hidden">.gif</span>
+              </Button>
             )}
           </Show>
 
           <Show when={format() === "stills" && (props.afterImgSrc ?? effectiveSingleStill())}>
             {(img) => (
-              <button
-                type="button"
-                class="btn-icon text-xs"
+              <Button
+                variant="subtle"
+                size="xs"
+                active={copiedUrlKey() === "webp"}
                 onClick={() =>
-                  void copyToClipboard(
+                  void flashCopy(
+                    "webp",
                     buildCanonicalMediaUrl(img()),
                     "Image URL (.webp) copied",
                   )
                 }
                 title="Copy Image URL (.webp)"
               >
-                <Copy class="size-3.5" />
-                <span class="max-md:hidden">.webp</span>
-              </button>
+                <Show when={copiedUrlKey() === "webp"} fallback={<Copy class="size-3" />}>
+                  <Check class="size-3 text-emerald-400" />
+                </Show>
+                <span class="font-mono max-md:hidden">.webp</span>
+              </Button>
             )}
           </Show>
 
           <Show when={props.onCopyTimestamp && isVideoFormat()}>
-            <button
-              type="button"
-              class="btn-icon text-xs"
+            <Button
+              variant="subtle"
+              size="xs"
               onClick={() => props.onCopyTimestamp?.(currentTime())}
               title={`Copy link at ${formatTimestamp(currentTime())}`}
             >
-              <Clock class="size-3.5" />
-              <span class="tabular-nums max-sm:hidden">{formatTimestamp(currentTime())}</span>
-            </button>
+              <Clock class="size-3" />
+              <span class="font-mono tabular-nums max-sm:hidden">
+                {formatTimestamp(currentTime())}
+              </span>
+            </Button>
           </Show>
 
           <Show when={props.onExpand}>
-            <button
-              type="button"
-              class="btn-icon text-xs"
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={() => props.onExpand?.(currentTime(), view())}
               title="Open fullscreen lightbox"
               aria-label={`Expand ${displayTitle()}`}
             >
-              <Maximize2 class="size-3.5" />
+              <Maximize2 class="size-3" />
               <span class="max-sm:hidden">Lightbox</span>
-            </button>
+            </Button>
           </Show>
         </div>
       </div>
@@ -1039,51 +986,55 @@ export function CompareStage(props: CompareStageProps) {
           );
         })()}
 
-        {/* Shared Video Transport Bar (2 clean rows on phones, 1 crisp row on desktop) */}
-        <div class="flex flex-col gap-2 rounded-lg border border-line bg-panel px-2.5 py-2 text-xs sm:flex-row sm:items-center sm:justify-between sm:py-1.5">
-          <div class="flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-1 sm:flex-nowrap">
+        {/* Flagship Studio Transport Bar (DaVinci Resolve style: 2 clean rows on phones, 1 crisp bar on desktop) */}
+        <div class="flex flex-col gap-2 rounded-xl border border-line bg-panel/95 px-2.5 py-2 text-xs shadow-[var(--inset-highlight)] sm:flex-row sm:items-center sm:justify-between sm:py-1.5">
+          <div class="flex min-w-0 flex-wrap items-center gap-2 sm:flex-1 sm:flex-nowrap">
             <div class="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                class="btn-icon px-2"
+              <Button
+                variant={playing() ? "secondary" : "primary"}
+                size="icon"
+                class="h-7 min-w-8"
                 onClick={togglePlay}
                 aria-label={playing() ? "Pause" : "Play"}
                 title="Play / Pause (Space)"
               >
-                <Show when={playing()} fallback={<Play class="size-3.5" />}>
+                <Show when={playing()} fallback={<Play class="size-3.5 fill-current" />}>
                   <Pause class="size-3.5" />
                 </Show>
-              </button>
-              <button
-                type="button"
-                class="btn-icon px-1.5"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-7 min-w-7"
                 onClick={() => stepFrame(-1)}
                 aria-label="Previous frame"
                 title="Previous frame (,)"
               >
                 <SkipBack class="size-3.5" />
-              </button>
-              <button
-                type="button"
-                class="btn-icon px-1.5"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-7 min-w-7"
                 onClick={() => stepFrame(1)}
                 aria-label="Next frame"
                 title="Next frame (.)"
               >
                 <SkipForward class="size-3.5" />
-              </button>
-              <button
-                type="button"
-                class="btn-icon px-1.5"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                class="h-7 min-w-7"
                 onClick={replayAll}
                 aria-label="Replay"
                 title="Replay"
               >
                 <RotateCcw class="size-3.5" />
-              </button>
+              </Button>
             </div>
 
-            <div class="flex w-full min-w-0 items-center gap-2 sm:flex-1">
+            <div class="flex w-full min-w-0 items-center gap-2.5 sm:flex-1">
               <div
                 ref={scrubberRef}
                 role="slider"
@@ -1106,48 +1057,46 @@ export function CompareStage(props: CompareStageProps) {
                   const el = e.currentTarget as HTMLDivElement;
                   if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId);
                 }}
-                class="relative mx-1 flex h-8 min-w-[4rem] flex-1 cursor-pointer touch-none items-center select-none sm:h-7"
+                class="group/scrub relative mx-1 flex h-8 min-w-[4rem] flex-1 cursor-pointer touch-none items-center select-none sm:h-7"
               >
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-track">
-                  <div class="h-full rounded-full bg-accent" style={{ width: `${progressPct()}%` }} />
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-track transition-[height] duration-120 group-hover/scrub:h-2">
+                  <div
+                    class="h-full rounded-full bg-accent"
+                    style={{ width: `${progressPct()}%` }}
+                  />
                 </div>
                 <div
-                  class="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-accent shadow-md"
+                  class="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-accent shadow-[0_0_10px_rgba(88,166,255,0.65)] transition-transform duration-120 group-hover/scrub:scale-115"
                   style={{ left: `${progressPct()}%` }}
                 />
               </div>
 
-              <span class="shrink-0 font-mono text-[11px] text-mute tabular-nums">
-                {formatTimestamp(currentTime())} / {formatTimestamp(duration())}
+              <span class="shrink-0 rounded-md border border-line-subtle bg-bg px-2 py-0.5 font-mono text-[11px] text-ink/90 tabular-nums">
+                {formatTimestamp(currentTime())}
+                <span class="mx-1 text-mute">/</span>
+                <span class="text-mute">{formatTimestamp(duration())}</span>
               </span>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-1 sm:shrink-0 sm:justify-end">
-            <button
-              type="button"
-              class="btn-icon px-1.5 py-0.5 text-[11px]"
+          <div class="flex flex-wrap items-center justify-between gap-1.5 sm:shrink-0 sm:justify-end">
+            <Button
+              variant="subtle"
+              size="xs"
               aria-pressed={looping()}
               onClick={() => setLooping((v) => !v)}
               title="Toggle loop"
             >
               <Repeat class="size-3" />
               <span>{looping() ? "Loop" : "Once"}</span>
-            </button>
-            <div class="flex items-center gap-0.5" role="group" aria-label="Speed">
-              <For each={PLAYBACK_SPEEDS}>
-                {(rate) => (
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[11px] tabular-nums"
-                    aria-pressed={speed() === rate}
-                    onClick={() => setSpeed(rate)}
-                  >
-                    {rate}x
-                  </button>
-                )}
-              </For>
-            </div>
+            </Button>
+            <SegmentedControl
+              options={speedOptions}
+              value={String(speed())}
+              onChange={(val) => setSpeed(Number(val))}
+              ariaLabel="Playback speed"
+              size="xs"
+            />
           </div>
         </div>
       </Show>

@@ -11,6 +11,7 @@ import {
   VolumeX,
 } from "lucide-solid";
 import { createEffect, createSignal, For, Show } from "solid-js";
+import { Badge, Button, buttonStyles, SegmentedControl, SurfaceCard } from "../ui/index.ts";
 import type { PreviewEntry } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { buildShareUrl, formatItemRef, formatTimestamp } from "./urlState.ts";
@@ -118,10 +119,16 @@ export function ClipPlayer(props: {
         })
       : undefined;
 
+  const speedOptions = PLAYBACK_SPEEDS.map((r) => ({
+    value: String(r),
+    label: `${r}x`,
+    class: "font-mono tabular-nums px-1.5",
+  }));
+
   return (
-    <article
+    <SurfaceCard
       id={`item-${props.entry.trackId}-${props.entry.id}`}
-      class="card flex flex-col gap-3 p-3.5 transition-all"
+      class="flex flex-col gap-3 transition-all"
       classList={{
         "border-accent ring-1 ring-accent/40": Boolean(props.highlighted),
         "p-3 gap-2": Boolean(props.compact),
@@ -129,7 +136,7 @@ export function ClipPlayer(props: {
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <h3 class="text-sm leading-snug font-semibold text-ink sm:text-base">
+          <h3 class="text-sm leading-snug font-semibold tracking-tight text-ink sm:text-[15px]">
             <button
               type="button"
               onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
@@ -141,15 +148,17 @@ export function ClipPlayer(props: {
             </button>
           </h3>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-mute">
-            <span class="rounded-full border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-ink">
+            <Badge variant="neutral" size="xs" pill>
               {props.entry.category}
-            </span>
+            </Badge>
             <Show when={props.entry.scene}>
               {(scene) => (
                 <button
                   type="button"
-                  onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
-                  class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-xs text-mute transition-colors hover:bg-accent/15 hover:text-accent"
+                  onClick={() =>
+                    props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)
+                  }
+                  class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-[11px] text-mute transition-colors hover:bg-accent/15 hover:text-accent"
                   title="Open fullscreen"
                 >
                   {scene()}
@@ -157,80 +166,80 @@ export function ClipPlayer(props: {
               )}
             </Show>
             <Show when={props.entry.preset}>
-              {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}
+              {(preset) => (
+                <Badge variant="mono" size="xs">
+                  {preset()}
+                </Badge>
+              )}
             </Show>
             <Show when={isVideo() && props.entry.hasAudio === true}>
-              <span
-                class="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent"
-                title="Engine audio"
-              >
-                <Music class="size-3" />
+              <Badge variant="accent" size="xs" pill title="Engine audio">
+                <Music class="size-2.5" />
                 <span>Engine audio</span>
-              </span>
+              </Badge>
             </Show>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-1">
           <Show when={!isVideo() && props.entry.posterSrc}>
-            <button
-              type="button"
-              class="btn-icon"
+            <Button
+              variant="subtle"
+              size="xs"
               aria-pressed={paused()}
               onClick={() => setPaused((v) => !v)}
             >
-              <Show when={paused()} fallback={<Pause class="size-3.5" />}>
-                <Play class="size-3.5" />
+              <Show when={paused()} fallback={<Pause class="size-3" />}>
+                <Play class="size-3" />
               </Show>
               <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={isVideo()}>
-            <button
-              type="button"
-              class="btn-icon"
+            <Button
+              variant={paused() ? "primary" : "subtle"}
+              size="xs"
               aria-pressed={!paused()}
               onClick={togglePlayPause}
               title={paused() ? "Play clip" : "Pause clip"}
             >
-              <Show when={paused()} fallback={<Pause class="size-3.5" />}>
-                <Play class="size-3.5" />
+              <Show when={paused()} fallback={<Pause class="size-3" />}>
+                <Play class="size-3 fill-current" />
               </Show>
               <span class="max-sm:hidden">{paused() ? "Play" : "Pause"}</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon"
-              onClick={replayVideo}
-              title="Replay from start"
-            >
-              <RotateCcw class="size-3.5" />
+            </Button>
+            <Button variant="subtle" size="xs" onClick={replayVideo} title="Replay from start">
+              <RotateCcw class="size-3" />
               <span class="max-sm:hidden">Replay</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon"
+            </Button>
+            <Button
+              variant="subtle"
+              size="xs"
               aria-pressed={looping()}
               onClick={() => setLooping((v) => !v)}
-              title={looping() ? "Loop enabled (click to stop at end)" : "Loop off (plays once to end)"}
+              title={
+                looping()
+                  ? "Loop enabled (click to stop at end)"
+                  : "Loop off (plays once to end)"
+              }
             >
-              <Repeat class="size-3.5" />
+              <Repeat class="size-3" />
               <span class="max-sm:hidden">{looping() ? "Loop" : "Once"}</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={isVideo() && props.entry.hasAudio === true}>
-            <button
-              type="button"
-              class="btn-icon"
-              classList={{ "border-accent/70 bg-accent/16 text-accent": !muted() }}
+            <Button
+              variant="subtle"
+              size="xs"
+              active={!muted()}
               aria-pressed={!muted()}
               onClick={toggleSound}
               title={muted() ? "Unmute engine audio" : "Mute engine audio"}
             >
-              <Show when={muted()} fallback={<Volume2 class="size-3.5" />}>
-                <VolumeX class="size-3.5" />
+              <Show when={muted()} fallback={<Volume2 class="size-3" />}>
+                <VolumeX class="size-3" />
               </Show>
               <span class="eq-bars" classList={{ "eq-bars-muted": muted() }} aria-hidden="true">
                 <span />
@@ -238,19 +247,19 @@ export function ClipPlayer(props: {
                 <span />
               </span>
               <span class="max-sm:hidden">{muted() ? "Engine audio" : "On"}</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={isVideo()}>
-            <button
-              type="button"
-              class="btn-icon"
+            <Button
+              variant="subtle"
+              size="xs"
               title={`Copy link starting at ${formatTimestamp(currentTime())}`}
               onClick={() => props.onCopyClipLink(props.entry, currentTime())}
             >
-              <Clock class="size-3.5" />
-              <span class="tabular-nums">At {formatTimestamp(currentTime())}</span>
-            </button>
+              <Clock class="size-3" />
+              <span class="font-mono tabular-nums">At {formatTimestamp(currentTime())}</span>
+            </Button>
           </Show>
 
           <ShareMenu
@@ -267,34 +276,34 @@ export function ClipPlayer(props: {
             }}
           />
 
-          <button
-            type="button"
-            class="btn-icon"
+          <Button
+            variant="secondary"
+            size="xs"
             title="Open fullscreen"
             aria-label={`Expand ${props.entry.title} in Lightbox`}
             onClick={() => props.onOpenLightbox(props.entry, isVideo() ? currentTime() : null)}
           >
-            <Maximize2 class="size-3.5" />
+            <Maximize2 class="size-3" />
             <span class="max-sm:hidden">Expand</span>
-          </button>
+          </Button>
 
           <Show when={src()}>
             {(href) => (
               <a
-                class="btn-icon"
+                class={buttonStyles({ variant: "subtle", size: "icon", class: "h-6.5 min-w-6.5" })}
                 href={href()}
                 target="_blank"
                 rel="noreferrer"
                 title="Open raw clip in new tab"
               >
-                <ExternalLink class="size-3.5" />
+                <ExternalLink class="size-3" />
               </a>
             )}
           </Show>
         </div>
       </div>
 
-      <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
+      <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-line bg-[#04060a]">
         <Show
           when={isVideo()}
           fallback={
@@ -344,20 +353,15 @@ export function ClipPlayer(props: {
       <Show when={isVideo()}>
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-mute">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1" role="group" aria-label="Playback speed">
-              <span class="mr-0.5">Speed:</span>
-              <For each={PLAYBACK_SPEEDS}>
-                {(rate) => (
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[11px] tabular-nums"
-                    aria-pressed={speed() === rate}
-                    onClick={() => setSpeed(rate)}
-                  >
-                    {rate}x
-                  </button>
-                )}
-              </For>
+            <div class="flex items-center gap-1.5">
+              <span>Speed</span>
+              <SegmentedControl
+                options={speedOptions}
+                value={String(speed())}
+                onChange={(v) => setSpeed(Number(v))}
+                ariaLabel="Playback speed"
+                size="xs"
+              />
             </div>
             <Show when={props.entry.hasAudio && !muted()}>
               <label class="inline-flex items-center gap-1.5 text-[11px]">
@@ -375,7 +379,9 @@ export function ClipPlayer(props: {
               </label>
             </Show>
           </div>
-          <span class="tabular-nums">Time: {formatTimestamp(currentTime())}</span>
+          <span class="font-mono text-[11px] tabular-nums">
+            Time: {formatTimestamp(currentTime())}
+          </span>
         </div>
       </Show>
 
@@ -384,15 +390,17 @@ export function ClipPlayer(props: {
           !props.compact && (props.entry.metrics.length > 0 || props.entry.settings.length > 0)
         }
       >
-        <div class="flex flex-col gap-2 border-t border-line/70 pt-2.5 text-xs">
+        <div class="flex flex-col gap-2 border-t border-line-subtle pt-2.5 text-xs">
           <Show when={props.entry.metrics.length > 0}>
             <div class="flex flex-wrap gap-1.5">
               <For each={props.entry.metrics}>
                 {(metric) => (
-                  <span class="inline-flex items-baseline gap-1 rounded-full border border-line bg-bg/70 px-2.5 py-0.5 tabular-nums">
+                  <Badge variant="neutral" size="sm" pill>
                     <span class="text-mute">{metric.label}:</span>
-                    <strong class="font-medium text-ink">{metric.value}</strong>
-                  </span>
+                    <strong class="font-mono text-[11px] font-medium text-ink">
+                      {metric.value}
+                    </strong>
+                  </Badge>
                 )}
               </For>
             </div>
@@ -410,6 +418,6 @@ export function ClipPlayer(props: {
           </Show>
         </div>
       </Show>
-    </article>
+    </SurfaceCard>
   );
 }

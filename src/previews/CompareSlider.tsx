@@ -1,3 +1,4 @@
+import "img-comparison-slider/dist/styles.css";
 import {
   Columns2,
   Diff,
@@ -9,6 +10,7 @@ import {
   ZoomOut,
 } from "lucide-solid";
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { Badge, Button, SegmentedControl, SurfaceCard } from "../ui/index.ts";
 import type { PreviewEntry } from "./model.ts";
 import { ShareMenu } from "./ShareMenu.tsx";
 import { buildShareUrl, clampSplit, formatItemRef, type ViewMode } from "./urlState.ts";
@@ -135,10 +137,31 @@ export function CompareSlider(props: {
     });
   };
 
+  const modeOptions = [
+    {
+      value: "slider" as const,
+      label: "Slider",
+      title: "Interactive wipe slider",
+      icon: () => <SlidersHorizontal class="size-3" />,
+    },
+    {
+      value: "side" as const,
+      label: "Side-by-Side",
+      title: "Side-by-Side view",
+      icon: () => <Columns2 class="size-3" />,
+    },
+    {
+      value: "diff" as const,
+      label: "Diff",
+      title: "Highlight pixel differences",
+      icon: () => <Diff class="size-3" />,
+    },
+  ];
+
   return (
-    <article
+    <SurfaceCard
       id={`item-${props.entry.trackId}-${props.entry.id}`}
-      class="card flex flex-col gap-3 p-3.5 transition-all"
+      class="flex flex-col gap-3 transition-all"
       classList={{
         "border-accent ring-1 ring-accent/40": Boolean(props.highlighted),
         "p-3 gap-2": Boolean(props.compact),
@@ -146,7 +169,7 @@ export function CompareSlider(props: {
     >
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <h3 class="text-sm leading-snug font-semibold text-ink sm:text-base">
+          <h3 class="text-sm leading-snug font-semibold tracking-tight text-ink sm:text-[15px]">
             <button
               type="button"
               onClick={() => props.onOpenLightbox(currentPayload())}
@@ -158,15 +181,15 @@ export function CompareSlider(props: {
             </button>
           </h3>
           <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-mute">
-            <span class="rounded-full border border-line bg-bg/80 px-2 py-0.5 text-[11px] text-ink">
+            <Badge variant="neutral" size="xs" pill>
               {props.entry.category}
-            </span>
+            </Badge>
             <Show when={props.entry.scene}>
               {(scene) => (
                 <button
                   type="button"
                   onClick={() => props.onOpenLightbox(currentPayload())}
-                  class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-xs text-mute transition-colors hover:bg-accent/15 hover:text-accent"
+                  class="cursor-pointer rounded bg-track px-1.5 py-0.5 font-mono text-[11px] text-mute transition-colors hover:bg-accent/15 hover:text-accent"
                   title="Open fullscreen"
                 >
                   {scene()}
@@ -174,92 +197,67 @@ export function CompareSlider(props: {
               )}
             </Show>
             <Show when={props.entry.preset}>
-              {(preset) => <code class="rounded bg-track px-1.5 py-0.5">{preset()}</code>}
+              {(preset) => (
+                <Badge variant="mono" size="xs">
+                  {preset()}
+                </Badge>
+              )}
             </Show>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1.5">
           <Show when={props.entry.pairs.length > 1}>
             <div class="flex flex-wrap gap-1" role="group" aria-label="Comparison baseline">
               <For each={props.entry.pairs}>
                 {(pair, index) => (
-                  <button
-                    type="button"
-                    class="btn-icon"
+                  <Button
+                    variant="subtle"
+                    size="xs"
                     aria-pressed={pairIndex() === index()}
                     onClick={() => setPairIndex(index())}
                   >
                     {pair.label}
-                  </button>
+                  </Button>
                 )}
               </For>
             </div>
           </Show>
 
-          {/* Compact inline mode pills: Slider | Side-by-Side | Diff */}
-          <div
-            class="inline-flex items-center gap-0.5 rounded-lg border border-line bg-bg/80 p-0.5"
-            role="group"
-            aria-label="Compare mode"
-          >
-            <button
-              type="button"
-              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
-              aria-pressed={cardMode() === "slider"}
-              onClick={() => setCardMode("slider")}
-              title="Interactive wipe slider"
-            >
-              <SlidersHorizontal class="size-3" />
-              <span class="max-sm:hidden">Slider</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
-              aria-pressed={cardMode() === "side"}
-              onClick={() => setCardMode("side")}
-              title="Side-by-Side view"
-            >
-              <Columns2 class="size-3" />
-              <span class="max-sm:hidden">Side-by-Side</span>
-            </button>
-            <button
-              type="button"
-              class="btn-icon rounded-md border-0 px-2 py-0.5 text-[11px]"
-              aria-pressed={cardMode() === "diff"}
-              onClick={() => setCardMode("diff")}
-              title="Highlight pixel differences"
-            >
-              <Diff class="size-3" />
-              <span class="max-sm:hidden">Diff</span>
-            </button>
-          </div>
+          <SegmentedControl
+            options={modeOptions}
+            value={cardMode()}
+            onChange={setCardMode}
+            ariaLabel="Compare mode"
+            size="xs"
+          />
 
           <Show when={cardMode() === "slider" && !zoomed()}>
-            <button
-              type="button"
-              class="btn-icon"
+            <Button
+              variant="subtle"
+              size="xs"
               aria-pressed={hoverScrub()}
               onClick={() => setHoverScrub((v) => !v)}
               title="Move cursor to wipe (H)"
             >
-              <MousePointer2 class="size-3.5" />
+              <MousePointer2 class="size-3" />
               <span class="max-lg:hidden">Hover</span>
-            </button>
+            </Button>
           </Show>
 
           <Show when={cardMode() === "diff"}>
             <div class="flex items-center gap-0.5" role="group" aria-label="Diff amplification">
               <For each={DIFF_GAINS}>
                 {(gain) => (
-                  <button
-                    type="button"
-                    class="btn-icon px-1.5 py-0.5 text-[10px] tabular-nums"
+                  <Button
+                    variant="subtle"
+                    size="xs"
+                    class="px-1.5 font-mono tabular-nums"
                     aria-pressed={diffGain() === gain}
                     onClick={() => setDiffGain(gain)}
                   >
                     {gain}x
-                  </button>
+                  </Button>
                 )}
               </For>
             </div>
@@ -267,18 +265,18 @@ export function CompareSlider(props: {
 
           <Show when={cardMode() === "slider" ? props.entry.zoom : undefined}>
             {(zoom) => (
-              <button
-                type="button"
-                class="btn-icon"
+              <Button
+                variant="subtle"
+                size="xs"
                 aria-pressed={zoomed()}
                 onClick={() => setZoomed((v) => !v)}
                 title={zoomed() ? "Reset zoom" : zoom().label}
               >
-                <Show when={zoomed()} fallback={<ZoomIn class="size-3.5" />}>
-                  <ZoomOut class="size-3.5" />
+                <Show when={zoomed()} fallback={<ZoomIn class="size-3" />}>
+                  <ZoomOut class="size-3" />
                 </Show>
                 <span class="max-sm:hidden">{zoomed() ? "1x" : zoom().label}</span>
-              </button>
+              </Button>
             )}
           </Show>
 
@@ -296,16 +294,16 @@ export function CompareSlider(props: {
             }}
           />
 
-          <button
-            type="button"
-            class="btn-icon"
+          <Button
+            variant="secondary"
+            size="xs"
             title="Open fullscreen"
             aria-label={`Expand ${props.entry.title} in Lightbox`}
             onClick={() => props.onOpenLightbox(currentPayload())}
           >
-            <Maximize2 class="size-3.5" />
+            <Maximize2 class="size-3" />
             <span class="max-sm:hidden">Inspect</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -521,6 +519,6 @@ export function CompareSlider(props: {
           </Show>
         </div>
       </Show>
-    </article>
+    </SurfaceCard>
   );
 }

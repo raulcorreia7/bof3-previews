@@ -1,4 +1,4 @@
-import { Check, AlertCircle } from "lucide-solid";
+import { AlertCircle, Check } from "lucide-solid";
 import { createSignal, Show } from "solid-js";
 
 interface ToastMessage {
@@ -62,13 +62,13 @@ export function ToastHost() {
         <div
           role="status"
           aria-live="polite"
-          class="pointer-events-none fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-lg border border-line bg-card/95 px-3.5 py-2 text-sm font-medium text-ink shadow-lg backdrop-blur-md"
+          class="pointer-events-none fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-lg border border-line-strong bg-surface-elevated/95 px-3 py-2 text-xs font-medium text-ink shadow-[var(--inset-highlight),0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-md"
         >
           <Show
             when={item().kind === "ok"}
-            fallback={<AlertCircle class="size-4 shrink-0 text-amber-400" />}
+            fallback={<AlertCircle class="size-3.5 shrink-0 text-amber-400" />}
           >
-            <Check class="size-4 shrink-0 text-emerald-400" />
+            <Check class="size-3.5 shrink-0 text-emerald-400" />
           </Show>
           <span>{item().text}</span>
         </div>

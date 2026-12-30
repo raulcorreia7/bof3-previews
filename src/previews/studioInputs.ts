@@ -44,17 +44,38 @@ export type DiscInput =
       label: string;
     };
 
+export interface StudioServerEngineInfo {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export interface StudioServerModInfo {
+  id: string;
+  name: string;
+  size?: number;
+}
+
 export type StudioServerInput =
   | { kind: "none" }
   | {
       kind: "connected";
       url: string;
       engineUrl?: string;
+      discUrl?: string;
+      discSerial?: string;
       discBytes?: number;
+      engines?: StudioServerEngineInfo[];
+      serverMods?: StudioServerModInfo[];
       version?: string;
       autoDetected: boolean;
       label: string;
     };
+
+export const STUDIO_SERVER_PRESETS: readonly { label: string; url: string; hint: string }[] = [
+  { label: "Local Studio", url: "http://127.0.0.1:8765", hint: "127.0.0.1:8765" },
+  { label: "Local Alt", url: "http://127.0.0.1:8787", hint: "127.0.0.1:8787" },
+];
 
 export interface StudioInputsState {
   studioServer: StudioServerInput;
@@ -288,6 +309,7 @@ export interface StudioServerHealthResponse {
   ok?: boolean;
   service?: string;
   version?: string;
+  disc?: boolean;
   engineUrl?: string;
   engine_url?: string;
   discBytes?: number;
@@ -296,8 +318,119 @@ export interface StudioServerHealthResponse {
   disc_attached?: boolean;
 }
 
+interface StudioDiscInfoResponse {
+  serial?: string;
+  total_bytes?: number;
+  totalBytes?: number;
+  sector_size?: number;
+}
+
+type RawServerEngineEntry =
+  | string
+  | {
+      id?: string;
+      name?: string;
+      label?: string;
+      url?: string;
+      path?: string;
+      shell?: string;
+      entry?: string;
+    };
+
+interface StudioEnginesResponse {
+  engines?: RawServerEngineEntry[];
+}
+
+type RawServerModEntry =
+  | string
+  | {
+      id?: string;
+      name?: string;
+      filename?: string;
+      size?: number;
+      bytes?: number;
+    };
+
+interface StudioModsListResponse {
+  packs?: RawServerModEntry[];
+  mods?: RawServerModEntry[];
+}
+
 function normalizeServerBase(baseUrl: string): string {
   return baseUrl.trim().replace(/\/+$/, "");
+}
+
+function resolveServerPath(cleanBase: string, pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const rel = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return cleanBase ? `${cleanBase}${rel}` : rel;
+}
+
+function normalizeEngineEntry(
+  cleanBase: string,
+  raw: RawServerEngineEntry,
+  index: number,
+): StudioServerEngineInfo | null {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const url =
+      trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)
+        ? resolveServerPath(cleanBase, trimmed)
+        : resolveServerPath(cleanBase, `/engines/${trimmed}`);
+    return { id: trimmed, label: trimmed, url };
+  }
+  const target =
+    raw.url ??
+    raw.path ??
+    (raw.shell ? `/engines/${raw.shell.replace(/^\/+/, "")}` : undefined) ??
+    (raw.entry ? `/engines/${raw.entry.replace(/^\/+/, "")}` : undefined) ??
+    (raw.id ? `/engines/${raw.id.replace(/^\/+/, "")}` : undefined);
+  if (!target) return null;
+  const id = raw.id ?? raw.name ?? raw.shell ?? `engine-${index}`;
+  const label = raw.label ?? raw.name ?? raw.id ?? labelFromUrl(target);
+  return { id, label, url: resolveServerPath(cleanBase, target) };
+}
+
+function normalizeModEntry(raw: RawServerModEntry, index: number): StudioServerModInfo | null {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    return trimmed ? { id: trimmed, name: trimmed } : null;
+  }
+  const name = raw.name ?? raw.filename ?? raw.id;
+  if (!name) return null;
+  return {
+    id: raw.id ?? `${name}-${index}`,
+    name,
+    size: raw.size ?? raw.bytes,
+  };
+}
+
+async function fetchJsonOptional<T>(
+  url: string,
+  fetchFn: typeof fetch,
+  timeoutMs: number,
+): Promise<T | null> {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer =
+    controller && typeof setTimeout !== "undefined"
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : undefined;
+  try {
+    const res = await fetchFn(url, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal: controller?.signal,
+    });
+    if (!res.ok) return null;
+    const ct = res.headers?.get?.("content-type") ?? "";
+    if (ct && !ct.includes("json")) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 /**
@@ -314,45 +447,334 @@ export async function probeStudioServer(
   const fetchFn = opts.fetchImpl ?? globalThis.fetch;
   if (typeof fetchFn !== "function") return { kind: "none" };
 
-  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer =
-    controller && typeof setTimeout !== "undefined"
-      ? setTimeout(() => controller.abort(), opts.timeoutMs ?? 1600)
-      : undefined;
+  const data = await fetchJsonOptional<StudioServerHealthResponse>(
+    healthUrl,
+    fetchFn,
+    opts.timeoutMs ?? 1600,
+  );
+  if (!data || data.ok === false) return { kind: "none" };
+
+  const rawEngine = data.engineUrl ?? data.engine_url;
+  const engineUrl = rawEngine
+    ? resolveServerPath(cleanBase, rawEngine)
+    : resolveServerPath(cleanBase, "/runtime/");
+  const discBytes = data.discBytes ?? data.disc_bytes ?? 0;
+  const hasDisc = Boolean(
+    data.disc === true || data.discAttached === true || data.disc_attached === true || discBytes > 0,
+  );
+
+  return {
+    kind: "connected",
+    url: cleanBase,
+    engineUrl,
+    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined,
+    discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    version: data.version,
+    autoDetected: Boolean(opts.autoDetected),
+    label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
+  };
+}
+
+/**
+ * Full zero-config Studio Server discovery: probes `/api/v1/health` first and, when healthy,
+ * queries `/api/v1/disc/info`, `/api/v1/engines`, and `/api/v1/mods/list` in parallel.
+ * Returns `{ kind: "none" }` cleanly on 404 static hosts without firing extra requests.
+ */
+export async function discoverStudioServer(
+  baseUrl = "",
+  opts: { fetchImpl?: typeof fetch; timeoutMs?: number; autoDetected?: boolean } = {},
+): Promise<StudioServerInput> {
+  const base = await probeStudioServer(baseUrl, opts);
+  if (base.kind !== "connected") return base;
+
+  const cleanBase = normalizeServerBase(baseUrl);
+  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
+  const timeoutMs = opts.timeoutMs ?? 1800;
+
+  const [discInfo, enginesRes, modsRes] = await Promise.all([
+    fetchJsonOptional<StudioDiscInfoResponse>(
+      `${cleanBase}/api/v1/disc/info`,
+      fetchFn,
+      timeoutMs,
+    ),
+    fetchJsonOptional<StudioEnginesResponse>(
+      `${cleanBase}/api/v1/engines`,
+      fetchFn,
+      timeoutMs,
+    ),
+    fetchJsonOptional<StudioModsListResponse>(
+      `${cleanBase}/api/v1/mods/list`,
+      fetchFn,
+      timeoutMs,
+    ),
+  ]);
+
+  const engines: StudioServerEngineInfo[] = (enginesRes?.engines ?? [])
+    .map((entry, idx) => normalizeEngineEntry(cleanBase, entry, idx))
+    .filter((entry): entry is StudioServerEngineInfo => entry !== null);
+
+  const serverMods: StudioServerModInfo[] = (modsRes?.packs ?? modsRes?.mods ?? [])
+    .map((entry, idx) => normalizeModEntry(entry, idx))
+    .filter((entry): entry is StudioServerModInfo => entry !== null);
+
+  const discBytes = discInfo?.total_bytes ?? discInfo?.totalBytes ?? base.discBytes;
+  const discSerial = discInfo?.serial?.trim() || base.discSerial;
+  const hasDisc = Boolean(discInfo || base.discUrl || (discBytes && discBytes > 0));
+  const discUrl = hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined;
+  const defaultEngineUrl = engines[0]?.url ?? base.engineUrl;
+
+  return {
+    ...base,
+    engineUrl: defaultEngineUrl,
+    discUrl,
+    discSerial,
+    discBytes: discBytes && Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    engines,
+    serverMods,
+  };
+}
+
+/**
+ * Auto-wires discovered Studio Server disc and engine endpoints onto `StudioInputsState`
+ * without overriding explicitly attached local/custom user sources.
+ */
+export function autoWireStudioServer(
+  prev: StudioInputsState,
+  server: StudioServerInput,
+): StudioInputsState {
+  if (server.kind !== "connected") {
+    return { ...prev, studioServer: server };
+  }
+
+  let nextDisc = prev.disc;
+  if (nextDisc.kind === "none" && server.discUrl) {
+    nextDisc = {
+      kind: "url",
+      url: server.discUrl,
+      manifestType: "range",
+      totalBytes: server.discBytes ?? 0,
+      label: server.discSerial
+        ? `${server.discSerial} (Studio Server)`
+        : `${server.label} Disc`,
+    };
+  }
+
+  let nextEngine = prev.engine;
+  const discoveredEngine = server.engines?.[0];
+  if (nextEngine.kind === "none" && (discoveredEngine || server.engineUrl)) {
+    const engineUrl = discoveredEngine?.url ?? server.engineUrl!;
+    nextEngine = {
+      kind: "url",
+      url: engineUrl,
+      label: discoveredEngine?.label ?? labelFromUrl(engineUrl),
+    };
+  }
+
+  return {
+    ...prev,
+    studioServer: server,
+    disc: nextDisc,
+    engine: nextEngine,
+  };
+}
+
+export interface LocalFolderScanResult {
+  folderName?: string;
+  discFiles: ByteSliceSource[];
+  modFiles: ByteSliceSource[];
+  saveFiles: ByteSliceSource[];
+  engineFiles: ByteSliceSource[];
+  engineEntryFile?: ByteSliceSource;
+  engineEntryUrl?: string;
+  counts: {
+    disc: number;
+    mods: number;
+    saves: number;
+    engine: number;
+  };
+  summaryLabel: string;
+}
+
+const DISC_IMAGE_RE = /\.(bin|iso|img|bfs)$/i;
+const CUE_FILE_RE = /\.cue$/i;
+const MOD_PACK_RE = /\.(pk4|zip)$/i;
+const SAVE_FILE_RE = /\.(mcr|mcd|srm|bof3save|sav)$/i;
+const ENGINE_SHELL_HTML_RE = /\.html?$/i;
+const ENGINE_ASSET_RE = /\.(wasm|js|mjs)$/i;
+
+/**
+ * Classifies files from a user-selected local game folder into disc images, mod packs,
+ * save files, and optional local WASM engine shells. Pure and zero-DOM for unit testing.
+ */
+export function scanLocalFolderFiles(
+  files: readonly ByteSliceSource[],
+  opts: {
+    folderName?: string;
+    createObjectUrl?: (source: ByteSliceSource) => string | undefined;
+  } = {},
+): LocalFolderScanResult {
+  const rawDiscImages: ByteSliceSource[] = [];
+  const cueFiles: ByteSliceSource[] = [];
+  const modFiles: ByteSliceSource[] = [];
+  const saveFiles: ByteSliceSource[] = [];
+  const htmlFiles: ByteSliceSource[] = [];
+  const wasmAssets: ByteSliceSource[] = [];
+
+  for (const file of files) {
+    const name = file.name;
+    if (CUE_FILE_RE.test(name)) {
+      cueFiles.push(file);
+    } else if (DISC_IMAGE_RE.test(name)) {
+      rawDiscImages.push(file);
+    } else if (MOD_PACK_RE.test(name)) {
+      modFiles.push(file);
+    } else if (SAVE_FILE_RE.test(name)) {
+      saveFiles.push(file);
+    } else if (ENGINE_SHELL_HTML_RE.test(name)) {
+      htmlFiles.push(file);
+    } else if (ENGINE_ASSET_RE.test(name)) {
+      wasmAssets.push(file);
+    }
+  }
+
+  // Filter out tiny unrelated .bin files when a real disc image (>= 10 MB) is present
+  const largeDiscImages = rawDiscImages.filter((f) => f.size >= 10 * 1024 * 1024);
+  const discImages = largeDiscImages.length > 0 ? largeDiscImages : rawDiscImages;
+  const discFiles: ByteSliceSource[] = [...cueFiles, ...discImages];
+
+  // Only treat HTML/JS files as a local WASM engine shell if a .wasm binary is also present
+  const hasWasm = wasmAssets.some((f) => /\.wasm$/i.test(f.name));
+  const engineFiles: ByteSliceSource[] = hasWasm ? [...htmlFiles, ...wasmAssets] : [];
+  const engineEntryFile = hasWasm
+    ? (htmlFiles.find((f) => /^index\.html?$/i.test(f.name)) ?? htmlFiles[0])
+    : undefined;
+  const engineEntryUrl = engineEntryFile ? opts.createObjectUrl?.(engineEntryFile) : undefined;
+
+  const counts = {
+    disc: discFiles.length,
+    mods: modFiles.length,
+    saves: saveFiles.length,
+    engine: engineFiles.length,
+  };
+
+  const parts: string[] = [];
+  if (counts.disc > 0) parts.push(`${counts.disc} disc file${counts.disc === 1 ? "" : "s"}`);
+  if (counts.mods > 0) parts.push(`${counts.mods} mod${counts.mods === 1 ? "" : "s"}`);
+  if (counts.saves > 0) parts.push(`${counts.saves} save${counts.saves === 1 ? "" : "s"}`);
+  if (counts.engine > 0) parts.push(`WASM engine`);
+
+  return {
+    folderName: opts.folderName,
+    discFiles,
+    modFiles,
+    saveFiles,
+    engineFiles,
+    engineEntryFile,
+    engineEntryUrl,
+    counts,
+    summaryLabel: parts.length > 0 ? parts.join(" · ") : "No supported game files detected",
+  };
+}
+
+function dedupeLocalFiles(existing: LocalInputFile[], incoming: LocalInputFile[]): LocalInputFile[] {
+  const seen = new Set(existing.map((f) => `${f.name}:${f.size}`));
+  const merged = [...existing];
+  for (const item of incoming) {
+    const key = `${item.name}:${item.size}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
+export function applyLocalFolderScan(
+  prev: StudioInputsState,
+  scan: LocalFolderScanResult,
+): StudioInputsState {
+  const disc = scan.discFiles.length > 0 ? attachDiscFiles(scan.discFiles) : prev.disc;
+  const mods =
+    scan.modFiles.length > 0
+      ? dedupeLocalFiles(
+          prev.mods,
+          scan.modFiles.map((f) => makeLocalInputFile(f)),
+        )
+      : prev.mods;
+  const saves =
+    scan.saveFiles.length > 0
+      ? dedupeLocalFiles(
+          prev.saves,
+          scan.saveFiles.map((f) => makeLocalInputFile(f)),
+        )
+      : prev.saves;
+  const engine: EngineRuntimeInput =
+    scan.engineFiles.length > 0
+      ? {
+          kind: "local",
+          files: scan.engineFiles.map((f) => makeLocalInputFile(f)),
+          entryUrl: scan.engineEntryUrl,
+          label:
+            scan.engineEntryFile?.name ??
+            `${scan.engineFiles.length} runtime file${scan.engineFiles.length === 1 ? "" : "s"}`,
+        }
+      : prev.engine;
+
+  return { ...prev, disc, mods, saves, engine };
+}
+
+interface DirectoryPickerHandle {
+  readonly name: string;
+  values(): AsyncIterable<
+    | { readonly kind: "file"; readonly name: string; getFile(): Promise<File> }
+    | (DirectoryPickerHandle & { readonly kind: "directory" })
+  >;
+}
+
+const SKIP_DIRS = new Set([".git", "node_modules", "__pycache__", ".cache"]);
+
+async function collectDirectoryFiles(
+  handle: DirectoryPickerHandle,
+  depth = 0,
+  maxDepth = 4,
+): Promise<File[]> {
+  const out: File[] = [];
+  for await (const entry of handle.values()) {
+    if (entry.kind === "file") {
+      out.push(await entry.getFile());
+    } else if (entry.kind === "directory" && depth < maxDepth && !SKIP_DIRS.has(entry.name)) {
+      const nested = await collectDirectoryFiles(entry, depth + 1, maxDepth);
+      out.push(...nested);
+    }
+  }
+  return out;
+}
+
+/**
+ * Opens the native File System Access API folder picker when available.
+ * Returns `null` if unavailable (caller falls back to `<input webkitdirectory>`),
+ * or `{ cancelled: true }` if the user dismissed the dialog.
+ */
+export async function tryShowDirectoryPicker(): Promise<
+  | { supported: false }
+  | { supported: true; cancelled: true }
+  | { supported: true; cancelled: false; folderName: string; files: File[] }
+> {
+  if (typeof window === "undefined") return { supported: false };
+  const picker = (
+    window as unknown as { showDirectoryPicker?: () => Promise<DirectoryPickerHandle> }
+  ).showDirectoryPicker;
+  if (typeof picker !== "function") return { supported: false };
 
   try {
-    const res = await fetchFn(healthUrl, {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal: controller?.signal,
-    });
-    if (!res.ok) return { kind: "none" };
-    const ct = res.headers?.get?.("content-type") ?? "";
-    if (ct && !ct.includes("json")) return { kind: "none" };
-    const data = (await res.json()) as StudioServerHealthResponse;
-    if (!data || data.ok === false) return { kind: "none" };
-    const rawEngine = data.engineUrl ?? data.engine_url;
-    const engineUrl = rawEngine
-      ? rawEngine.startsWith("/") && cleanBase
-        ? `${cleanBase}${rawEngine}`
-        : rawEngine
-      : cleanBase
-        ? `${cleanBase}/runtime/`
-        : "/runtime/";
-    const discBytes = data.discBytes ?? data.disc_bytes ?? 0;
-    return {
-      kind: "connected",
-      url: cleanBase,
-      engineUrl,
-      discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
-      version: data.version,
-      autoDetected: Boolean(opts.autoDetected),
-      label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
-    };
-  } catch {
-    return { kind: "none" };
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
+    const dirHandle = await picker();
+    const files = await collectDirectoryFiles(dirHandle);
+    return { supported: true, cancelled: false, folderName: dirHandle.name, files };
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      return { supported: true, cancelled: true };
+    }
+    return { supported: false };
   }
 }
 
@@ -414,12 +836,16 @@ export function savePersistedInputs(state: StudioInputsState): void {
 }
 
 export function labelFromUrl(url: string): string {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") || trimmed.startsWith("./")) {
+    return trimmed;
+  }
   try {
-    const u = new URL(url, "https://raulcorreia7.github.io/bof3-previews/");
+    const u = new URL(trimmed, "https://raulcorreia7.github.io/bof3-previews/");
     const tail = u.pathname.split("/").filter(Boolean).slice(-2).join("/");
     return tail ? `${u.host}/${tail}` : u.host;
   } catch {
-    return url;
+    return trimmed;
   }
 }
 
@@ -437,9 +863,9 @@ export function attachDiscFiles(files: ByteSliceSource[]): DiscInput {
   if (files.length === 0) return { kind: "none" };
   const mapped = files.map((f) => makeLocalInputFile(f));
   const totalBytes = mapped.reduce((acc, f) => acc + f.size, 0);
-  // Prefer primary .bin / .iso / .bfs / .cue label
+  // Prefer primary .bin / .iso / .img / .bfs / .cue label
   const primary =
-    mapped.find((f) => /\.(bin|iso|bfs)$/i.test(f.name)) ??
+    mapped.find((f) => /\.(bin|iso|img|bfs)$/i.test(f.name)) ??
     mapped.find((f) => /\.cue$/i.test(f.name)) ??
     mapped[0]!;
   return {
