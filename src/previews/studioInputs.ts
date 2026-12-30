@@ -119,6 +119,10 @@ export interface Bof3ReadyMessage {
   capabilities?: string[];
 }
 
+export interface Bof3MountedMessage {
+  type: "bof3:mounted";
+}
+
 export interface Bof3MountInputsMessage {
   type: "bof3:mount-inputs";
   disc:
@@ -194,6 +198,46 @@ export interface Bof3PlaySliceMessage {
   payload: Bof3PlaySlicePayload;
 }
 
+export interface Bof3LoadStatePayload {
+  sliceId?: string;
+  stateUrl?: string;
+  state?: ArrayBuffer | Uint8Array;
+  preset?: string;
+  aspect?: string;
+  settings?: Record<string, string | number | boolean>;
+  videoSettings?: Record<string, string | number | boolean>;
+  area?: string | number;
+  encounter?: string | number;
+  spell?:
+    | {
+        id?: string;
+        abilityId?: number | null;
+        bmagicId?: number;
+        auraIndex?: number;
+      }
+    | number;
+}
+
+export interface Bof3LoadStateMessage {
+  type: "bof3:load-state";
+  payload: Bof3LoadStatePayload;
+}
+
+export interface Bof3StateLoadedMessage {
+  type: "bof3:state-loaded";
+  sliceId?: string;
+}
+
+export interface Bof3StateUnloadedMessage {
+  type: "bof3:state-unloaded";
+  reason?: "stop" | "switch" | string;
+}
+
+export interface Bof3ErrorMessage {
+  type: "bof3:error";
+  message?: string;
+}
+
 export interface Bof3ReadRangeRequest {
   type: "bof3:read-range";
   requestId: string;
@@ -221,6 +265,42 @@ export interface Bof3TelemetryMessage {
   frameMs?: number;
   gpuName?: string;
 }
+
+export type Bof3InboundRuntimeMessage =
+  | Bof3ReadyMessage
+  | Bof3MountedMessage
+  | Bof3StateLoadedMessage
+  | Bof3StateUnloadedMessage
+  | Bof3ErrorMessage
+  | Bof3ReadRangeRequest
+  | Bof3TelemetryMessage;
+
+export type LiveRuntimePhase =
+  | "waiting"
+  | "ready"
+  | "mounted"
+  | "loading"
+  | "loaded"
+  | "unloaded"
+  | "error";
+
+export interface LiveRuntimeProtocolState {
+  phase: LiveRuntimePhase;
+  runtimeReady: boolean;
+  inputsMounted: boolean;
+  loadedSliceId: string | null;
+  statusLabel: string;
+  errorMessage: string | null;
+}
+
+export const INITIAL_LIVE_RUNTIME_STATE: LiveRuntimeProtocolState = {
+  phase: "waiting",
+  runtimeReady: false,
+  inputsMounted: false,
+  loadedSliceId: null,
+  statusLabel: "Waiting for engine handshake...",
+  errorMessage: null,
+};
 
 const INPUTS_STORAGE_KEY = "bof3-studio-inputs-v1";
 
@@ -922,6 +1002,117 @@ export function isAllowedRuntimeOrigin(
   expectedOrigin: string | null,
 ): boolean {
   return Boolean(expectedOrigin && expectedOrigin !== "null" && eventOrigin === expectedOrigin);
+}
+
+export function buildLoadStatePayload(input: Bof3LoadStatePayload): Bof3LoadStatePayload {
+  const sliceId = input.sliceId?.trim() || undefined;
+  const stateUrl = input.stateUrl?.trim() || undefined;
+  const state = input.state;
+  if (!state && !stateUrl && !sliceId) {
+    throw new Error("bof3:load-state requires state, stateUrl, or sliceId");
+  }
+  const payload: Bof3LoadStatePayload = {};
+  if (sliceId) payload.sliceId = sliceId;
+  if (stateUrl) payload.stateUrl = stateUrl;
+  if (state) payload.state = state;
+  if (input.preset !== undefined) payload.preset = input.preset;
+  if (input.aspect !== undefined) payload.aspect = input.aspect;
+  if (input.settings !== undefined) payload.settings = input.settings;
+  if (input.videoSettings !== undefined) payload.videoSettings = input.videoSettings;
+  if (input.area !== undefined) payload.area = input.area;
+  if (input.encounter !== undefined) payload.encounter = input.encounter;
+  if (input.spell !== undefined) payload.spell = input.spell;
+  return payload;
+}
+
+export function buildLoadStateMessage(input: Bof3LoadStatePayload): Bof3LoadStateMessage {
+  return {
+    type: "bof3:load-state",
+    payload: buildLoadStatePayload(input),
+  };
+}
+
+export interface PostMessageTarget {
+  postMessage(message: unknown, targetOrigin: string): void;
+}
+
+export function postLoadStateMessage(
+  target: PostMessageTarget | null | undefined,
+  targetOrigin: string | null,
+  input: Bof3LoadStatePayload,
+): Bof3LoadStateMessage | null {
+  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") {
+    return null;
+  }
+  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) {
+    return null;
+  }
+  const message = buildLoadStateMessage(input);
+  target.postMessage(message, targetOrigin);
+  return message;
+}
+
+export function reduceLiveRuntimeMessage(
+  prev: LiveRuntimeProtocolState,
+  msg: Bof3InboundRuntimeMessage,
+): LiveRuntimeProtocolState {
+  switch (msg.type) {
+    case "bof3:ready":
+      return {
+        ...prev,
+        phase: "ready",
+        runtimeReady: true,
+        statusLabel: "Live runtime connected",
+        errorMessage: null,
+      };
+    case "bof3:mounted":
+      return {
+        ...prev,
+        phase: "mounted",
+        runtimeReady: true,
+        inputsMounted: true,
+        statusLabel: "Inputs mounted",
+        errorMessage: null,
+      };
+    case "bof3:state-loaded": {
+      const sliceId =
+        typeof msg.sliceId === "string" && msg.sliceId.trim()
+          ? msg.sliceId.trim()
+          : prev.loadedSliceId;
+      return {
+        ...prev,
+        phase: "loaded",
+        runtimeReady: true,
+        loadedSliceId: sliceId,
+        statusLabel: sliceId ? `State loaded (${sliceId})` : "State loaded",
+        errorMessage: null,
+      };
+    }
+    case "bof3:state-unloaded": {
+      const reason = typeof msg.reason === "string" ? msg.reason.trim() : "";
+      return {
+        ...prev,
+        phase: "unloaded",
+        loadedSliceId: null,
+        statusLabel: reason === "switch" ? "Switching slice..." : "State unloaded",
+        errorMessage: null,
+      };
+    }
+    case "bof3:error": {
+      const detail =
+        typeof msg.message === "string" && msg.message.trim()
+          ? msg.message.trim()
+          : "Runtime reported an error";
+      return {
+        ...prev,
+        phase: "error",
+        statusLabel: `Runtime error: ${detail}`,
+        errorMessage: detail,
+      };
+    }
+    default:
+      return prev;
+  }
 }
 
 export function buildPlaySlicePayload(

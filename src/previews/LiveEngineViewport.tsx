@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   CheckCircle2,
   Cpu,
   Disc3,
@@ -8,9 +9,12 @@ import {
   Server,
   SlidersHorizontal,
   Square,
+  Upload,
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, onCleanup, Show } from "solid-js";
 import {
+  type Bof3InboundRuntimeMessage,
+  type Bof3LoadStatePayload,
   type Bof3ReadRangeRequest,
   type Bof3StageScenePayload,
   type Bof3TelemetryMessage,
@@ -19,7 +23,11 @@ import {
   type ByteRangeStreamHost,
   formatStreamTelemetry,
   hasLiveEngineReady,
+  INITIAL_LIVE_RUNTIME_STATE,
   isAllowedRuntimeOrigin,
+  type LiveRuntimeProtocolState,
+  postLoadStateMessage,
+  reduceLiveRuntimeMessage,
   resolveLiveRuntimeUrl,
   resolveRuntimeOrigin,
   type StreamTelemetry,
@@ -31,14 +39,19 @@ export interface LiveEngineViewportProps {
   streamHost: ByteRangeStreamHost;
   telemetry: StreamTelemetry;
   stagePayload: Bof3StageScenePayload | null;
+  loadStatePayload?: Bof3LoadStatePayload | null;
   onTelemetryChange: (next: StreamTelemetry) => void;
   onOpenInputs: () => void;
   onExitLive: () => void;
 }
 
 export function LiveEngineViewport(props: LiveEngineViewportProps) {
-  const [runtimeReady, setRuntimeReady] = createSignal(false);
-  const [statusLabel, setStatusLabel] = createSignal("Waiting for engine handshake...");
+  const [runtimeState, setRuntimeState] = createSignal<LiveRuntimeProtocolState>(
+    INITIAL_LIVE_RUNTIME_STATE,
+  );
+  const runtimeReady = createMemo(() => runtimeState().runtimeReady);
+  const statusLabel = createMemo(() => runtimeState().statusLabel);
+  const errorMessage = createMemo(() => runtimeState().errorMessage);
   let iframeRef: HTMLIFrameElement | undefined;
   let activeChannel: MessageChannel | null = null;
   let lastSliceId: string | null = null;
@@ -58,11 +71,76 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     return buildPlaySlicePayload(stage, props.inputs.studioServer);
   });
 
+  const canLoadState = createMemo(() =>
+    Boolean(runtimeReady() && (props.inputs.saves.length > 0 || playSlicePayload()?.stateUrl)),
+  );
+
   const sendUnloadState = (reason: "stop" | "switch") => {
     const win = iframeRef?.contentWindow;
     const targetOrigin = expectedOrigin();
     if (!win || !targetOrigin) return;
     win.postMessage({ type: "bof3:unload-state", reason }, targetOrigin);
+  };
+
+  const dispatchLoadState = (input: Bof3LoadStatePayload) => {
+    try {
+      const sent = postLoadStateMessage(iframeRef?.contentWindow, expectedOrigin(), input);
+      if (!sent) return;
+      if (sent.payload.sliceId) {
+        lastSliceId = sent.payload.sliceId;
+      }
+      setRuntimeState((prev) => ({
+        ...prev,
+        phase: "loading",
+        statusLabel: sent.payload.sliceId
+          ? `Loading state (${sent.payload.sliceId})...`
+          : "Loading state...",
+        errorMessage: null,
+      }));
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setRuntimeState((prev) => ({
+        ...prev,
+        phase: "error",
+        statusLabel: `Runtime error: ${detail}`,
+        errorMessage: detail,
+      }));
+    }
+  };
+
+  const loadAttachedState = async () => {
+    const slice = playSlicePayload();
+    const saveFile = props.inputs.saves[0];
+    if (saveFile) {
+      try {
+        const buffer = await saveFile.source.slice().arrayBuffer();
+        dispatchLoadState({
+          sliceId: slice?.sliceId,
+          state: buffer,
+          preset: slice?.preset,
+          aspect: slice?.aspect,
+          settings: slice?.settings,
+        });
+      } catch (error) {
+        const detail = error instanceof Error ? error.message : String(error);
+        setRuntimeState((prev) => ({
+          ...prev,
+          phase: "error",
+          statusLabel: `Runtime error: ${detail}`,
+          errorMessage: detail,
+        }));
+      }
+      return;
+    }
+    if (slice?.stateUrl) {
+      dispatchLoadState({
+        sliceId: slice.sliceId,
+        stateUrl: slice.stateUrl,
+        preset: slice.preset,
+        aspect: slice.aspect,
+        settings: slice.settings,
+      });
+    }
   };
 
   const postSceneAndPlaySlice = (isSwitch: boolean) => {
@@ -74,6 +152,12 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     if (isSwitch) {
       sendUnloadState("switch");
     }
+    setRuntimeState((prev) => ({
+      ...prev,
+      phase: "loading",
+      statusLabel: `Loading slice (${slice.sliceId})...`,
+      errorMessage: null,
+    }));
     win.postMessage({ type: "bof3:stage-scene", payload: stage }, targetOrigin);
     win.postMessage(
       {
@@ -93,7 +177,7 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     activeChannel?.port1.close();
     activeChannel = null;
     lastSliceId = null;
-    setRuntimeReady(false);
+    setRuntimeState(INITIAL_LIVE_RUNTIME_STATE);
     props.onExitLive();
   };
 
@@ -121,10 +205,10 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     win.postMessage(mountMsg, targetOrigin, [channel.port2]);
   };
 
-  // Listen for bof3:ready, bof3:read-range, and bof3:telemetry; unload cleanly on unmount
+  // Listen for runtime bridge protocol messages; unload cleanly on unmount
   createEffect(() => {
     if (!canMountIframe()) {
-      setRuntimeReady(false);
+      setRuntimeState(INITIAL_LIVE_RUNTIME_STATE);
       return;
     }
     const onMessage = async (event: MessageEvent) => {
@@ -132,18 +216,20 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
       if (!targetOrigin) return;
       if (iframeRef && event.source !== iframeRef.contentWindow) return;
       if (!isAllowedRuntimeOrigin(event.origin, targetOrigin)) return;
-      const msg = event.data as
-        | { type?: string }
-        | Bof3ReadRangeRequest
-        | Bof3TelemetryMessage
-        | undefined;
-      if (!msg || typeof msg !== "object") return;
+      const msg = event.data as Bof3InboundRuntimeMessage | { type?: string } | undefined;
+      if (!msg || typeof msg !== "object" || typeof msg.type !== "string") return;
 
       if (msg.type === "bof3:ready") {
-        setRuntimeReady(true);
-        setStatusLabel("Live runtime connected");
+        setRuntimeState((prev) => reduceLiveRuntimeMessage(prev, msg as Bof3InboundRuntimeMessage));
         mountInputsToRuntime();
         postSceneAndPlaySlice(false);
+      } else if (
+        msg.type === "bof3:mounted" ||
+        msg.type === "bof3:state-loaded" ||
+        msg.type === "bof3:state-unloaded" ||
+        msg.type === "bof3:error"
+      ) {
+        setRuntimeState((prev) => reduceLiveRuntimeMessage(prev, msg as Bof3InboundRuntimeMessage));
       } else if (msg.type === "bof3:read-range") {
         const result = await props.streamHost.handleReadRange(msg as Bof3ReadRangeRequest);
         props.onTelemetryChange(props.streamHost.getTelemetry());
@@ -172,6 +258,14 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     const slice = playSlicePayload();
     if (runtimeReady() && slice && slice.sliceId !== lastSliceId) {
       postSceneAndPlaySlice(Boolean(lastSliceId));
+    }
+  });
+
+  // Optional external bof3:load-state dispatch when runtime is ready
+  createEffect(() => {
+    const pendingState = props.loadStatePayload;
+    if (runtimeReady() && pendingState) {
+      dispatchLoadState(pendingState);
     }
   });
 
@@ -207,6 +301,17 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
           <span class="rounded-md border border-line bg-bg px-2 py-0.5 font-mono text-[10px] text-mute tabular-nums">
             {formatStreamTelemetry(props.telemetry)}
           </span>
+          <Show when={canLoadState()}>
+            <button
+              type="button"
+              class="btn-icon px-2 py-0.5 text-xs"
+              onClick={() => void loadAttachedState()}
+              title="Dispatch bof3:load-state with attached save snapshot or slice state URL"
+            >
+              <Upload class="size-3" />
+              <span class="max-sm:hidden">Load State</span>
+            </button>
+          </Show>
           <Show when={runtimeReady()}>
             <button
               type="button"
@@ -368,7 +473,41 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
                 allow="autoplay; gamepad; fullscreen"
                 class="h-full w-full border-0"
               />
-              <Show when={!runtimeReady()}>
+              <Show when={errorMessage()}>
+                {(err) => (
+                  <div
+                    role="alert"
+                    class="absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/50 bg-rose-950/90 px-3 py-2 text-xs text-rose-100 shadow-lg"
+                  >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <AlertTriangle class="size-4 shrink-0 text-rose-300" />
+                      <span class="truncate">{err()}</span>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        class="btn-icon border-rose-400/40 bg-rose-500/20 px-2 py-0.5 text-[11px] text-rose-100"
+                        onClick={() => postSceneAndPlaySlice(true)}
+                      >
+                        Retry Slice
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon border-rose-400/30 px-2 py-0.5 text-[11px] text-rose-200"
+                        onClick={() =>
+                          setRuntimeState((prev) => ({
+                            ...prev,
+                            errorMessage: null,
+                          }))
+                        }
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </Show>
+              <Show when={runtimeState().phase !== "loaded" && !errorMessage()}>
                 <div class="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/82 px-3 py-1 text-[11px] text-white">
                   {statusLabel()}
                 </div>
