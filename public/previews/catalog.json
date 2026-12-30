@@ -2,6 +2,17 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "openbof3-v140-full-refactor",
+      "project": "openbof3",
+      "title": "OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "release": "v1.4.0",
+      "updated_at": "2026-12-30T15:48:00Z",
+      "manifest": "openbof3-v140-full-refactor/manifest.json",
+      "summary": "10 lossless 1280x720 before/after comparisons with 2x nearest crops and 2 lockstep real-audio motion pairs covering Dauna Mine Chrysm lighting, crystal shatter and Whelp hatching, live Gary and Mogu battle with Whelp Breath, suppressed painted oval shadows, Cedar Woods, Rhapala ocean water, Camp hearth bounce, and single-layer classic UI at 0 Vulkan VUIDs."
+    },
+    {
       "id": "boss-shadows-fix",
       "project": "enhanced",
       "title": "Boss & Fighter Grounded Shadows",
