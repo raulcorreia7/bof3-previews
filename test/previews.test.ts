@@ -29,6 +29,7 @@ import {
   applyLocalFolderScan,
   attachDiscFiles,
   autoWireStudioServer,
+  buildLoadStateMessage,
   buildMountInputsMessage,
   buildPlaySlicePayload,
   buildStageSceneFromMatrix,
@@ -41,11 +42,14 @@ import {
   EMPTY_INPUTS_STATE,
   formatStreamTelemetry,
   hasLiveEngineReady,
+  INITIAL_LIVE_RUNTIME_STATE,
   isAllowedRuntimeOrigin,
   isValidRuntimeUrl,
   makeLocalInputFile,
   parseSourcesToml,
+  postLoadStateMessage,
   probeStudioServer,
+  reduceLiveRuntimeMessage,
   resolveRuntimeOrigin,
   scanLocalFolderFiles,
   type StudioInputsState,
@@ -1090,4 +1094,152 @@ test("LiveEngineViewport origin resolution and postMessage origin enforcement re
     /isAllowedRuntimeOrigin\(event\.origin/,
     "LiveEngineViewport must validate event.origin on inbound messages",
   );
+  for (const inboundType of [
+    "bof3:mounted",
+    "bof3:state-loaded",
+    "bof3:state-unloaded",
+    "bof3:error",
+  ]) {
+    assert.ok(
+      viewportSrc.includes(`"${inboundType}"`),
+      `LiveEngineViewport must handle inbound ${inboundType}`,
+    );
+  }
+  assert.ok(
+    viewportSrc.includes("postLoadStateMessage"),
+    "LiveEngineViewport must dispatch bof3:load-state via postLoadStateMessage",
+  );
+});
+
+test("bof3:load-state message builder and postLoadStateMessage enforce payload requirements and strict targetOrigin", () => {
+  // Valid with stateUrl + sliceId + settings
+  const byUrl = buildLoadStateMessage({
+    sliceId: "track:boss-shadows/fight-01",
+    stateUrl: "http://127.0.0.1:8765/api/v1/slices/boss-shadows/state",
+    preset: "modern-hd",
+    aspect: "16:9",
+    settings: { internal_res: 4 },
+  });
+  assert.equal(byUrl.type, "bof3:load-state");
+  assert.equal(byUrl.payload.sliceId, "track:boss-shadows/fight-01");
+  assert.equal(
+    byUrl.payload.stateUrl,
+    "http://127.0.0.1:8765/api/v1/slices/boss-shadows/state",
+  );
+  assert.equal(byUrl.payload.preset, "modern-hd");
+  assert.equal(byUrl.payload.aspect, "16:9");
+  assert.deepEqual(byUrl.payload.settings, { internal_res: 4 });
+
+  // Valid with raw binary snapshot (Uint8Array or ArrayBuffer)
+  const snapshotBytes = new Uint8Array([0x42, 0x4f, 0x46, 0x33]);
+  const byBytes = buildLoadStateMessage({ state: snapshotBytes });
+  assert.equal(byBytes.type, "bof3:load-state");
+  assert.equal(byBytes.payload.state, snapshotBytes);
+
+  // Rejects empty payloads missing state, stateUrl, and sliceId
+  assert.throws(
+    () => buildLoadStateMessage({ preset: "modern-hd", sliceId: "   ", stateUrl: "" }),
+    /requires state, stateUrl, or sliceId/,
+  );
+
+  // postLoadStateMessage enforces strict targetOrigin and rejects wildcard or invalid origins
+  const sent: { message: unknown; targetOrigin: string }[] = [];
+  const fakeWindow = {
+    postMessage(message: unknown, targetOrigin: string) {
+      sent.push({ message, targetOrigin });
+    },
+  };
+
+  assert.equal(
+    postLoadStateMessage(fakeWindow, "*", { sliceId: "track:water" }),
+    null,
+    "wildcard '*' targetOrigin must be rejected",
+  );
+  assert.equal(
+    postLoadStateMessage(fakeWindow, "null", { sliceId: "track:water" }),
+    null,
+    "opaque 'null' targetOrigin must be rejected",
+  );
+  assert.equal(
+    postLoadStateMessage(fakeWindow, null, { sliceId: "track:water" }),
+    null,
+    "missing targetOrigin must be rejected",
+  );
+  assert.equal(
+    postLoadStateMessage(fakeWindow, "http://127.0.0.1:8765/runtime/", { sliceId: "track:water" }),
+    null,
+    "non-origin URL with path must be rejected",
+  );
+  assert.equal(
+    postLoadStateMessage(fakeWindow, "javascript:alert(1)", { sliceId: "track:water" }),
+    null,
+    "non-http(s) scheme must be rejected",
+  );
+  assert.equal(sent.length, 0);
+
+  const dispatched = postLoadStateMessage(fakeWindow, "http://127.0.0.1:8765", {
+    sliceId: "track:water",
+    stateUrl: "http://127.0.0.1:8765/api/v1/slices/water/state",
+  });
+  assert.ok(dispatched);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0]?.targetOrigin, "http://127.0.0.1:8765");
+  assert.deepEqual(sent[0]?.message, dispatched);
+});
+
+test("reduceLiveRuntimeMessage handles mounted, state-loaded, state-unloaded, and error lifecycle events", () => {
+  const ready = reduceLiveRuntimeMessage(INITIAL_LIVE_RUNTIME_STATE, {
+    type: "bof3:ready",
+    version: "1",
+    capabilities: ["load-state", "unload-state"],
+  });
+  assert.equal(ready.phase, "ready");
+  assert.equal(ready.runtimeReady, true);
+  assert.equal(ready.errorMessage, null);
+
+  const mounted = reduceLiveRuntimeMessage(ready, { type: "bof3:mounted" });
+  assert.equal(mounted.phase, "mounted");
+  assert.equal(mounted.inputsMounted, true);
+  assert.equal(mounted.statusLabel, "Inputs mounted");
+  assert.equal(mounted.errorMessage, null);
+
+  const loaded = reduceLiveRuntimeMessage(mounted, {
+    type: "bof3:state-loaded",
+    sliceId: "track:chrysm-lasers/scene-1",
+  });
+  assert.equal(loaded.phase, "loaded");
+  assert.equal(loaded.loadedSliceId, "track:chrysm-lasers/scene-1");
+  assert.equal(loaded.statusLabel, "State loaded (track:chrysm-lasers/scene-1)");
+  assert.equal(loaded.errorMessage, null);
+
+  const switched = reduceLiveRuntimeMessage(loaded, {
+    type: "bof3:state-unloaded",
+    reason: "switch",
+  });
+  assert.equal(switched.phase, "unloaded");
+  assert.equal(switched.loadedSliceId, null);
+  assert.equal(switched.statusLabel, "Switching slice...");
+
+  const stopped = reduceLiveRuntimeMessage(loaded, {
+    type: "bof3:state-unloaded",
+    reason: "stop",
+  });
+  assert.equal(stopped.phase, "unloaded");
+  assert.equal(stopped.statusLabel, "State unloaded");
+
+  const errored = reduceLiveRuntimeMessage(loaded, {
+    type: "bof3:error",
+    message: "Expected a snapshot or slice ID",
+  });
+  assert.equal(errored.phase, "error");
+  assert.equal(errored.errorMessage, "Expected a snapshot or slice ID");
+  assert.equal(errored.statusLabel, "Runtime error: Expected a snapshot or slice ID");
+
+  const recovered = reduceLiveRuntimeMessage(errored, {
+    type: "bof3:state-loaded",
+    sliceId: "spell:001-flare",
+  });
+  assert.equal(recovered.phase, "loaded");
+  assert.equal(recovered.errorMessage, null);
+  assert.equal(recovered.loadedSliceId, "spell:001-flare");
 });
