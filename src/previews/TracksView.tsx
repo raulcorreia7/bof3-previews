@@ -488,7 +488,7 @@ export function TracksView(props: TracksViewProps) {
                                   hasAudio={entry().hasAudio}
                                   audioNote={entry().audioNote}
                                   pixel={props.urlState.pixel}
-                                  autoplayInView={true}
+                                  autoplayInView={!lightboxTarget() && !shortLightbox()}
                                   view={props.stageView}
                                   onViewChange={props.onStageViewChange}
                                   onMediaInfo={(info) => props.onMediaInfo?.(info)}
@@ -578,7 +578,7 @@ export function TracksView(props: TracksViewProps) {
                         hasAudio={reel().hasAudio}
                         audioNote={reel().audioNote}
                         pixel={props.urlState.pixel}
-                        autoplayInView={true}
+                        autoplayInView={!lightboxTarget() && !shortLightbox()}
                         initialTime={props.urlState.t}
                         view={props.stageView}
                         onViewChange={props.onStageViewChange}

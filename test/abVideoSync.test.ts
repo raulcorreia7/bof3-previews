@@ -267,3 +267,31 @@ test("switching between before-only and dual mode pauses hidden stream and align
   assert.equal(before.paused, false);
   assert.equal(after.paused, false);
 });
+
+test("switching solo views preserves the visible time and recovers from late waiting", () => {
+  const before = new MockMediaElement({ readyState: 4 });
+  const after = new MockMediaElement({ readyState: 4 });
+  const ctrl = new ABVideoSyncController();
+  ctrl.attach(before, after);
+  ctrl.requestPlay();
+  ctrl.setMode("after");
+  after.advance(1.25);
+  ctrl.setMode("before");
+  assert.equal(before.currentTime, after.currentTime);
+  assert.equal(before.paused, false);
+  assert.equal(after.paused, true);
+  before.advance(0.5);
+  ctrl.setMode("after");
+  assert.equal(after.currentTime, before.currentTime);
+  ctrl.setMode("dual");
+  after.readyState = 2;
+  ctrl.handleMediaEvent("after", "waiting");
+  assert.ok(before.paused);
+  after.readyState = 3;
+  ctrl.step();
+  ctrl.handleMediaEvent("after", "waiting");
+  assert.ok(!before.paused && !after.paused);
+  ctrl.requestPause();
+  ctrl.setMode("before");
+  assert.ok(before.paused && after.paused);
+});

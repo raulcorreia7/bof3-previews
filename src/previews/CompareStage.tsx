@@ -20,7 +20,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-solid";
-import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
 import { ABVideoSyncController, type ActiveSyncMode } from "./abVideoSync.ts";
 import { buildCanonicalMediaUrl } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
@@ -149,25 +149,23 @@ export function CompareStage(props: CompareStageProps) {
     props.onViewChange?.(next);
   };
 
-  // Reconcile media format & view whenever the active asset changes
-  createEffect(() => {
-    const mediaKey = `${props.beforeImgSrc ?? ""}|${props.afterImgSrc ?? ""}|${effectiveSingleStill() ?? ""}|${props.beforeVideoSrc ?? ""}|${props.afterVideoSrc ?? ""}|${effectiveVideoSrc() ?? ""}|${props.gifSrc ?? ""}`;
-    void mediaKey;
-    const nextFmt = defaultFormat();
-    setFormat(nextFmt);
+  // A new capture owns a fresh timeline. Changing its layout keeps the same media elements.
+  const mediaKey = createMemo(() => JSON.stringify([
+    props.beforeImgSrc, props.afterImgSrc, effectiveSingleStill(),
+    props.beforeVideoSrc, props.afterVideoSrc, effectiveVideoSrc(), props.gifSrc,
+  ]));
+  createEffect(on(mediaKey, () => {
+    const next = defaultFormat();
+    setFormat(next);
     setBlinkBefore(false);
     setCurrentTime(props.initialTime ?? 0);
     setDuration(props.duration ?? 5);
     syncController.resetForSourceChange();
-    if (!props.view) {
-      setInternalView(defaultView());
-    } else {
-      const current = props.view;
-      if (nextFmt === "video" && current === "diff") {
-        setView(hasPairedVideos() ? "side" : "after");
-      }
+    if (!props.view) setInternalView(defaultView());
+    else if (next === "video" && props.view === "diff") {
+      setView(hasPairedVideos() ? "side" : "after");
     }
-  });
+  }));
 
   const displayTitle = () => cleanDisplayTitle(props.title);
   const beforeLabel = () => props.beforeLabel ?? "Before";
@@ -251,6 +249,17 @@ export function CompareStage(props: CompareStageProps) {
       window.cancelAnimationFrame(rafId);
       syncController.requestPause();
     });
+  });
+
+  // Detached players must release pending range requests, including on slow connections.
+  onCleanup(() => {
+    syncController.requestPause();
+    syncController.attach(null, null);
+    for (const clip of [beforeVideoRef, afterVideoRef]) {
+      if (!clip) continue;
+      clip.removeAttribute("src");
+      clip.load();
+    }
   });
 
   // IntersectionObserver autoplay when in view
@@ -873,7 +882,7 @@ export function CompareStage(props: CompareStageProps) {
                     loop={looping()}
                     muted={true}
                     playsinline
-                    preload="auto"
+                    preload={props.autoplayInView === false ? "none" : "auto"}
                     class="block h-full w-full object-contain"
                     classList={{
                       "cursor-pointer": !isStackedOverlay(),
@@ -933,7 +942,7 @@ export function CompareStage(props: CompareStageProps) {
                   loop={looping()}
                   muted={muted()}
                   playsinline
-                  preload="auto"
+                  preload={props.autoplayInView === false ? "none" : "auto"}
                   class="block h-full w-full object-contain"
                   classList={{
                     "cursor-pointer": !isStackedOverlay(),

@@ -1232,7 +1232,7 @@ export function LightboxModal(props: LightboxProps) {
                   </Show>
                 }
               >
-                <div class="w-full max-w-[110rem] p-2">
+                <div class="max-h-full w-full max-w-[110rem] overflow-y-auto overscroll-contain rounded-lg bg-bg p-2">
                   <CompareStage
                     title={props.entry.title}
                     beforeVideoSrc={props.entry.beforeVideoSrc}

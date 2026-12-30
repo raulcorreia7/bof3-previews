@@ -145,11 +145,6 @@ export class ABVideoSyncController {
   private loopWrapSinceMs: number | null = null;
   private hardSeekCount = 0;
 
-  private sideWaiting: Record<SyncSide, boolean> = {
-    before: false,
-    after: false,
-  };
-
   private lastNotifiedKey = "";
 
   constructor(options: ABVideoSyncOptions = {}) {
@@ -176,8 +171,6 @@ export class ABVideoSyncController {
     if (this.before === before && this.after === after) return;
     this.before = before;
     this.after = after;
-    this.sideWaiting.before = false;
-    this.sideWaiting.after = false;
     this.loopWrapSinceMs = null;
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
@@ -185,8 +178,6 @@ export class ABVideoSyncController {
   }
 
   resetForSourceChange(): void {
-    this.sideWaiting.before = false;
-    this.sideWaiting.after = false;
     this.buffering = false;
     this.showBuffering = false;
     this.bufferingSinceMs = null;
@@ -210,29 +201,19 @@ export class ABVideoSyncController {
     this.mode = nextMode;
     this.loopWrapSinceMs = null;
 
-    if (nextMode === "before") {
-      if (this.after && !this.after.paused) this.after.pause();
-      if (this.after) this.after.playbackRate = this.baseRate;
-    } else if (nextMode === "after") {
-      if (this.before && !this.before.paused) this.before.pause();
-      if (this.after) this.after.playbackRate = this.baseRate;
-    } else if (nextMode === "dual" && this.before && this.after) {
-      // Align the previously hidden stream once cleanly when returning to dual view
+    // The visible side owns the playhead, even when switching directly between solo views.
+    if (prevMode !== "dual" && this.before && this.after) {
       const leader = prevMode === "after" ? this.after : this.before;
       const follower = prevMode === "after" ? this.before : this.after;
-      if (
-        Number.isFinite(leader.currentTime) &&
-        Math.abs(leader.currentTime - follower.currentTime) > this.driftDeadbandSec &&
-        follower.readyState >= this.readyStateMin &&
-        !follower.seeking
-      ) {
-        if (safeSeek(follower, leader.currentTime)) {
-          this.lastHardSeekMs = this.now();
-        }
+      if (Math.abs(leader.currentTime - follower.currentTime) > this.driftDeadbandSec &&
+          safeSeek(follower, leader.currentTime)) {
+        this.lastHardSeekMs = this.now();
       }
-      this.after.playbackRate = this.baseRate;
-      this.before.playbackRate = this.baseRate;
     }
+    if (nextMode === "before") this.after?.pause();
+    if (nextMode === "after") this.before?.pause();
+    if (this.before) this.before.playbackRate = this.baseRate;
+    if (this.after) this.after.playbackRate = this.baseRate;
 
     this.step();
   }
@@ -270,36 +251,10 @@ export class ABVideoSyncController {
     this.step();
   }
 
-  handleMediaEvent(side: SyncSide, event: SyncMediaEvent): void {
-    const el = side === "before" ? this.before : this.after;
-    if (!el) return;
-
-    if (event === "waiting") {
-      if (el.readyState < 4) {
-        this.sideWaiting[side] = true;
-        if (this.wantPlaying) {
-          this.enterBuffering(this.now());
-        }
-      }
-      return;
-    }
-
-    if (event === "stalled") {
-      if (el.readyState < this.readyStateMin) {
-        this.sideWaiting[side] = true;
-        if (this.wantPlaying) {
-          this.enterBuffering(this.now());
-        }
-      }
-      return;
-    }
-
-    if (event === "canplay" || event === "canplaythrough" || event === "playing") {
-      if (el.readyState >= this.readyStateMin) {
-        this.sideWaiting[side] = false;
-      }
-      this.step();
-    }
+  handleMediaEvent(side: SyncSide, _event: SyncMediaEvent): void {
+    // Events can arrive after the next decoder state. A latched waiting flag would
+    // permanently stall both clips when no further canplay event is dispatched.
+    if (this.mode === "dual" || this.mode === side) this.step();
   }
 
   getCurrentTime(): number {
@@ -341,15 +296,15 @@ export class ABVideoSyncController {
       const b = this.before;
       const a = this.after;
 
-      const beforeReady = !this.sideWaiting.before && b.readyState >= this.readyStateMin;
-      const afterReady = !this.sideWaiting.after && a.readyState >= this.readyStateMin;
+      const beforeReady = b.readyState >= this.readyStateMin;
+      const afterReady = a.readyState >= this.readyStateMin;
 
       if (!beforeReady || !afterReady) {
         this.enterBuffering(nowMs);
         return;
       }
 
-      // Both streams are ready (>= HAVE_FUTURE_DATA) - release barrier and resume together
+      // Both streams have buffered data and can resume together.
       this.clearBuffering();
 
       if (b.playbackRate !== this.baseRate) {
@@ -426,8 +381,7 @@ export class ABVideoSyncController {
 
     // Single-stream active mode (before-only, after-only, or unpaired single video)
     const primary = active[0]!;
-    const primarySide: SyncSide = primary === this.before ? "before" : "after";
-    const primaryReady = !this.sideWaiting[primarySide] && primary.readyState >= this.readyStateMin;
+    const primaryReady = primary.readyState >= this.readyStateMin;
 
     if (!primaryReady) {
       this.enterBuffering(nowMs);
