@@ -867,3 +867,8 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   });
   assert.equal(serverOffline.kind, "none");
 });
+
+test("vite build uses relative base path for portable root and subpath static hosting", () => {
+  const viteCfg = readFileSync(fileURLToPath(new URL("../vite.config.ts", import.meta.url)), "utf8");
+  assert.match(viteCfg, /base:\s*["']\.\/["']/, "vite.config.ts must use relative base './'");
+});
