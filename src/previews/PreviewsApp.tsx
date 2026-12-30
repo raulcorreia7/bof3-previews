@@ -110,6 +110,7 @@ import {
   groupTracksForExplorer,
   matchesPrFilter,
   type MediaFilter,
+  sortTracksChronologically,
 } from "./workbench.ts";
 
 const NEXT_MODE: Record<Mode, Mode> = { auto: "light", light: "dark", dark: "auto" };
@@ -236,11 +237,14 @@ export function PreviewsApp(props: {
       : (availableProjects()[0] ?? "enhanced");
   });
 
-  const projectTracks = createMemo(() =>
-    props.tracks.filter((t) => t.project === resolvedProject()),
-  );
   const projectShorts = createMemo(() =>
     props.shorts.filter((s) => s.project === resolvedProject()),
+  );
+  const projectTracks = createMemo(() =>
+    sortTracksChronologically(
+      props.tracks.filter((t) => t.project === resolvedProject()),
+      projectShorts(),
+    ),
   );
   const projectDatasets = createMemo(() =>
     props.datasets.filter((d) => d.project === resolvedProject()),

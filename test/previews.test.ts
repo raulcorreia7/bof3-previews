@@ -54,7 +54,9 @@ import {
   groupTracksForExplorer,
   matchesPrFilter,
   parsePrLink,
+  parsePrRefs,
   searchCommandPalette,
+  sortTracksChronologically,
 } from "../src/previews/workbench.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
@@ -871,4 +873,80 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
 test("vite build uses relative base path for portable root and subpath static hosting", () => {
   const viteCfg = readFileSync(fileURLToPath(new URL("../vite.config.ts", import.meta.url)), "utf8");
   assert.match(viteCfg, /base:\s*["']\.\/["']/, "vite.config.ts must use relative base './'");
+});
+
+test("multi-repo PRs and tracks sort by real chronological timestamp/milestone order, never raw cross-repo PR numbers", () => {
+  const catalog = parseCatalog(readJson("catalog.json"));
+  const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
+  const allTracks: PreviewTrack[] = catalog.tracks.map((track) =>
+    parseTrackManifest(track, readJson(track.manifest!)),
+  );
+
+  // Every catalog track must carry a valid ISO-8601 updated_at timestamp
+  for (const track of catalog.tracks) {
+    assert.ok(track.updatedAt, `track ${track.id} is missing updated_at`);
+    assert.ok(Number.isFinite(Date.parse(track.updatedAt!)), `track ${track.id} has invalid updated_at: ${track.updatedAt}`);
+  }
+
+  // Real chronological PR order in enhanced: #323 first (above #288/#323 follow-ups), then #317, #316, #281, #312, #310/decomp#4126
+  const enhancedTracks = allTracks.filter((t) => t.project === "enhanced" && !t.archived);
+  const enhancedShorts = shorts.filter((s) => s.project === "enhanced");
+  const byPr = groupTracksForExplorer(enhancedTracks, enhancedShorts, "pr");
+  assert.equal(byPr[0]?.pr, "#323", `expected #323 first, got ${byPr[0]?.pr}`);
+  assert.equal(byPr[1]?.pr, "#317", `expected #317 second, got ${byPr[1]?.pr}`);
+  assert.equal(byPr[2]?.pr, "#316", `expected #316 third, got ${byPr[2]?.pr}`);
+  assert.equal(byPr[3]?.pr, "#281", `expected #281 fourth (merged after #312), got ${byPr[3]?.pr}`);
+  assert.equal(byPr[byPr.length - 1]?.pr, "#279", `expected #279 last, got ${byPr[byPr.length - 1]?.pr}`);
+
+  // UI domain must place newer #316 Steam Deck Updater ahead of #302, #293, and #279
+  const byDomain = groupTracksForExplorer(enhancedTracks, enhancedShorts, "domain");
+  const uiDomain = byDomain.find((g) => g.label === "UI, Fonts & Native Layouts");
+  assert.ok(uiDomain, "missing UI, Fonts & Native Layouts domain");
+  assert.deepEqual(
+    uiDomain.tracks.map((r) => r.track.id),
+    ["steam-deck-updater", "mods-ui", "stage-landings", "modern-font"],
+  );
+
+  // Cross-repo PRs: decomp#4128 (older) MUST sort AFTER enhanced#316 and openbof3#240 (newer)
+  const makeSyntheticTrack = (overrides: Partial<PreviewTrack> & { id: string }): PreviewTrack => ({
+    project: "enhanced",
+    title: overrides.id,
+    category: "Bug Fixes",
+    entries: [],
+    ...overrides,
+  });
+  const syntheticMultiRepo: PreviewTrack[] = [
+    makeSyntheticTrack({
+      id: "decomp-4128",
+      pr: "decomp#4128",
+      updatedAt: "2026-12-29T16:23:11Z",
+    }),
+    makeSyntheticTrack({
+      id: "enhanced-316",
+      pr: "enhanced#316",
+      updatedAt: "2026-12-29T17:12:37Z",
+    }),
+    makeSyntheticTrack({
+      id: "openbof3-240",
+      project: "openbof3",
+      pr: "openbof3#240",
+      updatedAt: "2026-12-29T18:30:00Z",
+    }),
+  ];
+  assert.deepEqual(
+    sortTracksChronologically(syntheticMultiRepo).map((t) => t.id),
+    ["openbof3-240", "enhanced-316", "decomp-4128"],
+  );
+  const multiRepoPrGroups = groupTracksForExplorer(syntheticMultiRepo, [], "pr");
+  assert.deepEqual(
+    multiRepoPrGroups.map((g) => g.pr),
+    ["openbof3#240", "enhanced#316", "decomp#4128"],
+  );
+
+  // Cross-repo PR link & reference parsing
+  assert.equal(parsePrLink("decomp#4126")?.url, "https://github.com/raulcorreia7/bof3-decomp/pull/4126");
+  const dualRefs = parsePrRefs("#310 / decomp#4126", "enhanced");
+  assert.equal(dualRefs.length, 2);
+  assert.equal(dualRefs[0]?.repo, "bof3-enhanced");
+  assert.equal(dualRefs[1]?.repo, "bof3-decomp");
 });

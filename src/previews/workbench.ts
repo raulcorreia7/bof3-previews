@@ -52,16 +52,27 @@ export interface ExplorerGroup {
   pr?: string;
   prNum?: string;
   prUrl?: string;
+  repo?: string;
+  updatedAt?: string;
   release?: string;
   trackId?: string;
   itemCount: number;
   tracks: ExplorerTrackRow[];
 }
 
+export interface ParsedPrRef {
+  repo: string;
+  repoShort: string;
+  num: string;
+  label: string;
+  url?: string;
+}
+
 export interface PrLinkInfo {
   label: string;
   num: string;
   url: string;
+  repo?: string;
 }
 
 export interface PrMilestoneInfo {
@@ -226,40 +237,90 @@ export function countTracksByMedia(
   return { all: tracks.length, motion, stills };
 }
 
-export function parsePrNumber(pr?: string): number {
-  if (!pr) return -1;
-  // Ignore secondary cross-repo references like decomp#4126 when ranking primary PR order
-  const primarySegment = pr.replace(/decomp#\d+/gi, "");
-  let maxNum = -1;
-  for (const m of primarySegment.matchAll(/#(\d+)/g)) {
-    const n = Number.parseInt(m[1]!, 10);
-    if (n > maxNum) maxNum = n;
+const PUBLIC_PR_REPOS: Record<string, { repo: string; urlBase?: string }> = {
+  enhanced: { repo: "bof3-enhanced", urlBase: "https://github.com/raulcorreia7/bof3-enhanced/pull/" },
+  "bof3-enhanced": { repo: "bof3-enhanced", urlBase: "https://github.com/raulcorreia7/bof3-enhanced/pull/" },
+  decomp: { repo: "bof3-decomp", urlBase: "https://github.com/raulcorreia7/bof3-decomp/pull/" },
+  "bof3-decomp": { repo: "bof3-decomp", urlBase: "https://github.com/raulcorreia7/bof3-decomp/pull/" },
+  classic: { repo: "bof3-classic", urlBase: "https://github.com/raulcorreia7/bof3-classic/pull/" },
+  "bof3-classic": { repo: "bof3-classic", urlBase: "https://github.com/raulcorreia7/bof3-classic/pull/" },
+  tools: { repo: "bof3-tools", urlBase: "https://github.com/raulcorreia7/bof3-tools/pull/" },
+  "bof3-tools": { repo: "bof3-tools", urlBase: "https://github.com/raulcorreia7/bof3-tools/pull/" },
+  modpacks: { repo: "bof3-modpacks", urlBase: "https://github.com/raulcorreia7/bof3-modpacks/pull/" },
+  "bof3-modpacks": { repo: "bof3-modpacks", urlBase: "https://github.com/raulcorreia7/bof3-modpacks/pull/" },
+  previews: { repo: "bof3-previews", urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/" },
+  "bof3-previews": { repo: "bof3-previews", urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/" },
+  openbof3: { repo: "openbof3" },
+  assets: { repo: "bof3-assets" },
+  studio: { repo: "bof3-studio" },
+  bof3: { repo: "bof3", urlBase: "https://github.com/raulcorreia7/bof3/pull/" },
+};
+
+function defaultRepoForProject(project?: ProjectId, explicitRepo?: string): string {
+  if (explicitRepo) {
+    const mapped = PUBLIC_PR_REPOS[explicitRepo.trim().toLowerCase()];
+    if (mapped) return mapped.repo;
+    return explicitRepo.trim().toLowerCase();
   }
-  return maxNum >= 0 ? maxNum : 0;
+  switch (project) {
+    case "openbof3":
+      return "openbof3";
+    case "assets":
+      return "bof3-assets";
+    case "studio":
+      return "bof3-studio";
+    default:
+      return "bof3-enhanced";
+  }
 }
 
-export function parsePrLink(pr?: string): PrLinkInfo | null {
+export function parsePrRefs(
+  pr?: string,
+  project?: ProjectId,
+  explicitRepo?: string,
+): ParsedPrRef[] {
+  if (!pr) return [];
+  const refs: ParsedPrRef[] = [];
+  const fallbackRepo = defaultRepoForProject(project, explicitRepo);
+  for (const match of pr.matchAll(/(?:([a-z0-9_-]+))?#(\d+)/gi)) {
+    const rawPrefix = match[1]?.toLowerCase();
+    const num = match[2]!;
+    const key = rawPrefix ?? fallbackRepo;
+    const known = PUBLIC_PR_REPOS[key];
+    const repo = known?.repo ?? key;
+    const repoShort = rawPrefix ?? (repo === "bof3-enhanced" ? "enhanced" : repo);
+    const label = rawPrefix ? `${rawPrefix}#${num}` : `#${num}`;
+    const url = known?.urlBase ? `${known.urlBase}${num}` : undefined;
+    refs.push({ repo, repoShort, num, label, url });
+  }
+  return refs;
+}
+
+export function parsePrNumber(pr?: string): number {
+  const refs = parsePrRefs(pr);
+  if (refs.length === 0) return -1;
+  // Primary PR reference only; never compare raw numbers across unrelated repos.
+  const first = refs[0]!;
+  return Number.parseInt(first.num, 10);
+}
+
+export function parsePrLink(
+  pr?: string,
+  project?: ProjectId,
+  explicitRepo?: string,
+): PrLinkInfo | null {
   if (!pr) return null;
   const trimmed = pr.trim();
-  const bof3Match = /^bof3#(\d+)/i.exec(trimmed);
-  if (bof3Match) {
-    const num = bof3Match[1]!;
-    return {
-      label: `bof3#${num}`,
-      num,
-      url: `https://github.com/raulcorreia7/bof3/pull/${num}`,
-    };
-  }
-  const primaryMatch = /#(\d+)/.exec(trimmed);
-  if (primaryMatch) {
-    const num = primaryMatch[1]!;
-    return {
-      label: trimmed,
-      num,
-      url: `https://github.com/raulcorreia7/bof3-enhanced/pull/${num}`,
-    };
-  }
-  return null;
+  const refs = parsePrRefs(trimmed, project, explicitRepo);
+  if (refs.length === 0) return null;
+  const primary = refs.find((r) => Boolean(r.url)) ?? refs[0]!;
+  if (!primary.url) return null;
+  return {
+    label: refs.length === 1 ? primary.label : trimmed,
+    num: primary.num,
+    url: primary.url,
+    repo: primary.repo,
+  };
 }
 
 export function matchesPrFilter(trackPr: string | undefined, prFilter: string | null): boolean {
@@ -268,9 +329,69 @@ export function matchesPrFilter(trackPr: string | undefined, prFilter: string | 
   const want = prFilter.trim().toLowerCase().replace(/^#/, "");
   const got = trackPr.trim().toLowerCase();
   if (got === want || got === `#${want}`) return true;
-  const link = parsePrLink(trackPr);
-  if (link && (link.num === want || link.label.toLowerCase() === want)) return true;
+  const refs = parsePrRefs(trackPr);
+  if (refs.some((r) => r.num === want || r.label.toLowerCase() === want || `${r.repo}#${r.num}` === want)) {
+    return true;
+  }
   return got.includes(`#${want}`);
+}
+
+export function parseTrackTimestampMs(updatedAt?: string): number | null {
+  if (!updatedAt) return null;
+  const ms = Date.parse(updatedAt);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export function compareTracksChronologically(
+  a: PreviewTrack,
+  b: PreviewTrack,
+  shorts: ShortItem[] = [],
+): number {
+  const tsA = parseTrackTimestampMs(a.updatedAt);
+  const tsB = parseTrackTimestampMs(b.updatedAt);
+  if (tsA !== null && tsB !== null && tsA !== tsB) {
+    return tsB - tsA;
+  }
+  if (tsA !== null && tsB === null) return -1;
+  if (tsA === null && tsB !== null) return 1;
+
+  const ordA = a.order;
+  const ordB = b.order;
+  if (ordA !== undefined && ordB !== undefined && ordA !== ordB) {
+    return ordA - ordB;
+  }
+  if (ordA !== undefined && ordB === undefined) return -1;
+  if (ordA === undefined && ordB !== undefined) return 1;
+
+  const relDiff =
+    releaseSortScore(deriveTrackRelease(b, shorts)) -
+    releaseSortScore(deriveTrackRelease(a, shorts));
+  if (relDiff !== 0) return relDiff;
+
+  // Fall back to PR number only within the exact same repository (never across repos).
+  const refsA = parsePrRefs(a.pr, a.project, a.repo);
+  const refsB = parsePrRefs(b.pr, b.project, b.repo);
+  if (refsA.length > 0 && refsB.length > 0 && refsA[0]!.repo === refsB[0]!.repo) {
+    const numA = Number.parseInt(refsA[0]!.num, 10);
+    const numB = Number.parseInt(refsB[0]!.num, 10);
+    if (numA !== numB) return numB - numA;
+    if (refsA.length !== refsB.length) return refsA.length - refsB.length;
+  }
+
+  return a.title.localeCompare(b.title);
+}
+
+export function sortTracksChronologically(
+  tracks: PreviewTrack[],
+  shorts: ShortItem[] = [],
+): PreviewTrack[] {
+  return tracks
+    .map((track, index) => ({ track, index }))
+    .sort((x, y) => {
+      const cmp = compareTracksChronologically(x.track, y.track, shorts);
+      return cmp !== 0 ? cmp : x.index - y.index;
+    })
+    .map((entry) => entry.track);
 }
 
 interface SemverRank {
@@ -312,6 +433,9 @@ function compareSemverDesc(a: SemverRank, b: SemverRank): number {
 }
 
 export function deriveTrackRelease(track: PreviewTrack, shorts: ShortItem[] = []): string {
+  if (track.release && track.release.trim().length > 0) {
+    return track.release.trim();
+  }
   const corpusParts: string[] = [track.id, track.title, track.summary ?? ""];
   for (const entry of track.entries) {
     corpusParts.push(entry.id, entry.title);
@@ -352,7 +476,7 @@ export function deriveTrackMilestone(
 ): PrMilestoneInfo {
   const release = deriveTrackRelease(track, shorts);
   const rawPr = track.pr ?? shorts.find((s) => s.relatedTrack === track.id && s.pr)?.pr;
-  const link = parsePrLink(rawPr);
+  const link = parsePrLink(rawPr, track.project, track.repo);
   if (link) {
     return {
       label: link.label,
@@ -398,7 +522,17 @@ export function groupTracksForExplorer(
   shorts: ShortItem[],
   mode: GroupMode,
 ): ExplorerGroup[] {
-  const rows = tracks.map((t) => buildTrackRow(t, shorts));
+  const orderedTracks = sortTracksChronologically(tracks, shorts);
+  const rows = orderedTracks.map((t) => buildTrackRow(t, shorts));
+
+  const newestRowTimestamp = (groupRows: ExplorerTrackRow[]): number | null => {
+    let best: number | null = null;
+    for (const r of groupRows) {
+      const ts = parseTrackTimestampMs(r.track.updatedAt);
+      if (ts !== null && (best === null || ts > best)) best = ts;
+    }
+    return best;
+  };
 
   if (mode === "domain") {
     const map = new Map<PreviewCategory, ExplorerTrackRow[]>();
@@ -413,39 +547,63 @@ export function groupTracksForExplorer(
       label: category,
       kind: "domain",
       category,
+      updatedAt: groupRows[0]?.track.updatedAt,
       itemCount: groupRows.reduce((acc, r) => acc + r.assetCount, 0),
       tracks: groupRows,
     }));
   }
 
   if (mode === "pr") {
-    const prMap = new Map<string, ExplorerTrackRow[]>();
+    interface PrBucket {
+      key: string;
+      pr: string;
+      repo: string;
+      rows: ExplorerTrackRow[];
+    }
+    const prMap = new Map<string, PrBucket>();
     const unlinked: ExplorerTrackRow[] = [];
     for (const row of rows) {
       const pr = row.track.pr?.trim();
       if (pr) {
-        const list = prMap.get(pr) ?? [];
-        list.push(row);
-        prMap.set(pr, list);
+        const refs = parsePrRefs(pr, row.track.project, row.track.repo);
+        const repo = refs[0]?.repo ?? defaultRepoForProject(row.track.project, row.track.repo);
+        const key = `${repo}:${pr}`;
+        const existing = prMap.get(key);
+        if (existing) {
+          existing.rows.push(row);
+        } else {
+          prMap.set(key, { key, pr, repo, rows: [row] });
+        }
       } else {
         unlinked.push(row);
       }
     }
-    const sortedPrs = [...prMap.entries()].sort(([a], [b]) => {
-      const diff = parsePrNumber(b) - parsePrNumber(a);
-      return diff !== 0 ? diff : a.localeCompare(b);
+    const sortedBuckets = [...prMap.values()].sort((a, b) => {
+      const tsA = newestRowTimestamp(a.rows);
+      const tsB = newestRowTimestamp(b.rows);
+      if (tsA !== null && tsB !== null && tsA !== tsB) return tsB - tsA;
+      if (tsA !== null && tsB === null) return -1;
+      if (tsA === null && tsB !== null) return 1;
+
+      const cmpHead = compareTracksChronologically(a.rows[0]!.track, b.rows[0]!.track, shorts);
+      if (cmpHead !== 0) return cmpHead;
+      return a.pr.localeCompare(b.pr);
     });
-    const groups: ExplorerGroup[] = sortedPrs.map(([pr, groupRows]) => {
-      const link = parsePrLink(pr);
+    const groups: ExplorerGroup[] = sortedBuckets.map((bucket) => {
+      const head = bucket.rows[0]!.track;
+      const link = parsePrLink(bucket.pr, head.project, head.repo);
+      const refs = parsePrRefs(bucket.pr, head.project, head.repo);
       return {
-        id: `pr:${pr}`,
-        label: `PR ${pr}`,
+        id: `pr:${bucket.pr}`,
+        label: `PR ${bucket.pr}`,
         kind: "pr",
-        pr,
-        prNum: link?.num,
+        pr: bucket.pr,
+        prNum: link?.num ?? refs[0]?.num,
         prUrl: link?.url,
-        itemCount: groupRows.reduce((acc, r) => acc + r.assetCount, 0),
-        tracks: groupRows,
+        repo: bucket.repo,
+        updatedAt: head.updatedAt,
+        itemCount: bucket.rows.reduce((acc, r) => acc + r.assetCount, 0),
+        tracks: bucket.rows,
       };
     });
     if (unlinked.length > 0) {
@@ -453,6 +611,7 @@ export function groupTracksForExplorer(
         id: "pr:milestones",
         label: "Releases & Milestones",
         kind: "pr",
+        updatedAt: unlinked[0]?.track.updatedAt,
         itemCount: unlinked.reduce((acc, r) => acc + r.assetCount, 0),
         tracks: unlinked,
       });
@@ -467,7 +626,12 @@ export function groupTracksForExplorer(
       list.push(row);
       relMap.set(row.release, list);
     }
-    const sorted = [...relMap.entries()].sort(([a], [b]) => {
+    const sorted = [...relMap.entries()].sort(([a, rowsA], [b, rowsB]) => {
+      const tsA = newestRowTimestamp(rowsA);
+      const tsB = newestRowTimestamp(rowsB);
+      if (tsA !== null && tsB !== null && tsA !== tsB) return tsB - tsA;
+      if (tsA !== null && tsB === null) return -1;
+      if (tsA === null && tsB !== null) return 1;
       const diff = releaseSortScore(b) - releaseSortScore(a);
       return diff !== 0 ? diff : a.localeCompare(b);
     });
@@ -476,6 +640,7 @@ export function groupTracksForExplorer(
       label: release,
       kind: "release",
       release,
+      updatedAt: groupRows[0]?.track.updatedAt,
       itemCount: groupRows.reduce((acc, r) => acc + r.assetCount, 0),
       tracks: groupRows,
     }));
@@ -483,7 +648,7 @@ export function groupTracksForExplorer(
 
   // "assets" mode: each track is a collapsible asset folder exposing its individual scenes & clips
   return rows.map((row) => {
-    const link = parsePrLink(row.track.pr);
+    const link = parsePrLink(row.track.pr, row.track.project, row.track.repo);
     return {
       id: `assets:${row.track.id}`,
       label: cleanDisplayTitle(row.track.title),
@@ -492,6 +657,8 @@ export function groupTracksForExplorer(
       pr: row.track.pr,
       prNum: link?.num,
       prUrl: link?.url,
+      repo: link?.repo ?? row.track.repo,
+      updatedAt: row.track.updatedAt,
       release: row.release,
       trackId: row.track.id,
       itemCount: row.assetCount,
@@ -595,7 +762,7 @@ export function buildCommandPaletteItems(opts: {
   const seenPrs = new Set<string>();
   const seenReleases = new Set<string>();
 
-  for (const track of opts.tracks) {
+  for (const track of sortTracksChronologically(opts.tracks, opts.shorts)) {
     const projLabel = PROJECT_LABELS[track.project];
     const domainKey = `${track.project}:${track.category}`;
     if (!track.archived && !seenDomains.has(domainKey)) {
@@ -611,15 +778,15 @@ export function buildCommandPaletteItems(opts: {
       });
     }
 
-    const prLink = parsePrLink(track.pr);
-    if (prLink && !seenPrs.has(`${track.project}:${prLink.num}`)) {
-      seenPrs.add(`${track.project}:${prLink.num}`);
+    const prLink = parsePrLink(track.pr, track.project, track.repo);
+    if (prLink && !seenPrs.has(`${track.project}:${prLink.repo ?? ""}:${prLink.num}`)) {
+      seenPrs.add(`${track.project}:${prLink.repo ?? ""}:${prLink.num}`);
       items.push({
-        id: `pr:${track.project}:${prLink.num}`,
+        id: `pr:${track.project}:${prLink.repo ?? ""}:${prLink.num}`,
         kind: "pr",
         title: `PR ${prLink.label}`,
         subtitle: `${cleanDisplayTitle(track.title)} (${projLabel})`,
-        keywords: `${prLink.label} #${prLink.num} ${prLink.num} ${track.title} ${track.category}`,
+        keywords: `${prLink.label} #${prLink.num} ${prLink.num} ${prLink.repo ?? ""} ${track.title} ${track.category}`,
         project: track.project,
         prNum: prLink.num,
         trackId: track.id,

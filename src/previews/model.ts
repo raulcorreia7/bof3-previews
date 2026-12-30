@@ -99,6 +99,10 @@ export interface PreviewTrack {
   category: PreviewCategory;
   archived?: boolean;
   pr?: string;
+  repo?: string;
+  release?: string;
+  updatedAt?: string;
+  order?: number;
   summary?: string;
   baseCommit?: string;
   commit?: string;
@@ -114,6 +118,10 @@ export interface CatalogTrack {
   kind: "manifest" | "viewer";
   archived?: boolean;
   pr?: string;
+  repo?: string;
+  release?: string;
+  updatedAt?: string;
+  order?: number;
   summary?: string;
   manifest?: string;
   viewer?: string;
@@ -293,6 +301,10 @@ export function parseCatalog(raw: unknown): Catalog {
       kind: track.kind,
       archived: track.archived ?? false,
       pr: track.pr,
+      repo: track.repo,
+      release: track.release,
+      updatedAt: track.updated_at,
+      order: track.order,
       summary: track.summary,
       manifest: track.manifest,
       viewer: track.viewer,
@@ -313,6 +325,11 @@ export function viewerTrack(track: CatalogTrack): PreviewTrack {
     title: track.title,
     category: track.category,
     archived: track.archived ?? false,
+    pr: track.pr,
+    repo: track.repo,
+    release: track.release,
+    updatedAt: track.updatedAt,
+    order: track.order,
     summary: track.summary,
     entries: [
       {
@@ -405,6 +422,10 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
       category: catalogTrack.category,
       archived: catalogTrack.archived ?? false,
       pr: catalogTrack.pr,
+      repo: catalogTrack.repo,
+      release: catalogTrack.release,
+      updatedAt: catalogTrack.updatedAt,
+      order: catalogTrack.order,
       summary: catalogTrack.summary,
       baseCommit: data.base_commit,
       commit: data.commit,
@@ -480,6 +501,10 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
     category: catalogTrack.category,
     archived: catalogTrack.archived ?? false,
     pr: catalogTrack.pr,
+    repo: catalogTrack.repo,
+    release: catalogTrack.release,
+    updatedAt: catalogTrack.updatedAt,
+    order: catalogTrack.order,
     summary: catalogTrack.summary,
     overviewImage: wave.comparison ? resolveAsset(baseDir, wave.comparison) : undefined,
     entries,
