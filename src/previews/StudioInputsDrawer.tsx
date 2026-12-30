@@ -54,7 +54,7 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
   const connectStudioServer = async () => {
     const val = serverUrlDraft().trim();
     if (val && !isValidRuntimeUrl(val)) {
-      setUrlError("Studio Server URL must be https:// or local http://127.0.0.1 / localhost.");
+      setUrlError("Studio Server URL must be https:// or a local/LAN/Tailscale http:// URL.");
       return;
     }
     setUrlError(null);
@@ -88,7 +88,7 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
       return;
     }
     if (!isValidRuntimeUrl(val)) {
-      setUrlError("Use an https:// URL or http://127.0.0.1 / localhost dev server URL.");
+      setUrlError("Use an https:// URL or a local/LAN/Tailscale http:// URL.");
       return;
     }
     setUrlError(null);
@@ -107,7 +107,7 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
       return;
     }
     if (!isValidDiscUrl(val)) {
-      setUrlError("Disc Range URL must be https:// or local http://127.0.0.1.");
+      setUrlError("Disc Range URL must be https:// or a local/LAN/Tailscale http:// URL.");
       return;
     }
     setUrlError(null);
@@ -332,7 +332,7 @@ export function StudioInputsDrawer(props: StudioInputsDrawerProps) {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") void connectStudioServer();
                   }}
-                  placeholder="Optional: http://127.0.0.1:8787 (blank = same-origin)"
+                  placeholder="Optional: http://192.168.x.x:8765 (blank = same-origin)"
                   aria-label="Rust Studio Server URL"
                   class="min-w-0 flex-1 rounded-lg border border-line bg-bg px-2.5 py-1.5 text-xs text-ink placeholder:text-mute focus:border-accent focus:outline-none"
                 />

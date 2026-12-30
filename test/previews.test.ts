@@ -659,10 +659,18 @@ test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filte
 test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, and repro -> bof3:stage-scene payloads", async () => {
   // 1. URL validation & sources.toml parsing
   assert.equal(isValidRuntimeUrl("https://example.com/bof3-shell/"), true);
+  assert.equal(isValidRuntimeUrl("https://studio.tailnet.ts.net/"), true);
   assert.equal(isValidRuntimeUrl("http://127.0.0.1:8080/"), true);
   assert.equal(isValidRuntimeUrl("http://localhost:5173/"), true);
+  assert.equal(isValidRuntimeUrl("http://[::1]:8765/"), true);
+  assert.equal(isValidRuntimeUrl("http://192.168.100.30:8765/"), true);
+  assert.equal(isValidRuntimeUrl("http://100.100.10.2:8765/"), true);
+  assert.equal(isValidRuntimeUrl("http://10.0.0.5:8765/"), true);
+  assert.equal(isValidRuntimeUrl("http://172.16.5.2:8765/"), true);
+  assert.equal(isValidRuntimeUrl("http://bof3.ts.net:8765/"), true);
   assert.equal(isValidRuntimeUrl("javascript:alert(1)"), false);
   assert.equal(isValidRuntimeUrl("http://insecure.example.com/shell.html"), false);
+  assert.equal(isValidRuntimeUrl("http://example.com/"), false);
 
   const parsedToml = parseSourcesToml(`
     # User-supplied local sources
