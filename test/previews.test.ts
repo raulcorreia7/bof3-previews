@@ -83,6 +83,11 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
 
   const ids = new Set(catalog.tracks.map((t) => t.id));
   for (const required of [
+    "boss-shadows-fix",
+    "chrysm-lasers-fix",
+    "water-worldspace-fix",
+    "kyrie-stitch-fix",
+    "rmlui-classic-skin",
     "softer-shadows",
     "rhapala-cloud-fix",
     "water-fishing-opt",
@@ -993,13 +998,13 @@ test("multi-repo PRs and tracks sort by real chronological timestamp/milestone o
   assert.equal(byPr[3]?.pr, "#281", `expected #281 fourth (merged after #312), got ${byPr[3]?.pr}`);
   assert.equal(byPr[byPr.length - 1]?.pr, "#279", `expected #279 last, got ${byPr[byPr.length - 1]?.pr}`);
 
-  // UI domain must place newer #316 Steam Deck Updater ahead of #302, #293, and #279
+  // UI domain must place newer #323 RmlUi Classic Skin and #316 Steam Deck Updater ahead of #302, #293, and #279
   const byDomain = groupTracksForExplorer(enhancedTracks, enhancedShorts, "domain");
   const uiDomain = byDomain.find((g) => g.label === "UI, Fonts & Native Layouts");
   assert.ok(uiDomain, "missing UI, Fonts & Native Layouts domain");
   assert.deepEqual(
     uiDomain.tracks.map((r) => r.track.id),
-    ["steam-deck-updater", "mods-ui", "stage-landings", "modern-font"],
+    ["rmlui-classic-skin", "steam-deck-updater", "mods-ui", "stage-landings", "modern-font"],
   );
 
   // Cross-repo PRs: decomp#4128 (older) MUST sort AFTER enhanced#316 and openbof3#240 (newer)

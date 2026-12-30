@@ -1,0 +1,320 @@
+{
+  "schema": 1,
+  "track": "chrysm-lasers-fix",
+  "title": "Chrysm Glow, Focused Myria Lasers & Spell Lights",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "chrysm-002-ore-live",
+      "title": "Dauna Mine (#002) / Chrysm Ore in Crates",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong",
+        "shadow_strength": 135
+      },
+      "clip": "../shorts/v0161-chrysm-002-ore-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-002-ore-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-002-ore-after.mp4",
+      "poster": "../shorts/v0161-chrysm-002-ore-poster.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Chrysm",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "ore_rgb_delta": "+8.27 R / +34.72 G / +34.77 B",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-024-vein-live",
+      "title": "Dauna Mine (#024) / Broken Chrysm Bed & Lip",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong"
+      },
+      "clip": "../shorts/v0161-chrysm-024-vein-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-024-vein-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-024-vein-after.mp4",
+      "poster": "../shorts/v0161-chrysm-024-vein-poster.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Chrysm",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "vein_pixels": 83385,
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-049-plant-live",
+      "title": "Plant (#049) / Chrysm Prism Emission",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong"
+      },
+      "clip": "../shorts/v0161-chrysm-049-plant-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-049-plant-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-049-plant-after.mp4",
+      "poster": "../shorts/v0161-chrysm-049-plant-poster.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Prism",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "prism_delta": "+0.62 R / +16.53 G / +2.51 B",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-103-zublo-gene-live",
+      "title": "Mount Zublo (#103) / Emissive Dragon Gene",
+      "category": "Lighting & Shadows",
+      "scene": "area_103",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong"
+      },
+      "clip": "../shorts/v0161-chrysm-103-zublo-gene-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-103-zublo-gene-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-103-zublo-gene-after.mp4",
+      "poster": "../shorts/v0161-chrysm-103-zublo-gene-poster.webp",
+      "before_label": "Before",
+      "after_label": "Emissive Gene",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "surround_blue_gain": "+10.15 levels",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-168-security-live",
+      "title": "Myria Station (#168) / Focused Laser Barrier",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong"
+      },
+      "clip": "../shorts/v0161-chrysm-168-security-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-168-security-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-168-security-after.mp4",
+      "poster": "../shorts/v0161-chrysm-168-security-poster.webp",
+      "before_label": "Wide Halo",
+      "after_label": "Focused Laser (-22.6% Spill)",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "ribbon_spill_r": "20.35 -> 15.75 (-22.6%)",
+        "bloom_spill_r": "4.15 -> 3.24 (-22.0%)",
+        "core_mean_r": "252.90 -> 252.24",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-eye-beam-live",
+      "title": "Eye Beam (Ability 150) / Focused Spell Impact Light",
+      "category": "Spells & VFX",
+      "scene": "ability_150",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong"
+      },
+      "clip": "../shorts/v0161-chrysm-eye-beam-after.mp4",
+      "before_video": "../shorts/v0161-chrysm-eye-beam-before.mp4",
+      "after_video": "../shorts/v0161-chrysm-eye-beam-after.mp4",
+      "poster": "../shorts/v0161-chrysm-eye-beam-poster.webp",
+      "before_label": "Before",
+      "after_label": "25% Narrower Impact",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "impact_radius": "0.75x (-25%)",
+        "core_mean_r": "251.76 -> 251.62",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "chrysm-002-ore-still",
+      "title": "Dauna Mine (#002) / Chrysm Ore Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "before": "before/002-ore.webp",
+      "after": "after/002-ore.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Chrysm",
+      "metrics": {
+        "ore_rgb_delta": "+8.27 R / +34.72 G / +34.77 B",
+        "vblank": 4238
+      }
+    },
+    {
+      "id": "chrysm-002-ore-crop",
+      "title": "Dauna Mine (#002) / Chrysm Ore 2x Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "before": "crops/002-ore-before.webp",
+      "after": "crops/002-ore-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Luminous (2x)"
+    },
+    {
+      "id": "chrysm-168-security-still",
+      "title": "Myria Station (#168) / Laser Barrier Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "before": "before/168-security.webp",
+      "after": "after/168-security.webp",
+      "before_label": "Wide Halo",
+      "after_label": "Focused Laser",
+      "metrics": {
+        "ribbon_spill_r": "-22.6%",
+        "bloom_spill_r": "-22.0%",
+        "vblank": 4238
+      }
+    },
+    {
+      "id": "chrysm-168-security-crop",
+      "title": "Myria Station (#168) / Laser Barrier 2x Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "before": "crops/168-security-before.webp",
+      "after": "crops/168-security-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Focused (2x)"
+    },
+    {
+      "id": "chrysm-049-plant-still",
+      "title": "Plant (#049) / Chrysm Prism Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "before": "before/049-plant.webp",
+      "after": "after/049-plant.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Prism"
+    },
+    {
+      "id": "chrysm-049-plant-crop",
+      "title": "Plant (#049) / Chrysm Prism 2x Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "before": "crops/049-plant-before.webp",
+      "after": "crops/049-plant-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Luminous (2x)"
+    },
+    {
+      "id": "chrysm-103-zublo-still",
+      "title": "Mount Zublo (#103) / Dragon Gene Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_103",
+      "preset": "diorama",
+      "before": "before/103-zublo-gene.webp",
+      "after": "after/103-zublo-gene.webp",
+      "before_label": "Before",
+      "after_label": "Emissive Gene"
+    },
+    {
+      "id": "chrysm-103-zublo-crop",
+      "title": "Mount Zublo (#103) / Dragon Gene 2x Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_103",
+      "preset": "diorama",
+      "before": "crops/103-zublo-gene-before.webp",
+      "after": "crops/103-zublo-gene-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Emissive (2x)"
+    },
+    {
+      "id": "chrysm-105-tidal-still",
+      "title": "Tidal Caves (#105) / Dragon Gene Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_105",
+      "preset": "diorama",
+      "before": "before/105-tidal-gene.webp",
+      "after": "after/105-tidal-gene.webp",
+      "before_label": "Before",
+      "after_label": "Emissive Gene"
+    },
+    {
+      "id": "chrysm-105-tidal-crop",
+      "title": "Tidal Caves (#105) / Dragon Gene 2x Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_105",
+      "preset": "diorama",
+      "before": "crops/105-tidal-gene-before.webp",
+      "after": "crops/105-tidal-gene-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Emissive (2x)"
+    },
+    {
+      "id": "chrysm-024-vein-still",
+      "title": "Dauna Mine (#024) / Broken Chrysm Bed Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "before": "before/024-vein.webp",
+      "after": "after/024-vein.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Chrysm"
+    },
+    {
+      "id": "chrysm-whelp-shards-still",
+      "title": "Dauna Mine / Whelp Shards Still",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "before": "before/whelp-shards.webp",
+      "after": "after/whelp-shards.webp",
+      "before_label": "Before",
+      "after_label": "Luminous Shards",
+      "metrics": {
+        "vblank": 5941
+      }
+    },
+    {
+      "id": "chrysm-eye-beam-still",
+      "title": "Eye Beam (Ability 150) / Focused Beam Still",
+      "category": "Spells & VFX",
+      "scene": "ability_150",
+      "preset": "diorama",
+      "before": "before/eye-beam.webp",
+      "after": "after/eye-beam.webp",
+      "before_label": "Before",
+      "after_label": "Focused Impact",
+      "metrics": {
+        "vblank": 7537
+      }
+    }
+  ]
+}

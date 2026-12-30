@@ -1,0 +1,299 @@
+{
+  "schema": 1,
+  "track": "boss-shadows-fix",
+  "title": "Boss & Fighter Grounded Shadows",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "boss-shadows-angler-live",
+      "title": "Angler (Encounter 36, Ryu / Rei / Momo) / Grounded Boss & Party Shadows",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0161-boss-shadows-angler-after.mp4",
+      "before_video": "../shorts/v0161-boss-shadows-angler-before.mp4",
+      "after_video": "../shorts/v0161-boss-shadows-angler-after.mp4",
+      "poster": "../shorts/v0161-boss-shadows-angler-poster.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "boss_region_px": "17,329 -> 19,488",
+        "party_probes_px": "2,759 -> 3,378 / 4,481 -> 4,679",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "boss-shadows-garr-angler-live",
+      "title": "Angler (Encounter 36, Ryu / Garr / Peco) / Tall Stance & Overlap Coverage",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0161-boss-shadows-garr-angler-after.mp4",
+      "before_video": "../shorts/v0161-boss-shadows-garr-angler-before.mp4",
+      "after_video": "../shorts/v0161-boss-shadows-garr-angler-after.mp4",
+      "poster": "../shorts/v0161-boss-shadows-garr-angler-poster.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "boss_region_px": "16,183 -> 18,862",
+        "garr_probe_px": "6,598 -> 6,883",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "boss-shadows-gaist-live",
+      "title": "Gaist (Encounter 35) / Full Large-Boss Grounded Shadow",
+      "category": "Lighting & Shadows",
+      "scene": "fight_35",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0161-boss-shadows-gaist-after.mp4",
+      "before_video": "../shorts/v0161-boss-shadows-gaist-before.mp4",
+      "after_video": "../shorts/v0161-boss-shadows-gaist-after.mp4",
+      "poster": "../shorts/v0161-boss-shadows-gaist-poster.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "boss_region_px": "18,118 -> 37,488",
+        "depth_diff_handled": "8.47% (51 rows)",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "boss-shadows-sample9-live",
+      "title": "Sample 9 (Encounter 47) / Deep Stance & Overlap Coverage",
+      "category": "Lighting & Shadows",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0161-boss-shadows-sample9-after.mp4",
+      "before_video": "../shorts/v0161-boss-shadows-sample9-before.mp4",
+      "after_video": "../shorts/v0161-boss-shadows-sample9-after.mp4",
+      "poster": "../shorts/v0161-boss-shadows-sample9-poster.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "boss_region_px": "19,645 -> 38,352",
+        "depth_diff_handled": "8.31% (51 rows)",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "boss-shadows-dragon-lord-live",
+      "title": "Dragon Lord (Encounter 52) / Deep Receding Floor Grounding",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0161-boss-shadows-dragon-lord-after.mp4",
+      "before_video": "../shorts/v0161-boss-shadows-dragon-lord-before.mp4",
+      "after_video": "../shorts/v0161-boss-shadows-dragon-lord-after.mp4",
+      "poster": "../shorts/v0161-boss-shadows-dragon-lord-poster.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "boss_region_px": "6,079 -> 29,007",
+        "depth_diff_handled": "13.76% (85 rows)",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "boss-shadows-angler-still",
+      "title": "Angler (Encounter 36) / Full-Frame Still",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "before": "before/angler.webp",
+      "after": "after/angler.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "metrics": {
+        "boss_region_px": "17,329 -> 19,488",
+        "vblank": 4494
+      }
+    },
+    {
+      "id": "boss-shadows-angler-crop",
+      "title": "Angler (Encounter 36) / 2x Nearest-Neighbor Crop",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "before": "crops/angler-before.webp",
+      "after": "crops/angler-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Grounded (2x)"
+    },
+    {
+      "id": "boss-shadows-garr-still",
+      "title": "Garr vs Angler (Encounter 36) / Full-Frame Still",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "before": "before/garr-angler.webp",
+      "after": "after/garr-angler.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "metrics": {
+        "garr_probe_px": "6,598 -> 6,883",
+        "vblank": 4494
+      }
+    },
+    {
+      "id": "boss-shadows-garr-crop",
+      "title": "Garr vs Angler (Encounter 36) / 2x Nearest-Neighbor Crop",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "before": "crops/garr-angler-before.webp",
+      "after": "crops/garr-angler-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Grounded (2x)"
+    },
+    {
+      "id": "boss-shadows-gaist-still",
+      "title": "Gaist (Encounter 35) / Full-Frame Still",
+      "category": "Lighting & Shadows",
+      "scene": "fight_35",
+      "preset": "diorama",
+      "before": "before/gaist.webp",
+      "after": "after/gaist.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "metrics": {
+        "boss_region_px": "18,118 -> 37,488",
+        "vblank": 7500
+      }
+    },
+    {
+      "id": "boss-shadows-gaist-crop",
+      "title": "Gaist (Encounter 35) / 2x Nearest-Neighbor Crop",
+      "category": "Lighting & Shadows",
+      "scene": "fight_35",
+      "preset": "diorama",
+      "before": "crops/gaist-before.webp",
+      "after": "crops/gaist-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Grounded (2x)"
+    },
+    {
+      "id": "boss-shadows-sample9-still",
+      "title": "Sample 9 (Encounter 47) / Full-Frame Still",
+      "category": "Lighting & Shadows",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "before": "before/sample-9.webp",
+      "after": "after/sample-9.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "metrics": {
+        "boss_region_px": "19,645 -> 38,352",
+        "vblank": 4494
+      }
+    },
+    {
+      "id": "boss-shadows-sample9-crop",
+      "title": "Sample 9 (Encounter 47) / 2x Nearest-Neighbor Crop",
+      "category": "Lighting & Shadows",
+      "scene": "fight_47",
+      "preset": "diorama",
+      "before": "crops/sample-9-before.webp",
+      "after": "crops/sample-9-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Grounded (2x)"
+    },
+    {
+      "id": "boss-shadows-dragon-lord-still",
+      "title": "Dragon Lord (Encounter 52) / Full-Frame Still",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "before": "before/dragon-lord.webp",
+      "after": "after/dragon-lord.webp",
+      "before_label": "Before",
+      "after_label": "Signed-Height Grounded",
+      "metrics": {
+        "boss_region_px": "6,079 -> 29,007",
+        "vblank": 8050
+      }
+    },
+    {
+      "id": "boss-shadows-dragon-lord-crop",
+      "title": "Dragon Lord (Encounter 52) / 2x Nearest-Neighbor Crop",
+      "category": "Lighting & Shadows",
+      "scene": "fight_52",
+      "preset": "diorama",
+      "before": "crops/dragon-lord-before.webp",
+      "after": "crops/dragon-lord-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "Grounded (2x)"
+    },
+    {
+      "id": "boss-shadows-myria-174-still",
+      "title": "Myria Room (#174) / Boot Contact Parity Control",
+      "category": "Lighting & Shadows",
+      "scene": "area_174",
+      "preset": "diorama",
+      "before": "before/myria-174.webp",
+      "after": "after/myria-174.webp",
+      "before_label": "Before",
+      "after_label": "After (3/3 Boot Contact)",
+      "metrics": {
+        "boot_probes": "3/3 connected across 60 frames",
+        "vblank": 4250
+      }
+    },
+    {
+      "id": "boss-shadows-myria-174-crop",
+      "title": "Myria Room (#174) / 2x Boot Contact Crop",
+      "category": "Lighting & Shadows",
+      "scene": "area_174",
+      "preset": "diorama",
+      "before": "crops/myria-174-before.webp",
+      "after": "crops/myria-174-after.webp",
+      "before_label": "Before (2x)",
+      "after_label": "After (2x)"
+    }
+  ]
+}

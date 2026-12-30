@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "track": "rmlui-classic-skin",
+  "title": "Classic BOF3 Game-Textured RmlUi Overlays",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "rmlui-settings-overlay",
+      "title": "Pause & Settings Overlay (1280x720) / Classic Game Skin via RmlUi",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "ui-open menu",
+      "preset": "1280x720",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "ui_provider": "RmlUi OverlayHost",
+        "validation": "0 VUIDs"
+      },
+      "before": "before/settings-rmlui.webp",
+      "after": "after/settings-rmlui.webp",
+      "before_label": "Legacy Dark Slate Theme",
+      "after_label": "Classic BOF3 RmlUi Skin",
+      "metrics": {
+        "game_textures": "16 game://ui/* tokens",
+        "tile_repeat": "Hardware TexWrap::Repeat",
+        "validation": "0 VUIDs"
+      }
+    },
+    {
+      "id": "rmlui-confirm-modal",
+      "title": "Confirm Modal (1280x720) / Classic BOF3 Chrome & Hand Cursor",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "ui-open confirm_modal",
+      "preset": "1280x720",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "ui_provider": "RmlUi OverlayHost",
+        "validation": "0 VUIDs"
+      },
+      "clip": "confirm-modal-rmlui.webp",
+      "metrics": {
+        "stylesheet": "overlay_skin.rcss",
+        "vanilla_bypass": "0-pixel strict invariant",
+        "validation": "0 VUIDs"
+      }
+    }
+  ]
+}
