@@ -19,7 +19,6 @@
       "before_video": "../shorts/v0154-fishing-rhapala-opt-before.mp4",
       "after_video": "../shorts/v0154-fishing-rhapala-opt-after.mp4",
       "poster": "../shorts/v0154-fishing-rhapala-opt-poster.webp",
-      "gif": "../shorts/v0154-fishing-rhapala-opt.gif",
       "before_label": "Before (27.5 ms)",
       "after_label": "Optimized (2.35 ms)",
       "resolution": "1280x720",
@@ -29,7 +28,7 @@
         "radv_lighting_field_ms": "27.54 -> 2.35 (-91.5%)",
         "radv_equiv_fps": "26 -> 79 FPS",
         "rtx5090_render_ms": "2.94 -> 0.57",
-        "duration_s": 12.0
+        "duration_s": 12
       }
     },
     {
@@ -47,7 +46,6 @@
       "before_video": "../shorts/v0154-rhapala-dock-water-before.mp4",
       "after_video": "../shorts/v0154-rhapala-dock-water-after.mp4",
       "poster": "../shorts/v0154-rhapala-dock-water-poster.webp",
-      "gif": "../shorts/v0154-rhapala-dock-water.gif",
       "before_label": "Before (26 reads/px)",
       "after_label": "Modernized (12 reads/px)",
       "resolution": "1280x720",
@@ -56,7 +54,7 @@
       "metrics": {
         "shader_reads_per_px": "26 -> 12",
         "reflection_probes": "12 -> 8",
-        "duration_s": 10.0
+        "duration_s": 10
       }
     },
     {
@@ -74,7 +72,6 @@
       "before_video": "../shorts/v0154-middle-sea-water-before.mp4",
       "after_video": "../shorts/v0154-middle-sea-water-after.mp4",
       "poster": "../shorts/v0154-middle-sea-water-poster.webp",
-      "gif": "../shorts/v0154-middle-sea-water.gif",
       "before_label": "Before",
       "after_label": "Active Sea Water",
       "resolution": "1280x720",
@@ -83,7 +80,7 @@
       "metrics": {
         "map_shore_reads": "14 -> 10",
         "vanilla_parity": "0 LSB",
-        "duration_s": 10.0
+        "duration_s": 10
       }
     },
     {
@@ -101,7 +98,6 @@
       "before_video": "../shorts/v0154-tidal-caves-water-before.mp4",
       "after_video": "../shorts/v0154-tidal-caves-water-after.mp4",
       "poster": "../shorts/v0154-tidal-caves-water-poster.webp",
-      "gif": "../shorts/v0154-tidal-caves-water.gif",
       "before_label": "Before",
       "after_label": "Modernized Cave Water",
       "resolution": "1280x720",
@@ -110,7 +106,7 @@
       "metrics": {
         "shader_reads_per_px": "26 -> 12",
         "vanilla_parity": "0 LSB",
-        "duration_s": 10.0
+        "duration_s": 10
       }
     },
     {

@@ -19,7 +19,6 @@
       "before_video": "../shorts/v0154-gaist-shimmer-stitch-before.mp4",
       "after_video": "../shorts/v0154-gaist-shimmer-stitch-after.mp4",
       "poster": "../shorts/v0154-gaist-shimmer-stitch-poster.webp",
-      "gif": "../shorts/v0154-gaist-shimmer-stitch.gif",
       "before_label": "Split Wing Flash (0/512)",
       "after_label": "Unified Shimmer (512/512)",
       "resolution": "1280x720",
@@ -46,7 +45,6 @@
       "before_video": "../shorts/v0154-kyrie-105-stitch-before.mp4",
       "after_video": "../shorts/v0154-kyrie-105-stitch-after.mp4",
       "poster": "../shorts/v0154-kyrie-105-stitch-poster.webp",
-      "gif": "../shorts/v0154-kyrie-105-stitch.gif",
       "before_label": "Before",
       "after_label": "Unified Coverage",
       "resolution": "1280x720",
@@ -73,7 +71,6 @@
       "before_video": "../shorts/v0154-myria-boss-stitch-before.mp4",
       "after_video": "../shorts/v0154-myria-boss-stitch-after.mp4",
       "poster": "../shorts/v0154-myria-boss-stitch-poster.webp",
-      "gif": "../shorts/v0154-myria-boss-stitch.gif",
       "before_label": "Before",
       "after_label": "Unified Coverage",
       "resolution": "1280x720",
@@ -82,7 +79,7 @@
       "metrics": {
         "matched_edges_wide": 292,
         "gap_pixels": 0,
-        "duration_s": 12.0
+        "duration_s": 12
       }
     },
     {

@@ -258,7 +258,6 @@ if (cmd === "single" && rest.length >= 2) {
   if (!existsSync(input)) throw new Error(`Missing input: ${input}`);
   encodeMp4(input, `${prefix}.mp4`, fps, false);
   encodePoster(`${prefix}.mp4`, `${prefix}-poster.webp`);
-  encodeGif(`${prefix}.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "pair" && rest.length >= 3) {
   const beforeIn = resolve(rest[0]!);
   const afterIn = resolve(rest[1]!);
@@ -266,7 +265,6 @@ if (cmd === "single" && rest.length >= 2) {
   encodeMp4(beforeIn, `${prefix}-before.mp4`, fps, false);
   encodeMp4(afterIn, `${prefix}-after.mp4`, fps, false);
   encodePoster(`${prefix}-after.mp4`, `${prefix}-poster.webp`);
-  encodeGif(`${prefix}-after.mp4`, `${prefix}.gif`, width, Math.min(fps, 15));
 } else if (cmd === "gif" && rest.length >= 2) {
   encodeGif(resolve(rest[0]!), resolve(rest[1]!), width, Math.min(fps, 18));
 } else {

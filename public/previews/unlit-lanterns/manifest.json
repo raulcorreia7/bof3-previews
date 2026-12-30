@@ -24,7 +24,6 @@
       "before_label": "Vanilla (Shadows Off)",
       "after_label": "Diorama (Culled Lanterns)",
       "poster": "../shorts/v0150-unlit-lanterns-poster.webp",
-      "gif": "../shorts/v0150-unlit-lanterns.gif",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",

@@ -532,21 +532,26 @@ export function StudioInspector(props: StudioInspectorProps) {
             </Show>
 
             <Show when={gifSrc()}>
-              {(gif) => (
-                <button
-                  type="button"
-                  class="btn w-full justify-start text-xs"
-                  onClick={() =>
-                    void copyToClipboard(
-                      buildCanonicalMediaUrl(gif()),
-                      "GIF URL (.gif) copied for Discord",
-                    )
-                  }
-                >
-                  <Sparkles class="size-3.5 shrink-0 text-amber-400" />
-                  <span class="truncate">Copy GIF URL (.gif, Discord)</span>
-                </button>
-              )}
+              {(loop) => {
+                const isWebp = () => /\.webp$/i.test(loop());
+                return (
+                  <button
+                    type="button"
+                    class="btn w-full justify-start text-xs"
+                    onClick={() =>
+                      void copyToClipboard(
+                        buildCanonicalMediaUrl(loop()),
+                        isWebp() ? "Loop URL (.webp) copied" : "GIF URL (.gif) copied",
+                      )
+                    }
+                  >
+                    <Sparkles class="size-3.5 shrink-0 text-amber-400" />
+                    <span class="truncate">
+                      {isWebp() ? "Copy Animated Loop (.webp)" : "Copy GIF URL (.gif)"}
+                    </span>
+                  </button>
+                );
+              }}
             </Show>
 
             <Show when={afterImgSrc()}>

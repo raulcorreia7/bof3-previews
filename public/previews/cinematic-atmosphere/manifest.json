@@ -25,7 +25,6 @@
       "before_label": "Vanilla (Shadows Off)",
       "after_label": "Diorama (v0.15.0)",
       "poster": "../shorts/v0150-cedar-woods-poster.webp",
-      "gif": "../shorts/v0150-cedar-woods.gif",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
@@ -55,7 +54,6 @@
       "before_label": "Vanilla (Shadows Off)",
       "after_label": "Diorama (130% Light)",
       "poster": "../shorts/v0150-wyndia-poster.webp",
-      "gif": "../shorts/v0150-wyndia.gif",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
@@ -83,12 +81,11 @@
       "before_label": "Before (Heavy Wind)",
       "after_label": "After (Subtle Gusts)",
       "poster": "../shorts/v0152-wind-desert-sandstorm-poster.webp",
-      "gif": "../shorts/v0152-wind-desert-sandstorm.gif",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 6.0,
+        "duration_s": 6,
         "frames": 360,
         "vuid_count": 0
       }
@@ -111,12 +108,11 @@
       "before_label": "Before",
       "after_label": "After (Soft Dust)",
       "poster": "../shorts/v0152-wind-yraall-dust-poster.webp",
-      "gif": "../shorts/v0152-wind-yraall-dust.gif",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 6.0,
+        "duration_s": 6,
         "frames": 360,
         "vuid_count": 0
       }
@@ -139,7 +135,6 @@
       "before_label": "Before (Indoor)",
       "after_label": "After (Indoor Blocked)",
       "poster": "../shorts/v0152-wind-mcneil-interior-control-poster.webp",
-      "gif": "../shorts/v0152-wind-mcneil-interior-control.gif",
       "resolution": "1280x720",
       "hasAudio": false,
       "metrics": {

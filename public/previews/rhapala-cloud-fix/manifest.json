@@ -19,7 +19,6 @@
       "before_video": "../shorts/v0154-rhapala-cloud-fix-before.mp4",
       "after_video": "../shorts/v0154-rhapala-cloud-fix-after.mp4",
       "poster": "../shorts/v0154-rhapala-cloud-fix-poster.webp",
-      "gif": "../shorts/v0154-rhapala-cloud-fix.gif",
       "before_label": "Stretched Overlay Bug",
       "after_label": "Preserved 3D Corners",
       "resolution": "1280x720",

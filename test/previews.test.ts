@@ -228,7 +228,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and lossless-grade GIFs (>=720px, >=15fps, <=8MB)", () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and zero bloated GIFs", () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
   assert.ok(shorts.length >= 9, `expected >= 9 true live-motion shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
@@ -244,8 +244,6 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
     "world-map-60hz",
   ]) {
     assert.ok(ids.has(required), `missing required live-motion short ${required}`);
-    const item = shorts.find((s) => s.id === required)!;
-    assert.ok(item.gifSrc, `${required} must include companion GIF`);
   }
 
   const audioStreamCount = (filePath: string): number => {
@@ -262,6 +260,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
   for (const item of shorts) {
     assert.ok(assetExists(item.videoSrc), `missing short video ${item.videoSrc}`);
     assert.ok(assetExists(item.posterSrc), `missing short poster ${item.posterSrc}`);
+    assert.equal(item.gifSrc, undefined, `${item.id} must use MP4 only (no legacy .gif reference)`);
     const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
     const sizeBytes = statSync(videoFile).size;
     assert.ok(
@@ -295,23 +294,15 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
         assert.equal(audioStreamCount(f), 0, `${item.id} (${f}) hasAudio=false but audio_streams !== 0`);
       }
     }
-
-    assert.ok(item.gifSrc, `${item.id} must include companion GIF`);
-    assert.ok(assetExists(item.gifSrc), `missing short gif ${item.gifSrc}`);
-    const gifFile = join(PREVIEWS_DIR, item.gifSrc.replace(/^\.\//, ""));
-    const gifBytes = statSync(gifFile).size;
-    assert.ok(
-      gifBytes > 0 && gifBytes <= 8 * 1024 * 1024,
-      `${item.id} gif exceeds 8MB: ${gifBytes}`,
-    );
   }
   assert.ok(pairedCount >= 4, `expected >= 4 synchronized live-motion A/B pairs, got ${pairedCount}`);
   assert.ok(realAudioCount >= 20, `expected >= 20 real engine audio shorts, got ${realAudioCount}`);
 
-  // Shift-left high-res floor gate using ffprobe across all shorts MP4s and GIFs
+  // Shift-left high-res floor gate using ffprobe across all shorts MP4s, and zero .gif files anywhere
   const shortsDir = join(PREVIEWS_DIR, "shorts");
   for (const name of readdirSync(shortsDir)) {
     const full = join(shortsDir, name);
+    assert.ok(!name.endsWith(".gif"), `bloated .gif file must not be published in shorts/: ${name}`);
     if (name.endsWith(".mp4")) {
       const probe = execFileSync("ffprobe", [
         "-v", "error", "-select_streams", "v:0",
@@ -327,21 +318,9 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       // Verify faststart (moov atom appears near start of file)
       const head = readFileSync(full).subarray(0, 65536);
       assert.ok(head.includes(Buffer.from("moov")), `MP4 ${name} missing +faststart moov atom in header`);
-    } else if (name.endsWith(".gif")) {
-      const probe = execFileSync("ffprobe", [
-        "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height,r_frame_rate",
-        "-of", "csv=p=0", full,
-      ]).toString().trim();
-      const [wStr, , rateStr] = probe.split(",");
-      const w = Number(wStr);
-      const [num, den] = (rateStr ?? "0/1").split("/").map(Number);
-      const fps = den ? num! / den : 0;
-      assert.ok(w >= 360, `GIF ${name} width ${w} < 360px floor`);
-      assert.ok(fps >= 5.9, `GIF ${name} fps ${fps.toFixed(1)} < 6fps floor`);
     }
   }
-  // Verify full-cycle GIF duration parity and paired MP4 duration parity
+  // Verify paired MP4 duration parity
   const probeDur = (filePath: string): number =>
     Number(
       execFileSync("ffprobe", [
@@ -349,9 +328,6 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       ]).toString().trim(),
     );
   for (const item of shorts) {
-    const mp4Dur = probeDur(join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, "")));
-    const gifDur = probeDur(join(PREVIEWS_DIR, item.gifSrc!.replace(/^\.\//, "")));
-    assert.ok(gifDur >= mp4Dur - 0.5, `GIF ${item.id} truncated: ${gifDur.toFixed(2)}s < ${mp4Dur.toFixed(2)}s`);
     if (item.beforeVideoSrc && item.afterVideoSrc) {
       const bDur = probeDur(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, "")));
       const aDur = probeDur(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, "")));
@@ -524,10 +500,18 @@ test("zero client-side fake layout-lab sandbox exists and mobile touch CSS holds
   const catalogRaw = readFileSync(join(PREVIEWS_DIR, "catalog.json"), "utf8");
   assert.doesNotMatch(catalogRaw, /layout[- ]lab/i, "catalog.json must not reference retired Layout Lab");
 
-  // Confirm zero unreferenced dead .gif files in spells/
-  const spellsDir = join(PREVIEWS_DIR, "spells");
-  const spellGifs = readdirSync(spellsDir).filter((f) => f.endsWith(".gif"));
-  assert.equal(spellGifs.length, 0, `unexpected dead spell GIFs: ${spellGifs.join(", ")}`);
+  // Confirm zero .gif files exist anywhere under public/previews/
+  const walkGifs = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) out.push(...walkGifs(full));
+      else if (name.toLowerCase().endsWith(".gif")) out.push(full);
+    }
+    return out;
+  };
+  const strayGifs = walkGifs(PREVIEWS_DIR);
+  assert.equal(strayGifs.length, 0, `unexpected .gif files: ${strayGifs.join(", ")}`);
 
   const css = readFileSync(fileURLToPath(new URL("../src/styles/app.css", import.meta.url)), "utf8");
   assert.match(css, /img-comparison-slider\.bof3-slider[^}]*touch-action:\s*none/, "slider must isolate touch drag");
