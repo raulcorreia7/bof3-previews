@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "track": "softer-shadows",
+  "title": "Softer Outdoor Shadows, Restrained Lighting & Window Beams",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "softer-shadows-farm-live",
+      "title": "The Farm (#013) / Softer Daylight Shadows in Motion",
+      "category": "Lighting & Shadows",
+      "scene": "area_013",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0154-softer-shadows-farm-after.mp4",
+      "before_video": "../shorts/v0154-softer-shadows-farm-before.mp4",
+      "after_video": "../shorts/v0154-softer-shadows-farm-after.mp4",
+      "poster": "../shorts/v0154-softer-shadows-farm-poster.webp",
+      "gif": "../shorts/v0154-softer-shadows-farm.gif",
+      "before_label": "Before",
+      "after_label": "Softer Daylight",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "apparent_opacity": "21.35% -> 10.29%",
+        "mean_drop_levels": "16.48 -> 7.99",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "softer-shadows-cedar-live",
+      "title": "Cedar Woods (#003) / Outdoor Foot Contact in Motion",
+      "category": "Lighting & Shadows",
+      "scene": "area_003",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0154-softer-shadows-cedar-after.mp4",
+      "before_video": "../shorts/v0154-softer-shadows-cedar-before.mp4",
+      "after_video": "../shorts/v0154-softer-shadows-cedar-after.mp4",
+      "poster": "../shorts/v0154-softer-shadows-cedar-poster.webp",
+      "gif": "../shorts/v0154-softer-shadows-cedar.gif",
+      "before_label": "Before",
+      "after_label": "Softer Daylight",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "apparent_opacity": "16.39% -> 7.57%",
+        "mean_drop_levels": "11.57 -> 5.37",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "softer-shadows-lava-live",
+      "title": "Hall of Fire (Fight 18) / Restrained Lava Bounce in Battle",
+      "category": "Lighting & Shadows",
+      "scene": "fight_18",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "rc_diffuse_gain": 0.7
+      },
+      "clip": "../shorts/v0154-softer-shadows-lava-after.mp4",
+      "before_video": "../shorts/v0154-softer-shadows-lava-before.mp4",
+      "after_video": "../shorts/v0154-softer-shadows-lava-after.mp4",
+      "poster": "../shorts/v0154-softer-shadows-lava-poster.webp",
+      "gif": "../shorts/v0154-softer-shadows-lava.gif",
+      "before_label": "Before",
+      "after_label": "Restrained RC",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "lava_wash_levels": "12.30 -> 2.95",
+        "rc_diffuse_gain": "0.70x global",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "softer-shadows-myria-live",
+      "title": "Myria Station Main Hall (#168) / Grounded Control in Motion",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "shadow_strength": 135,
+        "hide_painted_shadows": true
+      },
+      "clip": "../shorts/v0154-softer-shadows-myria-after.mp4",
+      "before_video": "../shorts/v0154-softer-shadows-myria-before.mp4",
+      "after_video": "../shorts/v0154-softer-shadows-myria-after.mp4",
+      "poster": "../shorts/v0154-softer-shadows-myria-poster.webp",
+      "gif": "../shorts/v0154-softer-shadows-myria.gif",
+      "before_label": "Before",
+      "after_label": "After",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "detached_hip_px": "0 across 60 frames",
+        "foot_probes": "3/3 connected",
+        "duration_s": 2.01
+      }
+    },
+    {
+      "id": "farm-013-still",
+      "title": "The Farm (#013) / Outdoor Daylight Shadow Opacity",
+      "category": "Lighting & Shadows",
+      "scene": "area_013",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "shadow_strength": 135
+      },
+      "before": "before/area-013.webp",
+      "after": "after/area-013.webp",
+      "before_label": "Before",
+      "after_label": "Softer Daylight",
+      "metrics": {
+        "apparent_opacity": "21.35% -> 10.29%",
+        "mean_drop_levels": "16.48 -> 7.99",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "cedar-woods-003-still",
+      "title": "Cedar Woods (#003) / Preserved Grass Texture Underfoot",
+      "category": "Lighting & Shadows",
+      "scene": "area_003",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "shadow_strength": 135
+      },
+      "before": "before/area-003.webp",
+      "after": "after/area-003.webp",
+      "before_label": "Before",
+      "after_label": "Softer Daylight",
+      "metrics": {
+        "apparent_opacity": "16.39% -> 7.57%",
+        "mean_drop_levels": "11.57 -> 5.37",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "hall-of-fire-fight-18-still",
+      "title": "Hall of Fire (Fight 18) / Lava Wash Restrained",
+      "category": "Lighting & Shadows",
+      "scene": "fight_18",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4494,
+        "rc_diffuse_gain": 0.7
+      },
+      "before": "before/fight-18.webp",
+      "after": "after/fight-18.webp",
+      "before_label": "Before",
+      "after_label": "Restrained RC",
+      "metrics": {
+        "battle_lava_wash": "12.30 -> 2.95 levels",
+        "field_079_lava_wash": "13.35 -> 4.03 levels",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "cedar-house-005-beams-still",
+      "title": "Cedar Woods House (#005) / 40% Window Backplanes & Beams",
+      "category": "Lighting & Shadows",
+      "scene": "area_005",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "emitter_volumetrics": true
+      },
+      "before": "before/area-005-beams.webp",
+      "after": "after/area-005-beams.webp",
+      "before_label": "Before",
+      "after_label": "40% Window Backplane",
+      "metrics": {
+        "window_energy": "40%",
+        "volumetric_lift": "1.77 -> 0.49 levels",
+        "rc_lift": "12.92 -> 5.96 levels"
+      }
+    },
+    {
+      "id": "myria-168-control-still",
+      "title": "Myria Station Main Hall (#168) / Grounded Shadow Control",
+      "category": "Lighting & Shadows",
+      "scene": "area_168",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4250,
+        "shadow_strength": 135
+      },
+      "before": "before/area-168.webp",
+      "after": "after/area-168.webp",
+      "before_label": "Before",
+      "after_label": "After",
+      "metrics": {
+        "detached_hip_px": 0,
+        "rc_lift": "11.69 -> 10.04 levels",
+        "vanilla_parity": "0 LSB"
+      }
+    }
+  ]
+}

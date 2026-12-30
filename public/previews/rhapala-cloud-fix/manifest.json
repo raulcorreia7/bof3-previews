@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "track": "rhapala-cloud-fix",
+  "title": "Rhapala & World Map Cloud Geometry Fix",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "rhapala-cloud-fix-live",
+      "title": "Rhapala World Map (#087) / Elevated 3D Cloud Crossing",
+      "category": "Bug Fixes",
+      "scene": "area_087",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-rhapala-cloud-fix-after.mp4",
+      "before_video": "../shorts/v0154-rhapala-cloud-fix-before.mp4",
+      "after_video": "../shorts/v0154-rhapala-cloud-fix-after.mp4",
+      "poster": "../shorts/v0154-rhapala-cloud-fix-poster.webp",
+      "gif": "../shorts/v0154-rhapala-cloud-fix.gif",
+      "before_label": "Stretched Overlay Bug",
+      "after_label": "Preserved 3D Corners",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "rhapala_rewrites": "38 -> 0",
+        "wyndia_rewrites": "126 -> 0",
+        "steel_beach_rewrites": "322 -> 0",
+        "duration_s": 8.96
+      }
+    },
+    {
+      "id": "rhapala-world-map-still",
+      "title": "Rhapala World Map (#087) / VBlank 9161 Cloud Corner Parity",
+      "category": "Bug Fixes",
+      "scene": "area_087",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "widescreen": "16:9",
+        "vblank": 9161
+      },
+      "before": "before/rhapala-world-map.webp",
+      "after": "after/rhapala-world-map.webp",
+      "before_label": "Stretched (522 px wide)",
+      "after_label": "Fixed (451 px, matches 4:3)",
+      "metrics": {
+        "changed_px_16_9": 419246,
+        "changed_px_21_9": 478205,
+        "rhapala_rewrites": "38 -> 0",
+        "vanilla_parity": "0 LSB"
+      }
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "schema": 1,
+  "track": "water-fishing-opt",
+  "title": "Water Modernization & Fishing 91.5% GPU Optimization",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "fishing-rhapala-opt-live",
+      "title": "Fishing Rhapala (#089) / Cast, Ripple & 91.5% Faster GPU Pass Plan",
+      "category": "Water & Atmosphere",
+      "scene": "area_089",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-fishing-rhapala-opt-after.mp4",
+      "before_video": "../shorts/v0154-fishing-rhapala-opt-before.mp4",
+      "after_video": "../shorts/v0154-fishing-rhapala-opt-after.mp4",
+      "poster": "../shorts/v0154-fishing-rhapala-opt-poster.webp",
+      "gif": "../shorts/v0154-fishing-rhapala-opt.gif",
+      "before_label": "Before (27.5 ms)",
+      "after_label": "Optimized (2.35 ms)",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "radv_lighting_field_ms": "27.54 -> 2.35 (-91.5%)",
+        "radv_equiv_fps": "26 -> 79 FPS",
+        "rtx5090_render_ms": "2.94 -> 0.57",
+        "duration_s": 12.0
+      }
+    },
+    {
+      "id": "rhapala-dock-water-live",
+      "title": "Rhapala Dock (#094) / Leaner Shore Refraction & Sky Glint",
+      "category": "Water & Atmosphere",
+      "scene": "area_094",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-rhapala-dock-water-after.mp4",
+      "before_video": "../shorts/v0154-rhapala-dock-water-before.mp4",
+      "after_video": "../shorts/v0154-rhapala-dock-water-after.mp4",
+      "poster": "../shorts/v0154-rhapala-dock-water-poster.webp",
+      "gif": "../shorts/v0154-rhapala-dock-water.gif",
+      "before_label": "Before (26 reads/px)",
+      "after_label": "Modernized (12 reads/px)",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "shader_reads_per_px": "26 -> 12",
+        "reflection_probes": "12 -> 8",
+        "duration_s": 10.0
+      }
+    },
+    {
+      "id": "middle-sea-water-live",
+      "title": "Middle Sea (#087) / Active Sea Backdrop Wave Shading",
+      "category": "Water & Atmosphere",
+      "scene": "area_087",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-middle-sea-water-after.mp4",
+      "before_video": "../shorts/v0154-middle-sea-water-before.mp4",
+      "after_video": "../shorts/v0154-middle-sea-water-after.mp4",
+      "poster": "../shorts/v0154-middle-sea-water-poster.webp",
+      "gif": "../shorts/v0154-middle-sea-water.gif",
+      "before_label": "Before",
+      "after_label": "Active Sea Water",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "map_shore_reads": "14 -> 10",
+        "vanilla_parity": "0 LSB",
+        "duration_s": 10.0
+      }
+    },
+    {
+      "id": "tidal-caves-water-live",
+      "title": "Tidal Caves (#105) / Opaque & Translucent Cave Water",
+      "category": "Water & Atmosphere",
+      "scene": "area_105",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-tidal-caves-water-after.mp4",
+      "before_video": "../shorts/v0154-tidal-caves-water-before.mp4",
+      "after_video": "../shorts/v0154-tidal-caves-water-after.mp4",
+      "poster": "../shorts/v0154-tidal-caves-water-poster.webp",
+      "gif": "../shorts/v0154-tidal-caves-water.gif",
+      "before_label": "Before",
+      "after_label": "Modernized Cave Water",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "shader_reads_per_px": "26 -> 12",
+        "vanilla_parity": "0 LSB",
+        "duration_s": 10.0
+      }
+    },
+    {
+      "id": "fishing-rhapala-089-still",
+      "title": "Fishing Rhapala (#089) / Natural Teal Water & 91.5% GPU Cut",
+      "category": "Water & Atmosphere",
+      "scene": "area_089",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4250
+      },
+      "before": "before/089-fishing-rhapala.webp",
+      "after": "after/089-fishing-rhapala.webp",
+      "before_label": "Before (27.5 ms)",
+      "after_label": "Optimized (2.35 ms)",
+      "metrics": {
+        "radv_lighting_field_ms": "27.54 -> 2.35 (-91.5%)",
+        "radv_equiv_fps": "26 -> 79 FPS",
+        "rtx5090_render_ms": "2.94 -> 0.57",
+        "fishing_sheet_reads": "8 -> 4"
+      }
+    },
+    {
+      "id": "rhapala-dock-094-still",
+      "title": "Rhapala Dock (#094) / Clean Bank Refraction & Grazing Glint",
+      "category": "Water & Atmosphere",
+      "scene": "area_094",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4670
+      },
+      "before": "before/094-rhapala-dock.webp",
+      "after": "after/094-rhapala-dock.webp",
+      "before_label": "Before",
+      "after_label": "Modernized",
+      "metrics": {
+        "shader_reads_per_px": "26 -> 12",
+        "reflection_probes": "12 -> 8",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "middle-sea-087-still",
+      "title": "Middle Sea (#087) / World Map Pier Ripples",
+      "category": "Water & Atmosphere",
+      "scene": "area_087",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4670
+      },
+      "before": "before/087-middle-sea.webp",
+      "after": "after/087-middle-sea.webp",
+      "before_label": "Before",
+      "after_label": "Active Sea Water",
+      "metrics": {
+        "map_shore_reads": "14 -> 10",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "tidal-caves-105-still",
+      "title": "Tidal Caves (#105) / Opaque & Translucent Cave Water",
+      "category": "Water & Atmosphere",
+      "scene": "area_105",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "vblank": 4670
+      },
+      "before": "before/105-tidal-caves.webp",
+      "after": "after/105-tidal-caves.webp",
+      "before_label": "Before",
+      "after_label": "Modernized",
+      "metrics": {
+        "shader_reads_per_px": "26 -> 12",
+        "vanilla_parity": "0 LSB"
+      }
+    }
+  ]
+}

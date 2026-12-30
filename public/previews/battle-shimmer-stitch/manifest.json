@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "track": "battle-shimmer-stitch",
+  "title": "Unified-Entity Battle Shimmer & Sprite Stitching",
+  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "entries": [
+    {
+      "id": "gaist-shimmer-stitch-live",
+      "title": "Gaist Battle / Unified Target-Selection White Shimmer",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-gaist-shimmer-stitch-after.mp4",
+      "before_video": "../shorts/v0154-gaist-shimmer-stitch-before.mp4",
+      "after_video": "../shorts/v0154-gaist-shimmer-stitch-after.mp4",
+      "poster": "../shorts/v0154-gaist-shimmer-stitch-poster.webp",
+      "gif": "../shorts/v0154-gaist-shimmer-stitch.gif",
+      "before_label": "Split Wing Flash (0/512)",
+      "after_label": "Unified Shimmer (512/512)",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "wing_pixels_matching_torso": "0/512 -> 512/512",
+        "matched_edges_gap_px": "177 edges, 0 gaps",
+        "duration_s": 3.68
+      }
+    },
+    {
+      "id": "kyrie-105-stitch-live",
+      "title": "Kyrie (105) on Sample 9 / Unified Edge & Coverage Rules",
+      "category": "Boss & Widescreen",
+      "scene": "ability_105",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-kyrie-105-stitch-after.mp4",
+      "before_video": "../shorts/v0154-kyrie-105-stitch-before.mp4",
+      "after_video": "../shorts/v0154-kyrie-105-stitch-after.mp4",
+      "poster": "../shorts/v0154-kyrie-105-stitch-poster.webp",
+      "gif": "../shorts/v0154-kyrie-105-stitch.gif",
+      "before_label": "Before",
+      "after_label": "Unified Coverage",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "matched_edges": 1147,
+        "gap_pixels": 0,
+        "duration_s": 8.19
+      }
+    },
+    {
+      "id": "myria-boss-stitch-live",
+      "title": "Myria (boss055) / Multi-Part Boss Command Cycle",
+      "category": "Boss & Widescreen",
+      "scene": "fight_55",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "widescreen": "16:9"
+      },
+      "clip": "../shorts/v0154-myria-boss-stitch-after.mp4",
+      "before_video": "../shorts/v0154-myria-boss-stitch-before.mp4",
+      "after_video": "../shorts/v0154-myria-boss-stitch-after.mp4",
+      "poster": "../shorts/v0154-myria-boss-stitch-poster.webp",
+      "gif": "../shorts/v0154-myria-boss-stitch.gif",
+      "before_label": "Before",
+      "after_label": "Unified Coverage",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "matched_edges_wide": 292,
+        "gap_pixels": 0,
+        "duration_s": 12.0
+      }
+    },
+    {
+      "id": "gaist-shimmer-crop",
+      "title": "Gaist Target Flash / 2x Wing Tip Shimmer Close-Up",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 7640
+      },
+      "before": "crops/gaist-shimmer-before.webp",
+      "after": "crops/gaist-shimmer-after.webp",
+      "before_label": "Before (2x Crop)",
+      "after_label": "Unified Flash (2x Crop)",
+      "metrics": {
+        "wing_pixels_matching_torso": "0/512 -> 512/512",
+        "front_wing_green": "24 -> 255",
+        "rear_wing_green": "24 -> 255"
+      }
+    },
+    {
+      "id": "sample9-selection-crop",
+      "title": "Sample 9 Target Selection / 2x Wing Tip Close-Up",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4534
+      },
+      "before": "crops/sample9-selection-before.webp",
+      "after": "crops/sample9-selection-after.webp",
+      "before_label": "Before (2x Crop)",
+      "after_label": "Unified Flash (2x Crop)",
+      "metrics": {
+        "wing_pixels_matching_torso": "0/512 -> 512/512",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "kyrie-105-crop",
+      "title": "Kyrie (105) / 2x Sprite Edge Close-Up",
+      "category": "Boss & Widescreen",
+      "scene": "ability_105",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4480
+      },
+      "before": "crops/kyrie-105-before.webp",
+      "after": "crops/kyrie-105-after.webp",
+      "before_label": "Before (2x Crop)",
+      "after_label": "Unified Coverage (2x Crop)",
+      "metrics": {
+        "matched_edges": 1147,
+        "gap_pixels": 0
+      }
+    },
+    {
+      "id": "myria-boss055-crop",
+      "title": "Myria (boss055) / 2x Multi-Part Edge Close-Up",
+      "category": "Boss & Widescreen",
+      "scene": "fight_55",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 8430
+      },
+      "before": "crops/myria-boss055-before.webp",
+      "after": "crops/myria-boss055-after.webp",
+      "before_label": "Before (2x Crop)",
+      "after_label": "Unified Coverage (2x Crop)",
+      "metrics": {
+        "matched_edges_wide": 292,
+        "gap_pixels": 0
+      }
+    },
+    {
+      "id": "gaist-shimmer-still",
+      "title": "Gaist Battle / Target-Selection White Shimmer Full Frame",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 7640
+      },
+      "before": "before/gaist-shimmer.webp",
+      "after": "after/gaist-shimmer.webp",
+      "zoom": "crops/gaist-shimmer-after.webp",
+      "before_label": "Before",
+      "after_label": "Unified Shimmer",
+      "metrics": {
+        "wing_pixels_matching_torso": "0/512 -> 512/512",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "sample9-selection-still",
+      "title": "Sample 9 / Target-Selection White Shimmer Full Frame",
+      "category": "Boss & Widescreen",
+      "scene": "fight_35",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4534
+      },
+      "before": "before/sample9-selection.webp",
+      "after": "after/sample9-selection.webp",
+      "zoom": "crops/sample9-selection-after.webp",
+      "before_label": "Before",
+      "after_label": "Unified Shimmer",
+      "metrics": {
+        "wing_pixels_matching_torso": "0/512 -> 512/512",
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "kyrie-105-still",
+      "title": "Kyrie (105) / Full Frame Edge & Sampling Cohesion",
+      "category": "Boss & Widescreen",
+      "scene": "ability_105",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 4480
+      },
+      "before": "before/kyrie-105.webp",
+      "after": "after/kyrie-105.webp",
+      "zoom": "crops/kyrie-105-after.webp",
+      "before_label": "Before",
+      "after_label": "Unified Coverage",
+      "metrics": {
+        "matched_edges": 1147,
+        "gap_pixels": 0,
+        "vanilla_parity": "0 LSB"
+      }
+    },
+    {
+      "id": "myria-boss055-still",
+      "title": "Myria (boss055) / Full Frame Multi-Part Sprite Stitching",
+      "category": "Boss & Widescreen",
+      "scene": "fight_55",
+      "preset": "modern_hd",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "vblank": 8430
+      },
+      "before": "before/myria-boss055.webp",
+      "after": "after/myria-boss055.webp",
+      "zoom": "crops/myria-boss055-after.webp",
+      "before_label": "Before",
+      "after_label": "Unified Coverage",
+      "metrics": {
+        "matched_edges_wide": 292,
+        "gap_pixels": 0,
+        "vanilla_parity": "0 LSB"
+      }
+    }
+  ]
+}

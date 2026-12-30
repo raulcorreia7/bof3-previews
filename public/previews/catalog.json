@@ -2,6 +2,46 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "softer-shadows",
+      "project": "enhanced",
+      "title": "Softer Outdoor Shadows, Restrained Lighting & Window Beams",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "softer-shadows/manifest.json",
+      "summary": "Cuts outdoor daylight shadow contrast by ~50% while preserving underfoot contact, restrains Hall of Fire lava wash (13.35 -> 4.03 field, 12.30 -> 2.95 battle) with 0.70x global RC diffuse and 40% window backplanes, and keeps Myria #168 at 0 detached hip pixels across all 60 frames."
+    },
+    {
+      "id": "rhapala-cloud-fix",
+      "project": "enhanced",
+      "title": "Rhapala & World Map Cloud Geometry Fix",
+      "category": "Bug Fixes",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "rhapala-cloud-fix/manifest.json",
+      "summary": "Stops elevated diagonal 3D clouds from being misclassified as 2D widescreen spell strips, eliminating erroneous rewrites across Rhapala (38 -> 0), Wyndia (126 -> 0), and Steel Beach (322 -> 0) while keeping 4:3 corner parity and 0-LSB Vanilla match."
+    },
+    {
+      "id": "water-fishing-opt",
+      "project": "enhanced",
+      "title": "Water Modernization & Fishing 91.5% GPU Optimization",
+      "category": "Water & Atmosphere",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "water-fishing-opt/manifest.json",
+      "summary": "Slashes fishing GPU lighting and field pass time by 91.5% (27.54 -> 2.35 ms, RADV iGPU 23-26 -> 55-79 equiv. FPS, RTX 5090 2.94 -> 0.57 ms) and cuts ordinary water shader lookups from 26 to 12 per pixel across Fishing, Rhapala Dock, Middle Sea, and Tidal Caves."
+    },
+    {
+      "id": "battle-shimmer-stitch",
+      "project": "enhanced",
+      "title": "Unified-Entity Battle Shimmer & Sprite Stitching",
+      "category": "Boss & Widescreen",
+      "kind": "manifest",
+      "pr": "#323",
+      "manifest": "battle-shimmer-stitch/manifest.json",
+      "summary": "Fixes split battle target-selection flashes so attached wing extensions shimmer in lockstep with the torso on Gaist and Sample 9 (0/512 -> 512/512 wing pixels), and unifies precise sprite edge coverage across Kyrie 105 and Myria (boss055) with 0 projected gaps."
+    },
+    {
       "id": "sprite-contours",
       "project": "enhanced",
       "title": "Smooth Sprite Outlines",

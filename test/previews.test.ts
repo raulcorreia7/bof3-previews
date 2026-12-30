@@ -77,6 +77,10 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
 
   const ids = new Set(catalog.tracks.map((t) => t.id));
   for (const required of [
+    "softer-shadows",
+    "rhapala-cloud-fix",
+    "water-fishing-opt",
+    "battle-shimmer-stitch",
     "sprite-contours",
     "universal-shadows",
     "dauna-mine-lanterns",
