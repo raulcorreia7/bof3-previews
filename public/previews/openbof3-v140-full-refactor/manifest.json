@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "track": "openbof3-v140-full-refactor",
+  "title": "OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water",
+  "entries": [
+    {
+      "id": "dauna-chrysm-crystal",
+      "title": "Dauna Mine Chrysm Crystal & Miners (16:9)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-chrysm-crystal.webp",
+      "after": "after/dauna-chrysm-crystal.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9)",
+      "zoom": "zoom/dauna-chrysm-crystal.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Dauna Mine & Opening"
+      }
+    },
+    {
+      "id": "dauna-chrysm-crystal-21x9",
+      "title": "Dauna Mine Chrysm Crystal Ultrawide (21:9)",
+      "category": "Boss & Widescreen",
+      "scene": "area/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "21:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-chrysm-crystal-21x9.webp",
+      "after": "after/dauna-chrysm-crystal-21x9.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (21:9)",
+      "zoom": "zoom/dauna-chrysm-crystal-21x9.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Dauna Mine & Opening"
+      }
+    },
+    {
+      "id": "dauna-crystal-shatter",
+      "title": "Dauna Mine Crystal Shatter & Tone Mapping",
+      "category": "Spells & VFX",
+      "scene": "area/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-crystal-shatter.webp",
+      "after": "after/dauna-crystal-shatter.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9)",
+      "zoom": "zoom/dauna-crystal-shatter.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Dauna Mine & Opening"
+      }
+    },
+    {
+      "id": "dauna-gary-mogu-battle",
+      "title": "Live Gary & Mogu Battle (Grounded Shadow & Clean HUD)",
+      "category": "Boss & Widescreen",
+      "scene": "battle/1",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-gary-mogu-battle.webp",
+      "after": "after/dauna-gary-mogu-battle.webp",
+      "before_label": "Strict Vanilla (4:3, Painted Oval)",
+      "after_label": "Enhanced (16:9, Grounded Shadow)",
+      "zoom": "zoom/dauna-gary-mogu-battle.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Battle & Field"
+      }
+    },
+    {
+      "id": "dauna-whelp-breath",
+      "title": "Gary & Mogu Battle: Whelp Breath Fire Stream",
+      "category": "Spells & VFX",
+      "scene": "battle/1",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-whelp-breath.webp",
+      "after": "after/dauna-whelp-breath.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9)",
+      "zoom": "zoom/dauna-whelp-breath.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Battle & Field"
+      }
+    },
+    {
+      "id": "dauna-whelp-field",
+      "title": "Whelp Field Control Post-Battle",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/dauna-whelp-field.webp",
+      "after": "after/dauna-whelp-field.webp",
+      "before_label": "Strict Vanilla (4:3, Painted Oval)",
+      "after_label": "Enhanced (16:9, Grounded Shadow)",
+      "zoom": "zoom/dauna-whelp-field.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "Battle & Field"
+      }
+    },
+    {
+      "id": "cedar-woods-shadow",
+      "title": "Cedar Woods Sunlit Grounded Shadow",
+      "category": "Lighting & Shadows",
+      "scene": "area/9",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/cedar-woods-shadow.webp",
+      "after": "after/cedar-woods-shadow.webp",
+      "before_label": "Vanilla Mode (4:3, Painted Oval)",
+      "after_label": "Enhanced (16:9, Grounded Shadow)",
+      "zoom": "zoom/cedar-woods-shadow.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "World, Water & Camp"
+      }
+    },
+    {
+      "id": "rhapala-ocean-water",
+      "title": "Rhapala Ocean Water & Suppressed Oval Shadow",
+      "category": "Water & Atmosphere",
+      "scene": "area/94",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/rhapala-ocean-water.webp",
+      "after": "after/rhapala-ocean-water.webp",
+      "before_label": "Vanilla Mode (4:3, Painted Oval)",
+      "after_label": "Enhanced (16:9, Grounded Shadow)",
+      "zoom": "zoom/rhapala-ocean-water.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "World, Water & Camp"
+      }
+    },
+    {
+      "id": "camp-hearth-bounce",
+      "title": "Camp Golden Hearth Bounce & Soft Shadow",
+      "category": "Lighting & Shadows",
+      "scene": "area/53",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/camp-hearth-bounce.webp",
+      "after": "after/camp-hearth-bounce.webp",
+      "before_label": "Vanilla Mode (4:3, Painted Oval)",
+      "after_label": "Enhanced (16:9, Warm Hearth Bounce)",
+      "zoom": "zoom/camp-hearth-bounce.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "World, Water & Camp"
+      }
+    },
+    {
+      "id": "classic-ui-title",
+      "title": "Classic UI Title Screen (Single Clean Layer)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "title",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "ui_backend": "document"
+      },
+      "before": "before/classic-ui-title.webp",
+      "after": "after/classic-ui-title.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Classic UI (16:9)",
+      "zoom": "zoom/classic-ui-title.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "group": "UI"
+      }
+    }
+  ]
+}
