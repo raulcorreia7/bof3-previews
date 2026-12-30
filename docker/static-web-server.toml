@@ -21,7 +21,7 @@ X-Content-Type-Options = "nosniff"
 source = "**/*.{html,json}"
 
 [advanced.headers.headers]
-Cache-Control = "public, max-age=300"
+Cache-Control = "public, no-cache"
 
 [[advanced.headers]]
 source = "/assets/**/*"

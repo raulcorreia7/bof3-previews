@@ -898,6 +898,32 @@ export function resolveLiveRuntimeUrl(state: StudioInputsState): string | undefi
   return undefined;
 }
 
+export function resolveRuntimeOrigin(
+  runtimeUrl: string | undefined,
+  baseHref?: string,
+): string | null {
+  if (!runtimeUrl) return null;
+  try {
+    const parsed = baseHref ? new URL(runtimeUrl, baseHref) : new URL(runtimeUrl);
+    if (parsed.protocol === "blob:") {
+      return parsed.origin && parsed.origin !== "null" ? parsed.origin : null;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.origin && parsed.origin !== "null" ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isAllowedRuntimeOrigin(
+  eventOrigin: string,
+  expectedOrigin: string | null,
+): boolean {
+  return Boolean(expectedOrigin && expectedOrigin !== "null" && eventOrigin === expectedOrigin);
+}
+
 export function buildPlaySlicePayload(
   stage: Bof3StageScenePayload,
   studioServer?: StudioServerInput,

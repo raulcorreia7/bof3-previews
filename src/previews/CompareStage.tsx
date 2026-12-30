@@ -23,7 +23,12 @@ import {
 } from "lucide-solid";
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js";
 import { Button, SegmentedControl, type SegmentedOption } from "../ui/index.ts";
-import { ABVideoSyncController, type ActiveSyncMode } from "./abVideoSync.ts";
+import {
+  ABVideoSyncController,
+  type ActiveSyncMode,
+  type VideoFrameCallbackElement,
+  VideoSyncScheduler,
+} from "./abVideoSync.ts";
 import { buildCanonicalMediaUrl } from "./share.ts";
 import { copyToClipboard } from "./toast.tsx";
 import { clampSplit, formatTimestamp } from "./urlState.ts";
@@ -241,7 +246,7 @@ export function CompareStage(props: CompareStageProps) {
     syncController.setMode(activeSyncMode());
   });
 
-  // Attach persistent video elements & coordinate dual-stream sync in rAF
+  // Attach persistent video elements when in video format
   createEffect(() => {
     if (!isVideoFormat()) {
       syncController.requestPause();
@@ -250,18 +255,37 @@ export function CompareStage(props: CompareStageProps) {
     }
     const paired = hasPairedVideos();
     syncController.attach(paired ? (beforeVideoRef ?? null) : null, afterVideoRef ?? null);
-
-    let rafId = 0;
-    const tick = () => {
-      syncController.attach(paired ? (beforeVideoRef ?? null) : null, afterVideoRef ?? null);
-      syncController.step();
-      setCurrentTime(syncController.getCurrentTime());
-      rafId = window.requestAnimationFrame(tick);
-    };
-    rafId = window.requestAnimationFrame(tick);
     onCleanup(() => {
-      window.cancelAnimationFrame(rafId);
       syncController.requestPause();
+    });
+  });
+
+  // Drive active playback sync via requestVideoFrameCallback (rAF fallback), idle while paused
+  createEffect(() => {
+    if (!isVideoFormat() || !playing()) return;
+    const paired = hasPairedVideos();
+    const mode = activeSyncMode();
+    const scheduler = new VideoSyncScheduler({
+      getLeader: () => {
+        if (!paired || mode === "after") {
+          return (afterVideoRef as VideoFrameCallbackElement | undefined) ?? null;
+        }
+        return (
+          (beforeVideoRef as VideoFrameCallbackElement | undefined) ??
+          (afterVideoRef as VideoFrameCallbackElement | undefined) ??
+          null
+        );
+      },
+      shouldRun: () => isVideoFormat() && syncController.getState().wantPlaying,
+      onTick: () => {
+        syncController.attach(paired ? (beforeVideoRef ?? null) : null, afterVideoRef ?? null);
+        syncController.step();
+        setCurrentTime(syncController.getCurrentTime());
+      },
+    });
+    scheduler.start();
+    onCleanup(() => {
+      scheduler.stop();
     });
   });
 
@@ -845,6 +869,10 @@ export function CompareStage(props: CompareStageProps) {
                       syncController.handleMediaEvent("before", "canplaythrough")
                     }
                     onPlaying={() => syncController.handleMediaEvent("before", "playing")}
+                    onSeeked={() => setCurrentTime(syncController.getCurrentTime())}
+                    onTimeUpdate={() => {
+                      if (!playing()) setCurrentTime(syncController.getCurrentTime());
+                    }}
                     onEnded={() => {
                       if (!looping()) syncController.requestPause();
                     }}
@@ -929,8 +957,10 @@ export function CompareStage(props: CompareStageProps) {
                       }
                     }
                   }}
+                  onSeeked={() => setCurrentTime(syncController.getCurrentTime())}
                   onTimeUpdate={(e) => {
                     if (!hasPairedVideos()) setCurrentTime(e.currentTarget.currentTime);
+                    else if (!playing()) setCurrentTime(syncController.getCurrentTime());
                   }}
                 />
                 <Show when={hasPairedVideos() && !isStackedOverlay()}>

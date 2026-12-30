@@ -19,7 +19,9 @@ import {
   type ByteRangeStreamHost,
   formatStreamTelemetry,
   hasLiveEngineReady,
+  isAllowedRuntimeOrigin,
   resolveLiveRuntimeUrl,
+  resolveRuntimeOrigin,
   type StreamTelemetry,
   type StudioInputsState,
 } from "./studioInputs.ts";
@@ -42,6 +44,12 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
   let lastSliceId: string | null = null;
 
   const runtimeUrl = createMemo(() => resolveLiveRuntimeUrl(props.inputs));
+  const expectedOrigin = createMemo(() =>
+    resolveRuntimeOrigin(
+      runtimeUrl(),
+      typeof window !== "undefined" ? window.location.href : undefined,
+    ),
+  );
   const canMountIframe = createMemo(() => Boolean(runtimeUrl() && hasLiveEngineReady(props.inputs)));
 
   const playSlicePayload = createMemo(() => {
@@ -52,19 +60,21 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
 
   const sendUnloadState = (reason: "stop" | "switch") => {
     const win = iframeRef?.contentWindow;
-    if (!win) return;
-    win.postMessage({ type: "bof3:unload-state", reason }, "*");
+    const targetOrigin = expectedOrigin();
+    if (!win || !targetOrigin) return;
+    win.postMessage({ type: "bof3:unload-state", reason }, targetOrigin);
   };
 
   const postSceneAndPlaySlice = (isSwitch: boolean) => {
     const win = iframeRef?.contentWindow;
+    const targetOrigin = expectedOrigin();
     const stage = props.stagePayload;
     const slice = playSlicePayload();
-    if (!win || !stage || !slice) return;
+    if (!win || !targetOrigin || !stage || !slice) return;
     if (isSwitch) {
       sendUnloadState("switch");
     }
-    win.postMessage({ type: "bof3:stage-scene", payload: stage }, "*");
+    win.postMessage({ type: "bof3:stage-scene", payload: stage }, targetOrigin);
     win.postMessage(
       {
         type: "bof3:apply-settings",
@@ -72,9 +82,9 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
         aspect: stage.aspect,
         video: stage.videoSettings,
       },
-      "*",
+      targetOrigin,
     );
-    win.postMessage({ type: "bof3:play-slice", payload: slice }, "*");
+    win.postMessage({ type: "bof3:play-slice", payload: slice }, targetOrigin);
     lastSliceId = slice.sliceId;
   };
 
@@ -89,7 +99,8 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
 
   const mountInputsToRuntime = () => {
     const win = iframeRef?.contentWindow;
-    if (!win) return;
+    const targetOrigin = expectedOrigin();
+    if (!win || !targetOrigin) return;
     activeChannel?.port1.close();
     const channel = new MessageChannel();
     activeChannel = channel;
@@ -107,7 +118,7 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
     };
 
     const mountMsg = buildMountInputsMessage(props.inputs);
-    win.postMessage(mountMsg, "*", [channel.port2]);
+    win.postMessage(mountMsg, targetOrigin, [channel.port2]);
   };
 
   // Listen for bof3:ready, bof3:read-range, and bof3:telemetry; unload cleanly on unmount
@@ -117,7 +128,10 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
       return;
     }
     const onMessage = async (event: MessageEvent) => {
+      const targetOrigin = expectedOrigin();
+      if (!targetOrigin) return;
       if (iframeRef && event.source !== iframeRef.contentWindow) return;
+      if (!isAllowedRuntimeOrigin(event.origin, targetOrigin)) return;
       const msg = event.data as
         | { type?: string }
         | Bof3ReadRangeRequest
@@ -134,9 +148,9 @@ export function LiveEngineViewport(props: LiveEngineViewportProps) {
         const result = await props.streamHost.handleReadRange(msg as Bof3ReadRangeRequest);
         props.onTelemetryChange(props.streamHost.getTelemetry());
         if (result.buffer) {
-          iframeRef?.contentWindow?.postMessage(result, "*", [result.buffer]);
+          iframeRef?.contentWindow?.postMessage(result, targetOrigin, [result.buffer]);
         } else {
-          iframeRef?.contentWindow?.postMessage(result, "*");
+          iframeRef?.contentWindow?.postMessage(result, targetOrigin);
         }
       } else if (msg.type === "bof3:telemetry") {
         const next = props.streamHost.mergeRuntimeTelemetry(msg as Bof3TelemetryMessage);

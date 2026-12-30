@@ -441,3 +441,102 @@ export class ABVideoSyncController {
     this.onStateChange(state);
   }
 }
+
+export interface VideoFrameCallbackElement extends SyncMediaElement {
+  requestVideoFrameCallback?(callback: (now: number, metadata: unknown) => void): number;
+  cancelVideoFrameCallback?(handle: number): void;
+}
+
+export interface VideoSyncSchedulerOptions {
+  getLeader: () => VideoFrameCallbackElement | null;
+  shouldRun: () => boolean;
+  onTick: () => void;
+  requestAnimationFrame?: (cb: FrameRequestCallback) => number;
+  cancelAnimationFrame?: (handle: number) => void;
+}
+
+/**
+ * Frame-accurate sync loop driver:
+ * - Uses `video.requestVideoFrameCallback()` when available and actively playing.
+ * - Falls back to `requestAnimationFrame` when buffering or when rVFC is unsupported.
+ * - Stops completely while paused (`shouldRun() === false`) so idle pages do zero polling.
+ */
+export class VideoSyncScheduler {
+  private readonly getLeader: () => VideoFrameCallbackElement | null;
+  private readonly shouldRun: () => boolean;
+  private readonly onTick: () => void;
+  private readonly requestRaf: (cb: FrameRequestCallback) => number;
+  private readonly cancelRaf: (handle: number) => void;
+
+  private active = false;
+  private rafHandle: number | null = null;
+  private vfcHandle: number | null = null;
+  private vfcElement: VideoFrameCallbackElement | null = null;
+
+  constructor(options: VideoSyncSchedulerOptions) {
+    this.getLeader = options.getLeader;
+    this.shouldRun = options.shouldRun;
+    this.onTick = options.onTick;
+    this.requestRaf =
+      options.requestAnimationFrame ??
+      ((cb) => window.requestAnimationFrame(cb));
+    this.cancelRaf =
+      options.cancelAnimationFrame ??
+      ((id) => window.cancelAnimationFrame(id));
+  }
+
+  start(): void {
+    if (this.active) return;
+    if (!this.shouldRun()) return;
+    this.active = true;
+    this.tick();
+  }
+
+  stop(): void {
+    this.active = false;
+    this.cancelPending();
+  }
+
+  isActive(): boolean {
+    return this.active;
+  }
+
+  private cancelPending(): void {
+    if (this.rafHandle !== null) {
+      this.cancelRaf(this.rafHandle);
+      this.rafHandle = null;
+    }
+    if (this.vfcHandle !== null && this.vfcElement) {
+      this.vfcElement.cancelVideoFrameCallback?.(this.vfcHandle);
+      this.vfcHandle = null;
+      this.vfcElement = null;
+    }
+  }
+
+  private tick = (): void => {
+    this.rafHandle = null;
+    this.vfcHandle = null;
+    this.vfcElement = null;
+
+    if (!this.active) return;
+    if (!this.shouldRun()) {
+      this.active = false;
+      return;
+    }
+
+    this.onTick();
+
+    if (!this.active || !this.shouldRun()) {
+      this.active = false;
+      return;
+    }
+
+    const leader = this.getLeader();
+    if (leader && !leader.paused && typeof leader.requestVideoFrameCallback === "function") {
+      this.vfcElement = leader;
+      this.vfcHandle = leader.requestVideoFrameCallback(() => this.tick());
+    } else {
+      this.rafHandle = this.requestRaf(() => this.tick());
+    }
+  };
+}

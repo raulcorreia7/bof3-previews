@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "track": "cooperative-shaders-stage2",
+  "title": "Stage 2 Cooperative Shaders & Vulkan Pipeline",
+  "entries": [
+    {
+      "id": "stage2-enhanced-live",
+      "title": "Stage 2 Cooperative Shaders / Live Vulkan Capture (Real Audio)",
+      "category": "Lighting & Shadows",
+      "scene": "intro_boot",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "cooperative_shaders": "stage2"
+      },
+      "clip": "../shorts/cooperative-shaders-stage2-after.mp4",
+      "poster": "../shorts/cooperative-shaders-stage2-poster.webp",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "duration_s": 4.02,
+        "fps": 30,
+        "audio_hz": 44100
+      }
+    },
+    {
+      "id": "stage2-intro-180",
+      "title": "Intro Crystal Burst (Frame 180) / Vanilla vs Stage 2 Enhanced",
+      "category": "Lighting & Shadows",
+      "scene": "intro_boot",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "cooperative_shaders": "stage2"
+      },
+      "before": "before/intro-180.webp",
+      "after": "after/intro-180.webp",
+      "zoom": "zoom/intro-180.webp",
+      "before_label": "Vanilla",
+      "after_label": "Stage 2 Enhanced",
+      "metrics": {
+        "frame": 180,
+        "resolution": "1280x720"
+      }
+    },
+    {
+      "id": "stage2-logo-fade-300",
+      "title": "Title Sequence Fade (Frame 300) / Vanilla vs Stage 2 Enhanced",
+      "category": "Lighting & Shadows",
+      "scene": "intro_boot",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "cooperative_shaders": "stage2"
+      },
+      "before": "before/logo-fade-300.webp",
+      "after": "after/logo-fade-300.webp",
+      "zoom": "zoom/logo-fade-300.webp",
+      "before_label": "Vanilla",
+      "after_label": "Stage 2 Enhanced",
+      "metrics": {
+        "frame": 300,
+        "resolution": "1280x720"
+      }
+    },
+    {
+      "id": "stage2-logo-reveal-360",
+      "title": "Title Sequence Reveal (Frame 360) / Vanilla vs Stage 2 Enhanced",
+      "category": "Lighting & Shadows",
+      "scene": "intro_boot",
+      "preset": "hd2d_plus",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "cooperative_shaders": "stage2"
+      },
+      "before": "before/logo-reveal-360.webp",
+      "after": "after/logo-reveal-360.webp",
+      "zoom": "zoom/logo-reveal-360.webp",
+      "before_label": "Vanilla",
+      "after_label": "Stage 2 Enhanced",
+      "metrics": {
+        "frame": 360,
+        "resolution": "1280x720"
+      }
+    }
+  ]
+}
