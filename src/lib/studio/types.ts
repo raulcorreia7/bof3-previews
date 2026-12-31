@@ -14,9 +14,11 @@ export interface LocalInputFile {
   source: ByteSliceSource;
 }
 
+export type InputOrigin = "auto" | "user" | "query";
+
 export type EngineRuntimeInput =
   | { kind: "none" }
-  | { kind: "url"; url: string; label: string }
+  | { kind: "url"; url: string; label: string; origin?: InputOrigin }
   | { kind: "local"; files: LocalInputFile[]; entryUrl?: string; label: string };
 
 export type DiscInput =
@@ -33,6 +35,7 @@ export type DiscInput =
       manifestType: "range" | "sources.toml";
       totalBytes: number;
       label: string;
+      origin?: InputOrigin;
     };
 
 export interface StudioServerEngineInfo {
@@ -56,10 +59,13 @@ export type StudioServerInput =
       discUrl?: string;
       discSerial?: string;
       discBytes?: number;
+      hasDisc?: boolean;
+      hasSlices?: boolean;
       engines?: StudioServerEngineInfo[];
       serverMods?: StudioServerModInfo[];
       version?: string;
       autoDetected: boolean;
+      origin?: InputOrigin;
       label: string;
     };
 
@@ -120,7 +126,9 @@ export interface Bof3MountInputsMessage {
     | { kind: "local"; name: string; totalBytes: number; files: { name: string; size: number }[] }
     | { kind: "url"; url: string; manifestType: "range" | "sources.toml"; totalBytes: number };
   mods: { id: string; name: string; size: number }[];
+  modIds?: string[];
   saves: { id: string; name: string; size: number }[];
+  serverUrl?: string;
 }
 
 export interface Bof3StageScenePayload {
@@ -163,7 +171,7 @@ export interface Bof3UnloadStateMessage {
 }
 
 export interface Bof3PlaySlicePayload {
-  sliceId: string;
+  sliceId?: string;
   title: string;
   pr?: string;
   scene?: string;
@@ -254,6 +262,11 @@ export interface Bof3TelemetryMessage {
   fps?: number;
   frameMs?: number;
   gpuName?: string;
+  bytesStreamed?: number;
+  totalBytes?: number;
+  requests?: number;
+  hits?: number;
+  cacheHitRate?: number;
 }
 
 export type Bof3OutboundRuntimeMessage =

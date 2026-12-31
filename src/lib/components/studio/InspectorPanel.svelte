@@ -10,10 +10,10 @@
   import MessageSquareIcon from "@lucide/svelte/icons/message-square";
   import PlayIcon from "@lucide/svelte/icons/play";
   import TagIcon from "@lucide/svelte/icons/tag";
+  import TerminalIcon from "@lucide/svelte/icons/terminal";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
-  import { Separator } from "$lib/components/ui/separator/index.js";
   import { copyToClipboard } from "$lib/clipboard.ts";
   import { copyActiveSplitImage, downloadActiveSplitImage } from "$lib/exportComposite.ts";
   import {
@@ -28,7 +28,7 @@
   } from "$lib/model.ts";
   import type { ReproSnippet } from "$lib/repro.ts";
   import { buildCanonicalMediaUrl, buildDiscordSnippet, SITE_BASE_URL } from "$lib/share.ts";
-  import { type AppView, buildShareUrl, type UrlState } from "$lib/urlState.ts";
+  import { type AppView, buildCanonicalShareUrl, type UrlState } from "$lib/urlState.ts";
   import {
     cleanDisplayTitle,
     deriveTrackMilestone,
@@ -38,7 +38,6 @@
     type TrackAssetItem,
   } from "$lib/workbench.ts";
   import type { StageMediaInfo } from "./MediaCompareStage.svelte";
-  import RunInGamePopover from "./RunInGamePopover.svelte";
 
   interface Props {
     project: ProjectId;
@@ -86,6 +85,53 @@
 
   let copiedKey = $state<string | null>(null);
   let copyTimer: number | undefined;
+  let RunInGameComp = $state<typeof import("./RunInGamePopover.svelte").default | null>(null);
+  let activeRepro = $state<ReproSnippet | null>(null);
+
+  async function ensureRunInGameLoaded() {
+    if (!RunInGameComp) {
+      const mod = await import("./RunInGamePopover.svelte");
+      RunInGameComp = mod.default;
+    }
+    if (repro) {
+      activeRepro = repro;
+      return;
+    }
+    const reproMod = await import("$lib/repro.ts");
+    if (view === "spells" && spell) activeRepro = reproMod.buildSpellRepro(spell);
+    else if (view === "matrix" && dataset && matrixScene) {
+      activeRepro = reproMod.buildMatrixRepro(
+        dataset,
+        matrixScene,
+        urlState.b ?? dataset.defaultB,
+        urlState.scale ?? dataset.scales[0] ?? "1x",
+      );
+    } else if (track) {
+      activeRepro = reproMod.buildTrackRepro(track, asset?.entry);
+    }
+  }
+
+  $effect(() => {
+    void track?.id;
+    void asset?.key;
+    void matrixScene?.id;
+    void spell?.id;
+    if (repro) {
+      activeRepro = repro;
+    } else if (RunInGameComp) {
+      void ensureRunInGameLoaded();
+    } else {
+      activeRepro = null;
+    }
+  });
+
+  async function handleCopySplit() {
+    await copyActiveSplitImage();
+  }
+
+  async function handleDownloadSplit() {
+    await downloadActiveSplitImage();
+  }
 
   async function triggerCopy(key: string, text: string, msg: string) {
     const ok = await copyToClipboard(text, msg);
@@ -211,7 +257,7 @@
     {/if}
   </div>
 
-  <Separator />
+  <div class="h-px bg-border"></div>
 
   <!-- Media Telemetry -->
   <div class="space-y-1.5">
@@ -303,7 +349,7 @@
 
   <!-- Manifest Metrics & Settings -->
   {#if entryMetrics.length > 0}
-    <Separator />
+    <div class="h-px bg-border"></div>
     <div class="space-y-1.5">
       <div class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
         QA Metrics
@@ -320,7 +366,7 @@
   {/if}
 
   {#if entrySettings.length > 0}
-    <Separator />
+    <div class="h-px bg-border"></div>
     <div class="space-y-1.5">
       <div class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
         Capture Settings
@@ -337,14 +383,24 @@
   {/if}
 
   <!-- Repro & Actions -->
-  <Separator />
+  <div class="h-px bg-border"></div>
   <div class="space-y-1.5">
     <div class="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
       Actions
     </div>
 
-    {#if repro}
-      <RunInGamePopover {repro} {onRenderLive} />
+    {#if RunInGameComp && activeRepro}
+      <RunInGameComp repro={activeRepro} {onRenderLive} />
+    {:else if track || matrixScene || spell}
+      <Button
+        variant="outline"
+        size="sm"
+        class="h-7.5 w-full justify-center gap-1.5 text-xs"
+        onclick={() => void ensureRunInGameLoaded()}
+      >
+        <TerminalIcon class="size-3.5" />
+        <span>Run in Game</span>
+      </Button>
     {/if}
 
     {#if track?.discussion}
@@ -393,7 +449,10 @@
         onclick={() =>
           triggerCopy(
             "link",
-            buildShareUrl(SITE_BASE_URL, urlState),
+            buildCanonicalShareUrl(SITE_BASE_URL, {
+              ...urlState,
+              track: track?.id ?? urlState.track,
+            }),
             "Preview link copied",
           )}
       >
@@ -416,6 +475,7 @@
               {
                 title: heading,
                 pr: track?.pr,
+                trackId: track?.id,
                 mp4Path: directMediaPath?.endsWith(".mp4") ? directMediaPath : undefined,
                 imagePath: directMediaPath,
                 urlState,
@@ -439,7 +499,7 @@
         variant="outline"
         size="xs"
         class="h-7 gap-1 text-[11px]"
-        onclick={() => void copyActiveSplitImage()}
+        onclick={() => void handleCopySplit()}
         title="Copy current Wipe/Side-by-side frame as PNG for Discord"
       >
         <ImageIcon class="size-3" />
@@ -449,7 +509,7 @@
         variant="outline"
         size="xs"
         class="h-7 gap-1 text-[11px]"
-        onclick={() => void downloadActiveSplitImage()}
+        onclick={() => void handleDownloadSplit()}
         title="Download current Wipe/Side-by-side frame as PNG"
       >
         <DownloadIcon class="size-3" />
@@ -480,7 +540,7 @@
   </div>
 
   <!-- Keyboard shortcuts reference -->
-  <Separator />
+  <div class="h-px bg-border"></div>
   <div class="space-y-1 text-[11px] text-muted-foreground">
     <div class="font-semibold tracking-wide uppercase">Shortcuts</div>
     <div class="grid grid-cols-2 gap-x-2 gap-y-1">

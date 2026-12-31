@@ -21,7 +21,6 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
-  import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   import { PROJECT_LABELS, type ProjectId } from "$lib/model.ts";
   import type { SharePayload } from "$lib/share.ts";
   import type { AppView } from "$lib/urlState.ts";
@@ -33,6 +32,7 @@
     hasMatrix: boolean;
     hasSpells: boolean;
     breadcrumbDomain: string;
+    breadcrumbTrack?: string;
     breadcrumbAsset: string;
     leftOpen: boolean;
     rightOpen: boolean;
@@ -49,6 +49,7 @@
     onToggleLive: () => void;
     onResetProject: () => void;
     onClickBreadcrumbDomain: () => void;
+    onClickBreadcrumbTrack?: () => void;
     onClickBreadcrumbAsset: () => void;
     onSwitchView: (v: AppView) => void;
     onOpenPalette: () => void;
@@ -61,6 +62,7 @@
     hasMatrix,
     hasSpells,
     breadcrumbDomain,
+    breadcrumbTrack = "",
     breadcrumbAsset,
     leftOpen,
     rightOpen,
@@ -77,6 +79,7 @@
     onToggleLive,
     onResetProject,
     onClickBreadcrumbDomain,
+    onClickBreadcrumbTrack,
     onClickBreadcrumbAsset,
     onSwitchView,
     onOpenPalette,
@@ -94,39 +97,30 @@
   const themeLabel = $derived(
     currentTheme === "light" ? "Light" : currentTheme === "dark" ? "Dark" : "Auto",
   );
+
+  const showTrackCrumb = $derived(
+    Boolean(breadcrumbTrack) && breadcrumbTrack !== breadcrumbAsset,
+  );
 </script>
 
 <header class="sticky top-0 z-30 flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b bg-card/95 px-2 py-1 backdrop-blur-md md:h-11 md:flex-nowrap md:py-0 sm:px-3">
-  <!-- Left: Explorer toggle + Brand + Breadcrumb -->
+  <!-- Left: Explorer toggle + Brand + Hierarchical Clickable Breadcrumb -->
   <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
-    <Tooltip.Root>
-      <Tooltip.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            variant="ghost"
-            size="icon-sm"
-            class="size-7.5"
-            onclick={(e: MouseEvent) => {
-              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
-              onToggleLeft();
-            }}
-            aria-pressed={leftOpen}
-            aria-label={leftOpen ? "Hide Explorer sidebar" : "Show Explorer sidebar"}
-          >
-            {#if leftOpen}
-              <PanelLeftCloseIcon class="size-4" />
-            {:else}
-              <PanelLeftOpenIcon class="size-4" />
-            {/if}
-          </Button>
-        {/snippet}
-      </Tooltip.Trigger>
-      <Tooltip.Content class="flex items-center gap-1.5 text-xs">
-        <span>Toggle Explorer</span>
-        <Kbd>[</Kbd>
-      </Tooltip.Content>
-    </Tooltip.Root>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="size-7.5"
+      onclick={onToggleLeft}
+      aria-pressed={leftOpen}
+      aria-label={leftOpen ? "Hide Explorer sidebar" : "Show Explorer sidebar"}
+      title="Toggle Explorer ([)"
+    >
+      {#if leftOpen}
+        <PanelLeftCloseIcon class="size-4" />
+      {:else}
+        <PanelLeftOpenIcon class="size-4" />
+      {/if}
+    </Button>
 
     <button
       type="button"
@@ -148,7 +142,7 @@
       </span>
     </button>
 
-    <Breadcrumb.Root class="hidden min-w-0 overflow-hidden lg:block">
+    <Breadcrumb.Root class="hidden min-w-0 overflow-hidden md:block">
       <Breadcrumb.List class="flex-nowrap gap-1 text-xs">
         <Breadcrumb.Separator />
         <Breadcrumb.Item class="shrink-0">
@@ -167,9 +161,23 @@
             <button
               type="button"
               onclick={onClickBreadcrumbDomain}
-              class="max-w-40 cursor-pointer truncate rounded px-1.5 py-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              class="max-w-36 cursor-pointer truncate rounded px-1.5 py-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              title={`Filter by ${breadcrumbDomain}`}
             >
               {breadcrumbDomain}
+            </button>
+          </Breadcrumb.Item>
+        {/if}
+        {#if showTrackCrumb}
+          <Breadcrumb.Separator class="hidden xl:inline-flex" />
+          <Breadcrumb.Item class="hidden min-w-0 xl:inline-flex">
+            <button
+              type="button"
+              onclick={() => onClickBreadcrumbTrack?.()}
+              class="max-w-44 cursor-pointer truncate rounded px-1.5 py-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              title={`Open ${breadcrumbTrack}`}
+            >
+              {breadcrumbTrack}
             </button>
           </Breadcrumb.Item>
         {/if}
@@ -179,7 +187,9 @@
             <button
               type="button"
               onclick={onClickBreadcrumbAsset}
+              aria-current="page"
               class="max-w-56 cursor-pointer truncate rounded px-1.5 py-0.5 font-medium text-foreground hover:bg-accent"
+              title={breadcrumbAsset}
             >
               {breadcrumbAsset}
             </button>
@@ -237,6 +247,7 @@
       class="h-7 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
       onclick={onOpenPalette}
       aria-label="Open Command Palette"
+      title="Jump to track, PR, matrix, or spell (Ctrl+K)"
     >
       <SearchIcon class="size-3.5" />
       <span class="hidden xl:inline">Jump...</span>
@@ -277,89 +288,53 @@
 
     <ShareMenu payload={sharePayload} />
 
-    <Tooltip.Root>
-      <Tooltip.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            variant="ghost"
-            size="icon-sm"
-            class="size-7.5"
-            onclick={(e: MouseEvent) => {
-              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
-              cycleTheme();
-            }}
-            aria-label={`Theme: ${themeLabel}. Click to switch`}
-          >
-            {#if currentTheme === "light"}
-              <SunIcon class="size-4" />
-            {:else if currentTheme === "dark"}
-              <MoonIcon class="size-4" />
-            {:else}
-              <MonitorIcon class="size-4" />
-            {/if}
-          </Button>
-        {/snippet}
-      </Tooltip.Trigger>
-      <Tooltip.Content class="text-xs">Theme: {themeLabel}</Tooltip.Content>
-    </Tooltip.Root>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="size-7.5"
+      onclick={cycleTheme}
+      aria-label={`Theme: ${themeLabel}. Click to switch`}
+      title={`Theme: ${themeLabel}`}
+    >
+      {#if currentTheme === "light"}
+        <SunIcon class="size-4" />
+      {:else if currentTheme === "dark"}
+        <MoonIcon class="size-4" />
+      {:else}
+        <MonitorIcon class="size-4" />
+      {/if}
+    </Button>
 
-    <Tooltip.Root>
-      <Tooltip.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            variant={focusMode ? "secondary" : "ghost"}
-            size="icon-sm"
-            class="hidden size-7.5 sm:inline-flex"
-            onclick={(e: MouseEvent) => {
-              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
-              onToggleFocus();
-            }}
-            aria-pressed={focusMode}
-            aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
-          >
-            {#if focusMode}
-              <Minimize2Icon class="size-4" />
-            {:else}
-              <Maximize2Icon class="size-4" />
-            {/if}
-          </Button>
-        {/snippet}
-      </Tooltip.Trigger>
-      <Tooltip.Content class="flex items-center gap-1.5 text-xs">
-        <span>{focusMode ? "Exit Focus Mode" : "Focus Mode"}</span>
-        <Kbd>F</Kbd>
-      </Tooltip.Content>
-    </Tooltip.Root>
+    <Button
+      variant={focusMode ? "secondary" : "ghost"}
+      size="icon-sm"
+      class="hidden size-7.5 sm:inline-flex"
+      onclick={onToggleFocus}
+      aria-pressed={focusMode}
+      aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
+      title={`${focusMode ? "Exit Focus Mode" : "Focus Mode"} (F)`}
+    >
+      {#if focusMode}
+        <Minimize2Icon class="size-4" />
+      {:else}
+        <Maximize2Icon class="size-4" />
+      {/if}
+    </Button>
 
-    <Tooltip.Root>
-      <Tooltip.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            variant="ghost"
-            size="icon-sm"
-            class="size-7.5"
-            onclick={(e: MouseEvent) => {
-              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
-              onToggleRight();
-            }}
-            aria-pressed={rightOpen}
-            aria-label={rightOpen ? "Hide Inspector panel" : "Show Inspector panel"}
-          >
-            {#if rightOpen}
-              <PanelRightCloseIcon class="size-4" />
-            {:else}
-              <PanelRightOpenIcon class="size-4" />
-            {/if}
-          </Button>
-        {/snippet}
-      </Tooltip.Trigger>
-      <Tooltip.Content class="flex items-center gap-1.5 text-xs">
-        <span>Toggle Inspector</span>
-        <Kbd>]</Kbd>
-      </Tooltip.Content>
-    </Tooltip.Root>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      class="size-7.5"
+      onclick={onToggleRight}
+      aria-pressed={rightOpen}
+      aria-label={rightOpen ? "Hide Inspector panel" : "Show Inspector panel"}
+      title="Toggle Inspector (])"
+    >
+      {#if rightOpen}
+        <PanelRightCloseIcon class="size-4" />
+      {:else}
+        <PanelRightOpenIcon class="size-4" />
+      {/if}
+    </Button>
   </div>
 </header>

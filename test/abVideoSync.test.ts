@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   ABVideoSyncController,
   computeDriftRateFactor,
@@ -409,4 +411,86 @@ test("VideoSyncScheduler uses requestVideoFrameCallback when playing, falls back
   fallbackScheduler.stop();
   assert.equal(cancelRafCalls, 1);
   assert.equal(pendingRaf.size, 0);
+});
+
+test("VideoSyncScheduler reschedules onto new live leader when mode switch pauses previous leader", () => {
+  const before = new MockVideoFrameElement({ readyState: 4, currentTime: 0.5 });
+  const after = new MockVideoFrameElement({ readyState: 4, currentTime: 0.5 });
+  before.paused = false;
+  after.paused = false;
+
+  let activeMode: "before" | "after" = "before";
+  let currentTime = 0;
+  const scheduler = new VideoSyncScheduler({
+    getLeader: () => (activeMode === "after" ? after : before),
+    shouldRun: () => true,
+    onTick: () => {
+      const leader = activeMode === "after" ? after : before;
+      currentTime = leader.currentTime;
+    },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+  });
+
+  scheduler.start();
+  assert.equal(before.vfcCalls, 1);
+  assert.equal(after.vfcCalls, 0);
+
+  // Switching to "after" pauses before (leaving its old rVFC dead unless cancelled & rescheduled)
+  activeMode = "after";
+  before.pause();
+  after.advance(0.4);
+  scheduler.start();
+
+  assert.equal(before.cancelVfcCalls, 1, "must cancel pending rVFC on newly paused previous leader");
+  assert.equal(after.vfcCalls, 1, "must schedule rVFC on the live active leader");
+  assert.ok(Math.abs(currentTime - 0.9) < 1e-9);
+
+  // Subsequent frames on after advance currentTime smoothly
+  after.advance(0.25);
+  after.flushVfc();
+  assert.ok(Math.abs(currentTime - 1.15) < 1e-9);
+
+  // Swapping element ref dynamically (no stale closure capture)
+  const replacementAfter = new MockVideoFrameElement({ readyState: 4, currentTime: 2.0 });
+  replacementAfter.paused = false;
+  let liveAfter: MockVideoFrameElement = after;
+  let liveTime = 0;
+  const liveRefScheduler = new VideoSyncScheduler({
+    getLeader: () => liveAfter,
+    shouldRun: () => true,
+    onTick: () => {
+      liveTime = liveAfter.currentTime;
+    },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+  });
+  liveRefScheduler.start();
+  assert.ok(Math.abs(liveTime - 1.15) < 1e-9);
+
+  liveAfter = replacementAfter;
+  liveRefScheduler.reschedule();
+  assert.equal(liveTime, 2.0);
+  assert.equal(replacementAfter.vfcCalls, 1);
+
+  scheduler.stop();
+  liveRefScheduler.stop();
+});
+
+test("MediaCompareStage keeps paired attach effect decoupled and wires all 3 video lifecycle events", () => {
+  const stagePath = fileURLToPath(
+    new URL("../src/lib/components/studio/MediaCompareStage.svelte", import.meta.url),
+  );
+  const src = readFileSync(stagePath, "utf8");
+
+  assert.match(src, /const singleScheduler = new VideoSyncScheduler/, "single-video must use VideoSyncScheduler");
+  assert.equal((src.match(/ondurationchange=\{handleVideoDurationChange\}/g) ?? []).length, 3);
+  assert.equal((src.match(/onseeked=\{\(e\) => handleVideoSeeked/g) ?? []).length, 3);
+  assert.equal((src.match(/onended=\{\(e\) => handleVideoEnded/g) ?? []).length, 3);
+
+  // Verify the attach $effect block wraps mode/rate reads inside untrack()
+  const attachIdx = src.indexOf("syncCtrl.attach(beforeVideoEl, afterVideoEl)");
+  assert.ok(attachIdx > 0, "expected paired attach effect");
+  const attachBlock = src.slice(attachIdx - 120, attachIdx + 360);
+  assert.match(attachBlock, /untrack\(\(\) => \{/, "attach effect must untrack mode/rate updates");
 });

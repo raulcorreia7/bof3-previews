@@ -4,29 +4,31 @@
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import PlayIcon from "@lucide/svelte/icons/play";
   import SquareIcon from "@lucide/svelte/icons/square";
+  import { untrack } from "svelte";
   import * as Alert from "$lib/components/ui/alert/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
   import {
-    type Bof3InboundRuntimeMessage,
-    type Bof3ReadRangeRequest,
-    type Bof3StageScenePayload,
+    buildLaunchSceneMessage,
     buildMountInputsMessage,
-    buildPlaySlicePayload,
-    ByteRangeStreamHost,
-    formatStreamTelemetry,
-    INITIAL_LIVE_RUNTIME_STATE,
     isAllowedRuntimeOrigin,
-    type LiveRuntimeProtocolState,
     postLoadStateMessage,
     reduceLiveRuntimeMessage,
     resolveLiveRuntimeUrl,
     resolveRuntimeOrigin,
     resolveStudioEmbedUrl,
+  } from "$lib/studio/protocol.ts";
+  import { ByteRangeStreamHost, formatStreamTelemetry } from "$lib/studio/streamHost.ts";
+  import {
+    type Bof3InboundRuntimeMessage,
+    type Bof3ReadRangeRequest,
+    type Bof3StageScenePayload,
+    INITIAL_LIVE_RUNTIME_STATE,
+    type LiveRuntimeProtocolState,
     type StreamTelemetry,
     type StudioInputsState,
-  } from "$lib/studioInputs.ts";
+  } from "$lib/studio/types.ts";
 
   interface Props {
     inputs: StudioInputsState;
@@ -57,10 +59,15 @@
     ),
   );
 
-  let streamHost: ByteRangeStreamHost | null = null;
+  // Single persistent ByteRangeStreamHost preserves the 32 MiB LRU cache across inputs updates.
+  const streamHost = new ByteRangeStreamHost(untrack(() => inputs));
+  let readChannel: MessageChannel | null = null;
+  let mountSeq = 0;
+  let lastLaunchKey = "";
 
   $effect(() => {
-    streamHost = new ByteRangeStreamHost(inputs);
+    streamHost.updateState(inputs);
+    localTelemetry = streamHost.getTelemetry();
   });
 
   function postToRuntime(message: unknown, transfer?: Transferable[]) {
@@ -73,30 +80,79 @@
     }
   }
 
-  function dispatchCurrentScene() {
+  async function handleReadRangeMessage(
+    req: Bof3ReadRangeRequest,
+    reply: (msg: unknown, transfer?: Transferable[]) => void,
+  ) {
+    const res = await streamHost.handleReadRange(req);
+    localTelemetry = streamHost.getTelemetry();
+    onTelemetry(localTelemetry);
+    const transfer = res.buffer ? [res.buffer] : undefined;
+    reply(res, transfer);
+  }
+
+  function closeReadChannel() {
+    if (readChannel) {
+      readChannel.port1.onmessage = null;
+      readChannel.port1.close();
+      readChannel = null;
+    }
+  }
+
+  function mountCurrentInputs() {
+    closeReadChannel();
+    mountSeq += 1;
+    lastLaunchKey = "";
+
+    const msg = buildMountInputsMessage(inputs);
+    if (typeof MessageChannel !== "undefined") {
+      const channel = new MessageChannel();
+      readChannel = channel;
+      channel.port1.onmessage = (ev: MessageEvent) => {
+        const data = ev.data as Partial<Bof3ReadRangeRequest> | null;
+        if (!data || data.type !== "bof3:read-range") return;
+        void handleReadRangeMessage(data as Bof3ReadRangeRequest, (res, transfer) => {
+          channel.port1.postMessage(res, transfer ?? []);
+        });
+      };
+      channel.port1.start();
+      postToRuntime(msg, [channel.port2]);
+      return;
+    }
+    postToRuntime(msg);
+  }
+
+  function computeLaunchKey(): string {
+    const hasSlices =
+      inputs.studioServer.kind === "connected" ? Boolean(inputs.studioServer.hasSlices) : false;
+    return [
+      mountSeq,
+      stageScene.id,
+      stageScene.preset,
+      stageScene.aspect ?? "",
+      JSON.stringify(stageScene.videoSettings),
+      hasSlices ? "slices" : "direct",
+    ].join("|");
+  }
+
+  function dispatchCurrentScene(force = false) {
     const win = iframeEl?.contentWindow;
     if (!win || !targetOrigin) return;
 
-    postToRuntime({ type: "bof3:stage-scene", payload: stageScene });
-    postToRuntime({
-      type: "bof3:apply-settings",
-      preset: stageScene.preset,
-      aspect: stageScene.aspect,
-      video: stageScene.videoSettings,
-    });
+    const launchKey = computeLaunchKey();
+    if (!force && launchKey === lastLaunchKey) return;
+    lastLaunchKey = launchKey;
 
-    const slice = buildPlaySlicePayload(stageScene, inputs.studioServer);
-    postToRuntime({ type: "bof3:play-slice", payload: slice });
-    postLoadStateMessage(win, targetOrigin, {
-      sliceId: slice.sliceId,
-      stateUrl: slice.stateUrl,
-      preset: slice.preset,
-      aspect: slice.aspect,
-      settings: slice.settings,
-    });
+    const launchMsg = buildLaunchSceneMessage(stageScene, inputs.studioServer);
+    if (launchMsg.type === "bof3:load-state") {
+      postLoadStateMessage(win, targetOrigin, launchMsg.payload);
+    } else {
+      postToRuntime(launchMsg);
+    }
   }
 
   function unloadCurrentState() {
+    lastLaunchKey = "";
     postToRuntime({ type: "bof3:unload-state", reason: "stop" });
   }
 
@@ -110,22 +166,14 @@
       if (!data || typeof data !== "object" || typeof data.type !== "string") return;
 
       if (data.type === "bof3:read-range") {
-        if (!streamHost) return;
-        const res = await streamHost.handleReadRange(data as Bof3ReadRangeRequest);
-        localTelemetry = streamHost.getTelemetry();
-        onTelemetry(localTelemetry);
-        const transfer = res.buffer ? [res.buffer] : undefined;
-        postToRuntime(res, transfer);
+        await handleReadRangeMessage(data as Bof3ReadRangeRequest, postToRuntime);
         return;
       }
 
       if (data.type === "bof3:telemetry") {
-        const next: StreamTelemetry = {
-          ...localTelemetry,
-          fps: data.fps ?? localTelemetry.fps,
-          frameMs: data.frameMs ?? localTelemetry.frameMs,
-          gpuName: data.gpuName ?? localTelemetry.gpuName,
-        };
+        const next = streamHost.mergeRuntimeTelemetry(
+          data as Extract<Bof3InboundRuntimeMessage, { type: "bof3:telemetry" }>,
+        );
         localTelemetry = next;
         onTelemetry(next);
         return;
@@ -143,22 +191,27 @@
           data as Bof3InboundRuntimeMessage,
         );
         if (data.type === "bof3:ready") {
-          postToRuntime(buildMountInputsMessage(inputs));
+          mountCurrentInputs();
         } else if (data.type === "bof3:mounted") {
-          dispatchCurrentScene();
+          dispatchCurrentScene(true);
         }
       }
     };
 
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      closeReadChannel();
+    };
   });
 
   // Re-dispatch when active scene changes while runtime is mounted
   $effect(() => {
     void stageScene.id;
+    void stageScene.preset;
+    void stageScene.aspect;
     if (runtimeState.inputsMounted) {
-      dispatchCurrentScene();
+      dispatchCurrentScene(false);
     }
   });
 </script>
@@ -177,7 +230,7 @@
     </div>
 
     <div class="flex items-center gap-1.5">
-      <Button variant="outline" size="xs" class="gap-1" onclick={dispatchCurrentScene}>
+      <Button variant="outline" size="xs" class="gap-1" onclick={() => dispatchCurrentScene(true)}>
         <PlayIcon class="size-3" />
         <span>Reload Scene</span>
       </Button>
@@ -230,8 +283,13 @@
 
   <div class="flex items-center justify-between rounded-md border bg-card/70 px-3 py-1.5 font-mono text-[11px] text-muted-foreground">
     <span>{formatStreamTelemetry(localTelemetry)}</span>
-    {#if localTelemetry.fps}
-      <span>{localTelemetry.fps.toFixed(1)} FPS</span>
-    {/if}
+    <div class="flex items-center gap-3">
+      {#if localTelemetry.frameMs}
+        <span>{localTelemetry.frameMs.toFixed(1)} ms</span>
+      {/if}
+      {#if localTelemetry.fps}
+        <span>{localTelemetry.fps.toFixed(1)} FPS</span>
+      {/if}
+    </div>
   </div>
 </div>

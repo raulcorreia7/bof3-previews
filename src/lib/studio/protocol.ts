@@ -13,6 +13,7 @@ import type {
   Bof3LoadStateMessage,
   Bof3LoadStatePayload,
   Bof3MountInputsMessage,
+  Bof3PlaySliceMessage,
   Bof3PlaySlicePayload,
   Bof3StageScenePayload,
   LiveRuntimeProtocolState,
@@ -203,13 +204,17 @@ export function buildPlaySlicePayload(
   stage: Bof3StageScenePayload,
   studioServer?: StudioServerInput,
 ): Bof3PlaySlicePayload {
-  const sliceId = `${stage.kind}:${stage.id.replace(/[^a-zA-Z0-9._:/-]/g, "-")}`;
+  const supportsSlices =
+    studioServer?.kind === "connected" && studioServer.hasSlices === true;
+  const sliceId = supportsSlices
+    ? `${stage.kind}:${stage.id.replace(/[^a-zA-Z0-9._:/-]/g, "-")}`
+    : undefined;
   const stateUrl =
-    studioServer?.kind === "connected"
+    supportsSlices && sliceId
       ? `${normalizeBase(studioServer.url)}/api/v1/slices/${encodeURIComponent(sliceId)}/state`
       : undefined;
   return {
-    sliceId,
+    ...(sliceId ? { sliceId } : {}),
     title: stage.title,
     pr: stage.pr,
     scene: stage.scene,
@@ -227,13 +232,46 @@ export function buildPlaySlicePayload(
     preset: stage.preset,
     aspect: stage.aspect,
     settings: stage.videoSettings,
-    stateUrl,
+    ...(stateUrl ? { stateUrl } : {}),
     cli: stage.cli,
     toml: stage.toml,
   };
 }
 
-export function buildMountInputsMessage(state: StudioInputsState): Bof3MountInputsMessage {
+/**
+ * Collapses scene launch into a single idempotent message so the embedded runtime
+ * never experiences a multi-message boot race. Uses `bof3:load-state` when the
+ * connected server advertises slice support (`health.slices === true`) and
+ * `bof3:play-slice` (without fabricated sliceId/stateUrl) otherwise.
+ */
+export function buildLaunchSceneMessage(
+  stage: Bof3StageScenePayload,
+  studioServer?: StudioServerInput,
+): Bof3LoadStateMessage | Bof3PlaySliceMessage {
+  const slice = buildPlaySlicePayload(stage, studioServer);
+  if (slice.sliceId && slice.stateUrl) {
+    return buildLoadStateMessage({
+      sliceId: slice.sliceId,
+      stateUrl: slice.stateUrl,
+      preset: slice.preset,
+      aspect: slice.aspect,
+      settings: slice.settings,
+      videoSettings: stage.videoSettings,
+      area: slice.area,
+      encounter: slice.encounter,
+      spell: slice.spell,
+    });
+  }
+  return {
+    type: "bof3:play-slice",
+    payload: slice,
+  };
+}
+
+export function buildMountInputsMessage(
+  state: StudioInputsState,
+  opts: { modIds?: string[] } = {},
+): Bof3MountInputsMessage {
   const disc: Bof3MountInputsMessage["disc"] =
     state.disc.kind === "local"
       ? {
@@ -251,11 +289,20 @@ export function buildMountInputsMessage(state: StudioInputsState): Bof3MountInpu
           }
         : { kind: "none" };
 
+  const includeServerUrl =
+    state.studioServer.kind === "connected" &&
+    state.studioServer.url.length > 0 &&
+    (state.disc.kind !== "local" || state.studioServer.hasSlices === true);
+
   return {
     type: "bof3:mount-inputs",
     disc,
     mods: state.mods.map((m) => ({ id: m.id, name: m.name, size: m.size })),
+    ...(opts.modIds && opts.modIds.length > 0 ? { modIds: opts.modIds } : {}),
     saves: state.saves.map((s) => ({ id: s.id, name: s.name, size: s.size })),
+    ...(includeServerUrl && state.studioServer.kind === "connected"
+      ? { serverUrl: state.studioServer.url }
+      : {}),
   };
 }
 

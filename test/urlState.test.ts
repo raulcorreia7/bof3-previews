@@ -8,7 +8,9 @@ import {
   parseTrackManifest,
   type PreviewTrack,
 } from "../src/lib/model.ts";
+import { searchTracks } from "../src/lib/search.ts";
 import {
+  buildCanonicalShareUrl,
   buildShareUrl,
   DEFAULT_URL_STATE,
   formatItemRef,
@@ -16,8 +18,8 @@ import {
   parseItemRef,
   parseUrlState,
   resolveAbsoluteAssetUrl,
-  searchTracks,
   serializeUrlState,
+  switchProjectUrlState,
 } from "../src/lib/urlState.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
@@ -230,4 +232,84 @@ test("fuzzy search matches track titles, PR numbers, scenes, presets, and metric
   assert.ok(lantern.some((t) => t.id === "unlit-lanterns"));
 
   assert.equal(searchTracks(tracks, "   ").length, tracks.length);
+});
+
+test("switchProjectUrlState and parseUrlState prevent cross-project and cross-track URL leaks", () => {
+  const prev = parseUrlState(
+    "?project=enhanced&track=boss-shadows-fix&item=boss-shadows-fix%2Fgaist&short=v0161-boss-shadows-gaist&t=1.2&pr=323&cat=Lighting+%26+Shadows&q=gaist",
+  );
+  const switched = switchProjectUrlState(prev, "openbof3");
+  assert.equal(switched.project, "openbof3");
+  assert.equal(switched.view, "compare");
+  assert.equal(switched.track, null);
+  assert.equal(switched.item, null);
+  assert.equal(switched.short, null);
+  assert.equal(switched.t, null);
+  assert.equal(switched.pr, null);
+  assert.equal(switched.cat, "All");
+  assert.equal(switched.q, "");
+  assert.equal(serializeUrlState(switched), "?project=openbof3");
+
+  // Explicit project contradicts track/item/short -> stale params stripped
+  const leakedAssets = parseUrlState("?project=assets&item=boss-shadows-fix%2Fgaist");
+  assert.equal(leakedAssets.project, "assets");
+  assert.equal(leakedAssets.item, null);
+
+  const leakedOpen = parseUrlState(
+    "?project=openbof3&track=boss-shadows-fix&item=boss-shadows-fix%2Fgaist",
+  );
+  assert.equal(leakedOpen.project, "openbof3");
+  assert.equal(leakedOpen.track, null);
+  assert.equal(leakedOpen.item, null);
+
+  // Track and item disagree -> mismatched item stripped
+  const mismatchedItem = parseUrlState(
+    "?track=luminous-materials&item=boss-shadows-fix%2Fgaist",
+  );
+  assert.equal(mismatchedItem.track, "luminous-materials");
+  assert.equal(mismatchedItem.item, null);
+});
+
+test("parseUrlState and buildCanonicalShareUrl support clean /p/<slug>/, /studio/<tab>/, and /play/ routes", () => {
+  const trackRoute = parseUrlState("", "", "/bof3-previews/p/boss-shadows-fix/");
+  assert.equal(trackRoute.view, "compare");
+  assert.equal(trackRoute.project, "enhanced");
+  assert.equal(trackRoute.track, "boss-shadows-fix");
+
+  const openRoute = parseUrlState("?t=2.5", "", "/p/openbof3-v141-production-hardening/");
+  assert.equal(openRoute.project, "openbof3");
+  assert.equal(openRoute.track, "openbof3-v141-production-hardening");
+  assert.equal(openRoute.t, 2.5);
+
+  const studioRoute = parseUrlState("", "", "/bof3-previews/studio/engine/");
+  assert.equal(studioRoute.view, "studio");
+  assert.equal(studioRoute.tab, "engine");
+
+  const bareStudioRoute = parseUrlState("", "", "/bof3-previews/studio/");
+  assert.equal(bareStudioRoute.view, "studio");
+  assert.equal(bareStudioRoute.tab, "overview");
+
+  const playRoute = parseUrlState("", "", "/bof3-previews/play/");
+  assert.equal(playRoute.play, true);
+
+  assert.equal(
+    buildCanonicalShareUrl("https://raulcorreia7.github.io/bof3-previews/", {
+      view: "compare",
+      track: "boss-shadows-fix",
+    }),
+    "https://raulcorreia7.github.io/bof3-previews/p/boss-shadows-fix/",
+  );
+  assert.equal(
+    buildCanonicalShareUrl("https://raulcorreia7.github.io/bof3-previews/p/old-track/", {
+      view: "studio",
+      tab: "engine",
+    }),
+    "https://raulcorreia7.github.io/bof3-previews/studio/engine/",
+  );
+  assert.equal(
+    buildCanonicalShareUrl("https://raulcorreia7.github.io/bof3-previews/p/old-track/", {
+      play: true,
+    }),
+    "https://raulcorreia7.github.io/bof3-previews/play/",
+  );
 });

@@ -1,13 +1,14 @@
 import {
   type DiscInput,
   type EngineRuntimeInput,
+  type InputOrigin,
   type StudioInputsState,
   type StudioServerEngineInfo,
   type StudioServerInput,
   type StudioServerModInfo,
 } from "./types.ts";
 
-const INPUTS_STORAGE_KEY = "bof3-studio-inputs-v1";
+const INPUTS_STORAGE_KEY = "bof3-previews-inputs-v1";
 
 interface PersistedInputsMeta {
   studioServerUrl?: string;
@@ -22,7 +23,12 @@ export interface StudioServerHealthResponse {
   service?: string;
   version?: string;
   disc?: boolean;
+  slices?: boolean;
+  slicesAvailable?: boolean;
+  slices_available?: boolean;
   studio?: boolean;
+  default_engine?: string | null;
+  defaultEngine?: string | null;
   engineUrl?: string;
   engine_url?: string;
   discBytes?: number;
@@ -298,12 +304,17 @@ async function fetchJsonOptional<T>(
 }
 
 /**
- * Probes a `bof3-studio-server` instance at `<base>/api/v1/health` (same-origin when baseUrl is "").
+ * Probes a Studio Server instance at `<base>/api/v1/health` (same-origin when baseUrl is "").
  * Fails silently when running on static GitHub Pages so local File.slice() fallback is seamless.
  */
 export async function probeStudioServer(
   baseUrl = "",
-  opts: { fetchImpl?: typeof fetch; timeoutMs?: number; autoDetected?: boolean } = {},
+  opts: {
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    autoDetected?: boolean;
+    origin?: InputOrigin;
+  } = {},
 ): Promise<StudioServerInput> {
   const cleanBase = normalizeServerBase(baseUrl);
   if (cleanBase && !isValidRuntimeUrl(cleanBase)) return { kind: "none" };
@@ -317,20 +328,27 @@ export async function probeStudioServer(
   );
   if (!data || data.ok === false) return { kind: "none" };
 
-  const rawEngine = data.engineUrl ?? data.engine_url;
+  const rawEngine = (data.engineUrl ?? data.engine_url)?.trim() || undefined;
   const discBytes = data.discBytes ?? data.disc_bytes ?? 0;
   const hasDisc = Boolean(
     data.disc || data.discAttached || data.disc_attached || discBytes > 0,
   );
+  const hasSlices = Boolean(
+    data.slices || data.slicesAvailable || data.slices_available,
+  );
+  const origin: InputOrigin = opts.origin ?? (opts.autoDetected ? "auto" : "user");
 
   return {
     kind: "connected",
     url: cleanBase,
-    engineUrl: resolveServerPath(cleanBase, rawEngine ?? "/runtime/"),
-    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined,
+    engineUrl: rawEngine ? normalizeEnginePath(resolveServerPath(cleanBase, rawEngine)) : undefined,
+    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/range") : undefined,
     discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    hasDisc,
+    hasSlices,
     version: data.version,
     autoDetected: Boolean(opts.autoDetected),
+    origin,
     label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
   };
 }
@@ -341,7 +359,12 @@ export async function probeStudioServer(
  */
 export async function discoverStudioServer(
   baseUrl = "",
-  opts: { fetchImpl?: typeof fetch; timeoutMs?: number; autoDetected?: boolean } = {},
+  opts: {
+    fetchImpl?: typeof fetch;
+    timeoutMs?: number;
+    autoDetected?: boolean;
+    origin?: InputOrigin;
+  } = {},
 ): Promise<StudioServerInput> {
   const base = await probeStudioServer(baseUrl, opts);
   if (base.kind !== "connected") return base;
@@ -370,7 +393,7 @@ export async function discoverStudioServer(
 
   const discBytes = discInfo?.total_bytes ?? discInfo?.totalBytes ?? base.discBytes;
   const discSerial = discInfo?.serial?.trim() || base.discSerial;
-  const hasDisc = Boolean(discInfo || base.discUrl || (discBytes && discBytes > 0));
+  const hasDisc = Boolean(base.hasDisc || discInfo || (discBytes && discBytes > 0));
 
   const latestRaw = enginesRes?.latest?.trim();
   const preferredFromLatest = latestRaw
@@ -384,9 +407,10 @@ export async function discoverStudioServer(
   return {
     ...base,
     engineUrl: preferredFromLatest ?? preferredFromDefault ?? engines[0]?.url ?? base.engineUrl,
-    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined,
+    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/range") : undefined,
     discSerial,
     discBytes: discBytes && Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    hasDisc,
     engines,
     serverMods,
   };
@@ -401,12 +425,15 @@ export function autoWireStudioServer(
   }
 
   let nextDisc = prev.disc;
-  if (nextDisc.kind === "none" && server.discUrl) {
+  const canAutoWireDisc =
+    nextDisc.kind === "none" || (nextDisc.kind === "url" && nextDisc.origin === "auto");
+  if (canAutoWireDisc && server.discUrl) {
     nextDisc = {
       kind: "url",
       url: server.discUrl,
       manifestType: "range",
       totalBytes: server.discBytes ?? 0,
+      origin: "auto",
       label: server.discSerial
         ? `${server.discSerial} (Studio Server)`
         : `${server.label} Disc`,
@@ -414,12 +441,15 @@ export function autoWireStudioServer(
   }
 
   let nextEngine = prev.engine;
+  const canAutoWireEngine =
+    nextEngine.kind === "none" || (nextEngine.kind === "url" && nextEngine.origin === "auto");
   const preferredUrl = server.engineUrl ?? server.engines?.[0]?.url;
   const matchedEngine = server.engines?.find((e) => e.url === preferredUrl) ?? server.engines?.[0];
-  if (nextEngine.kind === "none" && preferredUrl) {
+  if (canAutoWireEngine && preferredUrl) {
     nextEngine = {
       kind: "url",
       url: preferredUrl,
+      origin: "auto",
       label:
         preferredUrl.endsWith("/engines/latest/") && matchedEngine
           ? `${matchedEngine.label} (latest)`
@@ -430,40 +460,52 @@ export function autoWireStudioServer(
   return { ...prev, studioServer: server, disc: nextDisc, engine: nextEngine };
 }
 
+function readStoredInputsMeta(): PersistedInputsMeta {
+  try {
+    const raw =
+      typeof globalThis.localStorage !== "undefined"
+        ? globalThis.localStorage.getItem(INPUTS_STORAGE_KEY)
+        : null;
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as PersistedInputsMeta;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 export function loadPersistedInputs(search?: string): StudioInputsState {
   let studioServer: StudioServerInput = { kind: "none" };
   let engine: EngineRuntimeInput = { kind: "none" };
   let disc: DiscInput = { kind: "none" };
 
-  try {
-    const raw =
-      typeof window !== "undefined" ? window.localStorage.getItem(INPUTS_STORAGE_KEY) : null;
-    if (raw) {
-      const meta = JSON.parse(raw) as PersistedInputsMeta;
-      if (meta.studioServerUrl && isValidRuntimeUrl(meta.studioServerUrl)) {
-        studioServer = {
-          kind: "connected",
-          url: normalizeServerBase(meta.studioServerUrl),
-          engineUrl: `${normalizeServerBase(meta.studioServerUrl)}/runtime/`,
-          autoDetected: false,
-          label: labelFromUrl(meta.studioServerUrl),
-        };
-      }
-      if (meta.engineUrl && isValidRuntimeUrl(meta.engineUrl)) {
-        engine = { kind: "url", url: meta.engineUrl, label: labelFromUrl(meta.engineUrl) };
-      }
-      if (meta.discUrl && isValidDiscUrl(meta.discUrl)) {
-        disc = {
-          kind: "url",
-          url: meta.discUrl,
-          manifestType: meta.discManifestType === "sources.toml" ? "sources.toml" : "range",
-          totalBytes: meta.discTotalBytes ?? 0,
-          label: labelFromUrl(meta.discUrl),
-        };
-      }
-    }
-  } catch {
-    /* ignore storage limits or private mode */
+  const meta = readStoredInputsMeta();
+  if (meta.studioServerUrl && isValidRuntimeUrl(meta.studioServerUrl)) {
+    studioServer = {
+      kind: "connected",
+      url: normalizeServerBase(meta.studioServerUrl),
+      autoDetected: false,
+      origin: "user",
+      label: labelFromUrl(meta.studioServerUrl),
+    };
+  }
+  if (meta.engineUrl && isValidRuntimeUrl(meta.engineUrl)) {
+    engine = {
+      kind: "url",
+      url: meta.engineUrl,
+      origin: "user",
+      label: labelFromUrl(meta.engineUrl),
+    };
+  }
+  if (meta.discUrl && isValidDiscUrl(meta.discUrl)) {
+    disc = {
+      kind: "url",
+      url: meta.discUrl,
+      manifestType: meta.discManifestType === "sources.toml" ? "sources.toml" : "range",
+      totalBytes: meta.discTotalBytes ?? 0,
+      origin: "user",
+      label: labelFromUrl(meta.discUrl),
+    };
   }
 
   const rawSearch = search ?? (typeof window !== "undefined" ? window.location.search : "");
@@ -475,9 +517,9 @@ export function loadPersistedInputs(search?: string): StudioInputsState {
       studioServer = {
         kind: "connected",
         url: clean,
-        engineUrl: `${clean}/engines/latest/`,
         autoDetected: false,
-        label: labelFromUrl(clean),
+        origin: "query",
+        label: `${labelFromUrl(clean)} (query)`,
       };
     }
     const engineOverride = (params.get("engine") ?? params.get("runtime") ?? "").trim();
@@ -485,6 +527,7 @@ export function loadPersistedInputs(search?: string): StudioInputsState {
       engine = {
         kind: "url",
         url: engineOverride,
+        origin: "query",
         label: `${labelFromUrl(engineOverride)} (query)`,
       };
     }
@@ -493,22 +536,49 @@ export function loadPersistedInputs(search?: string): StudioInputsState {
   return { studioServer, engine, disc, mods: [], saves: [] };
 }
 
+/**
+ * Persists ONLY explicit `"user"` overrides to localStorage.
+ * Auto-discovered endpoints (`origin: "auto"`) and ephemeral URL query overrides (`origin: "query"`)
+ * never poison localStorage, and query overrides never wipe previously saved user settings.
+ */
 export function savePersistedInputs(state: StudioInputsState): void {
   try {
+    if (typeof globalThis.localStorage === "undefined") return;
+    const prev = readStoredInputsMeta();
     const meta: PersistedInputsMeta = {};
-    if (state.studioServer.kind === "connected" && state.studioServer.url) {
-      meta.studioServerUrl = state.studioServer.url;
+
+    if (state.studioServer.kind === "connected") {
+      if (state.studioServer.origin === "user" && state.studioServer.url) {
+        meta.studioServerUrl = state.studioServer.url;
+      } else if (state.studioServer.origin === "query" && prev.studioServerUrl) {
+        meta.studioServerUrl = prev.studioServerUrl;
+      }
     }
-    if (state.engine.kind === "url") meta.engineUrl = state.engine.url;
+
+    if (state.engine.kind === "url") {
+      if (state.engine.origin === "user") {
+        meta.engineUrl = state.engine.url;
+      } else if (state.engine.origin === "query" && prev.engineUrl) {
+        meta.engineUrl = prev.engineUrl;
+      }
+    }
+
     if (state.disc.kind === "url") {
-      meta.discUrl = state.disc.url;
-      meta.discManifestType = state.disc.manifestType;
-      meta.discTotalBytes = state.disc.totalBytes;
+      if (state.disc.origin === "user") {
+        meta.discUrl = state.disc.url;
+        meta.discManifestType = state.disc.manifestType;
+        meta.discTotalBytes = state.disc.totalBytes;
+      } else if (state.disc.origin === "query" && prev.discUrl) {
+        meta.discUrl = prev.discUrl;
+        meta.discManifestType = prev.discManifestType;
+        meta.discTotalBytes = prev.discTotalBytes;
+      }
     }
+
     if (!meta.studioServerUrl && !meta.engineUrl && !meta.discUrl) {
-      window.localStorage.removeItem(INPUTS_STORAGE_KEY);
+      globalThis.localStorage.removeItem(INPUTS_STORAGE_KEY);
     } else {
-      window.localStorage.setItem(INPUTS_STORAGE_KEY, JSON.stringify(meta));
+      globalThis.localStorage.setItem(INPUTS_STORAGE_KEY, JSON.stringify(meta));
     }
   } catch {
     /* ignore storage limits or private mode */

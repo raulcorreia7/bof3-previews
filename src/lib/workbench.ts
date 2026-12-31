@@ -1,4 +1,3 @@
-import Fuse from "fuse.js";
 import {
   type MatrixDataset,
   type PreviewCategory,
@@ -266,6 +265,28 @@ const PUBLIC_PR_REPOS: Record<string, { repo: string; urlBase?: string }> = {
   "bof3-previews": {
     repo: "bof3-previews",
     urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/",
+  },
+  player: { repo: "bof3-player", urlBase: "https://github.com/raulcorreia7/bof3-player/pull/" },
+  "bof3-player": {
+    repo: "bof3-player",
+    urlBase: "https://github.com/raulcorreia7/bof3-player/pull/",
+  },
+  mods: { repo: "bof3-mods", urlBase: "https://github.com/raulcorreia7/bof3-mods/pull/" },
+  "bof3-mods": { repo: "bof3-mods", urlBase: "https://github.com/raulcorreia7/bof3-mods/pull/" },
+  wiki: { repo: "bof3-wiki", urlBase: "https://github.com/raulcorreia7/bof3-wiki/pull/" },
+  "bof3-wiki": { repo: "bof3-wiki", urlBase: "https://github.com/raulcorreia7/bof3-wiki/pull/" },
+  status: { repo: "bof3-status", urlBase: "https://github.com/raulcorreia7/bof3-status/pull/" },
+  "bof3-status": {
+    repo: "bof3-status",
+    urlBase: "https://github.com/raulcorreia7/bof3-status/pull/",
+  },
+  downloads: {
+    repo: "bof3-downloads",
+    urlBase: "https://github.com/raulcorreia7/bof3-downloads/pull/",
+  },
+  "bof3-downloads": {
+    repo: "bof3-downloads",
+    urlBase: "https://github.com/raulcorreia7/bof3-downloads/pull/",
   },
 };
 
@@ -852,49 +873,4 @@ export function buildCommandPaletteItems(opts: {
   }
 
   return items;
-}
-
-export function createPaletteSearcher(
-  items: CommandPaletteItem[],
-): (query: string, limit?: number) => CommandPaletteItem[] {
-  const fuse = new Fuse(items, {
-    keys: [
-      { name: "title", weight: 2.5 },
-      { name: "subtitle", weight: 1.2 },
-      { name: "keywords", weight: 1.6 },
-    ],
-    threshold: 0.35,
-    ignoreLocation: true,
-    minMatchCharLength: 1,
-  });
-
-  const priorityOrder: PaletteItemKind[] = ["project", "release", "pr", "matrix", "track"];
-
-  return (query: string, limit = 28): CommandPaletteItem[] => {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      const out: CommandPaletteItem[] = [];
-      for (const kind of priorityOrder) {
-        for (const item of items) {
-          if (item.kind === kind) {
-            out.push(item);
-            if (out.length >= limit) return out;
-          }
-        }
-      }
-      return out;
-    }
-    return fuse
-      .search(trimmed)
-      .slice(0, limit)
-      .map((r) => r.item);
-  };
-}
-
-export function searchCommandPalette(
-  items: CommandPaletteItem[],
-  query: string,
-  limit = 28,
-): CommandPaletteItem[] {
-  return createPaletteSearcher(items)(query, limit);
 }
