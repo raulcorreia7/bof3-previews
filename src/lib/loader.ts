@@ -63,10 +63,17 @@ function rebaseTrack(track: PreviewTrack, base: string): PreviewTrack {
       gifSrc: rebaseUrl(entry.gifSrc, base),
       beforeVideoSrc: rebaseUrl(entry.beforeVideoSrc, base),
       afterVideoSrc: rebaseUrl(entry.afterVideoSrc, base),
+      vanillaSrc: rebaseUrl(entry.vanillaSrc, base),
+      vanillaVideoSrc: rebaseUrl(entry.vanillaVideoSrc, base),
+      vanillaPosterSrc: rebaseUrl(entry.vanillaPosterSrc, base),
       zoom:
         entry.zoom?.kind === "image"
           ? { ...entry.zoom, src: rebaseUrl(entry.zoom.src, base) }
           : entry.zoom,
+      vanillaCrop:
+        entry.vanillaCrop?.kind === "image"
+          ? { ...entry.vanillaCrop, src: rebaseUrl(entry.vanillaCrop.src, base) }
+          : entry.vanillaCrop,
       pairs: entry.pairs.map((pair) => ({
         ...pair,
         beforeSrc: rebaseUrl(pair.beforeSrc, base) ?? pair.beforeSrc,
@@ -85,6 +92,8 @@ function rebaseShort(item: ShortItem, base: string): ShortItem {
     gifSrc: rebaseUrl(item.gifSrc, base),
     beforeVideoSrc: rebaseUrl(item.beforeVideoSrc, base),
     afterVideoSrc: rebaseUrl(item.afterVideoSrc, base),
+    vanillaVideoSrc: rebaseUrl(item.vanillaVideoSrc, base),
+    vanillaPosterSrc: rebaseUrl(item.vanillaPosterSrc, base),
   };
 }
 
@@ -206,8 +215,17 @@ export const loadSpellsManifest: () => Promise<SpellsManifest> = createCachedJso
         ...sp,
         beforeSrc: rebaseUrl(sp.beforeSrc, base) ?? sp.beforeSrc,
         afterSrc: rebaseUrl(sp.afterSrc, base) ?? sp.afterSrc,
+        vanillaSrc: rebaseUrl(sp.vanillaSrc, base),
+        vanillaPosterSrc: rebaseUrl(sp.vanillaPosterSrc, base),
+        vanillaCrop:
+          sp.vanillaCrop?.kind === "image"
+            ? { ...sp.vanillaCrop, src: rebaseUrl(sp.vanillaCrop.src, base) }
+            : sp.vanillaCrop,
         gifSrc: rebaseUrl(sp.gifSrc, base),
         mp4Src: rebaseUrl(sp.mp4Src, base),
+        beforeVideoSrc: rebaseUrl(sp.beforeVideoSrc, base),
+        afterVideoSrc: rebaseUrl(sp.afterVideoSrc, base),
+        vanillaVideoSrc: rebaseUrl(sp.vanillaVideoSrc, base),
       })),
     };
   },

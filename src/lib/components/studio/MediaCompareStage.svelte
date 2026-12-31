@@ -3,6 +3,7 @@
     | "wipe"
     | "vwipe"
     | "side"
+    | "triple"
     | "blink"
     | "onion"
     | "diff"
@@ -46,7 +47,6 @@
   import { untrack } from "svelte";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { Slider } from "$lib/components/ui/slider/index.js";
   import { Toggle } from "$lib/components/ui/toggle/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
   import {
@@ -66,14 +66,19 @@
     subtitle?: string;
     beforeSrc?: string;
     afterSrc?: string;
+    vanillaSrc?: string;
     beforeLabel?: string;
     afterLabel?: string;
+    vanillaLabel?: string;
     clipSrc?: string;
     posterSrc?: string;
+    vanillaPosterSrc?: string;
     beforeVideoSrc?: string;
     afterVideoSrc?: string;
+    vanillaVideoSrc?: string;
     loopImageSrc?: string;
     zoom?: ZoomSpec;
+    vanillaCrop?: ZoomSpec;
     hasAudio?: boolean;
     audioNote?: string;
     resolution?: string;
@@ -97,14 +102,19 @@
     subtitle,
     beforeSrc,
     afterSrc,
+    vanillaSrc,
     beforeLabel = "Before",
     afterLabel = "After",
+    vanillaLabel = "Vanilla",
     clipSrc,
     posterSrc,
+    vanillaPosterSrc,
     beforeVideoSrc,
     afterVideoSrc,
+    vanillaVideoSrc,
     loopImageSrc,
     zoom,
+    vanillaCrop,
     hasAudio = false,
     audioNote,
     resolution,
@@ -127,6 +137,35 @@
   const isSingleVideo = $derived(!isPairedVideo && isVideoUrl(clipSrc));
   const isVideo = $derived(isPairedVideo || isSingleVideo);
   const hasStillPair = $derived(!isVideo && Boolean(beforeSrc && afterSrc));
+  const hasVanillaStill = $derived(!isVideo && Boolean(vanillaSrc && beforeSrc && afterSrc));
+  const hasVanillaVideo = $derived(isPairedVideo && Boolean(vanillaVideoSrc));
+  const hasVanillaLadder = $derived(hasVanillaStill || hasVanillaVideo);
+
+  let ladderPair = $state<"bc" | "ac" | "ab">("bc");
+
+  const effectiveBeforeSrc = $derived(
+    hasVanillaStill && ladderPair !== "bc" ? vanillaSrc : beforeSrc,
+  );
+  const effectiveAfterSrc = $derived(
+    hasVanillaStill && ladderPair === "ab" ? beforeSrc : afterSrc,
+  );
+  const effectiveBeforeVideoSrc = $derived(
+    hasVanillaVideo && view !== "triple" && ladderPair !== "bc" ? vanillaVideoSrc : beforeVideoSrc,
+  );
+  const effectiveAfterVideoSrc = $derived(
+    hasVanillaVideo && view !== "triple" && ladderPair === "ab" ? beforeVideoSrc : afterVideoSrc,
+  );
+  const effectiveLeftPoster = $derived(
+    hasVanillaVideo && view !== "triple" && ladderPair !== "bc"
+      ? (vanillaPosterSrc ?? posterSrc)
+      : posterSrc,
+  );
+  const effectiveBeforeLabel = $derived(
+    hasVanillaLadder && view !== "triple" && ladderPair !== "bc" ? vanillaLabel : beforeLabel,
+  );
+  const effectiveAfterLabel = $derived(
+    hasVanillaLadder && view !== "triple" && ladderPair === "ab" ? beforeLabel : afterLabel,
+  );
 
   let localSplit = $state(untrack(() => clampSplit(split)));
   $effect(() => {
@@ -171,6 +210,7 @@
 
   let stageEl = $state<HTMLDivElement | null>(null);
   let diffCanvas = $state<HTMLCanvasElement | null>(null);
+  let vanillaVideoEl = $state<HTMLVideoElement | null>(null);
   let beforeVideoEl = $state<HTMLVideoElement | null>(null);
   let afterVideoEl = $state<HTMLVideoElement | null>(null);
   let singleVideoEl = $state<HTMLVideoElement | null>(null);
@@ -180,6 +220,7 @@
   let activeSyncMode = $state<ActiveSyncMode>("dual");
 
   function computePairedSyncMode(): ActiveSyncMode {
+    if (view === "triple" && hasVanillaVideo) return "triple";
     if (view === "before") return "before";
     if (view === "after") return "after";
     if (view === "blink") return blinkShowBefore || altPeek ? "before" : "after";
@@ -234,6 +275,7 @@
   // Sync volume across video elements
   $effect(() => {
     const v = Math.max(0, Math.min(1, volume));
+    if (vanillaVideoEl) vanillaVideoEl.volume = v;
     if (beforeVideoEl) beforeVideoEl.volume = v;
     if (afterVideoEl) afterVideoEl.volume = v;
     if (singleVideoEl) singleVideoEl.volume = v;
@@ -252,8 +294,8 @@
         singleEl: sEl,
         view,
         splitPct: localSplit,
-        beforeLabel,
-        afterLabel,
+        beforeLabel: effectiveBeforeLabel,
+        afterLabel: effectiveAfterLabel,
         title,
       };
     });
@@ -278,13 +320,16 @@
   $effect(() => {
     void beforeVideoSrc;
     void afterVideoSrc;
+    void vanillaVideoSrc;
     void clipSrc;
     void beforeSrc;
     void afterSrc;
+    void vanillaSrc;
     scheduler.stop();
     singleScheduler.stop();
     syncCtrl.requestPause();
     syncCtrl.resetForSourceChange();
+    ladderPair = "bc";
     naturalWidth = undefined;
     naturalHeight = undefined;
     mediaDuration = 0;
@@ -294,12 +339,12 @@
     initialTimeApplied = false;
   });
 
-  // Attach ABVideoSyncController strictly to live paired <video> element refs.
+  // Attach ABVideoSyncController strictly to live paired/triple <video> element refs.
   // Never track view/blinkShowBefore/altPeek/playbackRate here so mode & rate toggles
   // do not tear down or freeze the active VideoSyncScheduler.
   $effect(() => {
     if (!isPairedVideo || !beforeVideoEl || !afterVideoEl) return;
-    syncCtrl.attach(beforeVideoEl, afterVideoEl);
+    syncCtrl.attach(beforeVideoEl, afterVideoEl, vanillaVideoEl);
     untrack(() => {
       syncCtrl.setBaseRate(playbackRate);
       const syncMode = computePairedSyncMode();
@@ -330,6 +375,10 @@
   $effect(() => {
     if (isPairedVideo) {
       syncCtrl.setBaseRate(playbackRate);
+      if (vanillaVideoEl) {
+        vanillaVideoEl.muted = true;
+        vanillaVideoEl.loop = looping;
+      }
       if (beforeVideoEl) {
         beforeVideoEl.muted = true;
         beforeVideoEl.loop = looping;
@@ -420,7 +469,7 @@
     }
   }
 
-  function handleVideoSeeked(ev: Event, side?: "before" | "after") {
+  function handleVideoSeeked(ev: Event, side?: "before" | "after" | "vanilla") {
     const v = ev.currentTarget as HTMLVideoElement;
     if (!side || v === getActivePairedLeader()) {
       if (Number.isFinite(v.currentTime)) currentTime = v.currentTime;
@@ -430,7 +479,7 @@
     }
   }
 
-  function handleVideoEnded(ev: Event, side?: "before" | "after") {
+  function handleVideoEnded(ev: Event, side?: "before" | "after" | "vanilla") {
     if (looping) return;
     const v = ev.currentTarget as HTMLVideoElement;
     if (!side) {
@@ -466,7 +515,7 @@
 
   // Pixel-diff canvas rendering
   $effect(() => {
-    if (view !== "diff" || !hasStillPair || !beforeSrc || !afterSrc || !diffCanvas) return;
+    if (view !== "diff" || !hasStillPair || !effectiveBeforeSrc || !effectiveAfterSrc || !diffCanvas) return;
     const canvas = diffCanvas;
     const gain = diffGain;
     let cancelled = false;
@@ -480,12 +529,12 @@
       new Promise<void>((res, rej) => {
         imgA.onload = () => res();
         imgA.onerror = rej;
-        imgA.src = beforeSrc;
+        imgA.src = effectiveBeforeSrc;
       }),
       new Promise<void>((res, rej) => {
         imgB.onload = () => res();
         imgB.onerror = rej;
-        imgB.src = afterSrc;
+        imgB.src = effectiveAfterSrc;
       }),
     ])
       .then(() => {
@@ -649,6 +698,7 @@
   const showBeforeVideo = $derived(
     view === "before" ||
       view === "side" ||
+      view === "triple" ||
       view === "wipe" ||
       view === "vwipe" ||
       (view === "blink" && (blinkShowBefore || altPeek)),
@@ -657,6 +707,7 @@
   const showAfterVideo = $derived(
     view === "after" ||
       view === "side" ||
+      view === "triple" ||
       view === "wipe" ||
       view === "vwipe" ||
       (view === "blink" && !(blinkShowBefore || altPeek)),
@@ -664,13 +715,15 @@
 
   const availableModes = $derived.by<Array<{ id: CompareStageView; label: string }>>(() => {
     if (isPairedVideo) {
-      return [
+      const list: Array<{ id: CompareStageView; label: string }> = [
         { id: "wipe", label: "Wipe" },
         { id: "side", label: "Side" },
         { id: "blink", label: "Blink" },
         { id: "before", label: "Before" },
         { id: "after", label: "After" },
       ];
+      if (hasVanillaVideo) list.splice(2, 0, { id: "triple", label: "3-Up" });
+      return list;
     }
     if (isSingleVideo) {
       return [{ id: "after", label: "Clip" }];
@@ -683,7 +736,8 @@
       { id: "onion", label: "Onion" },
       { id: "diff", label: "Diff" },
     ];
-    if (zoom) list.push({ id: "zoom", label: "2x Crop" });
+    if (hasVanillaStill) list.splice(3, 0, { id: "triple", label: "3-Up" });
+    if (zoom || vanillaCrop) list.push({ id: "zoom", label: "2x Crop" });
     if (loopImageSrc) list.push({ id: "loop", label: "Loop" });
     return list;
   });
@@ -694,11 +748,12 @@
   const crispActive = $derived(pixel || isSmallNativeStill);
 
   // Stage Top Toolbar + tight wipe bounds helpers
+  const primaryCrop = $derived(zoom ?? vanillaCrop);
   const zoomStyle = $derived.by(() => {
-    if (!zoom || zoom.kind !== "region") return "";
-    const sc = zoom.scale ?? 2;
-    const xPct = Math.round(zoom.x * 100);
-    const yPct = Math.round(zoom.y * 100);
+    if (!primaryCrop || primaryCrop.kind !== "region") return "";
+    const sc = primaryCrop.scale ?? 2;
+    const xPct = Math.round(primaryCrop.x * 100);
+    const yPct = Math.round(primaryCrop.y * 100);
     return `transform: scale(${sc}); transform-origin: ${xPct}% ${yPct}%;`;
   });
 </script>
@@ -803,6 +858,69 @@
     </div>
   </div>
 
+  <!-- Full A/B/C Ladder Bar (Vanilla -> Before -> After) when vanilla media is present -->
+  {#if hasVanillaLadder}
+    <div
+      data-testid="ladder-controls"
+      class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-2.5 py-1 text-xs"
+    >
+      <span class="font-mono text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+        A/B/C Ladder
+      </span>
+      <div class="flex flex-wrap items-center gap-1">
+        <Button
+          variant={view !== "triple" && ladderPair === "ac" ? "secondary" : "outline"}
+          size="xs"
+          data-testid="ladder-ac"
+          class="h-6 px-2 font-mono text-[11px]"
+          title={`${vanillaLabel} vs ${afterLabel}`}
+          onclick={() => {
+            ladderPair = "ac";
+            if (view === "triple") onViewChange("wipe");
+          }}
+        >
+          A &lt;-&gt; C
+        </Button>
+        <Button
+          variant={view !== "triple" && ladderPair === "bc" ? "secondary" : "outline"}
+          size="xs"
+          data-testid="ladder-bc"
+          class="h-6 px-2 font-mono text-[11px]"
+          title={`${beforeLabel} vs ${afterLabel}`}
+          onclick={() => {
+            ladderPair = "bc";
+            if (view === "triple") onViewChange("wipe");
+          }}
+        >
+          B &lt;-&gt; C
+        </Button>
+        <Button
+          variant={view !== "triple" && ladderPair === "ab" ? "secondary" : "outline"}
+          size="xs"
+          data-testid="ladder-ab"
+          class="h-6 px-2 font-mono text-[11px]"
+          title={`${vanillaLabel} vs ${beforeLabel}`}
+          onclick={() => {
+            ladderPair = "ab";
+            if (view === "triple") onViewChange("wipe");
+          }}
+        >
+          A &lt;-&gt; B
+        </Button>
+        <Button
+          variant={view === "triple" ? "secondary" : "outline"}
+          size="xs"
+          data-testid="ladder-triple"
+          class="h-6 px-2 font-mono text-[11px]"
+          title={`3-Up: ${vanillaLabel} | ${beforeLabel} | ${afterLabel}`}
+          onclick={() => onViewChange("triple")}
+        >
+          3-Up (A | B | C)
+        </Button>
+      </div>
+    </div>
+  {/if}
+
   <!-- Sub-controls for Diff gain / Onion opacity / Blink toggle -->
   {#if view === "diff" && hasStillPair}
     <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
@@ -833,22 +951,23 @@
     </div>
   {:else if view === "onion" && hasStillPair}
     <div class="flex shrink-0 items-center gap-3 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
-      <span class="shrink-0 text-muted-foreground">{beforeLabel}</span>
-      <Slider
-        type="single"
+      <span class="shrink-0 text-muted-foreground">{effectiveBeforeLabel}</span>
+      <input
+        type="range"
         min={0}
         max={100}
         step={1}
         bind:value={onionOpacity}
-        class="max-w-xs"
+        aria-label="Onion-skin opacity"
+        class="h-1.5 max-w-xs flex-1 cursor-pointer accent-primary"
       />
-      <span class="shrink-0 text-muted-foreground">{afterLabel}</span>
+      <span class="shrink-0 text-muted-foreground">{effectiveAfterLabel}</span>
       <span class="font-mono text-[11px] text-foreground">{onionOpacity}%</span>
     </div>
   {:else if view === "blink" && (hasStillPair || isPairedVideo)}
     <div class="flex shrink-0 items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
       <span class="text-muted-foreground">
-        Showing: <strong class="text-foreground">{blinkShowBefore || altPeek ? beforeLabel : afterLabel}</strong>
+        Showing: <strong class="text-foreground">{blinkShowBefore || altPeek ? effectiveBeforeLabel : effectiveAfterLabel}</strong>
       </span>
       <Button
         variant="secondary"
@@ -893,24 +1012,66 @@
     class="stage-viewport-fit relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
   >
     {#if isPairedVideo}
-      <!-- PERSISTENT PAIRED <video> ELEMENTS: never unmounted across mode switches -->
+      <!-- PERSISTENT PAIRED / TRIPLE <video> ELEMENTS: never unmounted across mode switches -->
       <div
         bind:this={stageEl}
         role="presentation"
+        data-testid={view === "triple" && hasVanillaVideo ? "triple-ladder-stage" : undefined}
         data-dragging={dragging ? "true" : "false"}
         onpointerdown={onStagePointerDown}
         onpointermove={onStagePointerMove}
         onpointerup={onStagePointerUp}
         onpointercancel={onStagePointerUp}
-        class={view === "side"
-          ? "grid w-full grid-cols-1 gap-2 md:grid-cols-2"
-          : `relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full items-center justify-center overflow-hidden rounded-lg bg-black ${
-              view === "wipe" || view === "vwipe" ? "bof3-wipe-stage cursor-ew-resize" : ""
-            }`}
+        class={view === "triple" && hasVanillaVideo
+          ? "grid w-full grid-cols-1 gap-2 md:grid-cols-3"
+          : view === "side"
+            ? "grid w-full grid-cols-1 gap-2 md:grid-cols-2"
+            : `relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full items-center justify-center overflow-hidden rounded-lg bg-black ${
+                view === "wipe" || view === "vwipe" ? "bof3-wipe-stage cursor-ew-resize" : ""
+              }`}
       >
-        <!-- Before Video -->
+        <!-- Optional Vanilla (A) Video for 3-Up Synchronized Ladder (muted follower of C) -->
+        {#if hasVanillaVideo}
+          <div
+            class={view === "triple"
+              ? "relative overflow-hidden rounded-lg border bg-black"
+              : "pointer-events-none invisible absolute"}
+          >
+            <video
+              bind:this={vanillaVideoEl}
+              src={vanillaVideoSrc}
+              poster={vanillaPosterSrc ?? posterSrc}
+              playsinline
+              preload={view === "triple" ? "auto" : "metadata"}
+              onloadedmetadata={handleVideoMeta}
+              ondurationchange={handleVideoDurationChange}
+              onseeked={(e) => handleVideoSeeked(e, "vanilla")}
+              onended={(e) => handleVideoEnded(e, "vanilla")}
+              onwaiting={() => syncCtrl.handleMediaEvent("vanilla", "waiting")}
+              onstalled={() => syncCtrl.handleMediaEvent("vanilla", "stalled")}
+              oncanplay={() => syncCtrl.handleMediaEvent("vanilla", "canplay")}
+              oncanplaythrough={() => syncCtrl.handleMediaEvent("vanilla", "canplaythrough")}
+              onplaying={() => {
+                syncCtrl.handleMediaEvent("vanilla", "playing");
+                if (playing) scheduler.reschedule();
+              }}
+              class="max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain"
+            >
+              <track kind="captions" />
+            </video>
+            <span
+              data-testid="stage-label-vanilla"
+              title={vanillaLabel}
+              class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(100%-1.25rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
+            >
+              A · {vanillaLabel}
+            </span>
+          </div>
+        {/if}
+
+        <!-- Before (B) Video (or active left stream in 2-way A<->C / A<->B) -->
         <div
-          class={view === "side"
+          class={view === "side" || (view === "triple" && hasVanillaVideo)
             ? "relative overflow-hidden rounded-lg border bg-black"
             : `relative flex max-h-[var(--stage-media-max-h,66vh)] items-center justify-center ${
                 showBeforeVideo ? "" : "pointer-events-none invisible absolute"
@@ -918,8 +1079,8 @@
         >
           <video
             bind:this={beforeVideoEl}
-            src={beforeVideoSrc}
-            poster={posterSrc}
+            src={effectiveBeforeVideoSrc}
+            poster={effectiveLeftPoster}
             playsinline
             preload="auto"
             onloadedmetadata={handleVideoMeta}
@@ -940,16 +1101,16 @@
           </video>
           <span
             data-testid="stage-label-before"
-            title={beforeLabel}
+            title={view === "triple" ? beforeLabel : effectiveBeforeLabel}
             class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
           >
-            {beforeLabel}
+            {view === "triple" ? `B · ${beforeLabel}` : effectiveBeforeLabel}
           </span>
         </div>
 
-        <!-- After Video -->
+        <!-- After (C) Video: Immutable Audio Master Clock -->
         <div
-          class={view === "side"
+          class={view === "side" || (view === "triple" && hasVanillaVideo)
             ? "relative overflow-hidden rounded-lg border bg-black"
             : view === "wipe" || view === "vwipe"
               ? "pointer-events-none absolute inset-0 flex items-center justify-center"
@@ -960,7 +1121,7 @@
         >
           <video
             bind:this={afterVideoEl}
-            src={afterVideoSrc}
+            src={effectiveAfterVideoSrc}
             poster={posterSrc}
             playsinline
             preload="auto"
@@ -982,10 +1143,10 @@
           </video>
           <span
             data-testid="stage-label-after"
-            title={afterLabel}
+            title={view === "triple" ? afterLabel : effectiveAfterLabel}
             class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
           >
-            {afterLabel}
+            {view === "triple" ? `C · ${afterLabel}` : effectiveAfterLabel}
           </span>
         </div>
 
@@ -1060,8 +1221,101 @@
           class={`max-h-[var(--stage-media-max-h,66vh)] max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         ></canvas>
       </div>
-    {:else if view === "zoom" && zoom && hasStillPair}
-      {#if zoom.kind === "image" && zoom.src}
+    {:else if view === "triple" && hasVanillaStill && vanillaSrc && beforeSrc && afterSrc}
+      <div
+        data-testid="triple-ladder-stage"
+        class="grid w-full grid-cols-1 gap-2 p-2 md:grid-cols-3"
+      >
+        <div
+          role="button"
+          tabindex="0"
+          onpointerup={onStaticMediaPointerUp}
+          onkeydown={(e) => {
+            if (e.key === "Enter") onExpand?.();
+          }}
+          class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
+        >
+          <img
+            src={vanillaSrc}
+            alt={`${title} ${vanillaLabel}`}
+            onload={handleStillLoad}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
+          />
+          <span
+            data-testid="stage-label-vanilla"
+            class="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white"
+          >
+            A · {vanillaLabel}
+          </span>
+        </div>
+        <div
+          role="button"
+          tabindex="0"
+          onpointerup={onStaticMediaPointerUp}
+          onkeydown={(e) => {
+            if (e.key === "Enter") onExpand?.();
+          }}
+          class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
+        >
+          <img
+            src={beforeSrc}
+            alt={`${title} ${beforeLabel}`}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
+          />
+          <span
+            data-testid="stage-label-before"
+            class="pointer-events-none absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white"
+          >
+            B · {beforeLabel}
+          </span>
+        </div>
+        <div
+          role="button"
+          tabindex="0"
+          onpointerup={onStaticMediaPointerUp}
+          onkeydown={(e) => {
+            if (e.key === "Enter") onExpand?.();
+          }}
+          class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
+        >
+          <img
+            src={afterSrc}
+            alt={`${title} ${afterLabel}`}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
+          />
+          <span
+            data-testid="stage-label-after"
+            class="pointer-events-none absolute top-2 right-2 max-w-[calc(100%-1rem)] truncate rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground"
+          >
+            C · {afterLabel}
+          </span>
+        </div>
+      </div>
+    {:else if view === "zoom" && (zoom || vanillaCrop) && hasStillPair}
+      {#if vanillaCrop?.kind === "image" && vanillaCrop.src && zoom?.kind === "image" && zoom.src}
+        <div class="grid w-full grid-cols-1 gap-2 p-2 md:grid-cols-2">
+          <div class="relative flex items-center justify-center overflow-hidden rounded-lg border bg-black">
+            <img
+              src={vanillaCrop.src}
+              alt={`${vanillaLabel} ${vanillaCrop.label}`}
+              class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
+            />
+            <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/80 px-2 py-0.5 font-mono text-[11px] text-white">
+              {vanillaLabel} ({vanillaCrop.label})
+            </span>
+          </div>
+          <div class="relative flex items-center justify-center overflow-hidden rounded-lg border bg-black">
+            <img
+              src={zoom.src}
+              alt={zoom.label}
+              class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
+            />
+            <span class="pointer-events-none absolute top-2 right-2 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
+              {afterLabel} ({zoom.label})
+            </span>
+          </div>
+        </div>
+      {:else if primaryCrop?.kind === "image" && primaryCrop.src}
         <div
           role="button"
           tabindex="0"
@@ -1072,36 +1326,36 @@
           class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
         >
           <img
-            src={zoom.src}
-            alt={zoom.label}
+            src={primaryCrop.src}
+            alt={primaryCrop.label}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-black/80 px-2 py-0.5 font-mono text-[11px] text-white">
-            {zoom.label}
+            {primaryCrop.label}
           </span>
         </div>
       {:else}
         <div class="grid w-full grid-cols-1 gap-2 p-2 md:grid-cols-2">
           <div class="relative overflow-hidden rounded-lg border bg-black">
             <img
-              src={beforeSrc}
-              alt={`${title} ${beforeLabel} crop`}
+              src={effectiveBeforeSrc}
+              alt={`${title} ${effectiveBeforeLabel} crop`}
               style={zoomStyle}
               class={`max-h-[var(--stage-media-max-h,66vh)] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
             />
             <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white">
-              {beforeLabel} ({zoom.scale}x)
+              {effectiveBeforeLabel} ({(zoom ?? vanillaCrop)?.scale ?? 2}x)
             </span>
           </div>
           <div class="relative overflow-hidden rounded-lg border bg-black">
             <img
-              src={afterSrc}
-              alt={`${title} ${afterLabel} crop`}
+              src={effectiveAfterSrc}
+              alt={`${title} ${effectiveAfterLabel} crop`}
               style={zoomStyle}
               class={`max-h-[var(--stage-media-max-h,66vh)] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
             />
             <span class="pointer-events-none absolute top-2 right-2 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
-              {afterLabel} ({zoom.scale}x)
+              {effectiveAfterLabel} ({(zoom ?? vanillaCrop)?.scale ?? 2}x)
             </span>
           </div>
         </div>
@@ -1122,13 +1376,13 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
-            src={beforeSrc}
-            alt={`${title} ${beforeLabel}`}
+            src={effectiveBeforeSrc}
+            alt={`${title} ${effectiveBeforeLabel}`}
             onload={handleStillLoad}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white">
-            {beforeLabel}
+            {effectiveBeforeLabel}
           </span>
         </div>
         <div
@@ -1141,12 +1395,12 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
-            src={afterSrc}
-            alt={`${title} ${afterLabel}`}
+            src={effectiveAfterSrc}
+            alt={`${title} ${effectiveAfterLabel}`}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2 right-2 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
-            {afterLabel}
+            {effectiveAfterLabel}
           </span>
         </div>
       </div>
@@ -1161,8 +1415,8 @@
         class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
-          src={blinkShowBefore || altPeek ? beforeSrc : afterSrc}
-          alt={`${title} ${blinkShowBefore || altPeek ? beforeLabel : afterLabel}`}
+          src={blinkShowBefore || altPeek ? effectiveBeforeSrc : effectiveAfterSrc}
+          alt={`${title} ${blinkShowBefore || altPeek ? effectiveBeforeLabel : effectiveAfterLabel}`}
           onload={handleStillLoad}
           class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
@@ -1173,20 +1427,20 @@
               : "bg-primary/90 text-primary-foreground"
           }`}
         >
-          {blinkShowBefore || altPeek ? beforeLabel : afterLabel}
+          {blinkShowBefore || altPeek ? effectiveBeforeLabel : effectiveAfterLabel}
         </span>
       </div>
     {:else if view === "onion" && hasStillPair}
       <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center p-2">
         <img
-          src={beforeSrc}
-          alt={`${title} ${beforeLabel}`}
+          src={effectiveBeforeSrc}
+          alt={`${title} ${effectiveBeforeLabel}`}
           onload={handleStillLoad}
           class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
         <img
-          src={afterSrc}
-          alt={`${title} ${afterLabel}`}
+          src={effectiveAfterSrc}
+          alt={`${title} ${effectiveAfterLabel}`}
           style={`opacity: ${onionOpacity / 100};`}
           class={`pointer-events-none absolute max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
@@ -1204,8 +1458,8 @@
         class="bof3-wipe-stage relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full cursor-ew-resize items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-black"
       >
         <img
-          src={beforeSrc}
-          alt={`${title} ${beforeLabel}`}
+          src={effectiveBeforeSrc}
+          alt={`${title} ${effectiveBeforeLabel}`}
           onload={handleStillLoad}
           draggable="false"
           class={`block max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${
@@ -1213,8 +1467,8 @@
           } ${crispActive ? "pixel-crisp" : ""}`}
         />
         <img
-          src={afterSrc}
-          alt={`${title} ${afterLabel}`}
+          src={effectiveAfterSrc}
+          alt={`${title} ${effectiveAfterLabel}`}
           draggable="false"
           style={`clip-path: ${wipeClipPath};`}
           class={`pointer-events-none absolute inset-0 size-full object-contain ${
@@ -1223,17 +1477,17 @@
         />
         <span
           data-testid="stage-label-before"
-          title={beforeLabel}
+          title={effectiveBeforeLabel}
           class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
         >
-          {beforeLabel}
+          {effectiveBeforeLabel}
         </span>
         <span
           data-testid="stage-label-after"
-          title={afterLabel}
+          title={effectiveAfterLabel}
           class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
         >
-          {afterLabel}
+          {effectiveAfterLabel}
         </span>
         {#if view === "vwipe"}
           <div

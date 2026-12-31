@@ -470,11 +470,15 @@
   // Ensure stageView is valid for active asset media type
   $effect(() => {
     if (!activeAsset) return;
+    if (stageView === "triple" && !activeAsset.hasVanilla) {
+      stageView = "wipe";
+      return;
+    }
     if (activeAsset.isMotion && !activeAsset.isPairedMotion) {
       stageView = "after";
     } else if (
       activeAsset.isPairedMotion &&
-      !["wipe", "side", "blink", "before", "after"].includes(stageView)
+      !["wipe", "side", "triple", "blink", "before", "after"].includes(stageView)
     ) {
       stageView = "wipe";
     } else if (!activeAsset.isMotion && (stageView === "before" || stageView === "after")) {

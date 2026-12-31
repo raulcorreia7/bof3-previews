@@ -104,6 +104,11 @@ export interface PreviewEntry {
   metrics: MetricItem[];
   pairs: ComparePair[];
   zoom?: ZoomSpec;
+  vanillaSrc?: string;
+  vanillaVideoSrc?: string;
+  vanillaPosterSrc?: string;
+  vanillaCrop?: ZoomSpec;
+  vanillaLabel?: string;
   clipSrc?: string;
   posterSrc?: string;
   gifSrc?: string;
@@ -174,8 +179,11 @@ export interface ShortItem {
   gifSrc?: string;
   beforeVideoSrc?: string;
   afterVideoSrc?: string;
+  vanillaVideoSrc?: string;
+  vanillaPosterSrc?: string;
   beforeLabel?: string;
   afterLabel?: string;
+  vanillaLabel?: string;
   resolution?: string;
   hasAudio?: boolean;
   audioNote?: string;
@@ -336,6 +344,30 @@ export function parseCatalog(raw: unknown): Catalog {
   };
 }
 
+function parseZoomSpec(
+  baseDir: string,
+  raw?: string | { x: number; y: number; scale?: number; label?: string },
+): ZoomSpec | undefined {
+  if (!raw) return undefined;
+  if (typeof raw === "string") {
+    return {
+      kind: "image",
+      x: 0.5,
+      y: 0.5,
+      scale: 2,
+      label: "2x zoom crop",
+      src: resolveAsset(baseDir, raw),
+    };
+  }
+  return {
+    kind: "region",
+    x: raw.x,
+    y: raw.y,
+    scale: raw.scale ?? 2,
+    label: raw.label ?? "2x zoom",
+  };
+}
+
 export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): PreviewTrack {
   const baseDir = catalogTrack.manifest ? dirOf(catalogTrack.manifest) : catalogTrack.id;
 
@@ -358,25 +390,8 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
               },
             ]
           : [];
-      let zoom: ZoomSpec | undefined;
-      if (typeof entry.zoom === "string") {
-        zoom = {
-          kind: "image",
-          x: 0.5,
-          y: 0.5,
-          scale: 2,
-          label: "2x zoom crop",
-          src: resolveAsset(baseDir, entry.zoom),
-        };
-      } else if (entry.zoom) {
-        zoom = {
-          kind: "region",
-          x: entry.zoom.x,
-          y: entry.zoom.y,
-          scale: entry.zoom.scale ?? 2,
-          label: entry.zoom.label ?? "2x zoom",
-        };
-      }
+      const zoom = parseZoomSpec(baseDir, entry.zoom);
+      const vanillaCrop = parseZoomSpec(baseDir, entry.vanilla_crop);
       return {
         id: entry.id,
         trackId: data.track,
@@ -389,6 +404,11 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
         metrics: toMetricItems(entry.metrics),
         pairs,
         zoom,
+        vanillaSrc: entry.vanilla ? resolveAsset(baseDir, entry.vanilla) : undefined,
+        vanillaVideoSrc: entry.vanilla_video ? resolveAsset(baseDir, entry.vanilla_video) : undefined,
+        vanillaPosterSrc: entry.vanilla_poster ? resolveAsset(baseDir, entry.vanilla_poster) : undefined,
+        vanillaCrop,
+        vanillaLabel: entry.vanilla_label,
         clipSrc: entry.clip ? resolveAsset(baseDir, entry.clip) : undefined,
         posterSrc: entry.poster ? resolveAsset(baseDir, entry.poster) : undefined,
         gifSrc: entry.gif ? resolveAsset(baseDir, entry.gif) : undefined,
@@ -548,8 +568,11 @@ export function parseShortsManifest(raw: unknown): ShortItem[] {
     gifSrc: item.gif ? resolveAsset("", item.gif) : undefined,
     beforeVideoSrc: item.before_video ? resolveAsset("", item.before_video) : undefined,
     afterVideoSrc: item.after_video ? resolveAsset("", item.after_video) : undefined,
+    vanillaVideoSrc: item.vanilla_video ? resolveAsset("", item.vanilla_video) : undefined,
+    vanillaPosterSrc: item.vanilla_poster ? resolveAsset("", item.vanilla_poster) : undefined,
     beforeLabel: item.before_label,
     afterLabel: item.after_label,
+    vanillaLabel: item.vanilla_label,
     resolution: item.resolution,
     hasAudio: item.hasAudio ?? false,
     audioNote: item.audioNote,
@@ -580,14 +603,19 @@ export interface SpellItem {
   changedPx?: number;
   beforeSrc: string;
   afterSrc: string;
+  vanillaSrc?: string;
+  vanillaCrop?: ZoomSpec;
+  vanillaPosterSrc?: string;
   gifSrc?: string;
   mp4Src?: string;
   beforeVideoSrc?: string;
   afterVideoSrc?: string;
+  vanillaVideoSrc?: string;
   hasAudio: boolean;
   audioNote?: string;
   beforeLabel: string;
   afterLabel: string;
+  vanillaLabel?: string;
   checklist: SpellChecklist;
   finding: string;
   trackId?: string;
@@ -651,14 +679,19 @@ export function parseSpellsManifest(raw: unknown): SpellsManifest {
       changedPx: s.changed_px,
       beforeSrc: resolveAsset("", s.before),
       afterSrc: resolveAsset("", s.after),
+      vanillaSrc: s.vanilla ? resolveAsset("", s.vanilla) : undefined,
+      vanillaCrop: parseZoomSpec("", s.vanilla_crop),
+      vanillaPosterSrc: s.vanilla_poster ? resolveAsset("", s.vanilla_poster) : undefined,
       gifSrc: s.gif ? resolveAsset("", s.gif) : undefined,
       mp4Src: s.mp4 ? resolveAsset("", s.mp4) : undefined,
       beforeVideoSrc: s.before_video ? resolveAsset("", s.before_video) : undefined,
       afterVideoSrc: s.after_video ? resolveAsset("", s.after_video) : undefined,
+      vanillaVideoSrc: s.vanilla_video ? resolveAsset("", s.vanilla_video) : undefined,
       hasAudio: s.hasAudio ?? false,
       audioNote: s.audioNote,
       beforeLabel: s.before_label ?? "Before",
       afterLabel: s.after_label ?? "Modern VFX",
+      vanillaLabel: s.vanilla_label,
       checklist: {
         shadowsPreserved: s.checklist.shadows_preserved,
         groundedAnchor: s.checklist.grounded_anchor,

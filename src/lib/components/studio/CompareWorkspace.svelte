@@ -160,6 +160,15 @@
   const activeAfterVideo = $derived(
     activeAsset?.shortItem?.afterVideoSrc ?? activeAsset?.entry?.afterVideoSrc,
   );
+  const activeVanillaVideo = $derived(
+    activeAsset?.shortItem?.vanillaVideoSrc ?? activeAsset?.entry?.vanillaVideoSrc,
+  );
+  const activeVanillaPoster = $derived(
+    activeAsset?.shortItem?.vanillaPosterSrc ?? activeAsset?.entry?.vanillaPosterSrc,
+  );
+  const activeVanillaLabel = $derived(
+    activeAsset?.shortItem?.vanillaLabel ?? activeAsset?.entry?.vanillaLabel,
+  );
   const activeClipSrc = $derived(
     activeAsset?.shortItem?.videoSrc ?? activeAsset?.entry?.clipSrc,
   );
@@ -425,13 +434,18 @@
         subtitle={activeAsset.summary}
         beforeSrc={activePair?.beforeSrc}
         afterSrc={activePair?.afterSrc}
+        vanillaSrc={activeAsset.entry?.vanillaSrc}
         beforeLabel={activeBeforeLabel}
         afterLabel={activeAfterLabel}
+        vanillaLabel={activeVanillaLabel}
         clipSrc={activeClipSrc}
         posterSrc={activePosterSrc}
+        vanillaPosterSrc={activeVanillaPoster}
         beforeVideoSrc={activeBeforeVideo}
         afterVideoSrc={activeAfterVideo}
+        vanillaVideoSrc={activeVanillaVideo}
         zoom={activeAsset.entry?.zoom}
+        vanillaCrop={activeAsset.entry?.vanillaCrop}
         hasAudio={activeAsset.hasAudio}
         audioNote={activeAsset.audioNote}
         resolution={activeAsset.resolution}
@@ -539,13 +553,18 @@
         subtitle={cleanDisplayTitle(activeTrack.title)}
         beforeSrc={activePair?.beforeSrc}
         afterSrc={activePair?.afterSrc}
+        vanillaSrc={activeAsset.entry?.vanillaSrc}
         beforeLabel={activeBeforeLabel}
         afterLabel={activeAfterLabel}
+        vanillaLabel={activeVanillaLabel}
         clipSrc={activeClipSrc}
         posterSrc={activePosterSrc}
+        vanillaPosterSrc={activeVanillaPoster}
         beforeVideoSrc={activeBeforeVideo}
         afterVideoSrc={activeAfterVideo}
+        vanillaVideoSrc={activeVanillaVideo}
         zoom={activeAsset.entry?.zoom}
+        vanillaCrop={activeAsset.entry?.vanillaCrop}
         hasAudio={activeAsset.hasAudio}
         audioNote={activeAsset.audioNote}
         initialView={stageView}

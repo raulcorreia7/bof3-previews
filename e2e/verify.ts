@@ -662,6 +662,87 @@ async function main(): Promise<void> {
         : tabIssues.join("; "),
     );
     await spellsPage.close();
+
+    // Full A/B/C Comparison Ladder (Vanilla -> Before -> After): test instant A<->C, B<->C, A<->B & 3-Up video + still views
+    const ladderPage: any = await desktopCtx.newPage();
+    const ladderErrors: string[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ladderPage.on("pageerror", (err: any) => ladderErrors.push(String(err)));
+    // Augment boss-shadows-fix in compare-index.json in-flight with optional vanilla_video & vanilla stills (0 repo edits)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await ladderPage.route("**/compare-index.json", async (route: any) => {
+      const resp = await route.fetch();
+      const body = await resp.json();
+      const manifest = body.manifests?.["boss-shadows-fix"];
+      if (manifest?.entries) {
+        for (const entry of manifest.entries) {
+          if (entry.before_video && entry.after_video && !entry.vanilla_video) {
+            entry.vanilla_video = entry.before_video;
+            entry.vanilla_poster = entry.poster;
+            entry.vanilla_label = "Vanilla PS1";
+          }
+          if (entry.before && entry.after && !entry.vanilla) {
+            entry.vanilla = entry.before;
+            entry.vanilla_label = "Vanilla PS1";
+          }
+        }
+      }
+      if (body.shorts?.shorts) {
+        for (const sh of body.shorts.shorts) {
+          if (sh.related_track === "boss-shadows-fix" && sh.before_video && sh.after_video) {
+            sh.vanilla_video = sh.before_video;
+            sh.vanilla_poster = sh.poster;
+            sh.vanilla_label = "Vanilla PS1";
+          }
+        }
+      }
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+    });
+
+    await ladderPage.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+    await ladderPage.waitForSelector('[data-testid="ladder-controls"]', { timeout: 10000 });
+    await ladderPage.locator('[data-testid="ladder-ac"]').click();
+    await ladderPage.waitForTimeout(150);
+    const acLeftLabel = ((await ladderPage.locator('[data-testid="stage-label-before"]').textContent()) ?? "").trim();
+
+    await ladderPage.locator('[data-testid="ladder-ab"]').click();
+    await ladderPage.waitForTimeout(150);
+    const abLeftLabel = ((await ladderPage.locator('[data-testid="stage-label-before"]').textContent()) ?? "").trim();
+    const abRightLabel = ((await ladderPage.locator('[data-testid="stage-label-after"]').textContent()) ?? "").trim();
+
+    await ladderPage.locator('[data-testid="ladder-triple"]').click();
+    await ladderPage.waitForSelector('[data-testid="triple-ladder-stage"]', { timeout: 10000 });
+    await ladderPage.locator('button[aria-label="Play (Space)"]').click();
+    await ladderPage.waitForTimeout(700);
+    const tripleVideoState = await ladderPage.evaluate(() => {
+      const stage = document.querySelector('[data-testid="triple-ladder-stage"]');
+      const vids = stage ? Array.from(stage.querySelectorAll("video")) : [];
+      return {
+        videoCount: vids.length,
+        vanillaMuted: vids[0]?.muted ?? false,
+        beforeMuted: vids[1]?.muted ?? false,
+        afterRate: vids[2]?.playbackRate ?? 0,
+        afterTime: vids[2]?.currentTime ?? 0,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+      };
+    });
+    const ladderOk =
+      acLeftLabel === "Vanilla PS1" &&
+      abLeftLabel === "Vanilla PS1" &&
+      abRightLabel.length > 0 &&
+      tripleVideoState.videoCount === 3 &&
+      tripleVideoState.vanillaMuted &&
+      tripleVideoState.beforeMuted &&
+      tripleVideoState.afterRate === 1 &&
+      tripleVideoState.afterTime > 0.1 &&
+      !tripleVideoState.overflow &&
+      ladderErrors.length === 0;
+    record(
+      "desktop:abc-ladder",
+      ladderOk,
+      `acLeft="${acLeftLabel}", ab="${abLeftLabel} vs ${abRightLabel}", tripleVids=${tripleVideoState.videoCount}, muted=[${tripleVideoState.vanillaMuted},${tripleVideoState.beforeMuted}], afterRate=${tripleVideoState.afterRate}, t=${tripleVideoState.afterTime.toFixed(2)}s, errors=${ladderErrors.length}`,
+    );
+    await ladderPage.close();
     await desktopCtx.close();
 
     // 2. Mobile (390x844)

@@ -23,6 +23,7 @@ export interface TrackAssetItem {
   isMotion: boolean;
   isPairedMotion: boolean;
   isStillPair: boolean;
+  hasVanilla: boolean;
   thumbSrc?: string;
   resolution?: string;
   duration?: number;
@@ -148,6 +149,9 @@ export function getTrackAssets(track: PreviewTrack, shorts: ShortItem[] = []): T
     const motion = entryHasMotion(entry);
     const pairedMotion = Boolean(entry.beforeVideoSrc && entry.afterVideoSrc);
     const stillPair = entry.pairs.length > 0;
+    const hasVanilla = Boolean(
+      entry.vanillaSrc || entry.vanillaVideoSrc || matchedShort?.vanillaVideoSrc,
+    );
     const thumbSrc =
       entry.posterSrc ??
       matchedShort?.posterSrc ??
@@ -161,6 +165,7 @@ export function getTrackAssets(track: PreviewTrack, shorts: ShortItem[] = []): T
       isMotion: motion,
       isPairedMotion: pairedMotion,
       isStillPair: stillPair,
+      hasVanilla,
       thumbSrc,
       resolution: entry.resolution ?? matchedShort?.resolution,
       duration: matchedShort?.duration ?? findDurationMetric(entry),
@@ -185,6 +190,7 @@ export function getTrackAssets(track: PreviewTrack, shorts: ShortItem[] = []): T
       isMotion: true,
       isPairedMotion: Boolean(sh.beforeVideoSrc && sh.afterVideoSrc),
       isStillPair: false,
+      hasVanilla: Boolean(sh.vanillaVideoSrc),
       thumbSrc: sh.posterSrc,
       resolution: sh.resolution,
       duration: sh.duration,

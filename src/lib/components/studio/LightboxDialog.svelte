@@ -19,14 +19,19 @@
     subtitle?: string;
     beforeSrc?: string;
     afterSrc?: string;
+    vanillaSrc?: string;
     beforeLabel?: string;
     afterLabel?: string;
+    vanillaLabel?: string;
     clipSrc?: string;
     posterSrc?: string;
+    vanillaPosterSrc?: string;
     beforeVideoSrc?: string;
     afterVideoSrc?: string;
+    vanillaVideoSrc?: string;
     loopImageSrc?: string;
     zoom?: ZoomSpec;
+    vanillaCrop?: ZoomSpec;
     hasAudio?: boolean;
     audioNote?: string;
     initialView?: CompareStageView;
@@ -43,14 +48,19 @@
     subtitle,
     beforeSrc,
     afterSrc,
+    vanillaSrc,
     beforeLabel = "Before",
     afterLabel = "After",
+    vanillaLabel,
     clipSrc,
     posterSrc,
+    vanillaPosterSrc,
     beforeVideoSrc,
     afterVideoSrc,
+    vanillaVideoSrc,
     loopImageSrc,
     zoom,
+    vanillaCrop,
     hasAudio = false,
     audioNote,
     initialView = "wipe",
@@ -252,14 +262,19 @@
           {subtitle}
           {beforeSrc}
           {afterSrc}
+          {vanillaSrc}
           {beforeLabel}
           {afterLabel}
+          {vanillaLabel}
           {clipSrc}
           {posterSrc}
+          {vanillaPosterSrc}
           {beforeVideoSrc}
           {afterVideoSrc}
+          {vanillaVideoSrc}
           {loopImageSrc}
           {zoom}
+          {vanillaCrop}
           {hasAudio}
           {audioNote}
           view={stageView}
