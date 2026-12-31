@@ -267,10 +267,6 @@ const PUBLIC_PR_REPOS: Record<string, { repo: string; urlBase?: string }> = {
     repo: "bof3-previews",
     urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/",
   },
-  openbof3: { repo: "openbof3" },
-  assets: { repo: "bof3-assets" },
-  studio: { repo: "bof3-studio" },
-  bof3: { repo: "bof3", urlBase: "https://github.com/raulcorreia7/bof3/pull/" },
 };
 
 function defaultRepoForProject(project?: ProjectId, explicitRepo?: string): string {
@@ -279,16 +275,7 @@ function defaultRepoForProject(project?: ProjectId, explicitRepo?: string): stri
     if (mapped) return mapped.repo;
     return explicitRepo.trim().toLowerCase();
   }
-  switch (project) {
-    case "openbof3":
-      return "openbof3";
-    case "assets":
-      return "bof3-assets";
-    case "studio":
-      return "bof3-studio";
-    default:
-      return "bof3-enhanced";
-  }
+  return project === "enhanced" ? "bof3-enhanced" : "";
 }
 
 export function parsePrRefs(
