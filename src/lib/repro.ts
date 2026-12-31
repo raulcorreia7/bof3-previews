@@ -1,4 +1,29 @@
-import type { MatrixDataset, MatrixScene, PreviewEntry, PreviewTrack, SpellItem } from "./model.ts";
+import type {
+  MatrixDataset,
+  MatrixScene,
+  PreviewEntry,
+  PreviewTrack,
+  ProjectId,
+  SpellItem,
+} from "./model.ts";
+
+type CliLauncher =
+  | { kind: "enhanced"; binary: "bof3-enhanced"; includeModsDir: boolean }
+  | { kind: "nextgen"; binary: "bof3-client"; includeModsDir: false }
+  | { kind: "studio" };
+
+function resolveCliLauncher(project: ProjectId): CliLauncher {
+  switch (project) {
+    case "enhanced":
+      return { kind: "enhanced", binary: "bof3-enhanced", includeModsDir: false };
+    case "assets":
+      return { kind: "enhanced", binary: "bof3-enhanced", includeModsDir: true };
+    case "studio":
+      return { kind: "studio" };
+    default:
+      return { kind: "nextgen", binary: "bof3-client", includeModsDir: false };
+  }
+}
 
 export interface ReproSnippet {
   title: string;
@@ -80,15 +105,33 @@ export function buildMatrixRepro(
   const id = perm?.id ?? permId ?? "";
   const label = perm?.label ?? id;
 
-  const cliParts = ['bof3-enhanced --disc "Breath of Fire III (USA).cue"'];
-  const tomlLines: string[] = [];
+  const launcher = resolveCliLauncher(dataset.project);
   const comments: string[] = [`${dataset.title}: ${scene.label}`];
   if (scene.subtitle) comments.push(`scene: ${scene.subtitle}`);
 
-  if (dataset.id === "wave4") {
+  if (launcher.kind === "studio") {
+    return {
+      title: `${scene.label} (${label})`,
+      subtitle: dataset.title,
+      cli: "# Open in BOF3 Previews Studio (/studio/)",
+      toml: buildTomlBlock([], comments),
+    };
+  }
+
+  const cliParts = [`${launcher.binary} --disc "Breath of Fire III (USA).cue"`];
+  const tomlLines: string[] = [];
+
+  if (launcher.kind === "nextgen") {
+    const preset = id || "balanced";
+    cliParts.push(`--preset ${preset}`, "--renderer vulkan");
+    const ws = detectWidescreen(id);
+    if (ws) cliParts.push(`--widescreen ${ws}`);
+    tomlLines.push(`scene_preset = ${JSON.stringify(preset)}`);
+    if (scale !== "1x") comments.push(`preview crop scale: ${scale}`);
+  } else if (dataset.id === "wave4") {
     const cliPreset = cliPresetForScenePreset(id);
     cliParts.push(`--preset ${cliPreset}`, "--renderer vulkan", "--internal-res 2");
-    if (id === "modern") {
+    if (id === "modern" || (launcher.includeModsDir && id !== "vanilla")) {
       cliParts.push("--mods-dir ./mods");
       comments.push("enable the Wave 4 materials & sprites pack from ./mods");
     }
@@ -125,6 +168,9 @@ export function buildMatrixRepro(
     if (id !== "vanilla") tomlLines.push("internal_res = 2");
   } else {
     cliParts.push(`--preset ${cliPresetForScenePreset(id)}`, "--renderer vulkan");
+    if (launcher.includeModsDir && id !== "vanilla") {
+      cliParts.push("--mods-dir ./mods");
+    }
     tomlLines.push(`scene_preset = ${JSON.stringify(id || "diorama")}`);
   }
 
@@ -192,11 +238,22 @@ export function buildSpellRepro(spell: SpellItem): ReproSnippet {
 
 export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): ReproSnippet {
   const target = entry ?? track.entries[0];
-  const cliParts = ['bof3-enhanced --disc "Breath of Fire III (USA).cue"'];
-  const tomlLines: string[] = [];
+  const launcher = resolveCliLauncher(track.project);
   const comments: string[] = [track.title];
 
   if (target?.scene) comments.push(`scene: ${target.scene}`);
+
+  if (launcher.kind === "studio") {
+    return {
+      title: target ? target.title : track.title,
+      subtitle: track.title,
+      cli: "# Open in BOF3 Previews Studio (/studio/)",
+      toml: buildTomlBlock([], comments),
+    };
+  }
+
+  const cliParts = [`${launcher.binary} --disc "Breath of Fire III (USA).cue"`];
+  const tomlLines: string[] = [];
 
   const settingsMap = new Map<string, string>();
   if (target) {
@@ -206,13 +263,21 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
   }
 
   const rawPreset = target?.preset?.toLowerCase();
-  const scenePreset = rawPreset && VALID_SCENE_PRESETS.has(rawPreset)
-    ? rawPreset
-    : settingsMap.get("scene_preset");
+  const scenePreset =
+    rawPreset && VALID_SCENE_PRESETS.has(rawPreset)
+      ? rawPreset
+      : settingsMap.get("scene_preset");
 
-  cliParts.push(`--preset ${cliPresetForScenePreset(scenePreset ?? rawPreset)}`);
+  if (launcher.kind === "nextgen") {
+    const nextgenPreset = rawPreset || settingsMap.get("preset")?.toLowerCase() || "balanced";
+    cliParts.push(`--preset ${nextgenPreset}`);
+  } else {
+    cliParts.push(`--preset ${cliPresetForScenePreset(scenePreset ?? rawPreset)}`);
+  }
 
-  const ws = detectWidescreen(`${target?.title ?? ""} ${target?.scene ?? ""} ${track.title}`);
+  const ws = detectWidescreen(
+    `${target?.title ?? ""} ${target?.scene ?? ""} ${settingsMap.get("aspect") ?? ""} ${track.title}`,
+  );
   if (ws) cliParts.push(`--widescreen ${ws}`);
 
   const internalRes = settingsMap.get("internal_res");
@@ -224,9 +289,17 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
     cliParts.push("--renderer vulkan");
   }
 
-  if (track.id === "modern-assets") {
+  if (launcher.kind === "enhanced" && (launcher.includeModsDir || track.id === "modern-assets")) {
     cliParts.push("--mods-dir ./mods");
     comments.push("enable the Wave 4 materials & sprites pack from ./mods");
+  }
+
+  if (launcher.kind === "nextgen") {
+    const metaKeys = ["area_id", "encounter_id", "ability_id", "stand_x", "stand_y"] as const;
+    const metaParts = metaKeys
+      .map((k) => (settingsMap.has(k) ? `${k}=${settingsMap.get(k)}` : null))
+      .filter((v): v is string => v !== null);
+    if (metaParts.length > 0) comments.push(metaParts.join(", "));
   }
 
   if (scenePreset) {
@@ -239,7 +312,11 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
   }
 
   if (tomlLines.length === 0) {
-    tomlLines.push(`scene_preset = ${JSON.stringify(scenePreset ?? "diorama")}`);
+    const fallbackPreset =
+      launcher.kind === "nextgen"
+        ? rawPreset || settingsMap.get("preset")?.toLowerCase() || "balanced"
+        : (scenePreset ?? "diorama");
+    tomlLines.push(`scene_preset = ${JSON.stringify(fallbackPreset)}`);
   }
 
   return {
