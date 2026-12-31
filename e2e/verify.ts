@@ -528,7 +528,7 @@ async function main(): Promise<void> {
     );
     await multiEnginePage.close();
 
-    // Shared OPFS disc cache (bof3-disc-cache/v1/manifest.json) reload auto-restore + Forget check
+    // Shared OPFS disc cache (bof3-disc-cache/v1/manifest.json + v1/files/<path>) reload auto-restore + byte check + Forget
     const opfsPage: any = await desktopCtx.newPage();
     await opfsPage.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
     const seededOpfs = await opfsPage.evaluate(async () => {
@@ -536,8 +536,9 @@ async function main(): Promise<void> {
       const root = await navigator.storage.getDirectory();
       const cacheRoot = await root.getDirectoryHandle("bof3-disc-cache", { create: true });
       const v1 = await cacheRoot.getDirectoryHandle("v1", { create: true });
+      const filesDir = await v1.getDirectoryHandle("files", { create: true });
       const payload = new Uint8Array([0x42, 0x4f, 0x46, 0x33, 0x01, 0x02, 0x03, 0x04]);
-      const fh = await v1.getFileHandle("bof3-test.bin", { create: true });
+      const fh = await filesDir.getFileHandle("bof3-test.bin", { create: true });
       const fw = await fh.createWritable();
       await fw.write(payload);
       await fw.close();
@@ -562,6 +563,14 @@ async function main(): Promise<void> {
     await opfsPage.locator('header button[aria-label="Configure Studio Inputs"]').click();
     await opfsPage.waitForSelector('[data-testid="opfs-cached-badge"]', { timeout: 10000 });
     const badgeText = ((await opfsPage.locator('[data-testid="opfs-cached-badge"]').textContent()) ?? "").trim();
+    const sheetState = await opfsPage.evaluate(async () => {
+      const hasAttachedDisc = document.body.innerText.includes("Change .bin / .cue") && document.body.innerText.includes("bof3-test.bin");
+      const root = await navigator.storage.getDirectory();
+      const v1 = await (await root.getDirectoryHandle("bof3-disc-cache", { create: false })).getDirectoryHandle("v1", { create: false });
+      const fh = await (await v1.getDirectoryHandle("files", { create: false })).getFileHandle("bof3-test.bin", { create: false });
+      const bytes = Array.from(new Uint8Array(await (await fh.getFile()).arrayBuffer()));
+      return { hasAttachedDisc, bytes };
+    });
     await opfsPage.locator('[data-testid="forget-disc-cache"]').click();
     await opfsPage.waitForTimeout(300);
     const clearedOpfs = await opfsPage.evaluate(async () => {
@@ -576,10 +585,11 @@ async function main(): Promise<void> {
       }
     });
     const badgeGone = (await opfsPage.locator('[data-testid="opfs-cached-badge"]').count()) === 0;
+    const bytesMatch = JSON.stringify(sheetState.bytes) === JSON.stringify([0x42, 0x4f, 0x46, 0x33, 0x01, 0x02, 0x03, 0x04]);
     record(
       "desktop:opfs-disc-persistence",
-      seededOpfs && badgeText.includes("bof3-test.bin") && clearedOpfs && badgeGone,
-      `seeded=${seededOpfs}, badge="${badgeText}", clearedOpfs=${clearedOpfs}, badgeGone=${badgeGone}`,
+      seededOpfs && badgeText.includes("bof3-test.bin") && sheetState.hasAttachedDisc && bytesMatch && clearedOpfs && badgeGone,
+      `seeded=${seededOpfs}, badge="${badgeText}", attached=${sheetState.hasAttachedDisc}, bytesOk=${bytesMatch}, clearedOpfs=${clearedOpfs}, badgeGone=${badgeGone}`,
     );
     await opfsPage.close();
 

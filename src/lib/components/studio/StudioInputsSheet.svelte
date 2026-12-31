@@ -37,10 +37,10 @@
     ensureFileHandlesPermission,
     extractDroppedItems,
     loadFileHandles,
+    loadOpfsDiscCache,
     loadSavedFolderRecord,
     pickAndPersistDataFolder,
     pickAndPersistDiscFiles,
-    readOpfsDiscManifest,
     readTextFromDirectory,
     type SavedFilesRecord,
     type SavedFolderRecord,
@@ -145,14 +145,26 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
     if (!open) return;
     let cancelled = false;
     void Promise.all([
-      readOpfsDiscManifest(),
+      loadOpfsDiscCache(),
       loadSavedFolderRecord(),
       loadFileHandles(),
-    ]).then(([manifest, dirRec, filesRec]) => {
+    ]).then(([loadedOpfs, dirRec, filesRec]) => {
       if (cancelled) return;
-      opfsManifest = manifest;
+      opfsManifest = loadedOpfs?.manifest ?? null;
       savedDirRecord = dirRec;
       savedFilesRecord = filesRec;
+      if (loadedOpfs && inputs.disc.kind === "none") {
+        const meta = toOpfsCacheMeta(loadedOpfs.manifest);
+        if (loadedOpfs.manifest.kind === "folder") {
+          const scan = scanLocalFolderFiles(loadedOpfs.files, {
+            folderName: loadedOpfs.manifest.name,
+            createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+          });
+          onChangeInputs(applyLocalFolderScan(inputs, scan, meta));
+        } else {
+          onChangeInputs({ ...inputs, disc: attachDiscFiles(loadedOpfs.files, meta) });
+        }
+      }
     });
     return () => {
       cancelled = true;

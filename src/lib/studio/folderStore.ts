@@ -15,6 +15,7 @@ export const LAST_FILES_KEY = "last-disc-files";
 // Shared OPFS namespace matching /engines/latest/ and /engines/openbof3/.
 export const OPFS_CACHE_ROOT = "bof3-disc-cache";
 export const OPFS_CACHE_VERSION = "v1";
+export const OPFS_CACHE_FILES_DIR = "files";
 export const OPFS_MANIFEST_FILE = "manifest.json";
 
 const SKIP_DIRS = new Set([".git", "node_modules", "__pycache__", ".cache"]);
@@ -557,13 +558,14 @@ export async function saveOpfsDiscCache(opts: {
     await clearOpfsDiscCache({ opfsRoot: root });
     const v1Dir = await getOpfsCacheVersionDir(root, true);
     if (!v1Dir) return null;
+    const filesDir = await v1Dir.getDirectoryHandle(OPFS_CACHE_FILES_DIR, { create: true });
 
     const totalBytes = sanitized.reduce((sum, f) => sum + f.source.size, 0);
     let doneBytes = 0;
     const entries: OpfsDiscFileEntry[] = [];
 
     for (const item of sanitized) {
-      const fh = await getFileHandleAtRelativePath(v1Dir, item.path, true);
+      const fh = await getFileHandleAtRelativePath(filesDir, item.path, true);
       if (!fh) return null;
       await streamSourceToOpfsFile(item.source, fh, (delta) => {
         doneBytes += delta;
@@ -619,12 +621,22 @@ export async function loadOpfsDiscCache(
   const manifest = await readOpfsDiscManifest({ opfsRoot: root });
   if (!manifest) return null;
 
+  const filesDir = await v1Dir
+    .getDirectoryHandle(OPFS_CACHE_FILES_DIR, { create: false })
+    .catch(() => null);
+
   const files: File[] = [];
   for (const entry of manifest.files) {
-    const fh = await getFileHandleAtRelativePath(v1Dir, entry.path, false);
+    // Prefer canonical v1/files/<path> (shared with /engines/latest/ & /engines/openbof3/),
+    // falling back to legacy flat v1/<path> layout for backward compatibility.
+    const fh =
+      (filesDir ? await getFileHandleAtRelativePath(filesDir, entry.path, false) : null) ??
+      (await getFileHandleAtRelativePath(v1Dir, entry.path, false));
     if (!fh) return null;
     try {
-      files.push(await fh.getFile());
+      const file = await fh.getFile();
+      if (file.size !== entry.size) return null;
+      files.push(file);
     } catch {
       return null;
     }

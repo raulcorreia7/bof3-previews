@@ -15,6 +15,7 @@ import {
   loadFileHandles,
   loadOpfsDiscCache,
   loadSavedFolderRecord,
+  OPFS_CACHE_FILES_DIR,
   type OpfsDirectoryLike,
   type OpfsFileHandleLike,
   readOpfsDiscManifest,
@@ -860,8 +861,13 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
     { path: "bof3.bin", size: binBytes.byteLength },
   ]);
 
-  const rawManifestBytes = opfsRoot.dirs.get("bof3-disc-cache")?.dirs.get("v1")?.files.get("manifest.json");
+  assert.equal(OPFS_CACHE_FILES_DIR, "files");
+  const v1DirNode = opfsRoot.dirs.get("bof3-disc-cache")?.dirs.get("v1");
+  const rawManifestBytes = v1DirNode?.files.get("manifest.json");
   assert.ok(rawManifestBytes, "manifest must live at bof3-disc-cache/v1/manifest.json");
+  const storedBinBytes = v1DirNode?.dirs.get("files")?.files.get("bof3.bin");
+  assert.ok(storedBinBytes, "payload must live under bof3-disc-cache/v1/files/<path>");
+  assert.deepEqual(Array.from(storedBinBytes), Array.from(binBytes));
   const parsedDisk = await readOpfsDiscManifest({ opfsRoot });
   assert.deepEqual(parsedDisk, savedManifest);
 
@@ -869,6 +875,79 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
   assert.ok(loaded);
   assert.equal(loaded.files.length, 2);
   assert.deepEqual(Array.from(new Uint8Array(await loaded.files[1]!.arrayBuffer())), Array.from(binBytes));
+
+  // Cross-reader: Enhanced v1/files/<path> layout AND legacy flat v1/<path> layout both restore exact bytes
+  const enhancedPayload = new Uint8Array([0x50, 0x53, 0x58, 0x31, 0xaa, 0xbb, 0xcc, 0xdd]);
+  const crossRoot = createMockOpfsDir();
+  const crossV1 = await (await crossRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const crossFiles = await crossV1.getDirectoryHandle("files", { create: true });
+  const efh = await crossFiles.getFileHandle("enhanced-disc.bin", { create: true });
+  const efw = await efh.createWritable();
+  await efw.write(enhancedPayload);
+  await efw.close();
+  const emh = await crossV1.getFileHandle("manifest.json", { create: true });
+  const emw = await emh.createWritable();
+  await emw.write(
+    JSON.stringify({
+      version: 1,
+      name: "enhanced-disc.bin",
+      kind: "image",
+      entryPath: "enhanced-disc.bin",
+      totalBytes: enhancedPayload.byteLength,
+      savedAt: 1700000000000,
+      files: [{ path: "enhanced-disc.bin", size: enhancedPayload.byteLength }],
+    }),
+  );
+  await emw.close();
+  const crossRestored = await restorePersistedDiscCache({ opfsRoot: crossRoot, idbFactory });
+  assert.equal(crossRestored.source, "opfs");
+  if (crossRestored.source === "opfs") {
+    assert.deepEqual(Array.from(new Uint8Array(await crossRestored.files[0]!.arrayBuffer())), Array.from(enhancedPayload));
+  }
+
+  // Backward-compatible read of flat v1/<path> layout
+  const flatRoot = createMockOpfsDir();
+  const flatV1 = await (await flatRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const ffh = await flatV1.getFileHandle("legacy-disc.bin", { create: true });
+  const ffw = await ffh.createWritable();
+  await ffw.write(enhancedPayload);
+  await ffw.close();
+  const fmh = await flatV1.getFileHandle("manifest.json", { create: true });
+  const fmw = await fmh.createWritable();
+  await fmw.write(
+    JSON.stringify({
+      version: 1,
+      name: "legacy-disc.bin",
+      kind: "image",
+      entryPath: "legacy-disc.bin",
+      totalBytes: enhancedPayload.byteLength,
+      savedAt: 1700000000000,
+      files: [{ path: "legacy-disc.bin", size: enhancedPayload.byteLength }],
+    }),
+  );
+  await fmw.close();
+  const flatLoaded = await loadOpfsDiscCache({ opfsRoot: flatRoot });
+  assert.ok(flatLoaded);
+  assert.deepEqual(Array.from(new Uint8Array(await flatLoaded.files[0]!.arrayBuffer())), Array.from(enhancedPayload));
+
+  // Incomplete cache (manifest without payload) must return null (zero false-positive Cached badge)
+  const brokenRoot = createMockOpfsDir();
+  const brokenV1 = await (await brokenRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const bmh = await brokenV1.getFileHandle("manifest.json", { create: true });
+  const bmw = await bmh.createWritable();
+  await bmw.write(
+    JSON.stringify({
+      version: 1,
+      name: "missing.bin",
+      kind: "image",
+      entryPath: "missing.bin",
+      totalBytes: 8,
+      savedAt: 1700000000000,
+      files: [{ path: "missing.bin", size: 8 }],
+    }),
+  );
+  await bmw.close();
+  assert.equal(await loadOpfsDiscCache({ opfsRoot: brokenRoot }), null);
 
   // buildMountInputsMessage forwards optional opfsCache metadata
   const discWithOpfs = attachDiscFiles(loaded.files, toOpfsCacheMeta(savedManifest));
