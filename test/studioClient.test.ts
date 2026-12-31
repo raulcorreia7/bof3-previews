@@ -15,6 +15,7 @@ import {
   loadFileHandles,
   loadOpfsDiscCache,
   loadSavedFolderRecord,
+  OPFS_CACHE_FILES_DIR,
   type OpfsDirectoryLike,
   type OpfsFileHandleLike,
   readOpfsDiscManifest,
@@ -49,6 +50,8 @@ import {
   buildPlaySlicePayload,
   ByteRangeStreamHost,
   type ByteSliceSource,
+  canDispatchRuntimeScene,
+  canMountRuntimeInputs,
   countActiveInputs,
   discoverStudioServer,
   EMPTY_INPUTS_STATE,
@@ -60,7 +63,9 @@ import {
   loadPersistedInputs,
   makeLocalInputFile,
   parseSourcesToml,
+  postLaunchSceneIfReady,
   postLoadStateMessage,
+  postMountInputsIfReady,
   probeStudioServer,
   reduceLiveRuntimeMessage,
   resolveRuntimeOrigin,
@@ -672,7 +677,8 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.match(viewportSrc, /isAllowedRuntimeOrigin\(event\.origin/);
   assert.match(viewportSrc, /new MessageChannel\(\)/);
   assert.match(viewportSrc, /\[channel\.port2\]/);
-  assert.match(viewportSrc, /buildLaunchSceneMessage/);
+  assert.match(viewportSrc, /postMountInputsIfReady/);
+  assert.match(viewportSrc, /postLaunchSceneIfReady/);
   assert.match(viewportSrc, /streamHost\.updateState\(inputs\)/);
   assert.doesNotMatch(viewportSrc, /bof3:stage-scene/, "must not send 4-message synchronous launch burst");
 });
@@ -855,8 +861,13 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
     { path: "bof3.bin", size: binBytes.byteLength },
   ]);
 
-  const rawManifestBytes = opfsRoot.dirs.get("bof3-disc-cache")?.dirs.get("v1")?.files.get("manifest.json");
+  assert.equal(OPFS_CACHE_FILES_DIR, "files");
+  const v1DirNode = opfsRoot.dirs.get("bof3-disc-cache")?.dirs.get("v1");
+  const rawManifestBytes = v1DirNode?.files.get("manifest.json");
   assert.ok(rawManifestBytes, "manifest must live at bof3-disc-cache/v1/manifest.json");
+  const storedBinBytes = v1DirNode?.dirs.get("files")?.files.get("bof3.bin");
+  assert.ok(storedBinBytes, "payload must live under bof3-disc-cache/v1/files/<path>");
+  assert.deepEqual(Array.from(storedBinBytes), Array.from(binBytes));
   const parsedDisk = await readOpfsDiscManifest({ opfsRoot });
   assert.deepEqual(parsedDisk, savedManifest);
 
@@ -864,6 +875,79 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
   assert.ok(loaded);
   assert.equal(loaded.files.length, 2);
   assert.deepEqual(Array.from(new Uint8Array(await loaded.files[1]!.arrayBuffer())), Array.from(binBytes));
+
+  // Cross-reader: Enhanced v1/files/<path> layout AND legacy flat v1/<path> layout both restore exact bytes
+  const enhancedPayload = new Uint8Array([0x50, 0x53, 0x58, 0x31, 0xaa, 0xbb, 0xcc, 0xdd]);
+  const crossRoot = createMockOpfsDir();
+  const crossV1 = await (await crossRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const crossFiles = await crossV1.getDirectoryHandle("files", { create: true });
+  const efh = await crossFiles.getFileHandle("enhanced-disc.bin", { create: true });
+  const efw = await efh.createWritable();
+  await efw.write(enhancedPayload);
+  await efw.close();
+  const emh = await crossV1.getFileHandle("manifest.json", { create: true });
+  const emw = await emh.createWritable();
+  await emw.write(
+    JSON.stringify({
+      version: 1,
+      name: "enhanced-disc.bin",
+      kind: "image",
+      entryPath: "enhanced-disc.bin",
+      totalBytes: enhancedPayload.byteLength,
+      savedAt: 1700000000000,
+      files: [{ path: "enhanced-disc.bin", size: enhancedPayload.byteLength }],
+    }),
+  );
+  await emw.close();
+  const crossRestored = await restorePersistedDiscCache({ opfsRoot: crossRoot, idbFactory });
+  assert.equal(crossRestored.source, "opfs");
+  if (crossRestored.source === "opfs") {
+    assert.deepEqual(Array.from(new Uint8Array(await crossRestored.files[0]!.arrayBuffer())), Array.from(enhancedPayload));
+  }
+
+  // Backward-compatible read of flat v1/<path> layout
+  const flatRoot = createMockOpfsDir();
+  const flatV1 = await (await flatRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const ffh = await flatV1.getFileHandle("legacy-disc.bin", { create: true });
+  const ffw = await ffh.createWritable();
+  await ffw.write(enhancedPayload);
+  await ffw.close();
+  const fmh = await flatV1.getFileHandle("manifest.json", { create: true });
+  const fmw = await fmh.createWritable();
+  await fmw.write(
+    JSON.stringify({
+      version: 1,
+      name: "legacy-disc.bin",
+      kind: "image",
+      entryPath: "legacy-disc.bin",
+      totalBytes: enhancedPayload.byteLength,
+      savedAt: 1700000000000,
+      files: [{ path: "legacy-disc.bin", size: enhancedPayload.byteLength }],
+    }),
+  );
+  await fmw.close();
+  const flatLoaded = await loadOpfsDiscCache({ opfsRoot: flatRoot });
+  assert.ok(flatLoaded);
+  assert.deepEqual(Array.from(new Uint8Array(await flatLoaded.files[0]!.arrayBuffer())), Array.from(enhancedPayload));
+
+  // Incomplete cache (manifest without payload) must return null (zero false-positive Cached badge)
+  const brokenRoot = createMockOpfsDir();
+  const brokenV1 = await (await brokenRoot.getDirectoryHandle("bof3-disc-cache", { create: true })).getDirectoryHandle("v1", { create: true });
+  const bmh = await brokenV1.getFileHandle("manifest.json", { create: true });
+  const bmw = await bmh.createWritable();
+  await bmw.write(
+    JSON.stringify({
+      version: 1,
+      name: "missing.bin",
+      kind: "image",
+      entryPath: "missing.bin",
+      totalBytes: 8,
+      savedAt: 1700000000000,
+      files: [{ path: "missing.bin", size: 8 }],
+    }),
+  );
+  await bmw.close();
+  assert.equal(await loadOpfsDiscCache({ opfsRoot: brokenRoot }), null);
 
   // buildMountInputsMessage forwards optional opfsCache metadata
   const discWithOpfs = attachDiscFiles(loaded.files, toOpfsCacheMeta(savedManifest));
@@ -946,4 +1030,94 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
 
   await clearAllPersistedDiscCaches({ opfsRoot, idbFactory });
   assert.equal((await restorePersistedDiscCache({ opfsRoot, idbFactory })).source, "none");
+});
+
+test("OPFS cached disc and scene launch never push into embedded WASM iframe before bof3:ready -> bof3:mounted handshake", () => {
+  const cachedInputs: StudioInputsState = {
+    ...EMPTY_INPUTS_STATE,
+    disc: attachDiscFiles(
+      [
+        {
+          name: "bof3.bin",
+          size: 4096,
+          slice: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }),
+        },
+      ],
+      {
+        namespace: "bof3-disc-cache/v1",
+        name: "bof3.bin",
+        kind: "image",
+        entryPath: "bof3.bin",
+        totalBytes: 4096,
+        savedAt: 1700000000000,
+      },
+    ),
+  };
+  const stage: Bof3StageScenePayload = {
+    kind: "track",
+    project: "enhanced",
+    id: "boss-shadows-fix/gaist",
+    title: "Gaist",
+    area: "fight_035",
+    preset: "diorama",
+    renderer: "vulkan",
+    videoSettings: { soft_shadows: 2 },
+    cli: "bof3-enhanced --preset modern-hd",
+    toml: "[video]\nsoft_shadows = 2\n",
+  };
+
+  const sent: Array<{ message: unknown; targetOrigin: string }> = [];
+  const fakeWindow = {
+    postMessage(message: unknown, targetOrigin: string) {
+      sent.push({ message, targetOrigin });
+    },
+  };
+  const origin = "https://previews.bof3.example";
+
+  // 1. Before bof3:ready (Emscripten Module.onRuntimeInitialized not fired yet): 0 messages allowed
+  assert.equal(canMountRuntimeInputs(INITIAL_LIVE_RUNTIME_STATE), false);
+  assert.equal(canDispatchRuntimeScene(INITIAL_LIVE_RUNTIME_STATE), false);
+  assert.equal(postMountInputsIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, cachedInputs), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, stage), null);
+  assert.equal(sent.length, 0, "must never push cached OPFS disc or launch before bof3:ready");
+
+  // 2. After bof3:ready, before bof3:mounted: mount-inputs allowed, scene launch STILL blocked
+  const readyState = reduceLiveRuntimeMessage(INITIAL_LIVE_RUNTIME_STATE, { type: "bof3:ready", version: "1" });
+  assert.equal(canMountRuntimeInputs(readyState), true);
+  assert.equal(canDispatchRuntimeScene(readyState), false);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, readyState, stage), null);
+  assert.equal(sent.length, 0, "must never dispatch scene launch before bof3:mounted");
+
+  // Wildcard/null origins always rejected even when ready
+  assert.equal(postMountInputsIfReady(fakeWindow, "*", readyState, cachedInputs), null);
+  assert.equal(postMountInputsIfReady(fakeWindow, "null", readyState, cachedInputs), null);
+  assert.equal(sent.length, 0);
+
+  const mountedMsg = postMountInputsIfReady(fakeWindow, origin, readyState, cachedInputs);
+  assert.ok(mountedMsg);
+  assert.equal(mountedMsg.type, "bof3:mount-inputs");
+  assert.equal(mountedMsg.disc.kind, "local");
+  if (mountedMsg.disc.kind === "local") {
+    assert.equal(mountedMsg.disc.opfsCache?.namespace, "bof3-disc-cache/v1");
+  }
+  assert.equal(sent.length, 1);
+
+  // 3. After bof3:mounted: scene launch dispatches cleanly
+  const mountedState = reduceLiveRuntimeMessage(readyState, { type: "bof3:mounted" });
+  assert.equal(canDispatchRuntimeScene(mountedState), true);
+  const launched = postLaunchSceneIfReady(fakeWindow, origin, mountedState, stage);
+  assert.ok(launched);
+  assert.equal(launched.type, "bof3:play-slice");
+  assert.equal(sent.length, 2);
+
+  // 4. After engine switch resets state back to INITIAL_LIVE_RUNTIME_STATE: both gates re-lock
+  assert.equal(postMountInputsIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, cachedInputs), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, stage), null);
+  assert.equal(sent.length, 2);
+
+  // 5. LiveEngineViewport.svelte enforces the readiness gate and resets handshake on iframeSrc change
+  const viewportSrc = readFileSync(join(REPO_ROOT, "src/lib/components/studio/LiveEngineViewport.svelte"), "utf8");
+  assert.match(viewportSrc, /canMountRuntimeInputs\(runtimeState\)/);
+  assert.match(viewportSrc, /canDispatchRuntimeScene\(runtimeState\)/);
+  assert.match(viewportSrc, /void iframeSrc;[\s\S]*runtimeState\s*=\s*\{\s*\.\.\.INITIAL_LIVE_RUNTIME_STATE\s*\}/);
 });

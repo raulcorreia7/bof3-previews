@@ -121,6 +121,58 @@ export function postLoadStateMessage(
   return message;
 }
 
+export function canMountRuntimeInputs(state: LiveRuntimeProtocolState): boolean {
+  return state.runtimeReady === true;
+}
+
+export function canDispatchRuntimeScene(state: LiveRuntimeProtocolState): boolean {
+  return state.runtimeReady === true && state.inputsMounted === true;
+}
+
+export function postMountInputsIfReady(
+  target:
+    | (PostMessageTarget & {
+        postMessage(message: unknown, targetOrigin: string, transfer?: Transferable[]): void;
+      })
+    | null
+    | undefined,
+  targetOrigin: string | null,
+  runtimeState: LiveRuntimeProtocolState,
+  inputs: StudioInputsState,
+  opts: { modIds?: string[]; transfer?: Transferable[] } = {},
+): Bof3MountInputsMessage | null {
+  if (!canMountRuntimeInputs(runtimeState)) return null;
+  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") return null;
+  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) return null;
+
+  const msg = buildMountInputsMessage(inputs, { modIds: opts.modIds });
+  if (opts.transfer && opts.transfer.length > 0) {
+    target.postMessage(msg, targetOrigin, opts.transfer);
+  } else {
+    target.postMessage(msg, targetOrigin);
+  }
+  return msg;
+}
+
+export function postLaunchSceneIfReady(
+  target: PostMessageTarget | null | undefined,
+  targetOrigin: string | null,
+  runtimeState: LiveRuntimeProtocolState,
+  stage: Bof3StageScenePayload,
+  studioServer?: StudioServerInput,
+): Bof3LoadStateMessage | Bof3PlaySliceMessage | null {
+  if (!canDispatchRuntimeScene(runtimeState)) return null;
+  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") return null;
+  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) return null;
+
+  const launchMsg = buildLaunchSceneMessage(stage, studioServer);
+  if (launchMsg.type === "bof3:load-state") {
+    return postLoadStateMessage(target, targetOrigin, launchMsg.payload);
+  }
+  target.postMessage(launchMsg, targetOrigin);
+  return launchMsg;
+}
+
 function reduceStateLoaded(
   prev: LiveRuntimeProtocolState,
   rawSliceId?: string,
