@@ -105,7 +105,7 @@
 
 <header class="sticky top-0 z-30 flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b bg-card/95 px-2 py-1 backdrop-blur-md md:h-11 md:flex-nowrap md:py-0 sm:px-3">
   <!-- Left: Explorer toggle + Brand + Hierarchical Clickable Breadcrumb -->
-  <div class="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
+  <div class="flex min-w-0 flex-1 items-center gap-1 overflow-hidden sm:gap-2">
     <Button
       variant="ghost"
       size="icon-sm"
@@ -125,7 +125,8 @@
     <button
       type="button"
       onclick={onResetProject}
-      class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-left text-xs font-semibold tracking-tight text-foreground whitespace-nowrap transition-colors hover:text-primary sm:text-[13px]"
+      aria-label="BOF3 Previews home"
+      class="inline-flex min-w-0 shrink cursor-pointer items-center gap-1.5 overflow-hidden text-left text-xs font-semibold tracking-tight text-foreground whitespace-nowrap transition-colors hover:text-primary sm:text-[13px]"
     >
       <span
         class="inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-primary/40 bg-primary/15 font-mono text-[10px] font-bold text-primary"
@@ -133,16 +134,16 @@
       >
         B3
       </span>
-      <span>BOF3 Previews</span>
+      <span class="hidden truncate min-[440px]:inline">BOF3 Previews</span>
       <span
-        class="hidden rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[9px] font-normal text-muted-foreground sm:inline"
+        class="hidden rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[9px] font-normal text-muted-foreground lg:inline"
         title={`Build ${__APP_BUILD_SHA__} (${__APP_BUILT_AT__})`}
       >
         {__APP_BUILD_SHA__}
       </span>
     </button>
 
-    <Breadcrumb.Root class="hidden min-w-0 overflow-hidden md:block">
+    <Breadcrumb.Root class="hidden min-w-0 overflow-hidden lg:block">
       <Breadcrumb.List class="flex-nowrap gap-1 text-xs">
         <Breadcrumb.Separator />
         <Breadcrumb.Item class="shrink-0">
@@ -251,7 +252,7 @@
     >
       <SearchIcon class="size-3.5" />
       <span class="hidden xl:inline">Jump...</span>
-      <Kbd class="hidden sm:inline-flex">Ctrl K</Kbd>
+      <Kbd class="hidden lg:inline-flex">Ctrl K</Kbd>
     </Button>
 
     {#if liveEngineReady}
@@ -264,7 +265,7 @@
         aria-label={liveMode ? "Return to Captured Previews" : "Launch Live WASM Engine"}
       >
         <PlayIcon class="size-3.5" />
-        <span class="hidden sm:inline">{liveMode ? "Live WASM" : studioConnected ? "Studio Live" : "Live"}</span>
+        <span class="hidden lg:inline">{liveMode ? "Live WASM" : studioConnected ? "Studio Live" : "Live"}</span>
       </Button>
     {/if}
 
@@ -276,7 +277,7 @@
       aria-label="Configure Studio Inputs"
     >
       <HardDriveIcon class="size-3.5" />
-      <span class="hidden sm:inline">Inputs</span>
+      <span class="hidden lg:inline">Inputs</span>
       {#if liveEngineReady}
         <span class="size-1.5 rounded-full bg-emerald-400" title="Live engine ready"></span>
       {:else if inputsActiveCount > 0}
@@ -291,7 +292,7 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      class="size-7.5"
+      class="hidden size-7.5 min-[380px]:inline-flex"
       onclick={cycleTheme}
       aria-label={`Theme: ${themeLabel}. Click to switch`}
       title={`Theme: ${themeLabel}`}
@@ -308,7 +309,7 @@
     <Button
       variant={focusMode ? "secondary" : "ghost"}
       size="icon-sm"
-      class="hidden size-7.5 sm:inline-flex"
+      class="hidden size-7.5 lg:inline-flex"
       onclick={onToggleFocus}
       aria-pressed={focusMode}
       aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}

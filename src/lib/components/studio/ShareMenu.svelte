@@ -105,7 +105,7 @@
       <Share2Icon class="size-3.5" />
     {/if}
     {#if !compact}
-      <span class="hidden sm:inline">Share</span>
+      <span class="hidden lg:inline">Share</span>
     {/if}
   </Button>
 

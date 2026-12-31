@@ -574,6 +574,179 @@ async function main(): Promise<void> {
       );
     }
     await mobileCtx.close();
+
+    // 3. Responsive geometry & hit-test guards (320x568 portrait, 844x390 landscape, 390x844 portrait)
+    const responsiveViewports = [
+      { name: "mobile-320", width: 320, height: 568, hasTouch: true },
+      { name: "landscape-844", width: 844, height: 390, hasTouch: true },
+      { name: "mobile-390", width: 390, height: 844, hasTouch: true },
+    ];
+    const responsiveRoutes = ["/p/boss-shadows-fix/", "/p/openbof3-stage3-zero-limits/"];
+
+    for (const vp of responsiveViewports) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rCtx: any = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        hasTouch: vp.hasTouch,
+        isMobile: vp.hasTouch,
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rPage: any = await rCtx.newPage();
+      const rErrors: string[] = [];
+      const r404: string[] = [];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      rPage.on("pageerror", (err: any) => rErrors.push(String(err)));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      rPage.on("console", (msg: any) => {
+        if (msg.type() !== "error") return;
+        const text = String(msg.text());
+        if (!SERVER_MODE && text.includes("status of 404")) return;
+        rErrors.push(text);
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      rPage.on("response", (res: any) => {
+        if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+          r404.push(String(res.url()));
+        }
+      });
+
+      for (const route of responsiveRoutes) {
+        rErrors.length = 0;
+        r404.length = 0;
+        await rPage.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
+        await rPage.waitForSelector('header button[aria-label="BOF3 Previews home"]', { timeout: 10000 });
+        await rPage.waitForSelector('[data-testid="stage-viewport"]', { timeout: 10000 });
+        if (route === "/p/boss-shadows-fix/") {
+          await rPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+        }
+        await rPage.waitForTimeout(200);
+
+        const layoutAudit = await rPage.evaluate((expectVideo: boolean) => {
+          const issues: string[] = [];
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const scrollW = document.documentElement.scrollWidth;
+          if (scrollW > vw + 1) issues.push(`horizontal overflow (${scrollW} > ${vw})`);
+
+          // 1. Header brand hit-test & zero button collisions
+          const brand = document.querySelector('header button[aria-label="BOF3 Previews home"]') as HTMLElement | null;
+          if (!brand) {
+            issues.push("missing brand button");
+          } else {
+            const br = brand.getBoundingClientRect();
+            if (br.width <= 0 || br.height <= 0) {
+              issues.push("brand button has zero size");
+            } else {
+              const hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+              if (!hit || !brand.contains(hit)) {
+                issues.push(
+                  `brand center hit ${hit ? `${hit.tagName}(${hit.getAttribute("aria-label") ?? hit.textContent?.trim() ?? ""})` : "null"}`,
+                );
+              }
+            }
+          }
+
+          const headerButtons = Array.from(document.querySelectorAll("header button"))
+            .map((el) => ({
+              label: el.getAttribute("aria-label") ?? el.textContent?.trim() ?? el.tagName,
+              rect: el.getBoundingClientRect(),
+            }))
+            .filter((b) => b.rect.width > 0 && b.rect.height > 0);
+          for (let i = 0; i < headerButtons.length; i += 1) {
+            for (let j = i + 1; j < headerButtons.length; j += 1) {
+              const a = headerButtons[i]!.rect;
+              const b = headerButtons[j]!.rect;
+              const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (ox > 1 && oy > 1) {
+                issues.push(`header overlap: "${headerButtons[i]!.label}" vs "${headerButtons[j]!.label}" (${Math.round(ox)}x${Math.round(oy)}px)`);
+              }
+            }
+          }
+
+          // 2. Stage media hit-test & non-overlapping filmstrip
+          const viewportEl = document.querySelector('[data-testid="stage-viewport"]') as HTMLElement | null;
+          const filmstripEl = document.querySelector('[role="listbox"][aria-label="Track media gallery"]') as HTMLElement | null;
+          const mediaEl = (viewportEl?.querySelector("video") ??
+            viewportEl?.querySelector(".bof3-wipe-stage img") ??
+            viewportEl?.querySelector("img")) as HTMLElement | null;
+
+          if (!viewportEl || !mediaEl) {
+            issues.push("missing stage viewport or media element");
+          } else {
+            const vr = viewportEl.getBoundingClientRect();
+            const mr = mediaEl.getBoundingClientRect();
+            if (mr.width <= 0 || mr.height <= 0) {
+              issues.push("stage media has zero size");
+            } else {
+              const mHit = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
+              if (!mHit || !viewportEl.contains(mHit)) {
+                issues.push(
+                  `media center hit outside stage (${mHit ? `${mHit.tagName}` : "null"})`,
+                );
+              }
+              if (filmstripEl && mHit && filmstripEl.contains(mHit)) {
+                issues.push("filmstrip overlays stage media");
+              }
+            }
+            if (filmstripEl) {
+              const fr = filmstripEl.getBoundingClientRect();
+              if (fr.top < vr.bottom - 1) {
+                issues.push(`filmstrip overlaps stage viewport (filmstrip.top=${Math.round(fr.top)} < viewport.bottom=${Math.round(vr.bottom)})`);
+              }
+            }
+          }
+
+          // 3. Stage toolbar buttons stay within viewport width
+          const toolbar = viewportEl?.previousElementSibling as HTMLElement | null;
+          if (toolbar) {
+            const tr = toolbar.getBoundingClientRect();
+            if (tr.right > vw + 1) {
+              issues.push(`stage toolbar overflows viewport right (${Math.round(tr.right)} > ${vw})`);
+            }
+          }
+
+          // 4. Scrubber strictly above filmstrip and reachable in viewport via scrollIntoView
+          if (expectVideo) {
+            const scrub = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+            if (!scrub) {
+              issues.push("missing video-scrubber");
+            } else {
+              if (filmstripEl) {
+                const srBefore = scrub.getBoundingClientRect();
+                const frBefore = filmstripEl.getBoundingClientRect();
+                if (srBefore.bottom > frBefore.top + 1) {
+                  issues.push(`scrubber overlaps filmstrip (scrubber.bottom=${Math.round(srBefore.bottom)} > filmstrip.top=${Math.round(frBefore.top)})`);
+                }
+              }
+              scrub.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+              const sr = scrub.getBoundingClientRect();
+              if (sr.top < 0 || sr.bottom > vh + 1) {
+                issues.push(`scrubber offscreen after scrollIntoView (y=${Math.round(sr.top)}..${Math.round(sr.bottom)}, vh=${vh})`);
+              } else {
+                const sHit = document.elementFromPoint(sr.left + sr.width / 2, sr.top + sr.height / 2);
+                if (!sHit || (sHit !== scrub && !scrub.contains(sHit) && !scrub.parentElement?.contains(sHit))) {
+                  issues.push(`scrubber center hit ${sHit ? sHit.tagName : "null"}`);
+                }
+              }
+            }
+          }
+
+          return { issues, vw, vh };
+        }, route === "/p/boss-shadows-fix/");
+
+        if (rErrors.length > 0) layoutAudit.issues.push(`console errors: ${rErrors.join(" | ")}`);
+        if (r404.length > 0) layoutAudit.issues.push(`404s: ${r404.join(", ")}`);
+        record(
+          `responsive:${vp.name}:${route}`,
+          layoutAudit.issues.length === 0,
+          layoutAudit.issues.length === 0
+            ? `${vp.width}x${vp.height} clean (brand, media, filmstrip${route === "/p/boss-shadows-fix/" ? ", scrubber" : ""})`
+            : layoutAudit.issues.join("; "),
+        );
+      }
+      await rCtx.close();
+    }
   } finally {
     await browser.close();
   }
