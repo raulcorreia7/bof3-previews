@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "title": "Spell and status effects",
-  "audit_source": "SLUS-00422 \u00b7 Vulkan (full 241-entry manifest; all 52 Fixed entries include live loops, including PR #323 Kyrie 105 & authentic Rei/Shroom/Chimera/Dragon captures)",
+  "audit_source": "SLUS-00422 \u00b7 Vulkan. Changed pixels count positions where any RGB channel differs across the full lossless still pair, including lighting and filtering.",
   "coverage_summary": {
     "captured": 241,
     "catalogued_action_ids": 215,
     "dragon_breaths": 13,
     "four_tier_sets": 0,
-    "pending_audit_note": "215 named actions, 7 additional overlays, and 19 status states. All four formerly unverified actions (064, 128, 139, 217) are now staged and verified with authentic casters and encounters in PR #323."
+    "pending_audit_note": "215 named actions, 7 overlays and 19 status states. Status records the original audit. Review targeting for 130, 138 and 150 and refresh the learned form of Kyrie 207. The five PR #323 pairs use 1280x720 captures. All other pairs use 320x240 captures."
   },
   "spells": [
     {
@@ -1518,7 +1518,7 @@
       "family": "Attack",
       "status": "Fixed",
       "vblank": 4530,
-      "changed_px": 75143,
+      "changed_px": 417,
       "before": "spells/064-weretiger-before.webp",
       "after": "spells/064-weretiger-after.webp",
       "gif": "spells/064-weretiger.webp",
@@ -2959,7 +2959,7 @@
       "family": "Attack",
       "status": "Fixed",
       "vblank": 4276,
-      "changed_px": 75132,
+      "changed_px": 4096,
       "before": "spells/128-head-cracker-before.webp",
       "after": "spells/128-head-cracker-after.webp",
       "gif": "spells/128-head-cracker.webp",
@@ -3017,11 +3017,11 @@
       "after_label": "Modern (strong)",
       "checklist": {
         "shadows_preserved": true,
-        "grounded_anchor": true,
-        "no_stray_pixels": true,
+        "grounded_anchor": false,
+        "no_stray_pixels": false,
         "vanilla_parity": true
       },
-      "finding": "magic130 loaded. Reviewed the cast and the venom bubble preview. No added placement defect stood out in the sampled frames.",
+      "finding": "Review placement. The white bloom spreads across the decking below Whelp, well to the right of the miners. Check the intended area of effect with Myria in fight 55.",
       "track_id": "spell-vfx",
       "entry_id": "130-venom",
       "setting": "spell_particles = \"strong\""
@@ -3212,11 +3212,11 @@
       "after_label": "Modern (strong)",
       "checklist": {
         "shadows_preserved": true,
-        "grounded_anchor": true,
-        "no_stray_pixels": true,
+        "grounded_anchor": false,
+        "no_stray_pixels": false,
         "vanilla_parity": true
       },
-      "finding": "magic138 loaded. Reviewed the cast and the flame cinder preview. No added placement defect stood out in the sampled frames.",
+      "finding": "Hold for recapture. The yellow shot crosses empty decking and exits the bottom edge away from the miners. Check the Heal label and targeting with Ammonite in fight 38.",
       "track_id": "spell-vfx",
       "entry_id": "138-main-cannon",
       "setting": "spell_particles = \"strong\""
@@ -3229,7 +3229,7 @@
       "family": "Heal",
       "status": "Fixed",
       "vblank": 4124,
-      "changed_px": 75128,
+      "changed_px": 5755,
       "before": "spells/139-paralyzer-before.webp",
       "after": "spells/139-paralyzer-after.webp",
       "gif": "spells/139-paralyzer.webp",
@@ -3409,11 +3409,11 @@
       "after_label": "Modern (strong)",
       "checklist": {
         "shadows_preserved": true,
-        "grounded_anchor": true,
-        "no_stray_pixels": true,
+        "grounded_anchor": false,
+        "no_stray_pixels": false,
         "vanilla_parity": true
       },
-      "finding": "magic150 loaded. Reviewed the cast and the arcane spark preview. No added placement defect stood out in the sampled frames.",
+      "finding": "Hold for recapture. This still shows the banner before the beam. The red core touches the right edge in all 20 sampled impact frames and misses the miners. Check Gazer targeting a party member in fight 28.",
       "track_id": "spell-vfx",
       "entry_id": "150-eye-beam",
       "setting": "spell_particles = \"strong\""
@@ -4792,11 +4792,11 @@
       "after_label": "Modern (strong)",
       "checklist": {
         "shadows_preserved": true,
-        "grounded_anchor": true,
-        "no_stray_pixels": true,
+        "grounded_anchor": false,
+        "no_stray_pixels": false,
         "vanilla_parity": true
       },
-      "finding": "Restored alternating shafts and diamond glints at the receiver. The rainbow remains visible.",
+      "finding": "Refresh the learned form. This pair duplicates the original Kyrie 105 capture and predates the shaft and sigil fix. Verify slot 207 on the fixed build before assessing placement.",
       "track_id": "spell-vfx",
       "entry_id": "207-kyrie",
       "setting": "spell_particles = \"strong\""
@@ -4978,7 +4978,7 @@
       "family": "Skill",
       "status": "Fixed",
       "vblank": 4516,
-      "changed_px": 75144,
+      "changed_px": 66,
       "before": "spells/217-restore-form-before.webp",
       "after": "spells/217-restore-form-after.webp",
       "gif": "spells/217-restore-form.webp",
