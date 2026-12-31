@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -138,5 +139,78 @@ test("Vite production build meets <=140 KiB gzip boot budget, 0 lazy bytes, and 
   assert.doesNotMatch(playPage.source, /og-card\.png/);
   assert.match(playPage.source, /<meta name="bof3-base" content="\.\.\/">/);
   assert.match(playPage.source, /src="\.\.\/assets\//);
+
+  // Verify zero ellipsized descriptions across all emitted HTML share pages
+  for (const [fileName, item] of byFile.entries()) {
+    if (!fileName.endsWith(".html") || item.type !== "asset" || typeof item.source !== "string") continue;
+    for (const pattern of [
+      /<meta name="description" content="([^"]*)">/,
+      /<meta property="og:description" content="([^"]*)">/,
+    ]) {
+      const m: RegExpMatchArray | null = item.source.match(pattern);
+      const descText: string = m?.[1] ?? "";
+      assert.ok(descText.length > 0, `${fileName} missing description meta (${pattern})`);
+      assert.ok(
+        !descText.endsWith("..."),
+        `${fileName} has truncated ellipsized description: "${descText}"`,
+      );
+      assert.ok(
+        descText.length <= 160,
+        `${fileName} description exceeds 160 chars (${descText.length}): "${descText}"`,
+      );
+    }
+  }
+
+  // Verify all emitted 1200x630 WebP OG covers have zero >=90% black 48x25 corners when ffmpeg is present
+  let ffmpegAvailable = false;
+  try {
+    execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
+    ffmpegAvailable = true;
+  } catch {
+    ffmpegAvailable = false;
+  }
+  if (ffmpegAvailable) {
+    const ogAssets = [...byFile.entries()].filter(
+      ([name, item]) => name.startsWith("og/") && name.endsWith(".webp") && item.type === "asset",
+    );
+    assert.ok(ogAssets.length >= catalog.tracks.length + 3, `expected >=${catalog.tracks.length + 3} OG covers`);
+    const W = 1200;
+    const H = 630;
+    const corners: Array<[string, number, number, number, number]> = [
+      ["TL", 0, 0, 48, 25],
+      ["TR", W - 48, 0, W, 25],
+      ["BL", 0, H - 25, 48, H],
+      ["BR", W - 48, H - 25, W, H],
+    ];
+    const failures: string[] = [];
+    for (const [name, item] of ogAssets) {
+      if (item.type !== "asset") continue;
+      const webpBuf = Buffer.isBuffer(item.source)
+        ? item.source
+        : Buffer.from(item.source as Uint8Array);
+      const rgb = execFileSync(
+        "ffmpeg",
+        ["-v", "error", "-i", "pipe:0", "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1"],
+        { input: webpBuf, maxBuffer: 8 * 1024 * 1024 },
+      );
+      assert.equal(rgb.byteLength, W * H * 3, `${name} decoded size must be 1200x630 RGB24`);
+      const bad: string[] = [];
+      for (const [label, x0, y0, x1, y1] of corners) {
+        let dark = 0;
+        let total = 0;
+        for (let y = y0; y < y1; y += 1) {
+          for (let x = x0; x < x1; x += 1) {
+            const idx = (y * W + x) * 3;
+            total += 1;
+            if (rgb[idx]! <= 3 && rgb[idx + 1]! <= 3 && rgb[idx + 2]! <= 3) dark += 1;
+          }
+        }
+        if (dark / total >= 0.9) bad.push(label);
+      }
+      if (bad.length > 0) failures.push(`${name}: black corners [${bad.join(",")}]`);
+    }
+    assert.deepEqual(failures, [], `OG covers with black corners:\n${failures.join("\n")}`);
+  }
+
   assert.ok(REPO_ROOT.length > 0);
 });
