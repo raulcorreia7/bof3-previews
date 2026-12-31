@@ -2,13 +2,16 @@
   import BugIcon from "@lucide/svelte/icons/bug";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CodeIcon from "@lucide/svelte/icons/code";
+  import DownloadIcon from "@lucide/svelte/icons/download";
   import FilmIcon from "@lucide/svelte/icons/film";
+  import ImageIcon from "@lucide/svelte/icons/image";
   import Link2Icon from "@lucide/svelte/icons/link-2";
   import MessageSquareIcon from "@lucide/svelte/icons/message-square";
   import Share2Icon from "@lucide/svelte/icons/share-2";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
   import { copyToClipboard } from "$lib/clipboard.ts";
+  import { copyActiveSplitImage, downloadActiveSplitImage } from "$lib/exportComposite.ts";
   import {
     buildBugReproSnippet,
     buildCanonicalMediaUrl,
@@ -93,6 +96,20 @@
       >
         <MessageSquareIcon class="size-3.5" />
         <span>Copy Discord Post</span>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item
+        onSelect={() => {
+          void copyActiveSplitImage().then((ok) => {
+            if (ok) markCopied("split");
+          });
+        }}
+      >
+        <ImageIcon class="size-3.5" />
+        <span>Copy Split Image (PNG)</span>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item onSelect={() => void downloadActiveSplitImage()}>
+        <DownloadIcon class="size-3.5" />
+        <span>Download Split PNG</span>
       </DropdownMenu.Item>
       {#if directMedia}
         <DropdownMenu.Item

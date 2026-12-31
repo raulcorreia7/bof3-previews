@@ -139,6 +139,12 @@
         B3
       </span>
       <span>BOF3 Previews</span>
+      <span
+        class="hidden rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[9px] font-normal text-muted-foreground sm:inline"
+        title={`Build ${__APP_BUILD_SHA__} (${__APP_BUILT_AT__})`}
+      >
+        {__APP_BUILD_SHA__}
+      </span>
     </button>
 
     <Breadcrumb.Root class="hidden min-w-0 overflow-hidden lg:block">
