@@ -2,7 +2,7 @@
   "schema": 1,
   "track": "rmlui-classic-skin",
   "title": "Classic BOF3 Game-Textured RmlUi Overlays",
-  "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "base_commit": "585d2334e93eb42f065f7213042be7916ae6bfc3",
   "entries": [
     {
       "id": "rmlui-settings-overlay",
@@ -13,6 +13,7 @@
       "settings": {
         "renderer": "Vulkan",
         "resolution": "1280x720",
+        "internal_scale": "4x",
         "ui_provider": "RmlUi OverlayHost",
         "validation": "0 VUIDs"
       },
@@ -23,6 +24,7 @@
       "metrics": {
         "game_textures": "16 game://ui/* tokens",
         "tile_repeat": "Hardware TexWrap::Repeat",
+        "safe_zone": "90% title-safe",
         "validation": "0 VUIDs"
       }
     },
@@ -35,12 +37,14 @@
       "settings": {
         "renderer": "Vulkan",
         "resolution": "1280x720",
+        "internal_scale": "4x",
         "ui_provider": "RmlUi OverlayHost",
         "validation": "0 VUIDs"
       },
       "clip": "confirm-modal-rmlui.webp",
       "metrics": {
         "stylesheet": "overlay_skin.rcss",
+        "safe_zone": "90% title-safe",
         "vanilla_bypass": "0-pixel strict invariant",
         "validation": "0 VUIDs"
       }
