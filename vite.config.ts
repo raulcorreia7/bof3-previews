@@ -59,6 +59,8 @@ function cleanProse(raw: string, maxLen = 155): string {
 }
 
 const SHARE_SUMMARIES: Readonly<Record<string, string>> = {
+  "openbof3-stage2-modern-4plane":
+    "Neutral amethyst Dauna Mine Chrysm, point-sampled Cedar Woods shadows, 16:9 and 21:9 Wyndia, authentic Boss 19/24 arenas, and Steel Beach Kyrie.",
   "openbof3-v141-production-hardening":
     "Edge-to-edge 16:9 and 21:9 widescreen fields, battle magic captures, focused security lasers, and classic royal-blue Japanese RmlUi overlays.",
   "openbof3-v140-full-refactor":

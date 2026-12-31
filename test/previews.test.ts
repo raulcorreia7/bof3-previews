@@ -464,8 +464,33 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   const cineCat = catalog.tracks.find((t) => t.id === "cinematic-atmosphere")!;
   const cineTrack = parseTrackManifest(cineCat, readJson(cineCat.manifest!));
   const cineRepro = buildTrackRepro(cineTrack);
+  assert.match(cineRepro.cli, /^bof3-enhanced /);
   assert.match(cineRepro.cli, /--preset modern-hd/);
   assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
+
+  const assetsCat = catalog.tracks.find((t) => t.id === "modern-assets")!;
+  const assetsTrack = parseTrackManifest(assetsCat, readJson(assetsCat.manifest!));
+  const assetsRepro = buildTrackRepro(assetsTrack);
+  assert.match(assetsRepro.cli, /^bof3-enhanced /);
+  assert.match(assetsRepro.cli, /--mods-dir \.\/mods/);
+
+  const stage2Cat = catalog.tracks.find((t) => t.id === "openbof3-stage2-modern-4plane")!;
+  const stage2Track = parseTrackManifest(stage2Cat, readJson(stage2Cat.manifest!));
+  const stage2Repro = buildTrackRepro(stage2Track);
+  assert.match(stage2Repro.cli, /^bof3-client /);
+  assert.match(stage2Repro.cli, /--preset balanced/);
+  assert.match(stage2Repro.cli, /--widescreen 16:9/);
+  assert.doesNotMatch(stage2Repro.cli, /bof3-enhanced|--preset modern-hd/);
+  assert.doesNotMatch(stage2Repro.cli, /openbof3|bof3-studio/i);
+
+  const studioRepro = buildTrackRepro({
+    ...cineTrack,
+    id: "studio-workspace-demo",
+    project: "studio",
+    title: "Studio Workspace Demo",
+  });
+  assert.match(studioRepro.cli, /\/studio\//);
+  assert.doesNotMatch(studioRepro.cli, /bof3-enhanced|bof3-studio/i);
 });
 
 test("og-card.png, Discord share helpers, and bug repro snippets are valid", () => {
