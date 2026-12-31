@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "track": "openbof3-native-shadow-casts",
+  "title": "Native actor and tree shadows",
+  "entries": [
+    {
+      "id": "native-16x9",
+      "title": "Garr and Angler during Kyrie, 16:9",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "before-16x9.webp",
+      "after": "after-16x9.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows",
+      "clip": "garr-after.mp4",
+      "before_video": "garr-before.mp4",
+      "after_video": "garr-after.mp4",
+      "poster": "after-16x9.webp",
+      "resolution": "1280x720",
+      "hasAudio": false
+    },
+    {
+      "id": "native-16x9-2x",
+      "title": "Garr and Angler during Kyrie, 16:9 (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-16x9-2x.webp",
+      "after": "after-16x9-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-4x3",
+      "title": "Garr and Angler during Kyrie, 4:3",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "960x720"
+      },
+      "before": "before-4x3.webp",
+      "after": "after-4x3.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-4x3-2x",
+      "title": "Garr and Angler during Kyrie, 4:3 (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-4x3-2x.webp",
+      "after": "after-4x3-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-16x10",
+      "title": "Garr and Angler during Kyrie, 16:10",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x800"
+      },
+      "before": "before-16x10.webp",
+      "after": "after-16x10.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-16x10-2x",
+      "title": "Garr and Angler during Kyrie, 16:10 (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-16x10-2x.webp",
+      "after": "after-16x10-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-21x9",
+      "title": "Garr and Angler during Kyrie, 21:9",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1680x720"
+      },
+      "before": "before-21x9.webp",
+      "after": "after-21x9.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-21x9-2x",
+      "title": "Garr and Angler during Kyrie, 21:9 (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-21x9-2x.webp",
+      "after": "after-21x9-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-32x9",
+      "title": "Garr and Angler during Kyrie, 32:9",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "2560x720"
+      },
+      "before": "before-32x9.webp",
+      "after": "after-32x9.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-32x9-2x",
+      "title": "Garr and Angler during Kyrie, 32:9 (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-32x9-2x.webp",
+      "after": "after-32x9-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-balanced",
+      "title": "Garr and Angler during Kyrie, balanced",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "before-balanced.webp",
+      "after": "after-balanced.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-balanced-2x",
+      "title": "Garr and Angler during Kyrie, balanced (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-balanced-2x.webp",
+      "after": "after-balanced-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-handheld",
+      "title": "Garr and Angler during Kyrie, handheld",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "handheld",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "before-handheld.webp",
+      "after": "after-handheld.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-handheld-2x",
+      "title": "Garr and Angler during Kyrie, handheld (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "handheld",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-handheld-2x.webp",
+      "after": "after-handheld-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-diorama",
+      "title": "Garr and Angler during Kyrie, diorama",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "before-diorama.webp",
+      "after": "after-diorama.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-diorama-2x",
+      "title": "Garr and Angler during Kyrie, diorama (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-diorama-2x.webp",
+      "after": "after-diorama-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "native-vanilla",
+      "title": "Dauna Mine, Vanilla control",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "before-vanilla.webp",
+      "after": "after-vanilla.webp",
+      "before_label": "Vanilla before",
+      "after_label": "Vanilla after"
+    },
+    {
+      "id": "native-vanilla-2x",
+      "title": "Dauna Mine, Vanilla control (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "vanilla",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "before-vanilla-2x.webp",
+      "after": "after-vanilla-2x.webp",
+      "before_label": "Vanilla before",
+      "after_label": "Vanilla after"
+    },
+    {
+      "id": "native-whelp",
+      "title": "Whelp and Angler during Kyrie",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "wh-before-16x9.webp",
+      "after": "wh-after-16x9.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows",
+      "clip": "whelp-after.mp4",
+      "before_video": "whelp-before.mp4",
+      "after_video": "whelp-after.mp4",
+      "poster": "wh-after-16x9.webp",
+      "resolution": "1280x720",
+      "hasAudio": false
+    },
+    {
+      "id": "native-whelp-2x",
+      "title": "Whelp and Angler during Kyrie (2x crop)",
+      "category": "Lighting & Shadows",
+      "scene": "fight_36",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1440x720"
+      },
+      "before": "wh-before-16x9-2x.webp",
+      "after": "wh-after-16x9-2x.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    },
+    {
+      "id": "cedar-woods",
+      "title": "Cedar Woods tree trunks and ground coverage",
+      "category": "Lighting & Shadows",
+      "scene": "area/9",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720"
+      },
+      "before": "cedar-before.webp",
+      "after": "cedar-after.webp",
+      "before_label": "Before",
+      "after_label": "Projected shadows"
+    }
+  ]
+}

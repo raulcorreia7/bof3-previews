@@ -2,6 +2,17 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "openbof3-native-shadow-casts",
+      "project": "openbof3",
+      "title": "Native actor and tree shadows",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#243",
+      "updated_at": "2026-12-31T02:44:52Z",
+      "manifest": "openbof3-native-shadow-casts/manifest.json",
+      "summary": "Compare Garr and Whelp against Angler, check tree shadows in Cedar Woods and verify the unchanged Vanilla opening. Both motion pairs were captured silently."
+    },
+    {
       "id": "openbof3-v140-full-refactor",
       "project": "openbof3",
       "title": "OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water",
