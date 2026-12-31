@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | --- | --- | --- | --- | --- | --- |
+| [OpenBOF3 Stage 5: Grounded CSM, HDR Spell Lights, Reactive Shadows & Click-Free Audio](#track-openbof3-stage5-modern-visuals) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage5-modern-visuals) | [#94](https://github.com/raulcorreia7/bof3-previews/discussions/94) | None |
 | [OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras](#track-openbof3-stage4-real-3d-csm) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage4-real-3d-csm) | [#89](https://github.com/raulcorreia7/bof3-previews/discussions/89) | None |
 | [OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes](#track-openbof3-stage3-zero-limits) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage3-zero-limits) | [#81](https://github.com/raulcorreia7/bof3-previews/discussions/81) | None |
 | [OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie](#track-openbof3-stage2-modern-4plane) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage2-modern-4plane) | [#73](https://github.com/raulcorreia7/bof3-previews/discussions/73) | None |
@@ -1375,6 +1376,16 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-stage5-modern-visuals" id="track-openbof3-stage5-modern-visuals"></a>
+
+### OpenBOF3 Stage 5: Grounded CSM, HDR Spell Lights, Reactive Shadows & Click-Free Audio
+
+OpenBOF3 Stage 5 delivers grounded Steel Beach CSM shadows, HDR spell lights, reactive shadows, and click-free audio with full A/B/C verification. Five lossless still sets with 2x nearest crops and two full-arc real-audio motion triples verify Steel Beach Angler, Kyrie, Eye Beam, and Dauna Mine at 0 Vulkan validation VUIDs and 0-LSB vanilla parity.
+
+- **Preview:** https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage5-modern-visuals
+- **Discussion:** https://github.com/raulcorreia7/bof3-previews/discussions/94
+- **Manifest:** `public/previews/openbof3-stage5-modern-visuals/manifest.json`
 
 <a name="track-openbof3-stage4-real-3d-csm" id="track-openbof3-stage4-real-3d-csm"></a>
 

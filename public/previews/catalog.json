@@ -2,6 +2,30 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "openbof3-stage5-modern-visuals",
+      "project": "openbof3",
+      "title": "OpenBOF3 Stage 5: Grounded CSM, HDR Spell Lights, Reactive Shadows & Click-Free Audio",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "release": "v1.8.0-stage5",
+      "updated_at": "2026-12-31T17:18:00Z",
+      "manifest": "openbof3-stage5-modern-visuals/manifest.json",
+      "summary": "OpenBOF3 Stage 5 delivers grounded Steel Beach CSM shadows, HDR spell lights, reactive shadows, and click-free audio with full A/B/C verification. Five lossless still sets with 2x nearest crops and two full-arc real-audio motion triples verify Steel Beach Angler, Kyrie, Eye Beam, and Dauna Mine at 0 Vulkan validation VUIDs and 0-LSB vanilla parity.",
+      "share": {
+        "summary": "OpenBOF3 Stage 5 delivers grounded Steel Beach CSM shadows, HDR spell lights, reactive shadows, and click-free real-audio full-arc motion proofs.",
+        "og": {
+          "src": "openbof3-stage5-modern-visuals/after/steel-beach-angler-csm-grounding.webp",
+          "crop": {
+            "x": 0,
+            "y": 24,
+            "w": 1280,
+            "h": 672
+          }
+        }
+      },
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/94"
+    },
+    {
       "id": "openbof3-stage4-real-3d-csm",
       "project": "openbof3",
       "title": "OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras",
