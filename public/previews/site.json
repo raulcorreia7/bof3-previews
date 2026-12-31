@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "defaultProject": "enhanced",
   "landingCovers": {
     "index": {
       "src": "shorts/v0150-crystal-poster.webp"
@@ -11,29 +12,53 @@
       "src": "shorts/v0161-water-ws-boat-poster.webp"
     }
   },
+  "repos": [
+    { "repo": "bof3-enhanced", "short": "enhanced", "url": "https://github.com/raulcorreia7/bof3-enhanced" },
+    { "repo": "bof3-decomp", "short": "decomp", "url": "https://github.com/raulcorreia7/bof3-decomp" },
+    { "repo": "bof3-classic", "short": "classic", "url": "https://github.com/raulcorreia7/bof3-classic" },
+    { "repo": "bof3-tools", "short": "tools", "url": "https://github.com/raulcorreia7/bof3-tools" },
+    { "repo": "bof3-modpacks", "short": "modpacks", "url": "https://github.com/raulcorreia7/bof3-modpacks" },
+    { "repo": "bof3-previews", "short": "previews", "url": "https://github.com/raulcorreia7/bof3-previews" },
+    { "repo": "bof3-player", "short": "player", "url": "https://github.com/raulcorreia7/bof3-player" },
+    { "repo": "bof3-mods", "short": "mods", "url": "https://github.com/raulcorreia7/bof3-mods" },
+    { "repo": "bof3-wiki", "short": "wiki", "url": "https://github.com/raulcorreia7/bof3-wiki" },
+    { "repo": "bof3-status", "short": "status", "url": "https://github.com/raulcorreia7/bof3-status" },
+    { "repo": "bof3-downloads", "short": "downloads", "url": "https://github.com/raulcorreia7/bof3-downloads" }
+  ],
   "projects": {
     "enhanced": {
+      "label": "BOF3 Enhanced",
+      "defaultRepo": "bof3-enhanced",
       "launcher": "bof3-enhanced",
       "binary": "bof3-enhanced",
       "defaultPreset": "modern-hd",
+      "spellCli": "bof3-enhanced --disc \"Breath of Fire III (USA).cue\" --preset modern-hd --renderer vulkan --sim-setup effect.toml",
       "useEnhancedPresets": true,
       "includeModsDir": false
     },
-    "assets": {
-      "launcher": "bof3-enhanced",
-      "binary": "bof3-enhanced",
-      "defaultPreset": "modern-hd",
-      "useEnhancedPresets": true,
-      "includeModsDir": true
-    },
     "openbof3": {
+      "label": "OpenBOF3",
       "launcher": "bof3-client",
       "binary": "bof3-client",
       "defaultPreset": "balanced",
       "useEnhancedPresets": false,
-      "includeModsDir": false
+      "includeModsDir": false,
+      "trackPrefixes": ["openbof3-"]
+    },
+    "assets": {
+      "label": "Modern Assets",
+      "defaultRelease": "Wave 4",
+      "launcher": "bof3-enhanced",
+      "binary": "bof3-enhanced",
+      "defaultPreset": "modern-hd",
+      "useEnhancedPresets": true,
+      "includeModsDir": true,
+      "modsNote": "enable the Wave 4 materials & sprites pack from ./mods",
+      "trackIds": ["modern-assets", "wave4-materials"],
+      "datasetIds": ["wave4"]
     },
     "studio": {
+      "label": "Studio",
       "launcher": "studio",
       "cli": "# Open in BOF3 Previews Studio (/studio/)"
     }

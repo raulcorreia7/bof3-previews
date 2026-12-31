@@ -1,8 +1,7 @@
 import * as z from "zod/mini";
 
-export const PROJECTS = ["enhanced", "openbof3", "assets", "studio"] as const;
-export type ProjectId = (typeof PROJECTS)[number];
-export const ProjectIdSchema = z.enum(PROJECTS);
+export type ProjectId = string;
+export const ProjectIdSchema = z.string().check(z.minLength(1));
 
 export const CATEGORIES = [
   "All",
@@ -61,22 +60,41 @@ export const ReproSpecSchema = z.object({
   cameraOffsetY: z.optional(z.number()),
 });
 
+export const RepoConfigSchema = z.object({
+  repo: z.string(),
+  short: z.optional(z.string()),
+  aliases: z.optional(z.array(z.string())),
+  url: z.optional(z.string()),
+  prUrlBase: z.optional(z.string()),
+});
+
 export const ProjectLauncherConfigSchema = z.object({
+  label: z.optional(z.string()),
+  defaultRepo: z.optional(z.string()),
+  defaultRelease: z.optional(z.string()),
   launcher: z.string(),
   binary: z.optional(z.string()),
   cli: z.optional(z.string()),
+  spellCli: z.optional(z.string()),
   defaultPreset: z.optional(z.string()),
   includeModsDir: z.optional(z.boolean()),
+  modsNote: z.optional(z.string()),
   useEnhancedPresets: z.optional(z.boolean()),
+  trackPrefixes: z.optional(z.array(z.string())),
+  trackIds: z.optional(z.array(z.string())),
+  datasetIds: z.optional(z.array(z.string())),
+  exclusiveTracks: z.optional(z.boolean()),
 });
 
 export const SiteConfigSchema = z.object({
   schema: z.literal(1),
+  defaultProject: z.optional(ProjectIdSchema),
   landingCovers: z.object({
     index: OgSpecSchema,
     studio: OgSpecSchema,
     play: OgSpecSchema,
   }),
+  repos: z.optional(z.array(RepoConfigSchema)),
   projects: z.record(ProjectIdSchema, ProjectLauncherConfigSchema),
 });
 
@@ -259,6 +277,7 @@ export const SpellChecklistSchema = z.object({
 
 export const SpellItemSchema = z.object({
   id: z.string(),
+  project: z.optional(ProjectIdSchema),
   ability_id: z.nullable(z.number()),
   name: z.string(),
   element: z.string(),
@@ -293,6 +312,8 @@ export const SpellPendingSlotSchema = z.object({
 export const SpellsManifestSchema = z.object({
   schema: z.literal(1),
   title: z.string(),
+  project: z.optional(ProjectIdSchema),
+  projects: z.optional(z.array(ProjectIdSchema)),
   audit_source: z.optional(z.string()),
   coverage_summary: z.object({
     captured: z.number(),

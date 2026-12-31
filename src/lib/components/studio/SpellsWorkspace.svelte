@@ -74,7 +74,7 @@
 <div class="studio-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5 sm:p-3">
   {#if !manifest || !spell}
     <div class="flex flex-1 items-center justify-center rounded-xl border bg-card/60 p-8 text-xs text-muted-foreground">
-      Loading 241-spell audit catalog...
+      Loading spell audit catalog...
     </div>
   {:else}
     <!-- Spell Header Bar -->

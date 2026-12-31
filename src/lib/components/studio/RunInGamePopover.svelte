@@ -29,7 +29,7 @@
     if (repro.launcher) return repro.launcher;
     const trimmed = repro.cli.trim();
     if (trimmed.startsWith("#") || trimmed.includes("/studio/")) return "studio";
-    return trimmed.split(/\s+/)[0] || "bof3-enhanced";
+    return trimmed.split(/\s+/)[0] || "cli";
   });
 
   onMount(() => {

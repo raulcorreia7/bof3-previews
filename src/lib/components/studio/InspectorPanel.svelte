@@ -17,11 +17,11 @@
   import { copyToClipboard } from "$lib/clipboard.ts";
   import { copyActiveSplitImage, downloadActiveSplitImage } from "$lib/exportComposite.ts";
   import {
+    getProjectLabel,
     type MatrixDataset,
     type MatrixScene,
     type PreviewCategory,
     type PreviewTrack,
-    PROJECT_LABELS,
     type ProjectId,
     type ShortItem,
     type SpellItem,
@@ -103,7 +103,7 @@
       return;
     }
     const reproMod = await (reproModImport ??= import("$lib/repro.ts"));
-    if (view === "spells" && spell) activeRepro = reproMod.buildSpellRepro(spell);
+    if (view === "spells" && spell) activeRepro = reproMod.buildSpellRepro(spell, project);
     else if (view === "matrix" && dataset && matrixScene) {
       activeRepro = reproMod.buildMatrixRepro(
         dataset,
@@ -162,7 +162,7 @@
     if (view === "matrix" && dataset) return matrixScene?.label ?? dataset.title;
     if (asset) return asset.title;
     if (track) return cleanDisplayTitle(track.title);
-    return PROJECT_LABELS[project];
+    return getProjectLabel(project);
   });
 
   const resolvedDims = $derived.by(() => {
@@ -213,7 +213,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1">
-      <Badge variant="outline" class="text-[10px]">{PROJECT_LABELS[project]}</Badge>
+      <Badge variant="outline" class="text-[10px]">{getProjectLabel(project)}</Badge>
       {#if track && view === "compare"}
         <button
           type="button"

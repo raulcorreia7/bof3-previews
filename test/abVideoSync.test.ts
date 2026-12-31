@@ -131,19 +131,20 @@ test("Tailscale B-side stall mid-playback pauses A-side peer and resumes both to
   assert.equal(after.seekCalls, 0, "zero seeks during stall recovery");
 });
 
-test("zero-seek playbackRate drift-lock smoothly converges 180ms drift to deadband with 0 seeks", () => {
+test("zero-seek playbackRate drift-lock smoothly converges 180ms drift to deadband with muted before chasing audio-master after", () => {
   let clockMs = 0;
-  const before = new MockMediaElement({ readyState: 4, currentTime: 2.18 });
-  const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+  const before = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 2.18 });
 
   const ctrl = new ABVideoSyncController({ now: () => clockMs, baseRate: 1 });
   ctrl.attach(before, after);
   ctrl.requestPlay();
 
-  // Initial diff is +0.18s -> factor = clamp(1 + 0.5 * 0.18, 0.92, 1.08) = 1.08
+  // Master is after (2.18s), follower is muted before (2.0s) -> factor = clamp(1 + 0.5 * 0.18, 0.92, 1.08) = 1.08
   assert.equal(after.seekCalls, 0);
-  assert.equal(after.playbackRate, 1.08);
-  assert.equal(before.playbackRate, 1);
+  assert.equal(before.seekCalls, 0);
+  assert.equal(after.playbackRate, 1, "audio-bearing after stays locked at baseRate");
+  assert.equal(before.playbackRate, 1.08, "muted before nudges to catch up to after");
 
   // Simulate 60fps frames for 3 seconds
   const dt = 1 / 60;
@@ -152,68 +153,124 @@ test("zero-seek playbackRate drift-lock smoothly converges 180ms drift to deadba
     before.advance(dt);
     after.advance(dt);
     ctrl.step();
+    assert.equal(after.playbackRate, 1, "after.playbackRate must never be nudged");
+    assert.equal(after.seekCalls, 0, "after must never be hard-seeked during drift control");
   }
 
-  const finalDiff = Math.abs(before.currentTime - after.currentTime);
+  const finalDiff = Math.abs(after.currentTime - before.currentTime);
   assert.ok(finalDiff <= 0.045, `expected drift <= 0.045s after convergence, got ${finalDiff}`);
-  assert.equal(after.playbackRate, 1, "playbackRate restored to baseRate inside deadband");
-  assert.equal(after.seekCalls, 0, "converged with ZERO seeks");
+  assert.equal(before.playbackRate, 1, "before.playbackRate restored to baseRate inside deadband");
+  assert.equal(before.seekCalls, 0, "converged with ZERO seeks");
 });
 
-test("rate-nudge scales with non-1x baseRate and clamps symmetrically to [0.92, 1.08]", () => {
+test("rate-nudge scales with non-1x baseRate and clamps symmetrically to [0.92, 1.08] while keeping after locked", () => {
   assert.equal(computeDriftRateFactor(2.0, 1.0), 1.08);
   assert.equal(computeDriftRateFactor(1.0, 2.0), 0.92);
   assert.ok(Math.abs(computeDriftRateFactor(2.1, 2.0) - 1.05) < 1e-9);
 
   let clockMs = 0;
-  const before = new MockMediaElement({ readyState: 4, currentTime: 1.0 });
-  const after = new MockMediaElement({ readyState: 4, currentTime: 1.1 }); // after is ahead by 0.1s
+  const before = new MockMediaElement({ readyState: 4, currentTime: 1.1 }); // muted before is ahead by 0.1s
+  const after = new MockMediaElement({ readyState: 4, currentTime: 1.0 });
 
   const ctrl = new ABVideoSyncController({ now: () => clockMs, baseRate: 2 });
   ctrl.attach(before, after);
   ctrl.requestPlay();
 
-  // factor = 1 + 0.5 * (-0.1) = 0.95 -> playbackRate = 2 * 0.95 = 1.9
-  assert.ok(Math.abs(after.playbackRate - 1.9) < 1e-9);
-  assert.equal(before.playbackRate, 2);
+  // factor = 1 + 0.5 * (-0.1) = 0.95 -> before.playbackRate = 2 * 0.95 = 1.9, after stays at 2
+  assert.ok(Math.abs(before.playbackRate - 1.9) < 1e-9);
+  assert.equal(after.playbackRate, 2);
   assert.equal(after.seekCalls, 0);
+  assert.equal(before.seekCalls, 0);
 });
 
-test("guarded hard seek requires readyState >= 3, !seeking, and enforces 600ms cooldown", () => {
+test("guarded hard seek targets muted before, requires readyState >= 3, !seeking, and enforces 600ms cooldown", () => {
   let clockMs = 1000;
-  const before = new MockMediaElement({ readyState: 4, currentTime: 3.0 });
-  const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 }); // 1.0s drift > 0.40s
+  const before = new MockMediaElement({ readyState: 4, currentTime: 2.0 }); // 1.0s behind master after
+  const after = new MockMediaElement({ readyState: 4, currentTime: 3.0 });
 
   const ctrl = new ABVideoSyncController({ now: () => clockMs });
   ctrl.attach(before, after);
 
-  // Blocked while after is already seeking
-  after.seeking = true;
+  // Blocked while before is already seeking
+  before.seeking = true;
   ctrl.requestPlay();
-  assert.equal(after.seekCalls, 0, "must never seek while after.seeking is true");
+  assert.equal(before.seekCalls, 0, "must never seek while before.seeking is true");
+  assert.equal(after.seekCalls, 0);
 
-  // Unblocked once seeking finishes -> performs 1 guarded hard seek
-  after.seeking = false;
+  // Unblocked once seeking finishes -> performs 1 guarded hard seek on muted before
+  before.seeking = false;
   clockMs = 1016;
   ctrl.step();
-  assert.equal(after.seekCalls, 1);
-  assert.equal(after.currentTime, 3.0);
+  assert.equal(before.seekCalls, 1);
+  assert.equal(before.currentTime, 3.0);
+  assert.equal(after.seekCalls, 0, "audio master after is never hard-seeked");
   assert.equal(ctrl.getState().hardSeekCount, 1);
 
   // Simulate sudden large drift again 200ms later (within 600ms cooldown) -> NO seek!
-  before.currentTime = 4.5;
-  after.currentTime = 3.2;
-  const seeksBeforeCooldownCheck = after.seekCalls;
+  after.currentTime = 4.5;
+  before.currentTime = 3.2;
+  const seeksBeforeCooldownCheck = before.seekCalls;
+  const afterSeeksBeforeCooldown = after.seekCalls;
   clockMs = 1216;
   ctrl.step();
-  assert.equal(after.seekCalls, seeksBeforeCooldownCheck, "must respect 600ms seek cooldown");
+  assert.equal(before.seekCalls, seeksBeforeCooldownCheck, "must respect 600ms seek cooldown");
+  assert.equal(after.seekCalls, afterSeeksBeforeCooldown);
 
-  // After 600ms cooldown elapses -> second hard seek allowed
+  // After 600ms cooldown elapses -> second hard seek allowed on muted before
   clockMs = 1650;
   ctrl.step();
-  assert.equal(after.seekCalls, seeksBeforeCooldownCheck + 1);
-  assert.equal(after.currentTime, 4.5);
+  assert.equal(before.seekCalls, seeksBeforeCooldownCheck + 1);
+  assert.equal(before.currentTime, 4.5);
+  assert.equal(after.seekCalls, afterSeeksBeforeCooldown);
   assert.equal(ctrl.getState().hardSeekCount, 2);
+});
+
+test("audio master clock (after) stays locked at baseRate and is never hard-seeked across 50ms..600ms drift", () => {
+  for (const baseRate of [1, 2]) {
+    let clockMs = 1000;
+    const before = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+    const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+
+    const ctrl = new ABVideoSyncController({ now: () => clockMs, baseRate });
+    ctrl.attach(before, after);
+    ctrl.requestPlay();
+
+    const driftCasesSec = [0.05, -0.08, 0.18, -0.22, 0.38, 0.5, -0.6];
+    for (const drift of driftCasesSec) {
+      clockMs += 700;
+      const beforeSeeksPrior = before.seekCalls;
+      // Move muted before relative to master after (without mutating after.seekCalls)
+      before.currentTime = after.currentTime - drift;
+      const beforeSeeksAfterSetup = before.seekCalls;
+      ctrl.step();
+
+      assert.equal(
+        after.playbackRate,
+        baseRate,
+        `after.playbackRate must stay locked at ${baseRate} for drift=${drift}s`,
+      );
+      assert.equal(
+        after.seekCalls,
+        0,
+        `after must never be hard-seeked for drift=${drift}s`,
+      );
+      assert.equal(ctrl.getCurrentTime(), after.currentTime, "dual mode playhead tracks after");
+
+      if (Math.abs(drift) > 0.4) {
+        assert.equal(
+          before.seekCalls,
+          beforeSeeksAfterSetup + 1,
+          `muted before should hard-seek for large drift=${drift}s`,
+        );
+        assert.equal(before.currentTime, after.currentTime);
+        assert.equal(before.playbackRate, baseRate);
+      } else {
+        assert.equal(before.seekCalls, beforeSeeksAfterSetup, `no hard seek for drift=${drift}s`);
+        assert.ok(beforeSeeksPrior >= 0);
+        assert.notEqual(before.playbackRate, baseRate, `muted before should rate-nudge for drift=${drift}s`);
+      }
+    }
+  }
 });
 
 test("loop-wrap coordination tolerates 1-2 frame wrap skew without triggering a seek storm", () => {
@@ -230,7 +287,9 @@ test("loop-wrap coordination tolerates 1-2 frame wrap skew without triggering a 
   ctrl.requestPlay();
 
   // Even though |0.02 - 4.97| = 4.95s > 0.40s, loop-wrap grace suppresses hard seek!
+  assert.equal(before.seekCalls, 0, "no hard seek during natural loop wrap");
   assert.equal(after.seekCalls, 0, "no hard seek during natural loop wrap");
+  assert.equal(before.playbackRate, 1);
   assert.equal(after.playbackRate, 1);
 
   // Two frames later (33ms), after wraps naturally too
@@ -239,6 +298,7 @@ test("loop-wrap coordination tolerates 1-2 frame wrap skew without triggering a 
   after.advance(0.033); // wraps past 5.0 to ~0.003
   ctrl.step();
 
+  assert.equal(before.seekCalls, 0, "zero seeks across full loop wrap");
   assert.equal(after.seekCalls, 0, "zero seeks across full loop wrap");
   assert.ok(Math.abs(before.currentTime - after.currentTime) < 0.06);
 });
@@ -501,5 +561,12 @@ test("MediaCompareStage keeps paired attach effect decoupled and wires all 3 vid
     src,
     /<Slider[\s\S]*?onValueChange=\{\(v\) => seekTo\(v\)\}/,
     "bits-ui Slider onValueChange must not drive seekTo (causes programmatic seek-to-step loop)",
+  );
+
+  // Paired leader must track audio-bearing afterVideoEl in dual mode (only beforeVideoEl in solo before mode)
+  assert.match(
+    src,
+    /function getActivePairedLeader\(\)[\s\S]*?activeSyncMode === "before"\s*\?\s*\(beforeVideoEl \?\? afterVideoEl\)\s*:\s*\(afterVideoEl \?\? beforeVideoEl\)/,
+    "getActivePairedLeader must return afterVideoEl in dual mode so video follows the audio master clock",
   );
 });

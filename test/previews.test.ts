@@ -131,6 +131,21 @@ test("catalog, site.json, and all track manifests parse with valid assets, times
   assert.ok(!catalog.tracks.some((t) => t.id === "ryu-adult-3d"), "ryu-adult-3d must stay retired");
   assert.ok(!existsSync(join(PREVIEWS_DIR, "ryu-adult-3d")), "ryu-adult-3d directory must stay deleted");
 
+  for (const track of catalog.tracks) {
+    assert.ok(
+      Object.prototype.hasOwnProperty.call(siteConfig.projects, track.project),
+      `catalog track ${track.id} references unknown project "${track.project}" not in site.json`,
+    );
+  }
+  const minimalLegacySite = SiteConfigSchema.parse({
+    schema: 1,
+    landingCovers: siteConfig.landingCovers,
+    projects: {
+      enhanced: { launcher: "bof3-enhanced" },
+    },
+  });
+  assert.equal(minimalLegacySite.projects.enhanced?.launcher, "bof3-enhanced");
+
   assert.equal(catalog.tracks.find((t) => t.id === "openbof3-v130-craft-feel")?.project, "openbof3");
   assert.equal(catalog.tracks.find((t) => t.id === "modern-assets")?.project, "assets");
   assert.equal(catalog.tracks.find((t) => t.id === "dynamic-water-fx")?.project, "enhanced");
@@ -285,11 +300,16 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
   }
 });
 
-test("matrix and 241-spell manifests parse with verified assets, loops, and --sim-setup repro", () => {
+test("matrix and spell manifests parse with verified assets, loops, and --sim-setup repro", () => {
+  const siteConfig = SiteConfigSchema.parse(readJson("site.json"));
   const datasets = parseMatrixManifest(readJson("matrix.json"));
   assert.equal(datasets.find((d) => d.id === "wave4")?.project, "assets");
   assert.equal(datasets.find((d) => d.id === "aspect-ratios")?.compareKind, "aspect-ratio");
   for (const ds of datasets) {
+    assert.ok(
+      Object.prototype.hasOwnProperty.call(siteConfig.projects, ds.project),
+      `matrix dataset ${ds.id} references unknown project "${ds.project}"`,
+    );
     assert.ok(ds.scenes.length >= 1, `dataset ${ds.id} has no scenes`);
     for (const scene of ds.scenes) {
       for (const permMap of Object.values(scene.scales)) {
@@ -299,7 +319,13 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
   }
 
   const manifest = parseSpellsManifest(readJson("spells/manifest.json"));
-  assert.equal(manifest.spells.length, 241);
+  assert.ok(manifest.spells.length > 0, "spells/manifest.json must contain spells");
+  assert.equal(
+    manifest.spells.length,
+    manifest.coverageSummary.captured,
+    "spells.length must match coverage_summary.captured",
+  );
+  assert.ok(manifest.projects.length >= 1, "spells manifest must derive active projects");
   assert.ok(manifest.coverageSummary.cataloguedActionIds >= 215);
   assert.equal(filterSpells(manifest.spells, { status: "Anomaly / Needs Review" }).length, 0);
   assert.equal(filterSpells(manifest.spells, { family: "Dragon Breath" }).length, 13);
@@ -327,10 +353,15 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "bmagic-111-prism")!).toml, /^preview_bmagic = 111$/m);
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "aura-poison")!).toml, /^preview_aura = 5$/m);
 
-  // Verify SpellItemSchema accepts paired before_video/after_video + hasAudio/audioNote
+  const openBof3SpellRepro = buildSpellRepro(manifest.spells.find((s) => s.id === "098-lightning")!, "openbof3");
+  assert.equal(openBof3SpellRepro.launcher, "bof3-client");
+  assert.match(openBof3SpellRepro.cli, /^bof3-client .*--preset balanced.*--sim-setup effect\.toml/);
+
+  // Verify SpellItemSchema accepts paired before_video/after_video + hasAudio/audioNote + multi-project routing
   const syntheticSpell = parseSpellsManifest({
     schema: 1,
     title: "Paired Spell Test",
+    projects: ["enhanced", "openbof3"],
     coverage_summary: {
       captured: 1,
       catalogued_action_ids: 1,
@@ -341,6 +372,7 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
     spells: [
       {
         id: "105-kyrie",
+        project: "openbof3",
         ability_id: 105,
         name: "Kyrie",
         element: "Holy",
@@ -357,6 +389,8 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
       },
     ],
   });
+  assert.deepEqual(syntheticSpell.projects, ["enhanced", "openbof3"]);
+  assert.equal(syntheticSpell.spells[0]?.project, "openbof3");
   assert.equal(syntheticSpell.spells[0]?.beforeVideoSrc, "./shorts/kyrie-before.mp4");
   assert.equal(syntheticSpell.spells[0]?.afterVideoSrc, "./shorts/kyrie-after.mp4");
   assert.equal(syntheticSpell.spells[0]?.hasAudio, true);
@@ -521,7 +555,12 @@ test("zero orphaned media, zero retired artifacts, strict privacy boundary, and 
     ["bof3", "private"].join("-"),
   ];
   const privateTokenRe = new RegExp(`github\\.com/raulcorreia7/bof3/|${privatePrefixes.join("|")}`, "i");
-  for (const full of [...walkFiles(join(REPO_ROOT, "src")), join(REPO_ROOT, "index.html"), join(REPO_ROOT, "vite.config.ts")]) {
+  for (const full of [
+    ...walkFiles(join(REPO_ROOT, "src")),
+    join(REPO_ROOT, "index.html"),
+    join(REPO_ROOT, "vite.config.ts"),
+    join(PREVIEWS_DIR, "site.json"),
+  ]) {
     assert.doesNotMatch(readFileSync(full, "utf8"), privateTokenRe, `private repo reference leaked in ${full}`);
   }
   for (const doc of ["index.html", "README.md", "AGENTS.md"]) {

@@ -359,6 +359,56 @@ const STUDIO_SHARE_TABS: readonly { id: string; title: string; description: stri
   },
 ];
 
+function resolveDefaultProject(previewsDir: string): string {
+  const sitePath = join(previewsDir, "site.json");
+  if (!existsSync(sitePath)) return "";
+  const siteConfig = SiteConfigSchema.parse(JSON.parse(readFileSync(sitePath, "utf8")));
+  if (
+    siteConfig.defaultProject &&
+    Object.prototype.hasOwnProperty.call(siteConfig.projects, siteConfig.defaultProject)
+  ) {
+    return siteConfig.defaultProject;
+  }
+  return Object.keys(siteConfig.projects)[0] ?? "";
+}
+
+function collectMatrixProjects(previewsDir: string, defaultProject: string): string[] {
+  const matrixPath = join(previewsDir, "matrix.json");
+  if (!existsSync(matrixPath)) return [];
+  const raw = JSON.parse(readFileSync(matrixPath, "utf8")) as {
+    datasets?: Array<{ project?: string }>;
+  };
+  const projects = new Set<string>();
+  for (const ds of raw.datasets ?? []) {
+    const project = ds.project || defaultProject;
+    if (project) projects.add(project);
+  }
+  return [...projects];
+}
+
+function readSpellIndexSummary(
+  previewsDir: string,
+  defaultProject: string,
+): { spellCount: number; spellProjects: string[] } {
+  const spellsPath = join(previewsDir, "spells/manifest.json");
+  if (!existsSync(spellsPath)) return { spellCount: 0, spellProjects: [] };
+  const raw = JSON.parse(readFileSync(spellsPath, "utf8")) as {
+    project?: string;
+    projects?: string[];
+    spells?: Array<{ project?: string }>;
+  };
+  const spells = raw.spells ?? [];
+  if (spells.length === 0) return { spellCount: 0, spellProjects: [] };
+  const projects = new Set<string>();
+  for (const p of raw.projects ?? []) projects.add(p);
+  if (raw.project) projects.add(raw.project);
+  for (const sp of spells) {
+    if (sp.project) projects.add(sp.project);
+  }
+  if (projects.size === 0 && defaultProject) projects.add(defaultProject);
+  return { spellCount: spells.length, spellProjects: [...projects] };
+}
+
 function sharePagesPlugin(): Plugin {
   return {
     name: "bof3-share-pages",
@@ -504,12 +554,15 @@ function sharePagesPlugin(): Plugin {
       const template = indexAsset.source;
 
       // Update root index.html cover to real flagship cover with live catalog counts
+      const defaultProject = resolveDefaultProject(PREVIEWS_ROOT);
+      const { spellCount } = readSpellIndexSummary(PREVIEWS_ROOT, defaultProject);
+      const spellsClause = spellCount > 0 ? `, and ${spellCount} audited spells` : "";
       const rootCover = emitCover("index", indexJobKey);
       indexAsset.source = renderShareHtml(template, {
         fileName: "index.html",
         depth: 0,
         title: "BOF3 Previews | Visual Compare Studio",
-        description: `${tracks.length} tracks, ${shorts.length} HD motion clips, permutation matrices, and 241 audited spells for Breath of Fire III.`,
+        description: `${tracks.length} tracks, ${shorts.length} HD motion clips, permutation matrices${spellsClause} for Breath of Fire III.`,
         canonicalPath: "",
         imageRel: rootCover.rel,
         imageWidth: rootCover.width,
@@ -631,11 +684,20 @@ function buildCompareIndexJson(previewsDir: string): string | null {
     }
   }
 
+  const defaultProject = resolveDefaultProject(previewsDir);
+  const matrixProjects = collectMatrixProjects(previewsDir, defaultProject);
+  const { spellCount, spellProjects } = readSpellIndexSummary(previewsDir, defaultProject);
+
   return JSON.stringify({
     schema: 1,
     catalog,
     shorts,
     manifests,
+    meta: {
+      matrixProjects,
+      spellProjects,
+      spellCount,
+    },
   });
 }
 

@@ -21,7 +21,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
-  import { PROJECT_LABELS, type ProjectId } from "$lib/model.ts";
+  import { getProjectLabel, type ProjectId } from "$lib/model.ts";
   import type { SharePayload } from "$lib/share.ts";
   import type { AppView } from "$lib/urlState.ts";
   import ShareMenu from "./ShareMenu.svelte";
@@ -153,7 +153,7 @@
             class="cursor-pointer truncate rounded px-1.5 py-0.5 text-foreground/85 hover:bg-accent hover:text-primary"
             title="Reset to project overview"
           >
-            {PROJECT_LABELS[project]}
+            {getProjectLabel(project)}
           </button>
         </Breadcrumb.Item>
         {#if breadcrumbDomain}

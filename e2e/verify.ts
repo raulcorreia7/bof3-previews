@@ -194,7 +194,10 @@ async function main(): Promise<void> {
   }
 
   const { chromium } = await loadPlaywright();
-  const launchOpts: Record<string, unknown> = { headless: true, args: ["--no-sandbox"] };
+  const launchOpts: Record<string, unknown> = {
+    headless: true,
+    args: ["--no-sandbox", "--headless=new", "--mute-audio"],
+  };
   if (fs.existsSync(CHROMIUM_BIN)) launchOpts.executablePath = CHROMIUM_BIN;
   const browser = (await chromium.launch(launchOpts)) as {
     newContext: (opts: Record<string, unknown>) => Promise<unknown>;
@@ -594,9 +597,23 @@ async function main(): Promise<void> {
     await opfsPage.close();
 
     // Always-visible playback controls on Spells (MP4 default + Peak Still toggle + Animated WebP ImageDecoder controls)
+    // + data-driven live spell count placeholder and dynamic Matrix/Spells tab visibility
+    const spellsRes = await fetch(`${BASE_URL}/spells/manifest.json`);
+    const liveSpellCount = spellsRes.ok
+      ? (((await spellsRes.json()) as { spells?: unknown[] }).spells?.length ?? 0)
+      : 0;
+    const indexRes = await fetch(`${BASE_URL}/compare-index.json`);
+    const indexMeta = indexRes.ok
+      ? (((await indexRes.json()) as { meta?: { matrixProjects?: string[]; spellProjects?: string[] } }).meta ?? {})
+      : {};
+
     const spellsPage: any = await desktopCtx.newPage();
     await spellsPage.goto(`${BASE_URL}/?view=spells&spell=105-kyrie`, { waitUntil: "networkidle" });
     await spellsPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+    const spellPlaceholder =
+      (await spellsPage.locator('aside input[type="search"]').first().getAttribute("placeholder")) ?? "";
+    const spellPlaceholderOk =
+      liveSpellCount > 0 && spellPlaceholder === `Filter ${liveSpellCount} spells...`;
     const kyrieHasVideoDefault = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) > 0;
     await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
     await spellsPage.waitForTimeout(200);
@@ -617,8 +634,32 @@ async function main(): Promise<void> {
     const loopControlsOk = Boolean(frameBefore && frameAfter && frameBefore !== frameAfter);
     record(
       "desktop:spells-playback",
-      kyrieHasVideoDefault && kyrieSwitchedToStill && kyrieBackToVideo && loopControlsOk,
-      `kyrieDefaultVideo=${kyrieHasVideoDefault}, toggleStill=${kyrieSwitchedToStill}, backToVideo=${kyrieBackToVideo}, loopStep="${frameBefore}"->"${frameAfter}"`,
+      spellPlaceholderOk && kyrieHasVideoDefault && kyrieSwitchedToStill && kyrieBackToVideo && loopControlsOk,
+      `placeholder="${spellPlaceholder}", kyrieDefaultVideo=${kyrieHasVideoDefault}, toggleStill=${kyrieSwitchedToStill}, backToVideo=${kyrieBackToVideo}, loopStep="${frameBefore}"->"${frameAfter}"`,
+    );
+
+    // Verify dynamic Matrix/Spells tab availability across projects matches compare-index.json meta
+    const tabIssues: string[] = [];
+    for (const proj of ["enhanced", "assets", "openbof3"]) {
+      await spellsPage.goto(`${BASE_URL}/?project=${proj}`, { waitUntil: "networkidle" });
+      await spellsPage.waitForSelector("header", { timeout: 10000 });
+      const hasMatrixTab = (await spellsPage.locator('header button:has-text("Matrix")').count()) > 0;
+      const hasSpellsTab = (await spellsPage.locator('header button:has-text("Spells")').count()) > 0;
+      const wantMatrix = (indexMeta.matrixProjects ?? []).includes(proj);
+      const wantSpells = (indexMeta.spellProjects ?? []).includes(proj);
+      if (hasMatrixTab !== wantMatrix) {
+        tabIssues.push(`${proj}: Matrix tab=${hasMatrixTab}, expected ${wantMatrix}`);
+      }
+      if (hasSpellsTab !== wantSpells) {
+        tabIssues.push(`${proj}: Spells tab=${hasSpellsTab}, expected ${wantSpells}`);
+      }
+    }
+    record(
+      "desktop:data-driven-tabs",
+      tabIssues.length === 0,
+      tabIssues.length === 0
+        ? `matrix=[${(indexMeta.matrixProjects ?? []).join(",")}], spells=[${(indexMeta.spellProjects ?? []).join(",")}]`
+        : tabIssues.join("; "),
     );
     await spellsPage.close();
     await desktopCtx.close();

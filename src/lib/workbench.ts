@@ -1,13 +1,16 @@
 import {
+  DEFAULT_PROJECT,
+  getProjectConfig,
+  getProjectLabel,
   type MatrixDataset,
   type PreviewCategory,
   type PreviewEntry,
   type PreviewTrack,
-  PROJECT_LABELS,
   type ProjectId,
   type ShortItem,
   type SpellsManifest,
 } from "./model.ts";
+import { resolveDefaultRepoForProject, resolvePublicRepo } from "./siteConfig.ts";
 import type { ExplorerGroupMode } from "./urlState.ts";
 
 export type MediaFilter = "all" | "motion" | "stills";
@@ -229,76 +232,6 @@ export function countTracksByMedia(
   return { all: tracks.length, motion, stills };
 }
 
-const PUBLIC_PR_REPOS: Record<string, { repo: string; urlBase?: string }> = {
-  enhanced: {
-    repo: "bof3-enhanced",
-    urlBase: "https://github.com/raulcorreia7/bof3-enhanced/pull/",
-  },
-  "bof3-enhanced": {
-    repo: "bof3-enhanced",
-    urlBase: "https://github.com/raulcorreia7/bof3-enhanced/pull/",
-  },
-  decomp: { repo: "bof3-decomp", urlBase: "https://github.com/raulcorreia7/bof3-decomp/pull/" },
-  "bof3-decomp": {
-    repo: "bof3-decomp",
-    urlBase: "https://github.com/raulcorreia7/bof3-decomp/pull/",
-  },
-  classic: { repo: "bof3-classic", urlBase: "https://github.com/raulcorreia7/bof3-classic/pull/" },
-  "bof3-classic": {
-    repo: "bof3-classic",
-    urlBase: "https://github.com/raulcorreia7/bof3-classic/pull/",
-  },
-  tools: { repo: "bof3-tools", urlBase: "https://github.com/raulcorreia7/bof3-tools/pull/" },
-  "bof3-tools": { repo: "bof3-tools", urlBase: "https://github.com/raulcorreia7/bof3-tools/pull/" },
-  modpacks: {
-    repo: "bof3-modpacks",
-    urlBase: "https://github.com/raulcorreia7/bof3-modpacks/pull/",
-  },
-  "bof3-modpacks": {
-    repo: "bof3-modpacks",
-    urlBase: "https://github.com/raulcorreia7/bof3-modpacks/pull/",
-  },
-  previews: {
-    repo: "bof3-previews",
-    urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/",
-  },
-  "bof3-previews": {
-    repo: "bof3-previews",
-    urlBase: "https://github.com/raulcorreia7/bof3-previews/pull/",
-  },
-  player: { repo: "bof3-player", urlBase: "https://github.com/raulcorreia7/bof3-player/pull/" },
-  "bof3-player": {
-    repo: "bof3-player",
-    urlBase: "https://github.com/raulcorreia7/bof3-player/pull/",
-  },
-  mods: { repo: "bof3-mods", urlBase: "https://github.com/raulcorreia7/bof3-mods/pull/" },
-  "bof3-mods": { repo: "bof3-mods", urlBase: "https://github.com/raulcorreia7/bof3-mods/pull/" },
-  wiki: { repo: "bof3-wiki", urlBase: "https://github.com/raulcorreia7/bof3-wiki/pull/" },
-  "bof3-wiki": { repo: "bof3-wiki", urlBase: "https://github.com/raulcorreia7/bof3-wiki/pull/" },
-  status: { repo: "bof3-status", urlBase: "https://github.com/raulcorreia7/bof3-status/pull/" },
-  "bof3-status": {
-    repo: "bof3-status",
-    urlBase: "https://github.com/raulcorreia7/bof3-status/pull/",
-  },
-  downloads: {
-    repo: "bof3-downloads",
-    urlBase: "https://github.com/raulcorreia7/bof3-downloads/pull/",
-  },
-  "bof3-downloads": {
-    repo: "bof3-downloads",
-    urlBase: "https://github.com/raulcorreia7/bof3-downloads/pull/",
-  },
-};
-
-function defaultRepoForProject(project?: ProjectId, explicitRepo?: string): string {
-  if (explicitRepo) {
-    const mapped = PUBLIC_PR_REPOS[explicitRepo.trim().toLowerCase()];
-    if (mapped) return mapped.repo;
-    return explicitRepo.trim().toLowerCase();
-  }
-  return project === "enhanced" ? "bof3-enhanced" : "";
-}
-
 export function parsePrRefs(
   pr?: string,
   project?: ProjectId,
@@ -306,16 +239,16 @@ export function parsePrRefs(
 ): ParsedPrRef[] {
   if (!pr) return [];
   const refs: ParsedPrRef[] = [];
-  const fallbackRepo = defaultRepoForProject(project, explicitRepo);
+  const fallbackRepo = resolveDefaultRepoForProject(project, explicitRepo);
   for (const match of pr.matchAll(/(?:([a-z0-9_-]+))?#(\d+)/gi)) {
     const rawPrefix = match[1]?.toLowerCase();
     const num = match[2]!;
     const key = rawPrefix ?? fallbackRepo;
-    const known = PUBLIC_PR_REPOS[key];
+    const known = resolvePublicRepo(key);
     const repo = known?.repo ?? key;
-    const repoShort = rawPrefix ?? (repo === "bof3-enhanced" ? "enhanced" : repo);
+    const repoShort = rawPrefix ?? known?.short ?? repo;
     const label = rawPrefix ? `${rawPrefix}#${num}` : `#${num}`;
-    const url = known?.urlBase ? `${known.urlBase}${num}` : undefined;
+    const url = known?.prUrlBase ? `${known.prUrlBase}${num}` : undefined;
     refs.push({ repo, repoShort, num, label, url });
   }
   return refs;
@@ -467,7 +400,9 @@ export function deriveTrackRelease(track: PreviewTrack, shorts: ShortItem[] = []
     candidates.sort(compareSemverDesc);
     return candidates[0]!.label;
   }
-  if (track.project === "assets" || /wave\s*4/i.test(track.title)) return "Wave 4";
+  const defaultRelease = getProjectConfig(track.project)?.defaultRelease;
+  if (defaultRelease) return defaultRelease;
+  if (/wave\s*4/i.test(track.title)) return "Wave 4";
   if (track.pr) return "Core PRs";
   return "Earlier Releases";
 }
@@ -572,7 +507,8 @@ export function groupTracksForExplorer(
       const pr = row.track.pr?.trim();
       if (pr) {
         const refs = parsePrRefs(pr, row.track.project, row.track.repo);
-        const repo = refs[0]?.repo ?? defaultRepoForProject(row.track.project, row.track.repo);
+        const repo =
+          refs[0]?.repo ?? resolveDefaultRepoForProject(row.track.project, row.track.repo);
         const key = `${repo}:${pr}`;
         const existing = prMap.get(key);
         if (existing) existing.rows.push(row);
@@ -747,12 +683,13 @@ export function buildCommandPaletteItems(opts: {
   const items: CommandPaletteItem[] = [];
 
   for (const project of opts.projects) {
+    const label = getProjectLabel(project);
     items.push({
       id: `project:${project}`,
       kind: "project",
-      title: PROJECT_LABELS[project],
+      title: label,
       subtitle: "Switch active project workspace",
-      keywords: `${project} ${PROJECT_LABELS[project]}`,
+      keywords: `${project} ${label}`,
       project,
     });
   }
@@ -762,7 +699,7 @@ export function buildCommandPaletteItems(opts: {
   const seenReleases = new Set<string>();
 
   for (const track of sortTracksChronologically(opts.tracks, opts.shorts)) {
-    const projLabel = PROJECT_LABELS[track.project];
+    const projLabel = getProjectLabel(track.project);
     const domainKey = `${track.project}:${track.category}`;
     if (!track.archived && !seenDomains.has(domainKey)) {
       seenDomains.add(domainKey);
@@ -833,7 +770,7 @@ export function buildCommandPaletteItems(opts: {
   }
 
   for (const ds of opts.datasets) {
-    const projLabel = PROJECT_LABELS[ds.project];
+    const projLabel = getProjectLabel(ds.project);
     items.push({
       id: `matrix:${ds.id}`,
       kind: "matrix",
@@ -858,6 +795,7 @@ export function buildCommandPaletteItems(opts: {
   }
 
   if (opts.spells) {
+    const fallbackSpellProject = opts.spells.projects[0] ?? DEFAULT_PROJECT;
     for (const sp of opts.spells.spells) {
       const idPrefix = sp.abilityId !== null ? `${String(sp.abilityId).padStart(3, "0")} ` : "";
       items.push({
@@ -866,7 +804,7 @@ export function buildCommandPaletteItems(opts: {
         title: `${idPrefix}${sp.name}`,
         subtitle: `Spell / ${sp.element} / ${sp.family} (${sp.status})`,
         keywords: `spell ${sp.id} ${sp.abilityId ?? ""} ${sp.name} ${sp.element} ${sp.family} ${sp.status}`,
-        project: "enhanced",
+        project: sp.project ?? fallbackSpellProject,
         spellId: sp.id,
       });
     }

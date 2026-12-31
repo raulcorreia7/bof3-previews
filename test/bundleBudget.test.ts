@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -9,6 +10,16 @@ import { cleanProse, compileOgFilter } from "../vite.config.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_INITIAL_BOOT_JS_GZIP_BYTES = 140 * 1024; // 140 KiB gzip ceiling
+
+function walkSourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...walkSourceFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
 
 test("cleanProse preserves decimals and version tokens without mid-number sentence truncation", () => {
   const motionSummary =
@@ -33,7 +44,7 @@ test("cleanProse preserves decimals and version tokens without mid-number senten
   );
 });
 
-test("vite.config.ts and repro.ts are 100% data-driven with safe OG filter compilation", () => {
+test("src/ and vite.config.ts are 100% data-driven with zero hardcoded track slugs, magic 241 counts, or launcher/repo tables", () => {
   const viteSrc = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
   assert.match(viteSrc, /base:\s*["']\.\/["']/, "vite.config.ts must use relative base './'");
   assert.doesNotMatch(viteSrc, /\bSHARE_SUMMARIES\b/, "vite.config.ts must not hardcode SHARE_SUMMARIES");
@@ -41,6 +52,52 @@ test("vite.config.ts and repro.ts are 100% data-driven with safe OG filter compi
 
   const reproSrc = readFileSync(new URL("../src/lib/repro.ts", import.meta.url), "utf8");
   assert.doesNotMatch(reproSrc, /track\.id\s*===\s*"modern-assets"/, "repro.ts must not special-case track IDs");
+  assert.doesNotMatch(reproSrc, /dataset\.id\s*===\s*"wave4"/, "repro.ts must not special-case dataset ID wave4");
+  assert.doesNotMatch(reproSrc, /bof3-enhanced/, "repro.ts must not hardcode bof3-enhanced launcher");
+
+  const popoverSrc = readFileSync(
+    new URL("../src/lib/components/studio/RunInGamePopover.svelte", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(popoverSrc, /bof3-enhanced/, "RunInGamePopover.svelte must not hardcode bof3-enhanced");
+
+  const workbenchSrc = readFileSync(new URL("../src/lib/workbench.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(workbenchSrc, /\b(?:PUBLIC_PR_REPOS|REPO_LINKS)\b/, "workbench.ts must read repos from site.json");
+
+  const schemaSrc = readFileSync(new URL("../src/lib/schema.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(schemaSrc, /\bPROJECTS\s*=\s*\[/, "schema.ts must not hardcode PROJECTS list");
+
+  const modelSrc = readFileSync(new URL("../src/lib/model.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(modelSrc, /\bPROJECT_LABELS\s*:\s*Record/, "model.ts must derive PROJECT_LABELS from site.json");
+
+  const studioWorkbenchSrc = readFileSync(
+    new URL("../src/lib/components/studio/StudioWorkbench.svelte", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(
+    studioWorkbenchSrc,
+    /urlState\.project\s*===\s*["'](?:enhanced|assets|openbof3)["']/,
+    "StudioWorkbench.svelte must derive hasMatrix/hasSpells from manifest data",
+  );
+
+  // Walk ALL files in src/ and vite.config.ts: zero magic '241' spell counts & zero hardcoded track slugs
+  const catalog = JSON.parse(
+    readFileSync(new URL("../public/previews/catalog.json", import.meta.url), "utf8"),
+  ) as { tracks: Array<{ id: string }> };
+  const forbiddenSlugs = [
+    ...catalog.tracks.map((t) => t.id),
+    "wave4-materials",
+    "ryu-adult-3d",
+    "openbof3-",
+  ];
+  const auditedFiles = [...walkSourceFiles(join(REPO_ROOT, "src")), join(REPO_ROOT, "vite.config.ts")];
+  for (const file of auditedFiles) {
+    const content = readFileSync(file, "utf8");
+    assert.doesNotMatch(content, /\b241\b/, `Hardcoded magic spell count 241 found in ${file}`);
+    for (const slug of forbiddenSlugs) {
+      assert.ok(!content.includes(slug), `Hardcoded track slug "${slug}" found in ${file}`);
+    }
+  }
 
   assert.equal(
     compileOgFilter({ crop: { x: 0, y: 10, w: 1280, h: 672 } }),
@@ -132,6 +189,7 @@ test("Vite production build meets <=140 KiB gzip boot budget, 0 lazy bytes, and 
     "src/lib/studio/folderStore.ts",
     "src/lib/studio/streamHost.ts",
     "src/lib/studio/protocol.ts",
+    "src/lib/repro.ts",
     "src/lib/search.ts",
     "node_modules/fuse.js/",
     "node_modules/@panzoom/",
@@ -146,11 +204,32 @@ test("Vite production build meets <=140 KiB gzip boot budget, 0 lazy bytes, and 
   const catalog = JSON.parse(
     readFileSync(new URL("../public/previews/catalog.json", import.meta.url), "utf8"),
   ) as { tracks: Array<{ id: string }> };
+  const spellsRaw = JSON.parse(
+    readFileSync(new URL("../public/previews/spells/manifest.json", import.meta.url), "utf8"),
+  ) as { spells: unknown[] };
+  const matrixRaw = JSON.parse(
+    readFileSync(new URL("../public/previews/matrix.json", import.meta.url), "utf8"),
+  ) as { datasets: Array<{ project?: string }> };
 
   const rootHtml = byFile.get("index.html");
   assert.ok(rootHtml && rootHtml.type === "asset" && typeof rootHtml.source === "string");
   assert.doesNotMatch(rootHtml.source, /og-card\.png/, "root index.html must not reference generic og-card.png");
   assert.match(rootHtml.source, new RegExp(`${catalog.tracks.length} tracks`), "root index.html must embed live track count");
+  assert.match(
+    rootHtml.source,
+    new RegExp(`${spellsRaw.spells.length} audited spells`),
+    "root index.html must embed live spell count from spells/manifest.json",
+  );
+
+  const compareIndexAsset = byFile.get("compare-index.json");
+  assert.ok(compareIndexAsset && compareIndexAsset.type === "asset" && typeof compareIndexAsset.source === "string");
+  const compareIndex = JSON.parse(compareIndexAsset.source) as {
+    meta?: { matrixProjects?: string[]; spellProjects?: string[]; spellCount?: number };
+  };
+  assert.equal(compareIndex.meta?.spellCount, spellsRaw.spells.length);
+  const expectedMatrixProjects = [...new Set(matrixRaw.datasets.map((d) => d.project ?? "enhanced"))].sort();
+  assert.deepEqual([...(compareIndex.meta?.matrixProjects ?? [])].sort(), expectedMatrixProjects);
+  assert.ok((compareIndex.meta?.spellProjects ?? []).length >= 1, "compare-index.json must derive spellProjects");
 
   const studioRoot = byFile.get("studio/index.html");
   assert.ok(studioRoot && studioRoot.type === "asset" && typeof studioRoot.source === "string", "missing studio/index.html");
