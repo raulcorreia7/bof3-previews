@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "track": "enhanced-v352-craft",
-  "title": "BOF3 Enhanced #352: Hue-Locked Chrysm, Organic Auras, Dragon Forms & Ending Credits",
+  "title": "BOF3 Enhanced #352: Violet Chrysm Glow, Organic Auras, Dragon Forms & Ending Fin",
   "base_commit": "5b7d7648",
   "commit": "d03ada04",
   "share": {
-    "summary": "Full A/B/C ladder for hue-locked violet Chrysm, organic character-wrapping battle auras, Dragon Accession/Restore Form, and ending credits with Fin.",
+    "summary": "Full A/B/C ladder for violet Chrysm glow, organic battle auras, Dragon Accession/Restore Form, and ending seed -> sprout -> Fin with XA audio.",
     "og": {
       "src": "enhanced-v352-craft/after/plant-049-chrysm.webp"
     }
@@ -17,7 +17,7 @@
   "entries": [
     {
       "id": "plant-049-chrysm-still",
-      "title": "Plant (#049): Restored Hue-Locked Violet Chrysm Prism (A/B/C)",
+      "title": "Plant (#049): Restored Violet Chrysm Prism Glow (A/B/C)",
       "category": "Lighting & Shadows",
       "scene": "area_049",
       "preset": "diorama",
@@ -32,7 +32,7 @@
       "after": "after/plant-049-chrysm.webp",
       "vanilla_label": "Vanilla PS1 (--vanilla)",
       "before_label": "Pre-#352 Diorama (5b7d7648, Passive Prism)",
-      "after_label": "#352 Diorama (d03ada04, Hue-Locked Violet Chrysm)",
+      "after_label": "#352 Diorama (d03ada04, Violet Chrysm Glow)",
       "zoom": "zoom/plant-049-chrysm.webp",
       "vanilla_crop": "vanilla-crop/plant-049-chrysm.webp",
       "metrics": {
@@ -41,7 +41,9 @@
         "crop_rect": "88,60,478,356",
         "vblank": 4238,
         "prism_delta_rgb": "-1.97 R / +0.40 G / +9.95 B",
-        "group": "Hue-Locked Chrysm"
+        "group": "Violet Chrysm Glow",
+        "core_hue_shift_deg": -2.44,
+        "core_samples": 4577
       },
       "repro": {
         "launcher": "bof3-enhanced",
@@ -51,7 +53,7 @@
     },
     {
       "id": "dauna-024-chrysm-still",
-      "title": "Dauna Mine (#024): Giant Chrysm Crystal Bed (A/B/C)",
+      "title": "Dauna Mine (#024): Giant Chrysm Crystal Bed Violet Glow (A/B/C)",
       "category": "Lighting & Shadows",
       "scene": "area_024",
       "preset": "diorama",
@@ -66,7 +68,7 @@
       "after": "after/dauna-024-chrysm.webp",
       "vanilla_label": "Vanilla PS1 (--vanilla)",
       "before_label": "Pre-#352 Diorama (5b7d7648, Passive Chrysm)",
-      "after_label": "#352 Diorama (d03ada04, Hue-Locked Violet Chrysm)",
+      "after_label": "#352 Diorama (d03ada04, Violet Chrysm Glow)",
       "zoom": "zoom/dauna-024-chrysm.webp",
       "vanilla_crop": "vanilla-crop/dauna-024-chrysm.webp",
       "metrics": {
@@ -74,7 +76,7 @@
         "changed_px_vanilla_after": 868894,
         "crop_rect": "600,0,560,420",
         "vblank": 4238,
-        "group": "Hue-Locked Chrysm"
+        "group": "Violet Chrysm Glow"
       },
       "repro": {
         "launcher": "bof3-enhanced",
@@ -84,7 +86,7 @@
     },
     {
       "id": "dauna-002-chrysm-still",
-      "title": "Dauna Mine (#002): Chrysm Ore Crates (A/B/C)",
+      "title": "Dauna Mine (#002): Chrysm Ore Crates Unchanged Control (A/B/C)",
       "category": "Lighting & Shadows",
       "scene": "area_002",
       "preset": "diorama",
@@ -100,7 +102,7 @@
       "after": "after/dauna-002-chrysm.webp",
       "vanilla_label": "Vanilla PS1 (--vanilla)",
       "before_label": "Pre-#352 Diorama (5b7d7648, Passive Ore)",
-      "after_label": "#352 Diorama (d03ada04, Hue-Locked Violet Ore)",
+      "after_label": "#352 Diorama (d03ada04, Unchanged Ore Control)",
       "zoom": "zoom/dauna-002-chrysm.webp",
       "vanilla_crop": "vanilla-crop/dauna-002-chrysm.webp",
       "metrics": {
@@ -108,7 +110,7 @@
         "changed_px_vanilla_after": 744163,
         "crop_rect": "718,420,460,296",
         "vblank": 4238,
-        "group": "Hue-Locked Chrysm"
+        "group": "Unchanged Control"
       },
       "repro": {
         "launcher": "bof3-enhanced",
@@ -118,7 +120,7 @@
     },
     {
       "id": "battle1-barrier-aura-still",
-      "title": "Battle 1 Barrier Ward Aura (#8): Organic Body-Wrapping Field vs Flat Oval (A/B/C)",
+      "title": "Battle 1 Barrier Ward Aura (#8) on Enemy Slot 0: Organic Field vs Flat Oval (A/B/C)",
       "category": "Spells & VFX",
       "scene": "fight_01",
       "preset": "diorama",
@@ -138,12 +140,14 @@
       "zoom": "zoom/battle1-barrier-aura.webp",
       "vanilla_crop": "vanilla-crop/battle1-barrier-aura.webp",
       "metrics": {
-        "changed_px_before_after": 453301,
-        "changed_px_vanilla_after": 871775,
-        "crop_rect": "700,100,360,270",
-        "vblank": 4310,
+        "changed_px_before_after": 460694,
+        "changed_px_vanilla_after": 871515,
+        "crop_rect": "200,310,280,260",
+        "vblank": 4730,
         "aura_applied_vblank": 4004,
-        "group": "Organic Battle Auras"
+        "group": "Organic Battle Auras",
+        "enemy_roi_changed_px": 45375,
+        "vanilla_crop_rect": "120,310,280,260"
       },
       "repro": {
         "launcher": "bof3-enhanced",
@@ -154,7 +158,7 @@
     },
     {
       "id": "battle1-poison-aura-still",
-      "title": "Battle 1 Poison Aura (#5): Organic Body-Wrapping Contour vs Flat Oval (A/B/C)",
+      "title": "Battle 1 Poison Aura (#5) on Enemy Slot 0: Organic Contour vs Flat Oval (A/B/C)",
       "category": "Spells & VFX",
       "scene": "fight_01",
       "preset": "diorama",
@@ -174,12 +178,14 @@
       "zoom": "zoom/battle1-poison-aura.webp",
       "vanilla_crop": "vanilla-crop/battle1-poison-aura.webp",
       "metrics": {
-        "changed_px_before_after": 1585,
-        "changed_px_vanilla_after": 869192,
-        "crop_rect": "700,100,360,270",
-        "vblank": 4310,
+        "changed_px_before_after": 460333,
+        "changed_px_vanilla_after": 871507,
+        "crop_rect": "200,310,280,260",
+        "vblank": 4730,
         "aura_applied_vblank": 4004,
-        "group": "Organic Battle Auras"
+        "group": "Organic Battle Auras",
+        "enemy_roi_changed_px": 45014,
+        "vanilla_crop_rect": "120,310,280,260"
       },
       "repro": {
         "launcher": "bof3-enhanced",
@@ -211,7 +217,7 @@
       "metrics": {
         "changed_px_before_after": 636284,
         "changed_px_vanilla_after": 847585,
-        "crop_rect": "680,140,560,420",
+        "crop_rect": "680,140,560,580",
         "cast_vblank": 4088,
         "completed_vblank": 4518,
         "group": "Dragon Transformations"
@@ -246,7 +252,7 @@
       "metrics": {
         "changed_px_before_after": 487824,
         "changed_px_vanilla_after": 824950,
-        "crop_rect": "660,260,560,420",
+        "crop_rect": "660,300,560,420",
         "cast_vblank": 4520,
         "completed_vblank": 4606,
         "group": "Dragon Transformations"
@@ -280,7 +286,7 @@
       "metrics": {
         "changed_px_before_after": 859223,
         "changed_px_vanilla_after": 921408,
-        "crop_rect": "480,280,560,420",
+        "crop_rect": "470,250,740,470",
         "vblank": 26000,
         "group": "Ending Credits & Fin"
       },
@@ -292,7 +298,7 @@
     },
     {
       "id": "enhanced-v352-plant-049-chrysm-live",
-      "title": "Plant (#049) Hue-Locked Violet Chrysm Prism: 6.55s Full-Arc A/B/C Motion",
+      "title": "Plant (#049) Violet Chrysm Prism Glow: 6.55s Full-Arc A/B/C Motion",
       "category": "Lighting & Shadows",
       "scene": "area_049",
       "preset": "diorama",
@@ -310,7 +316,7 @@
       "vanilla_poster": "../shorts/enhanced-v352-plant-049-chrysm-vanilla-poster.webp",
       "vanilla_label": "Vanilla PS1 (--vanilla)",
       "before_label": "Pre-#352 Diorama (5b7d7648, Passive)",
-      "after_label": "#352 Diorama (d03ada04, Hue-Locked Violet)",
+      "after_label": "#352 Diorama (d03ada04, Violet Glow)",
       "resolution": "1280x720",
       "hasAudio": true,
       "metrics": {
@@ -442,7 +448,7 @@
     },
     {
       "id": "enhanced-v352-ending-credits-fin-live",
-      "title": "SCENARIO_ENDING (Area 199): 10.03s Credits Transition to Fin with XA Audio (A/B/C)",
+      "title": "SCENARIO_ENDING (Area 199): 10.03s Seed -> Sprout -> Fin Epilogue with XA Audio (A/B/C)",
       "category": "Transitions, Motion & Audio",
       "scene": "area_199",
       "preset": "diorama",
@@ -466,8 +472,10 @@
         "duration_s": 10.031,
         "drift_before_after_s": 0.0,
         "drift_vanilla_after_s": 0.0,
-        "size_kb": 451.6,
-        "group": "Live Full-Arc Motion"
+        "size_kb": 1301.2,
+        "group": "Live Full-Arc Motion",
+        "tick_start": 25402,
+        "tick_end": 26000
       },
       "repro": {
         "launcher": "bof3-enhanced",

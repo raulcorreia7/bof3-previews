@@ -2054,9 +2054,9 @@
     {
       "id": "enhanced-v352-plant-049-chrysm",
       "project": "enhanced",
-      "title": "Plant (#049) Hue-Locked Violet Chrysm (A/B/C)",
+      "title": "Plant (#049) Violet Chrysm Glow (A/B/C)",
       "tag": "Lighting & Shadows",
-      "summary": "6.55-second 1280x720 A/B/C Vulkan capture of the Plant (#049) Chrysm prism restoring hue-locked violet glow with original 44.1 kHz engine audio.",
+      "summary": "6.55-second 1280x720 A/B/C Vulkan capture of the Plant (#049) Chrysm prism restoring violet glow with zero green washout and original 44.1 kHz engine audio.",
       "video": "shorts/enhanced-v352-plant-049-chrysm-after.mp4",
       "vanilla_video": "shorts/enhanced-v352-plant-049-chrysm-vanilla.mp4",
       "before_video": "shorts/enhanced-v352-plant-049-chrysm-before.mp4",
@@ -2145,9 +2145,9 @@
     {
       "id": "enhanced-v352-ending-credits-fin",
       "project": "enhanced",
-      "title": "Ending Credits to Fin Epilogue with XA Audio (A/B/C)",
+      "title": "Ending Seed -> Sprout -> Fin with XA Audio (A/B/C)",
       "tag": "Transitions, Motion & Audio",
-      "summary": "10.03-second 1280x720 A/B/C capture of SCENARIO_ENDING (Area 199) transitioning from the credits roll into the Fin epilogue with original XA audio.",
+      "summary": "10.03-second 1280x720 A/B/C capture of SCENARIO_ENDING (Area 199, VB 25402..26000) showing seed -> sprout -> Fin with original 44.1 kHz XA audio.",
       "video": "shorts/enhanced-v352-ending-credits-fin-after.mp4",
       "vanilla_video": "shorts/enhanced-v352-ending-credits-fin-vanilla.mp4",
       "before_video": "shorts/enhanced-v352-ending-credits-fin-before.mp4",
@@ -2160,7 +2160,7 @@
       "resolution": "1280x720",
       "hasAudio": true,
       "duration": 10.031,
-      "size_kb": 452,
+      "size_kb": 1301,
       "related_track": "enhanced-v352-craft",
       "pr": "#352",
       "audioNote": "Original engine 44100 Hz stereo playback audio"
