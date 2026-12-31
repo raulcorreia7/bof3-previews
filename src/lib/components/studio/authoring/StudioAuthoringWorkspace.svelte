@@ -162,11 +162,11 @@
     {:else if currentTab === "catalog"}
       <StudioCatalogTab {client} connected={capabilities.available} />
     {:else if currentTab === "engine"}
-      <StudioEngineWsTab {client} connected={capabilities.available} />
+      <StudioEngineWsTab {client} {serverBaseUrl} connected={capabilities.available} />
     {:else if currentTab === "scaling"}
       <StudioScalingTab {client} connected={capabilities.available} />
     {:else if currentTab === "mods"}
-      <StudioRenderModsTab {client} {inputs} connected={capabilities.available} />
+      <StudioRenderModsTab {client} {serverBaseUrl} {inputs} connected={capabilities.available} />
     {:else}
       <StudioLocalDiscTab />
     {/if}

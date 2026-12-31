@@ -3,6 +3,8 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
+  import { EditorWorkspaceClient } from "$lib/studio/workspaces/editorClient.ts";
+  import type { ModCatalogPack } from "$lib/studio/workspaces/schema.ts";
   import {
     formatBytesCompact,
     type StudioApiClient,
@@ -11,14 +13,19 @@
 
   interface Props {
     client: StudioApiClient;
+    serverBaseUrl: string;
     inputs: StudioInputsState;
     connected: boolean;
   }
 
-  let { client, inputs, connected }: Props = $props();
+  let { client, serverBaseUrl, inputs, connected }: Props = $props();
+
+  const editor = $derived(new EditorWorkspaceClient({ baseUrl: serverBaseUrl }));
 
   let renderToml = $state("");
   let substitutions = $state<Array<{ id?: string; kind?: string; path?: string; replaces?: string }>>([]);
+  let catalogPacks = $state<ModCatalogPack[]>([]);
+  let modStatusMsg = $state("");
   let loading = $state(false);
 
   const serverMods = $derived(
@@ -29,17 +36,28 @@
     if (!connected) return;
     loading = true;
     try {
-      const [ro, subs] = await Promise.all([
+      const [ro, subs, cat] = await Promise.all([
         client.getRenderOverrides(),
         client.getSubstitutions(),
+        editor.getModCatalog(),
       ]);
       renderToml = typeof ro?.toml === "string" ? ro.toml : "";
       substitutions = Array.isArray(subs?.entries)
         ? (subs.entries as Array<{ id?: string; kind?: string; path?: string; replaces?: string }>)
         : [];
+      catalogPacks = cat?.packs ?? [];
     } finally {
       loading = false;
     }
+  }
+
+  async function togglePack(pack: ModCatalogPack) {
+    const nextEnabled = !pack.enabled;
+    const res = await editor.installMod({ id: pack.id, enabled: nextEnabled });
+    modStatusMsg = res?.ok
+      ? `${pack.id}: ${nextEnabled ? "enabled" : "disabled"}`
+      : `Could not update ${pack.id} (read-only or auth required)`;
+    await refresh();
   }
 
   $effect(() => {
@@ -102,14 +120,38 @@
     <Card.Root>
       <Card.Header class="p-3 pb-2">
         <Card.Title class="text-xs font-semibold">
-          Mod Store & Attached Packs ({serverMods.length + inputs.mods.length})
+          Schema-1 Mod Store ({catalogPacks.length || serverMods.length + inputs.mods.length})
         </Card.Title>
         <Card.Description class="text-[11px]">
-          Compatible with schema-1 catalog.toml / .pk4 / .zip mod packs.
+          Managed via /api/v1/mods/catalog + mod_state.toml (.pk4 / .zip packs).
         </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-1.5 p-3 pt-0">
-        {#if serverMods.length === 0 && inputs.mods.length === 0}
+        {#if catalogPacks.length > 0}
+          {#each catalogPacks as pack (pack.id)}
+            <div class="flex items-center justify-between gap-2 rounded border bg-background/60 px-2 py-1.5">
+              <div class="min-w-0">
+                <div class="truncate font-mono text-[11px] font-medium">{pack.name || pack.id}</div>
+                {#if pack.description}
+                  <div class="truncate text-[10px] text-muted-foreground">{pack.description}</div>
+                {/if}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <Badge variant="outline" class="font-mono text-[10px]">{pack.category || "mod"}</Badge>
+                <Button
+                  variant={pack.enabled ? "default" : "outline"}
+                  size="xs"
+                  onclick={() => void togglePack(pack)}
+                >
+                  {pack.enabled ? "Enabled" : "Enable"}
+                </Button>
+              </div>
+            </div>
+          {/each}
+          {#if modStatusMsg}
+            <p class="font-mono text-[10px] text-muted-foreground">{modStatusMsg}</p>
+          {/if}
+        {:else if serverMods.length === 0 && inputs.mods.length === 0}
           <p class="text-muted-foreground">No server or local mod packs attached.</p>
         {:else}
           {#each serverMods as mod (mod.id)}
