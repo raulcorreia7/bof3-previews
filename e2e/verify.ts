@@ -276,6 +276,35 @@ async function main(): Promise<void> {
       pairedAdvancing,
       `t1=${t1.slider.toFixed(3)}s, t2=${t2.slider.toFixed(3)}s (paused=${t2.paused}), t3=${t3.slider.toFixed(3)}s (after Side+2x)`,
     );
+    // Keyboard accessibility check: focus Run in Game on cold page, wait 450ms, verify focus stays on BUTTON, press Enter
+    const runInGameBtn = page.locator("button", { hasText: /Run in Game/i }).first();
+    await runInGameBtn.focus();
+    await page.waitForTimeout(450);
+    const activeAfterFocus = await page.evaluate(() => ({
+      tag: document.activeElement?.tagName ?? "",
+      text: (document.activeElement?.textContent ?? "").trim(),
+    }));
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(350);
+    const popoverState = await page.evaluate(() => {
+      const bodyText = document.body.innerText;
+      return {
+        opened: bodyText.includes("CLI Command") && bodyText.includes("Copy CLI Command"),
+        hasBadge: bodyText.includes("bof3-enhanced"),
+      };
+    });
+    const kbdPass =
+      activeAfterFocus.tag === "BUTTON" &&
+      /Run in Game/i.test(activeAfterFocus.text) &&
+      popoverState.opened &&
+      popoverState.hasBadge;
+    record(
+      "desktop:run-in-game-keyboard",
+      kbdPass,
+      `activeAfter450ms=${activeAfterFocus.tag}("${activeAfterFocus.text}"), opened=${popoverState.opened}, badge=${popoverState.hasBadge}`,
+    );
+    await page.keyboard.press("Escape");
+
     await assertClean("desktop:/p/boss-shadows-fix/");
 
     // Single-video clip progress check

@@ -88,18 +88,21 @@
   let RunInGameComp = $state<typeof import("./RunInGamePopover.svelte").default | null>(null);
   let activeRepro = $state<ReproSnippet | null>(null);
   let openRunInGameOnLoad = $state(false);
+  let runInGameImport: Promise<typeof import("./RunInGamePopover.svelte")> | null = null;
+  let reproModImport: Promise<typeof import("$lib/repro.ts")> | null = null;
 
-  async function ensureRunInGameLoaded(openOnLoad = false) {
-    if (openOnLoad) openRunInGameOnLoad = true;
-    if (!RunInGameComp) {
-      const mod = await import("./RunInGamePopover.svelte");
-      RunInGameComp = mod.default;
-    }
+  // Warm module chunks on hover/focus without swapping DOM or unmounting the focused button
+  function preloadRunInGame() {
+    runInGameImport ??= import("./RunInGamePopover.svelte");
+    if (!repro) reproModImport ??= import("$lib/repro.ts");
+  }
+
+  async function computeActiveRepro() {
     if (repro) {
       activeRepro = repro;
       return;
     }
-    const reproMod = await import("$lib/repro.ts");
+    const reproMod = await (reproModImport ??= import("$lib/repro.ts"));
     if (view === "spells" && spell) activeRepro = reproMod.buildSpellRepro(spell);
     else if (view === "matrix" && dataset && matrixScene) {
       activeRepro = reproMod.buildMatrixRepro(
@@ -113,6 +116,13 @@
     }
   }
 
+  async function activateRunInGame() {
+    openRunInGameOnLoad = true;
+    preloadRunInGame();
+    const [mod] = await Promise.all([runInGameImport!, computeActiveRepro()]);
+    RunInGameComp = mod.default;
+  }
+
   $effect(() => {
     void track?.id;
     void asset?.key;
@@ -121,7 +131,7 @@
     if (repro) {
       activeRepro = repro;
     } else if (RunInGameComp) {
-      void ensureRunInGameLoaded();
+      void computeActiveRepro();
     } else {
       activeRepro = null;
     }
@@ -398,9 +408,9 @@
         variant="outline"
         size="sm"
         class="h-7.5 w-full justify-center gap-1.5 text-xs"
-        onpointerenter={() => void ensureRunInGameLoaded(false)}
-        onfocus={() => void ensureRunInGameLoaded(false)}
-        onclick={() => void ensureRunInGameLoaded(true)}
+        onpointerenter={preloadRunInGame}
+        onfocus={preloadRunInGame}
+        onclick={() => void activateRunInGame()}
       >
         <TerminalIcon class="size-3.5" />
         <span>Run in Game</span>
