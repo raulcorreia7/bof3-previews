@@ -855,7 +855,9 @@ scene_preset = "diorama"
 
 ### Modern Spell VFX (Full Roster)
 
-Covers 212 battle actions, 18 dragon breaths, and 47 four-tier spell sets without washing out character sprites.
+The [Spells view](https://raulcorreia7.github.io/bof3-previews/?view=spells&spell=105-kyrie) compares Vanilla and Diorama for 215 named actions and 19 status auras. Each pair includes synchronized video and lossless stills from the same peak frame. Seven standalone overlays remain still-only.
+
+Use **Peak Still** to inspect the selected VBlank. The two 640×360 clips cover the same interval. The 215 action pairs use the original engine audio resampled to 48 kHz stereo AAC. The 19 aura pairs are silent. The [spell manifest](../public/previews/spells/manifest.json) lists both clips under `shorts/spells/` and both lossless WebP stills under `spells/`.
 
 - **Project:** BOF3 Enhanced
 - **Category:** Spells & VFX
