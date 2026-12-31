@@ -92,15 +92,18 @@
     },
     {
       "id": "battle-16x9-balanced",
-      "title": "Dauna Battle 16:9 Balanced (Guardian 2+1 HUD & Okabe-Ito Palette)",
+      "title": "Dauna Mine Area 24 Sandbox Battle 16:9 Balanced (Guardian 2+1 HUD & Okabe-Ito Palette)",
       "category": "UI & Fonts",
-      "scene": "battle/24",
+      "scene": "area/24",
       "preset": "balanced",
       "settings": {
         "renderer": "Vulkan",
         "aspect": "16:9",
         "resolution": "1280x720",
-        "preset": "balanced"
+        "preset": "balanced",
+        "area_id": 24,
+        "proof_role": "sandbox",
+        "encounter_note": "Single-miner Dauna Mine (area 24) sandbox battle; not scripted encounter 24 (Stallion at Maekyss Gorge area 67)"
       },
       "before": "before/battle-16x9-balanced.webp",
       "after": "after/battle-16x9-balanced.webp",

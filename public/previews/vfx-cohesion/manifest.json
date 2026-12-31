@@ -179,15 +179,20 @@
     },
     {
       "id": "kyrie-105-dauna-crop",
-      "title": "Kyrie (105) / Dauna Whelp 2x Close-Up",
+      "title": "Kyrie (105) / Dauna Mine (1/24) Forced Whelp Control 2x Close-Up",
       "category": "Spells & VFX",
-      "scene": "fight_04",
+      "scene": "fight_01",
       "preset": "diorama",
       "settings": {
         "renderer": "Vulkan",
         "internal_res": 2,
         "vblank": 7580,
-        "ability_id": 105
+        "ability_id": 105,
+        "encounter_id": 1,
+        "area_id": 24,
+        "caster": "Whelp",
+        "proof_role": "forced_control",
+        "authentic_proof_entry": "kyrie-105-angler-still"
       },
       "before": "105-dauna-before-2x.webp",
       "after": "105-dauna-after-2x.webp",

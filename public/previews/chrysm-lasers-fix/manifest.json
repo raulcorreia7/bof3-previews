@@ -3,10 +3,11 @@
   "track": "chrysm-lasers-fix",
   "title": "Chrysm Glow, Focused Myria Lasers & Spell Lights",
   "base_commit": "70639409766d2db9ed80b712303a352bc7beb67d",
+  "commit": "37643e6c",
   "entries": [
     {
       "id": "chrysm-002-ore-live",
-      "title": "Dauna Mine (#002) / Chrysm Ore in Crates",
+      "title": "Dauna Mine (#002) / Passive Chrysm Ore in Crates",
       "category": "Lighting & Shadows",
       "scene": "area_002",
       "preset": "diorama",
@@ -20,19 +21,19 @@
       "before_video": "../shorts/v0161-chrysm-002-ore-before.mp4",
       "after_video": "../shorts/v0161-chrysm-002-ore-after.mp4",
       "poster": "../shorts/v0161-chrysm-002-ore-poster.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Chrysm",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "ore_rgb_delta": "+8.27 R / +34.72 G / +34.77 B",
-        "duration_s": 2.01
+        "changed_px": 514398,
+        "duration_s": 2.04
       }
     },
     {
       "id": "chrysm-024-vein-live",
-      "title": "Dauna Mine (#024) / Broken Chrysm Bed & Lip",
+      "title": "Dauna Mine (#024) / Passive Broken Chrysm Bed",
       "category": "Lighting & Shadows",
       "scene": "area_024",
       "preset": "diorama",
@@ -45,19 +46,19 @@
       "before_video": "../shorts/v0161-chrysm-024-vein-before.mp4",
       "after_video": "../shorts/v0161-chrysm-024-vein-after.mp4",
       "poster": "../shorts/v0161-chrysm-024-vein-poster.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Chrysm",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "vein_pixels": 83385,
-        "duration_s": 2.01
+        "changed_px": 599738,
+        "duration_s": 2.04
       }
     },
     {
       "id": "chrysm-049-plant-live",
-      "title": "Plant (#049) / Chrysm Prism Emission",
+      "title": "Plant (#049) / Passive Chrysm Prism",
       "category": "Lighting & Shadows",
       "scene": "area_049",
       "preset": "diorama",
@@ -70,14 +71,15 @@
       "before_video": "../shorts/v0161-chrysm-049-plant-before.mp4",
       "after_video": "../shorts/v0161-chrysm-049-plant-after.mp4",
       "poster": "../shorts/v0161-chrysm-049-plant-poster.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Prism",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "prism_delta": "+0.62 R / +16.53 G / +2.51 B",
-        "duration_s": 2.01
+        "prism_delta": "+1.26 R / -0.54 G / -2.20 B (5,312 samples, neutral dielectric)",
+        "changed_px": 901499,
+        "duration_s": 2.04
       }
     },
     {
@@ -134,55 +136,67 @@
     },
     {
       "id": "chrysm-eye-beam-live",
-      "title": "Eye Beam (Ability 150) / Focused Spell Impact Light",
+      "title": "Eye Beam (Ability 150) / Gazer #28 at Lighthouse Inside (Area 77)",
       "category": "Spells & VFX",
-      "scene": "ability_150",
+      "scene": "fight_28",
       "preset": "diorama",
       "settings": {
         "renderer": "Vulkan",
         "internal_res": 2,
-        "bloom": "strong"
+        "bloom": "strong",
+        "spell_particles": "strong",
+        "encounter_id": 28,
+        "area_id": 77,
+        "origin": "46, 6",
+        "yaw": 229,
+        "actor_slot": 3,
+        "target_slot": 0
       },
       "clip": "../shorts/v0161-chrysm-eye-beam-after.mp4",
       "before_video": "../shorts/v0161-chrysm-eye-beam-before.mp4",
       "after_video": "../shorts/v0161-chrysm-eye-beam-after.mp4",
       "poster": "../shorts/v0161-chrysm-eye-beam-poster.webp",
-      "before_label": "Before",
-      "after_label": "25% Narrower Impact",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Focused Impact)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "impact_radius": "0.75x (-25%)",
-        "core_mean_r": "251.76 -> 251.62",
-        "duration_s": 2.01
+        "vblank": 4346,
+        "contact_xy": "902, 507",
+        "changed_px": 353906,
+        "duration_s": 4.05
       }
     },
     {
       "id": "chrysm-002-ore-still",
-      "title": "Dauna Mine (#002) / Chrysm Ore Still",
+      "title": "Dauna Mine (#002) / Passive Chrysm Ore Still",
       "category": "Lighting & Shadows",
       "scene": "area_002",
       "preset": "diorama",
       "before": "before/002-ore.webp",
       "after": "after/002-ore.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Chrysm",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
       "metrics": {
-        "ore_rgb_delta": "+8.27 R / +34.72 G / +34.77 B",
-        "vblank": 4238
+        "vblank": 4238,
+        "changed_px": 514398
       }
     },
     {
       "id": "chrysm-002-ore-crop",
-      "title": "Dauna Mine (#002) / Chrysm Ore 2x Crop",
+      "title": "Dauna Mine (#002) / Passive Chrysm Ore 2x Crop",
       "category": "Lighting & Shadows",
       "scene": "area_002",
       "preset": "diorama",
       "before": "crops/002-ore-before.webp",
       "after": "crops/002-ore-after.webp",
-      "before_label": "Before (2x)",
-      "after_label": "Luminous (2x)"
+      "before_label": "Classic (2x)",
+      "after_label": "Diorama Passive (2x)",
+      "metrics": {
+        "crop_rect": "718, 420, 460, 296",
+        "changed_px": 280352
+      }
     },
     {
       "id": "chrysm-168-security-still",
@@ -213,25 +227,34 @@
     },
     {
       "id": "chrysm-049-plant-still",
-      "title": "Plant (#049) / Chrysm Prism Still",
+      "title": "Plant (#049) / Passive Chrysm Prism Still",
       "category": "Lighting & Shadows",
       "scene": "area_049",
       "preset": "diorama",
       "before": "before/049-plant.webp",
       "after": "after/049-plant.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Prism"
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
+      "metrics": {
+        "vblank": 4238,
+        "changed_px": 901499,
+        "prism_delta": "+1.26 R / -0.54 G / -2.20 B (5,312 samples, neutral dielectric)"
+      }
     },
     {
       "id": "chrysm-049-plant-crop",
-      "title": "Plant (#049) / Chrysm Prism 2x Crop",
+      "title": "Plant (#049) / Passive Chrysm Prism 2x Crop",
       "category": "Lighting & Shadows",
       "scene": "area_049",
       "preset": "diorama",
       "before": "crops/049-plant-before.webp",
       "after": "crops/049-plant-after.webp",
-      "before_label": "Before (2x)",
-      "after_label": "Luminous (2x)"
+      "before_label": "Classic (2x)",
+      "after_label": "Diorama Passive (2x)",
+      "metrics": {
+        "crop_rect": "88, 60, 478, 356",
+        "changed_px": 676916
+      }
     },
     {
       "id": "chrysm-103-zublo-still",
@@ -279,14 +302,18 @@
     },
     {
       "id": "chrysm-024-vein-still",
-      "title": "Dauna Mine (#024) / Broken Chrysm Bed Still",
+      "title": "Dauna Mine (#024) / Passive Broken Chrysm Bed Still",
       "category": "Lighting & Shadows",
       "scene": "area_024",
       "preset": "diorama",
       "before": "before/024-vein.webp",
       "after": "after/024-vein.webp",
-      "before_label": "Before",
-      "after_label": "Luminous Chrysm"
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Passive Chrysm)",
+      "metrics": {
+        "vblank": 4238,
+        "changed_px": 599738
+      }
     },
     {
       "id": "chrysm-whelp-shards-still",
@@ -304,16 +331,30 @@
     },
     {
       "id": "chrysm-eye-beam-still",
-      "title": "Eye Beam (Ability 150) / Focused Beam Still",
+      "title": "Eye Beam (Ability 150) / Gazer #28 Impact Still",
       "category": "Spells & VFX",
-      "scene": "ability_150",
+      "scene": "fight_28",
       "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 2,
+        "bloom": "strong",
+        "spell_particles": "strong",
+        "encounter_id": 28,
+        "area_id": 77,
+        "origin": "46, 6",
+        "yaw": 229,
+        "actor_slot": 3,
+        "target_slot": 0
+      },
       "before": "before/eye-beam.webp",
       "after": "after/eye-beam.webp",
-      "before_label": "Before",
-      "after_label": "Focused Impact",
+      "before_label": "Classic Baseline",
+      "after_label": "Diorama (Focused Impact)",
       "metrics": {
-        "vblank": 7537
+        "vblank": 4346,
+        "changed_px": 353906,
+        "contact_xy": "902, 507"
       }
     }
   ]
