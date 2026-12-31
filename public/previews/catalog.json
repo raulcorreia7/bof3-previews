@@ -2,6 +2,29 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "enhanced-v352-craft",
+      "project": "enhanced",
+      "title": "BOF3 Enhanced #352: Hue-Locked Chrysm, Organic Auras, Dragon Forms & Ending Credits",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#352",
+      "repo": "raulcorreia7/bof3-enhanced",
+      "updated_at": "2026-12-31T17:45:00Z",
+      "manifest": "enhanced-v352-craft/manifest.json",
+      "summary": "Full A/B/C (Vanilla -> Before -> After) proof ladder for bof3-enhanced#352 (d03ada04): restored hue-locked violet Chrysm glow on Plant (#049) and Dauna Mine (#024, #002), organic character-wrapping Battle 1 status auras vs pre-#352 flat ground ovals, full-arc Dragon Accession (151) and Restore Form (217) captures, and SCENARIO_ENDING (Area 199) credits transition to Fin with original XA audio.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/96",
+      "share": {
+        "summary": "Full A/B/C ladder for hue-locked violet Chrysm, organic character-wrapping battle auras, Dragon Accession/Restore Form, and ending credits with Fin.",
+        "og": {
+          "src": "enhanced-v352-craft/after/plant-049-chrysm.webp"
+        }
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama"
+      }
+    },
+    {
       "id": "openbof3-stage5-modern-visuals",
       "project": "openbof3",
       "title": "OpenBOF3 Stage 5: Grounded CSM, HDR Spell Lights, Reactive Shadows & Click-Free Audio",
