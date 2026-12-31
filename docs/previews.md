@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | --- | --- | --- | --- | --- | --- |
+| [OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes](#track-openbof3-stage3-zero-limits) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage3-zero-limits) | [#81](https://github.com/raulcorreia7/bof3-previews/discussions/81) | None |
 | [OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie](#track-openbof3-stage2-modern-4plane) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage2-modern-4plane) | [#73](https://github.com/raulcorreia7/bof3-previews/discussions/73) | None |
 | [OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi](#track-openbof3-v141-production-hardening) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v141-production-hardening) | [#57](https://github.com/raulcorreia7/bof3-previews/discussions/57) | [previews#6](https://github.com/raulcorreia7/bof3-previews/pull/6) |
 | [OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water](#track-openbof3-v140-full-refactor) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v140-full-refactor) | [#8](https://github.com/raulcorreia7/bof3-previews/discussions/8) | None |
@@ -1373,6 +1374,33 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-stage3-zero-limits" id="track-openbof3-stage3-zero-limits"></a>
+
+### OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes
+
+OpenBOF3 Stage 3 fixes the Boss 3, 23, 25, and 26 framing, shown in 7 lossless still pairs with 2x crops and a real-audio motion pair. The 1280x720 motion pair runs 7.05 seconds with 0.005 s audio/video drift. Boss 3 Worker & Operator gets a canonical leader sync and uncropped framing. Boss 23 Gaist shows its horns, wings, and forge torches. Boss 25 Elder uses the retail scena13 (36, 28.5) camera. Boss 26 Ammonite shows 4 distinct, non-overlapping battlers. Dauna Mine, Cedar Woods, and Wyndia match Stage 2 pixel for pixel, at 0.96x to 0.98x center luma against strict vanilla, with 0 Vulkan 1.3 validation VUIDs.
+
+- **Project:** OpenBOF3
+- **Category:** Boss & Widescreen
+- **Release:** v1.6.0-stage3
+- **Preview:** [Open in workbench](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage3-zero-limits)
+- **Discussion:** [#81](https://github.com/raulcorreia7/bof3-previews/discussions/81)
+- **Pull requests:** None
+- **Manifest:** [`public/previews/openbof3-stage3-zero-limits/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/openbof3-stage3-zero-limits/manifest.json)
+
+First comparison: `Wyndia Courtyard Zero Haze With Zero Stage 2 Drift (16:9)` (8 entries). Use **Run in Game** in the workbench for any entry.
+
+```sh
+bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --widescreen 16:9 --renderer vulkan
+```
+
+```toml
+# OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes
+# scene: area/37
+[video]
+scene_preset = "diorama"
+```
 
 <a name="track-openbof3-stage2-modern-4plane" id="track-openbof3-stage2-modern-4plane"></a>
 
