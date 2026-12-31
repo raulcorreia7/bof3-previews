@@ -493,4 +493,13 @@ test("MediaCompareStage keeps paired attach effect decoupled and wires all 3 vid
   assert.ok(attachIdx > 0, "expected paired attach effect");
   const attachBlock = src.slice(attachIdx - 120, attachIdx + 360);
   assert.match(attachBlock, /untrack\(\(\) => \{/, "attach effect must untrack mode/rate updates");
+
+  // Timeline scrubber must be a continuous native range input (never bits-ui Slider onValueChange -> seekTo)
+  assert.match(src, /data-testid="video-scrubber"/, "expected continuous native video-scrubber input");
+  assert.match(src, /step="any"/, "video-scrubber must use continuous step=\"any\"");
+  assert.doesNotMatch(
+    src,
+    /<Slider[\s\S]*?onValueChange=\{\(v\) => seekTo\(v\)\}/,
+    "bits-ui Slider onValueChange must not drive seekTo (causes programmatic seek-to-step loop)",
+  );
 });

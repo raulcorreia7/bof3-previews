@@ -517,3 +517,30 @@ bytes = ${payload.byteLength}
   assert.equal(roundTripped.mods["widescreen-hud"]?.enabled, false);
   assert.equal(roundTripped.mods["widescreen-hud"]?.sha256, digest);
 });
+
+test("discoverStudioServer skips /api/v1/disc/info when health reports disc=false", async () => {
+  const seen: string[] = [];
+  const server = await discoverStudioServer("http://127.0.0.1:8765", {
+    autoDetected: true,
+    fetchImpl: async (input) => {
+      const s = String(input);
+      seen.push(s);
+      if (s.endsWith("/api/v1/health")) {
+        return jsonResponse({ ok: true, disc: false, capture: false });
+      }
+      if (s.endsWith("/api/v1/engines")) {
+        return jsonResponse({ engines: [] });
+      }
+      if (s.endsWith("/api/v1/mods/list")) {
+        return jsonResponse({ packs: [] });
+      }
+      return new Response("not found", { status: 404 });
+    },
+  });
+  assert.equal(server.kind, "connected");
+  assert.equal(
+    seen.some((u) => u.endsWith("/api/v1/disc/info")),
+    false,
+    "must not probe /api/v1/disc/info when health.disc is false",
+  );
+});

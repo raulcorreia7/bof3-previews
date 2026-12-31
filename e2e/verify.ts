@@ -1,0 +1,398 @@
+/**
+ * Live headless Chromium end-to-end verifier for BOF3 Previews.
+ *
+ * Usage:
+ *   BASE_URL=http://127.0.0.1:4173 node e2e/verify.ts
+ *   BASE_URL=http://127.0.0.1:8765 E2E_SERVER_MODE=1 node e2e/verify.ts
+ *
+ * Environment variables:
+ *   BASE_URL        Target origin to verify (default: http://127.0.0.1:4173)
+ *   E2E_SERVER_MODE Set to "1" when verifying against a live Studio Server
+ *                   (enforces zero /api/v1/* 404s across every route).
+ *   CHROMIUM_BIN    Path to Chromium/Chrome executable (default: /usr/sbin/chromium)
+ *   PLAYWRIGHT_CORE Path to playwright-core ESM entry (default: "playwright-core")
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const BASE_URL = (process.env.BASE_URL ?? "http://127.0.0.1:4173").replace(/\/+$/, "");
+const SERVER_MODE = process.env.E2E_SERVER_MODE === "1";
+const CHROMIUM_BIN = process.env.CHROMIUM_BIN ?? "/usr/sbin/chromium";
+const PLAYWRIGHT_CORE = process.env.PLAYWRIGHT_CORE ?? "playwright-core";
+
+interface CheckResult {
+  name: string;
+  pass: boolean;
+  detail: string;
+}
+
+const results: CheckResult[] = [];
+function record(name: string, pass: boolean, detail: string): void {
+  results.push({ name, pass, detail });
+  console.log(`${pass ? "PASS" : "FAIL"} [${name}] ${detail}`);
+}
+
+function parseWebpDimensions(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length < 30) return null;
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+    return null;
+  }
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    const width = 1 + buf.readUIntLE(24, 3);
+    const height = 1 + buf.readUIntLE(27, 3);
+    return { width, height };
+  }
+  if (chunk === "VP8 " && buf.length >= 30) {
+    const width = buf.readUInt16LE(26) & 0x3fff;
+    const height = buf.readUInt16LE(28) & 0x3fff;
+    return { width, height };
+  }
+  if (chunk === "VP8L" && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  return null;
+}
+
+async function loadPlaywright(): Promise<{ chromium: { launch: (opts: Record<string, unknown>) => Promise<unknown> } }> {
+  const spec =
+    PLAYWRIGHT_CORE.startsWith("/") || PLAYWRIGHT_CORE.startsWith(".")
+      ? pathToFileURL(path.resolve(PLAYWRIGHT_CORE)).href
+      : PLAYWRIGHT_CORE;
+  return (await import(spec)) as { chromium: { launch: (opts: Record<string, unknown>) => Promise<unknown> } };
+}
+
+async function checkCrawlerRoute(routePath: string): Promise<void> {
+  const url = `${BASE_URL}${routePath}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    record(`crawler:${routePath}`, false, `HTTP ${res.status}`);
+    return;
+  }
+  const html = await res.text();
+  const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+  const canonicals = [...html.matchAll(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/gi)].map(
+    (m) => m[1]!,
+  );
+  const ogTitles = [...html.matchAll(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/gi)].map(
+    (m) => m[1]!,
+  );
+  const ogImages = [...html.matchAll(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/gi)].map(
+    (m) => m[1]!,
+  );
+
+  const issues: string[] = [];
+  if (!titleMatch?.[1]) issues.push("missing <title>");
+  if (canonicals.length !== 1) issues.push(`expected 1 canonical, got ${canonicals.length}`);
+  if (ogTitles.length !== 1) issues.push(`expected 1 og:title, got ${ogTitles.length}`);
+  if (ogImages.length !== 1) issues.push(`expected 1 og:image, got ${ogImages.length}`);
+
+  if (routePath !== "/") {
+    const unrewritten = [...html.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/gi)].map((m) => m[1]!);
+    if (unrewritten.length > 0) {
+      issues.push(`unrewritten ./assets/ refs: ${unrewritten.join(", ")}`);
+    }
+  }
+
+  let ogInfo = "no og:image";
+  const ogImage = ogImages[ogImages.length - 1];
+  if (ogImage) {
+    const relPath = ogImage.replace(/^https?:\/\/[^/]+(?:\/bof3-previews)?/, "");
+    const localUrl = `${BASE_URL}${relPath.startsWith("/") ? relPath : `/${relPath}`}`;
+    const imgRes = await fetch(localUrl);
+    if (!imgRes.ok) {
+      issues.push(`OG cover ${localUrl} returned HTTP ${imgRes.status}`);
+    } else {
+      const buf = Buffer.from(await imgRes.arrayBuffer());
+      const dims = parseWebpDimensions(buf);
+      if (!dims || dims.width !== 1200 || dims.height !== 630) {
+        issues.push(`OG cover expected 1200x630 WebP, got ${dims ? `${dims.width}x${dims.height}` : "invalid"}`);
+      } else {
+        ogInfo = `1200x630 WebP (${buf.length} B)`;
+      }
+    }
+  }
+
+  record(
+    `crawler:${routePath}`,
+    issues.length === 0,
+    issues.length === 0 ? `title="${titleMatch?.[1]}", ${ogInfo}` : issues.join("; "),
+  );
+}
+
+async function main(): Promise<void> {
+  console.log(`\n=== BOF3 Previews E2E Verification (${BASE_URL}, serverMode=${SERVER_MODE}) ===\n`);
+
+  const shortsRes = await fetch(`${BASE_URL}/shorts/manifest.json`);
+  let singleVideoTrack = "";
+  let singleVideoShort = "";
+  if (shortsRes.ok) {
+    const shortsManifest = (await shortsRes.json()) as {
+      shorts?: Array<{
+        id: string;
+        related_track?: string;
+        video?: string;
+        before_video?: string;
+        after_video?: string;
+      }>;
+    };
+    const single = (shortsManifest.shorts ?? []).find(
+      (s) => s.video && !s.before_video && !s.after_video && s.related_track,
+    );
+    if (single?.related_track) {
+      singleVideoTrack = single.related_track;
+      singleVideoShort = single.id;
+    }
+  }
+
+  for (const route of ["/", "/p/boss-shadows-fix/", "/p/luminous-materials/", "/studio/", "/studio/engine/", "/play/"]) {
+    await checkCrawlerRoute(route);
+  }
+
+  const { chromium } = await loadPlaywright();
+  const launchOpts: Record<string, unknown> = { headless: true, args: ["--no-sandbox"] };
+  if (fs.existsSync(CHROMIUM_BIN)) launchOpts.executablePath = CHROMIUM_BIN;
+  const browser = (await chromium.launch(launchOpts)) as {
+    newContext: (opts: Record<string, unknown>) => Promise<unknown>;
+    close: () => Promise<void>;
+  };
+
+  try {
+    // 1. Desktop (1440x900)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const desktopCtx: any = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const page: any = await desktopCtx.newPage();
+
+    const errors: string[] = [];
+    const failed404: string[] = [];
+    const isIgnoredStaticProbe = (url: string): boolean => {
+      if (SERVER_MODE) return false;
+      return url.includes("/api/v1/health") || url.includes("/api/v1/capabilities");
+    };
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    page.on("pageerror", (err: any) => errors.push(`pageerror: ${String(err)}`));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    page.on("console", (msg: any) => {
+      if (msg.type() !== "error") return;
+      const text = String(msg.text());
+      if (!SERVER_MODE && text.includes("status of 404")) return;
+      errors.push(text);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    page.on("response", (res: any) => {
+      if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+        failed404.push(String(res.url()));
+      }
+    });
+
+    const resetErrors = () => {
+      errors.length = 0;
+      failed404.length = 0;
+    };
+
+    const assertClean = async (label: string) => {
+      const overflow = await page.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      const issues: string[] = [];
+      if (overflow.scrollW > overflow.clientW + 1) {
+        issues.push(`horizontal overflow (${overflow.scrollW} > ${overflow.clientW})`);
+      }
+      if (errors.length > 0) issues.push(`console errors: ${errors.join(" | ")}`);
+      if (failed404.length > 0) issues.push(`404s: ${failed404.join(", ")}`);
+      record(
+        label,
+        issues.length === 0,
+        issues.length === 0 ? `0 errors, 0 404s, width ${overflow.scrollW}/${overflow.clientW}` : issues.join("; "),
+      );
+    };
+
+    // Root route
+    resetErrors();
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.waitForSelector("header", { timeout: 10000 });
+    await assertClean("desktop:root");
+
+    // Nested /p/boss-shadows-fix/ with paired video progress dot + mode & rate switches
+    resetErrors();
+    await page.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+    await page.waitForSelector("header", { timeout: 10000 });
+    await page.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+
+    const crumbs = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('nav[aria-label="breadcrumb" i] button')).map((el) =>
+        (el.textContent ?? "").trim(),
+      ),
+    );
+    record("desktop:breadcrumbs", crumbs.length >= 3, `${crumbs.length} crumbs: ${crumbs.join(" > ")}`);
+
+    // Filmstrip scroll + keyboard 'j' step
+    const filmstripInfo = await page.evaluate(() => {
+      const buttons = Array.from(document.querySelectorAll("button")).filter((b) =>
+        b.querySelector("img") && /overflow-x-auto/.test(b.parentElement?.className ?? ""),
+      );
+      const scroller = buttons[0]?.parentElement ?? null;
+      return { count: buttons.length, hasScroller: Boolean(scroller) };
+    });
+    await page.keyboard.press("j");
+    await page.waitForTimeout(250);
+    record("desktop:filmstrip", filmstripInfo.count >= 2 && filmstripInfo.hasScroller, `${filmstripInfo.count} thumbs`);
+
+    // Play paired video and verify progress dot + currentTime advance across mode & rate switches
+    const playBtn = page.locator('button[aria-label*="Play"]').first();
+    await playBtn.click();
+    await page.waitForTimeout(350);
+    const t1 = await page.evaluate(() => {
+      const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+      const v = document.querySelector("video") as HTMLVideoElement | null;
+      return { slider: Number(s?.value ?? 0), video: v?.currentTime ?? 0, paused: v?.paused ?? true };
+    });
+    await page.waitForTimeout(550);
+    const t2 = await page.evaluate(() => {
+      const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+      const v = document.querySelector("video") as HTMLVideoElement | null;
+      return { slider: Number(s?.value ?? 0), video: v?.currentTime ?? 0, paused: v?.paused ?? true };
+    });
+    // Switch view to Side and playback rate to 2x while playing — dot must keep advancing
+    const sideBtn = page.locator("button", { hasText: /^Side$/ }).first();
+    if (await sideBtn.isVisible().catch(() => false)) await sideBtn.click();
+    const rate2x = page.locator("button", { hasText: /^2x$/ }).first();
+    if (await rate2x.isVisible().catch(() => false)) await rate2x.click();
+    await page.waitForTimeout(500);
+    const t3 = await page.evaluate(() => {
+      const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+      const v = document.querySelector("video") as HTMLVideoElement | null;
+      return { slider: Number(s?.value ?? 0), video: v?.currentTime ?? 0, paused: v?.paused ?? true };
+    });
+    const pairedAdvancing =
+      !t2.paused && !t3.paused && (t2.slider > t1.slider + 0.05 || t3.slider !== t2.slider) && t2.video > 0.1;
+    record(
+      "desktop:paired-video-progress",
+      pairedAdvancing,
+      `t1=${t1.slider.toFixed(3)}s, t2=${t2.slider.toFixed(3)}s (paused=${t2.paused}), t3=${t3.slider.toFixed(3)}s (after Side+2x)`,
+    );
+    await assertClean("desktop:/p/boss-shadows-fix/");
+
+    // Single-video clip progress check
+    if (singleVideoTrack && singleVideoShort) {
+      resetErrors();
+      await page.goto(
+        `${BASE_URL}/?track=${encodeURIComponent(singleVideoTrack)}&short=${encodeURIComponent(singleVideoShort)}`,
+        { waitUntil: "networkidle" },
+      );
+      await page.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+      await page.locator('button[aria-label*="Play"]').first().click();
+      await page.waitForTimeout(350);
+      const s1 = await page.evaluate(() => {
+        const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+        const v = document.querySelector("video") as HTMLVideoElement | null;
+        return { slider: Number(s?.value ?? 0), video: v?.currentTime ?? 0, paused: v?.paused ?? true };
+      });
+      await page.waitForTimeout(550);
+      const s2 = await page.evaluate(() => {
+        const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+        const v = document.querySelector("video") as HTMLVideoElement | null;
+        return { slider: Number(s?.value ?? 0), video: v?.currentTime ?? 0, paused: v?.paused ?? true };
+      });
+      const singleAdvancing = !s2.paused && s2.slider > s1.slider + 0.05 && s2.video > 0.1;
+      record(
+        "desktop:single-video-progress",
+        singleAdvancing,
+        `${singleVideoShort}: s1=${s1.slider.toFixed(3)}s, s2=${s2.slider.toFixed(3)}s (paused=${s2.paused})`,
+      );
+      await assertClean("desktop:single-video-page");
+    }
+
+    // Studio & Play routes
+    for (const route of ["/studio/", "/studio/engine/", "/play/"]) {
+      resetErrors();
+      await page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
+      await page.waitForSelector("header", { timeout: 10000 });
+      await assertClean(`desktop:${route}`);
+    }
+
+    // StudioInputsSheet check (Server / Folder / Engine / Mod Catalog / Self-Host)
+    resetErrors();
+    await page.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await page.locator("header button", { hasText: /Inputs/i }).first().click();
+    await page.waitForTimeout(300);
+    const sheetText = await page.evaluate(() => document.body.innerText);
+    const missingSections = [
+      "Connect Server",
+      "Data Folder",
+      "Engine",
+      "Mod Catalog",
+      "Self-Host",
+    ].filter((label) => !sheetText.includes(label));
+    record(
+      "desktop:StudioInputsSheet",
+      missingSections.length === 0,
+      missingSections.length === 0 ? "all 5 sections rendered" : `missing: ${missingSections.join(", ")}`,
+    );
+    await assertClean("desktop:StudioInputsSheet-clean");
+    await desktopCtx.close();
+
+    // 2. Mobile (390x844)
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mobileCtx: any = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const mPage: any = await mobileCtx.newPage();
+    const mErrors: string[] = [];
+    const m404: string[] = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mPage.on("pageerror", (err: any) => mErrors.push(String(err)));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mPage.on("console", (msg: any) => {
+      if (msg.type() !== "error") return;
+      const text = String(msg.text());
+      if (!SERVER_MODE && text.includes("status of 404")) return;
+      mErrors.push(text);
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    mPage.on("response", (res: any) => {
+      if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+        m404.push(String(res.url()));
+      }
+    });
+
+    for (const route of ["/", "/p/boss-shadows-fix/", "/studio/", "/play/"]) {
+      mErrors.length = 0;
+      m404.length = 0;
+      await mPage.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
+      await mPage.waitForSelector("header", { timeout: 10000 });
+      const overflow = await mPage.evaluate(() => ({
+        scrollW: document.documentElement.scrollWidth,
+        clientW: document.documentElement.clientWidth,
+      }));
+      const issues: string[] = [];
+      if (overflow.scrollW > overflow.clientW + 1) {
+        issues.push(`horizontal overflow (${overflow.scrollW} > ${overflow.clientW})`);
+      }
+      if (mErrors.length > 0) issues.push(`console errors: ${mErrors.join(" | ")}`);
+      if (m404.length > 0) issues.push(`404s: ${m404.join(", ")}`);
+      record(
+        `mobile:${route}`,
+        issues.length === 0,
+        issues.length === 0 ? `0 errors, 0 404s, width ${overflow.scrollW}/${overflow.clientW}` : issues.join("; "),
+      );
+    }
+    await mobileCtx.close();
+  } finally {
+    await browser.close();
+  }
+
+  const passed = results.filter((r) => r.pass).length;
+  const failed = results.filter((r) => !r.pass).length;
+  console.log(`\n=== E2E Summary: ${passed} PASS, ${failed} FAIL ===`);
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

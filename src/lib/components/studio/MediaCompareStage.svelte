@@ -1323,15 +1323,21 @@
         {formatTimestamp(currentTime)} / {formatTimestamp(effectiveDuration)}
       </span>
 
-      <div class="flex min-w-28 flex-1 items-center">
-        <Slider
-          type="single"
+      <div class="relative flex min-w-28 flex-1 items-center">
+        <input
+          type="range"
           min={0}
           max={Math.max(effectiveDuration, 0.1)}
-          step={0.033}
+          step="any"
           value={currentTime}
-          onValueChange={(v) => seekTo(v)}
-          class="w-full"
+          oninput={(e) => seekTo(Number((e.currentTarget as HTMLInputElement).value))}
+          aria-label="Seek video timeline"
+          aria-valuemin={0}
+          aria-valuemax={Math.max(effectiveDuration, 0.1)}
+          aria-valuenow={Number(currentTime.toFixed(3))}
+          data-testid="video-scrubber"
+          class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-ring [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-ring [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-sm"
+          style={`background: linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) ${effectiveDuration > 0 ? Math.min(100, Math.max(0, (currentTime / effectiveDuration) * 100)) : 0}%, var(--color-muted) ${effectiveDuration > 0 ? Math.min(100, Math.max(0, (currentTime / effectiveDuration) * 100)) : 0}%, var(--color-muted) 100%);`}
         />
       </div>
 
