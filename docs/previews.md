@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | --- | --- | --- | --- | --- | --- |
+| [OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras](#track-openbof3-stage4-real-3d-csm) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage4-real-3d-csm) | [#89](https://github.com/raulcorreia7/bof3-previews/discussions/89) | None |
 | [OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes](#track-openbof3-stage3-zero-limits) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage3-zero-limits) | [#81](https://github.com/raulcorreia7/bof3-previews/discussions/81) | None |
 | [OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie](#track-openbof3-stage2-modern-4plane) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage2-modern-4plane) | [#73](https://github.com/raulcorreia7/bof3-previews/discussions/73) | None |
 | [OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi](#track-openbof3-v141-production-hardening) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v141-production-hardening) | [#57](https://github.com/raulcorreia7/bof3-previews/discussions/57) | [previews#6](https://github.com/raulcorreia7/bof3-previews/pull/6) |
@@ -1374,6 +1375,26 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-stage4-real-3d-csm" id="track-openbof3-stage4-real-3d-csm"></a>
+
+### OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras
+
+OpenBOF3 Stage 4 delivers live 3D field CSM shadows, hue-locked amethyst crystal glow, and Astra organic character auras. Six lossless still pairs with 2x nearest crops and a full-arc real-audio motion pair verify Wyndia Courtyard, Cedar Woods, Steel Beach Angler, Dauna Mine, and Whelp Barrier Ward. Strict vanilla stays byte-identical at 0 LSB with 0 Vulkan validation VUIDs.
+
+- **Project:** OpenBOF3
+- **Category:** Lighting & Shadows
+- **Release:** `v1.7.0-stage4`
+- **Preview:** [Open in workbench](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage4-real-3d-csm)
+- **Discussion:** [#89](https://github.com/raulcorreia7/bof3-previews/discussions/89)
+- **Pull requests:** None
+- **Manifest:** [`public/previews/openbof3-stage4-real-3d-csm/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/openbof3-stage4-real-3d-csm/manifest.json)
+
+First comparison: `Wyndia Courtyard Live 3D Field CSM Grounded Shadows (16:9)` (7 entries). Use **Run in Game** in the workbench for any entry.
+
+```sh
+openbof --disc "Breath of Fire III (USA).cue" --renderer vulkan --size 1280x720 --widescreen 16:9 --preset balanced
+```
 
 <a name="track-openbof3-stage3-zero-limits" id="track-openbof3-stage3-zero-limits"></a>
 
