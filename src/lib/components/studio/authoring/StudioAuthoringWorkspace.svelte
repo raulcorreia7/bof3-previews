@@ -2,6 +2,7 @@
   import CpuIcon from "@lucide/svelte/icons/cpu";
   import DatabaseIcon from "@lucide/svelte/icons/database";
   import DiscIcon from "@lucide/svelte/icons/disc";
+  import FileSearchIcon from "@lucide/svelte/icons/file-search";
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import LayersIcon from "@lucide/svelte/icons/layers";
   import PackageIcon from "@lucide/svelte/icons/package";
@@ -13,10 +14,15 @@
     type StudioCapabilities,
     type StudioInputsState,
   } from "$lib/studioInputs.ts";
+  import {
+    PipelineReviewClient,
+    type PipelineIndex,
+  } from "$lib/studio/workspaces/pipelineClient.ts";
   import StudioCatalogTab from "./StudioCatalogTab.svelte";
   import StudioEngineWsTab from "./StudioEngineWsTab.svelte";
   import StudioLocalDiscTab from "./StudioLocalDiscTab.svelte";
   import StudioOverviewTab from "./StudioOverviewTab.svelte";
+  import StudioPipelineReviewTab from "./StudioPipelineReviewTab.svelte";
   import StudioRenderModsTab from "./StudioRenderModsTab.svelte";
   import StudioScalingTab from "./StudioScalingTab.svelte";
 
@@ -26,6 +32,7 @@
     | "engine"
     | "scaling"
     | "mods"
+    | "pipeline"
     | "local-disc";
 
   interface Props {
@@ -46,12 +53,15 @@
     staticUi: false,
   });
 
+  let pipelineIndex = $state<PipelineIndex | null>(null);
+
   const VALID_TABS: readonly StudioAuthoringTab[] = [
     "overview",
     "catalog",
     "engine",
     "scaling",
     "mods",
+    "pipeline",
     "local-disc",
   ];
 
@@ -59,25 +69,36 @@
     inputs.studioServer.kind === "connected" ? inputs.studioServer.url : "",
   );
   const client = $derived(new StudioApiClient({ baseUrl: serverBaseUrl }));
+  const pipelineClient = $derived(new PipelineReviewClient({ baseUrl: serverBaseUrl }));
 
   $effect(() => {
     const api = client;
+    const pipelineApi = pipelineClient;
     let cancelled = false;
     void api.probeCapabilities().then((caps) => {
       if (!cancelled) capabilities = caps;
+    });
+    void pipelineApi.probeIndex().then((idx) => {
+      if (!cancelled) pipelineIndex = idx;
     });
     return () => {
       cancelled = true;
     };
   });
 
-  const currentTab = $derived<StudioAuthoringTab>(
-    activeTab && (VALID_TABS as readonly string[]).includes(activeTab)
-      ? (activeTab as StudioAuthoringTab)
-      : capabilities.available
-        ? "overview"
-        : "local-disc",
-  );
+  const currentTab = $derived.by<StudioAuthoringTab>(() => {
+    if (activeTab === "pipeline" && pipelineIndex !== null) {
+      return "pipeline";
+    }
+    if (
+      activeTab &&
+      activeTab !== "pipeline" &&
+      (VALID_TABS as readonly string[]).includes(activeTab)
+    ) {
+      return activeTab as StudioAuthoringTab;
+    }
+    return capabilities.available ? "overview" : "local-disc";
+  });
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
@@ -128,6 +149,17 @@
         <PackageIcon class="size-3.5" />
         <span>Render & Mods</span>
       </Button>
+      {#if pipelineIndex !== null}
+        <Button
+          variant={currentTab === "pipeline" ? "secondary" : "ghost"}
+          size="xs"
+          class="gap-1"
+          onclick={() => onSelectTab("pipeline")}
+        >
+          <FileSearchIcon class="size-3.5" />
+          <span>Pipeline Review</span>
+        </Button>
+      {/if}
       <Button
         variant={currentTab === "local-disc" ? "secondary" : "ghost"}
         size="xs"
@@ -167,6 +199,8 @@
       <StudioScalingTab {client} connected={capabilities.available} />
     {:else if currentTab === "mods"}
       <StudioRenderModsTab {client} {serverBaseUrl} {inputs} connected={capabilities.available} />
+    {:else if currentTab === "pipeline" && pipelineIndex !== null}
+      <StudioPipelineReviewTab {serverBaseUrl} initialIndex={pipelineIndex} />
     {:else}
       <StudioLocalDiscTab />
     {/if}
