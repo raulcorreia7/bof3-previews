@@ -643,7 +643,7 @@
       "updated_at": "2026-12-29T17:10:15Z",
       "order": 2,
       "manifest": "spell-vfx-all/manifest.json",
-      "summary": "Covers 212 battle actions, 18 dragon breaths, and 47 four-tier spell sets without washing out character sprites.",
+      "summary": "The Spells view compares Vanilla and Diorama for 215 named actions and 19 status auras. Each pair includes synchronized video and lossless stills from the same peak frame. Seven standalone overlays remain still-only.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/36",
       "share": {
         "og": {
