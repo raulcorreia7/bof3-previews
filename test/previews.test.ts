@@ -195,6 +195,19 @@ test("seeded catalog and all track manifests parse with valid assets and zero re
   assert.equal(catalog.tracks.find((t) => t.id === "dynamic-water-fx")?.project, "enhanced");
   assert.equal(catalog.tracks.find((t) => t.id === "angler-thunder")?.project, "enhanced");
 
+  const guide = readFileSync(join(REPO_ROOT, "docs/previews.md"), "utf8");
+  for (const track of catalog.tracks) {
+    assert.match(
+      track.discussion ?? "",
+      /^https:\/\/github\.com\/raulcorreia7\/bof3-previews\/discussions\/\d+$/,
+      `${track.id} must link its GitHub Discussion`,
+    );
+    assert.ok(
+      guide.includes(`name="track-${track.id}"`),
+      `docs/previews.md is missing the section for ${track.id}`,
+    );
+  }
+
   const tracks: PreviewTrack[] = catalog.tracks.map((track) => {
     assert.ok(track.manifest, `missing manifest path for ${track.id}`);
     const parsed = parseTrackManifest(track, readJson(track.manifest));

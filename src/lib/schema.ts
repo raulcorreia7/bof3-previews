@@ -91,6 +91,7 @@ export const CatalogTrackSchema = z.object({
   kind: z.literal("manifest"),
   archived: z.optional(z.boolean()),
   pr: z.optional(z.string()),
+  discussion: z.optional(z.string()),
   repo: z.optional(z.string()),
   release: z.optional(z.string()),
   updated_at: z.optional(z.string()),

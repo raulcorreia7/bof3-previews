@@ -90,6 +90,7 @@ export interface PreviewTrack {
   category: PreviewCategory;
   archived?: boolean;
   pr?: string;
+  discussion?: string;
   repo?: string;
   release?: string;
   updatedAt?: string;
@@ -109,6 +110,7 @@ export interface CatalogTrack {
   kind: "manifest";
   archived?: boolean;
   pr?: string;
+  discussion?: string;
   repo?: string;
   release?: string;
   updatedAt?: string;
@@ -282,6 +284,7 @@ export function parseCatalog(raw: unknown): Catalog {
       kind: track.kind,
       archived: track.archived ?? false,
       pr: track.pr,
+      discussion: track.discussion,
       repo: track.repo,
       release: track.release,
       updatedAt: track.updated_at,
@@ -365,6 +368,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
       category: catalogTrack.category,
       archived: catalogTrack.archived ?? false,
       pr: catalogTrack.pr,
+      discussion: catalogTrack.discussion,
       repo: catalogTrack.repo,
       release: catalogTrack.release,
       updatedAt: catalogTrack.updatedAt,
@@ -441,6 +445,7 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
     category: catalogTrack.category,
     archived: catalogTrack.archived ?? false,
     pr: catalogTrack.pr,
+    discussion: catalogTrack.discussion,
     repo: catalogTrack.repo,
     release: catalogTrack.release,
     updatedAt: catalogTrack.updatedAt,
