@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
-const MAX_MP4_BYTES = Math.floor(3.45 * 1024 * 1024);
+const MAX_MP4_BYTES = 8 * 1024 * 1024;
 
 interface VideoDimensions {
   width: number;
@@ -19,7 +19,7 @@ function usage(): void {
   npm run pack-media -- single <input.mp4> <out-prefix> [--fps 30|60]
   npm run pack-media -- pair <before.mp4> <after.mp4> <out-prefix> [--fps 30|60]
 
-Outputs >=1280px H.264 (+faststart, <=3.5MB, original engine audio via AAC 128k or silent -an) and WebP posters.`);
+Outputs >=1280px H.264 (+faststart, <=8.0MB, original engine audio via AAC 128k or silent -an) and WebP posters.`);
 }
 
 function probeAudioCodec(input: string): string | null {

@@ -693,15 +693,15 @@
   });
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col gap-2">
+<div class="flex shrink-0 flex-col gap-2 [@media(min-height:700px)]:min-h-0 [@media(min-height:700px)]:flex-1 [@media(min-height:700px)]:shrink">
   <!-- Stage Top Toolbar -->
-  <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/80 px-2.5 py-1.5 sm:flex-nowrap">
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/80 px-2.5 py-1.5 sm:flex-nowrap">
     {#if !hideHeader}
       <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
         <button
           type="button"
           onclick={() => onExpand?.()}
-          class="shrink-0 truncate text-left text-xs font-semibold text-foreground transition-colors hover:text-primary sm:max-w-[55%] sm:text-[13px]"
+          class="min-w-0 max-w-full truncate text-left text-xs font-semibold text-foreground transition-colors hover:text-primary sm:text-[13px]"
           title="Click to inspect fullscreen"
         >
           {title}
@@ -716,7 +716,7 @@
       <div class="text-[11px] font-medium text-muted-foreground">Inspection Mode</div>
     {/if}
 
-    <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+    <div class="flex max-w-full min-w-0 flex-wrap items-center gap-1.5 sm:shrink-0">
       {#if availableModes.length > 1}
         <ToggleGroup.Root
           type="single"
@@ -726,7 +726,7 @@
           }}
           variant="outline"
           size="sm"
-          class="bg-muted/40 p-0.5"
+          class="filmstrip-scroll max-w-full overflow-x-auto bg-muted/40 p-0.5"
         >
           {#each availableModes as m (m.id)}
             <ToggleGroup.Item value={m.id} class="h-6 gap-1 px-2 text-[11px]">
@@ -795,7 +795,7 @@
 
   <!-- Sub-controls for Diff gain / Onion opacity / Blink toggle -->
   {#if view === "diff" && hasStillPair}
-    <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
       <div class="flex items-center gap-2">
         <span class="text-muted-foreground">Diff Gain</span>
         <ToggleGroup.Root
@@ -822,7 +822,7 @@
       {/if}
     </div>
   {:else if view === "onion" && hasStillPair}
-    <div class="flex items-center gap-3 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
+    <div class="flex shrink-0 items-center gap-3 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
       <span class="shrink-0 text-muted-foreground">{beforeLabel}</span>
       <Slider
         type="single"
@@ -836,7 +836,7 @@
       <span class="font-mono text-[11px] text-foreground">{onionOpacity}%</span>
     </div>
   {:else if view === "blink" && (hasStillPair || isPairedVideo)}
-    <div class="flex items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
+    <div class="flex shrink-0 items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-1.5 text-xs">
       <span class="text-muted-foreground">
         Showing: <strong class="text-foreground">{blinkShowBefore || altPeek ? beforeLabel : afterLabel}</strong>
       </span>
@@ -852,7 +852,8 @@
 
   <!-- Main Neutral Grading Matte Viewport -->
   <div
-    class="relative flex min-h-[260px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2"
+    data-testid="stage-viewport"
+    class="relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
   >
     {#if isPairedVideo}
       <!-- PERSISTENT PAIRED <video> ELEMENTS: never unmounted across mode switches -->
@@ -866,7 +867,7 @@
         onpointercancel={onStagePointerUp}
         class={view === "side"
           ? "grid w-full grid-cols-1 gap-2 md:grid-cols-2"
-          : `relative inline-flex max-h-[68vh] max-w-full items-center justify-center overflow-hidden rounded-lg bg-black ${
+          : `relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full items-center justify-center overflow-hidden rounded-lg bg-black ${
               view === "wipe" || view === "vwipe" ? "bof3-wipe-stage cursor-ew-resize" : ""
             }`}
       >
@@ -874,7 +875,7 @@
         <div
           class={view === "side"
             ? "relative overflow-hidden rounded-lg border bg-black"
-            : `relative flex max-h-[68vh] items-center justify-center ${
+            : `relative flex max-h-[var(--stage-media-max-h,66vh)] items-center justify-center ${
                 showBeforeVideo ? "" : "pointer-events-none invisible absolute"
               }`}
         >
@@ -896,7 +897,7 @@
               syncCtrl.handleMediaEvent("before", "playing");
               if (playing) scheduler.reschedule();
             }}
-            class="max-h-[68vh] w-auto max-w-full object-contain"
+            class="max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain"
           >
             <track kind="captions" />
           </video>
@@ -934,7 +935,7 @@
               syncCtrl.handleMediaEvent("after", "playing");
               if (playing) scheduler.reschedule();
             }}
-            class="max-h-[68vh] w-auto max-w-full object-contain"
+            class="max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain"
           >
             <track kind="captions" />
           </video>
@@ -972,7 +973,7 @@
         </div>
       {/if}
     {:else if isSingleVideo}
-      <div class="relative flex max-h-[68vh] w-full items-center justify-center bg-black">
+      <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center bg-black">
         <video
           bind:this={singleVideoEl}
           src={clipSrc}
@@ -994,7 +995,7 @@
             playing = false;
             singleScheduler.stop();
           }}
-          class="max-h-[68vh] w-full object-contain"
+          class="max-h-[var(--stage-media-max-h,66vh)] w-full object-contain"
         >
           <track kind="captions" />
         </video>
@@ -1007,13 +1008,13 @@
         onkeydown={(e) => {
           if (e.key === "Enter") onExpand?.();
         }}
-        class="relative flex max-h-[68vh] w-full cursor-zoom-in items-center justify-center p-2"
+        class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
           src={loopImageSrc}
           alt={`${title} animated loop`}
           onload={handleStillLoad}
-          class={`max-h-[66vh] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
+          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
         <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
           Animated WebP Loop
@@ -1027,11 +1028,11 @@
         onkeydown={(e) => {
           if (e.key === "Enter") onExpand?.();
         }}
-        class="relative flex max-h-[68vh] w-full cursor-zoom-in items-center justify-center p-2"
+        class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <canvas
           bind:this={diffCanvas}
-          class={`max-h-[66vh] max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+          class={`max-h-[var(--stage-media-max-h,66vh)] max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         ></canvas>
       </div>
     {:else if view === "zoom" && zoom && hasStillPair}
@@ -1043,12 +1044,12 @@
           onkeydown={(e) => {
             if (e.key === "Enter") onExpand?.();
           }}
-          class="relative flex max-h-[68vh] w-full cursor-zoom-in items-center justify-center p-2"
+          class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
         >
           <img
             src={zoom.src}
             alt={zoom.label}
-            class={`max-h-[66vh] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-black/80 px-2 py-0.5 font-mono text-[11px] text-white">
             {zoom.label}
@@ -1061,7 +1062,7 @@
               src={beforeSrc}
               alt={`${title} ${beforeLabel} crop`}
               style={zoomStyle}
-              class={`max-h-[62vh] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+              class={`max-h-[var(--stage-media-max-h,66vh)] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
             />
             <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white">
               {beforeLabel} ({zoom.scale}x)
@@ -1072,7 +1073,7 @@
               src={afterSrc}
               alt={`${title} ${afterLabel} crop`}
               style={zoomStyle}
-              class={`max-h-[62vh] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+              class={`max-h-[var(--stage-media-max-h,66vh)] w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
             />
             <span class="pointer-events-none absolute top-2 right-2 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
               {afterLabel} ({zoom.scale}x)
@@ -1099,7 +1100,7 @@
             src={beforeSrc}
             alt={`${title} ${beforeLabel}`}
             onload={handleStillLoad}
-            class={`max-h-[64vh] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2 left-2 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white">
             {beforeLabel}
@@ -1117,7 +1118,7 @@
           <img
             src={afterSrc}
             alt={`${title} ${afterLabel}`}
-            class={`max-h-[64vh] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+            class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
           />
           <span class="pointer-events-none absolute top-2 right-2 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
             {afterLabel}
@@ -1132,13 +1133,13 @@
         onkeydown={(e) => {
           if (e.key === "Enter") onExpand?.();
         }}
-        class="relative flex max-h-[68vh] w-full cursor-zoom-in items-center justify-center p-2"
+        class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
           src={blinkShowBefore || altPeek ? beforeSrc : afterSrc}
           alt={`${title} ${blinkShowBefore || altPeek ? beforeLabel : afterLabel}`}
           onload={handleStillLoad}
-          class={`max-h-[66vh] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
         <span
           class={`pointer-events-none absolute top-2.5 right-2.5 rounded px-2 py-0.5 font-mono text-[11px] font-semibold ${
@@ -1151,18 +1152,18 @@
         </span>
       </div>
     {:else if view === "onion" && hasStillPair}
-      <div class="relative flex max-h-[68vh] w-full items-center justify-center p-2">
+      <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center p-2">
         <img
           src={beforeSrc}
           alt={`${title} ${beforeLabel}`}
           onload={handleStillLoad}
-          class={`max-h-[66vh] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
         <img
           src={afterSrc}
           alt={`${title} ${afterLabel}`}
           style={`opacity: ${onionOpacity / 100};`}
-          class={`pointer-events-none absolute max-h-[66vh] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+          class={`pointer-events-none absolute max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
       </div>
     {:else if hasStillPair}
@@ -1175,14 +1176,14 @@
         onpointermove={onStagePointerMove}
         onpointerup={onStagePointerUp}
         onpointercancel={onStagePointerUp}
-        class="bof3-wipe-stage relative inline-flex max-h-[66vh] max-w-full cursor-ew-resize items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-black"
+        class="bof3-wipe-stage relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full cursor-ew-resize items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-black"
       >
         <img
           src={beforeSrc}
           alt={`${title} ${beforeLabel}`}
           onload={handleStillLoad}
           draggable="false"
-          class={`block max-h-[64vh] w-auto max-w-full object-contain ${
+          class={`block max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${
             isSmallNativeStill ? "h-[min(56vh,520px)]" : ""
           } ${crispActive ? "pixel-crisp" : ""}`}
         />
@@ -1229,13 +1230,13 @@
         onkeydown={(e) => {
           if (e.key === "Enter") onExpand?.();
         }}
-        class="relative flex max-h-[68vh] w-full cursor-zoom-in items-center justify-center p-2"
+        class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
           src={afterSrc ?? beforeSrc}
           alt={title}
           onload={handleStillLoad}
-          class={`max-h-[66vh] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
+          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
         />
       </div>
     {/if}
@@ -1243,7 +1244,7 @@
 
   <!-- DaVinci-grade Video Transport Bar -->
   {#if isVideo}
-    <div class="flex flex-wrap items-center gap-2 rounded-lg border bg-card/85 px-2.5 py-1.5 text-xs">
+    <div class="flex shrink-0 flex-wrap items-center gap-2 rounded-lg border bg-card/85 px-2.5 py-1.5 text-xs">
       <div class="flex items-center gap-1">
         <Button
           variant="secondary"

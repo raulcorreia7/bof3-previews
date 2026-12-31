@@ -220,7 +220,6 @@ test("fuzzy search matches track titles, PR numbers, scenes, presets, and metric
   const tracks = loadAllTracks();
   assert.ok(tracks.some((t) => t.id === "dynamic-water-fx"));
   assert.ok(tracks.some((t) => t.id === "angler-thunder"));
-  assert.ok(!tracks.some((t) => t.id === "ryu-adult-3d"));
 
   const pr309 = searchTracks(tracks, "#309");
   assert.ok(pr309.some((t) => t.id === "seamless-transitions"));

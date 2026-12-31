@@ -249,7 +249,7 @@
   });
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
+<div class="studio-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5 sm:p-3">
   {#if !activeTrack || !activeAsset}
     <div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border bg-card/60 p-8 text-center">
       <p class="text-sm font-medium text-foreground">No preview track selected</p>
@@ -260,7 +260,7 @@
     </div>
   {:else}
     <!-- Track Bar: Contact Sheet toggle, Pair Selector, Prev/Next -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2">
         <span class="truncate text-xs font-semibold text-foreground">
           {cleanDisplayTitle(activeTrack.title)}
@@ -270,7 +270,7 @@
             {activeTrack.pr}
           </Badge>
         {/if}
-        <span class="font-mono text-[11px] text-muted-foreground">
+        <span class="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted-foreground">
           {activeAssetIndex + 1} / {trackAssets.length}
         </span>
       </div>

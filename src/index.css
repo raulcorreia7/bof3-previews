@@ -108,6 +108,7 @@
   --input: #cbd5e1;
   --ring: #0962c9;
   --radius: 0.5rem;
+  --stage-media-max-h: 66vh;
 }
 
 /* Neutral Charcoal Grading Studio (dark mode, zero color-cast bias, WCAG AA >= 4.5:1) */
@@ -253,6 +254,12 @@
   .bof3-handle {
     width: 44px;
     height: 44px;
+  }
+}
+
+@media (max-height: 540px) {
+  :root {
+    --stage-media-max-h: 46vh;
   }
 }
 

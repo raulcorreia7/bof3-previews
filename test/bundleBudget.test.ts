@@ -35,6 +35,7 @@ test("cleanProse preserves decimals and version tokens without mid-number senten
 
 test("vite.config.ts and repro.ts are 100% data-driven with safe OG filter compilation", () => {
   const viteSrc = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
+  assert.match(viteSrc, /base:\s*["']\.\/["']/, "vite.config.ts must use relative base './'");
   assert.doesNotMatch(viteSrc, /\bSHARE_SUMMARIES\b/, "vite.config.ts must not hardcode SHARE_SUMMARIES");
   assert.doesNotMatch(viteSrc, /\bOG_COVER_OVERRIDES\b/, "vite.config.ts must not hardcode OG_COVER_OVERRIDES");
 
