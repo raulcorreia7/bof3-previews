@@ -145,7 +145,7 @@
     },
     {
       "id": "area-013-film-golden",
-      "title": "Farm   /   Late sun through the grass",
+      "title": "Farm / Late sun through the grass",
       "category": "Lighting & Shadows",
       "scene": "area_013",
       "preset": "diorama",
@@ -188,7 +188,7 @@
     },
     {
       "id": "area-075-skyfx-storm",
-      "title": "Steel Beach   /   Storm over wet stone",
+      "title": "Steel Beach / Storm over wet stone",
       "category": "Lighting & Shadows",
       "scene": "area_075",
       "preset": "diorama",
@@ -230,7 +230,7 @@
     },
     {
       "id": "area-131-film-dusk",
-      "title": "Zig   /   Last light on the water",
+      "title": "Zig / Last light on the water",
       "category": "Lighting & Shadows",
       "scene": "area_131",
       "preset": "diorama",
@@ -273,7 +273,7 @@
     },
     {
       "id": "area-037-film-night",
-      "title": "Wyndia   /   Night in the square",
+      "title": "Wyndia / Night in the square",
       "category": "Lighting & Shadows",
       "scene": "area_037",
       "preset": "diorama",
@@ -316,7 +316,7 @@
     },
     {
       "id": "area-037-film-dawn",
-      "title": "Wyndia   /   Morning in the square",
+      "title": "Wyndia / Morning in the square",
       "category": "Lighting & Shadows",
       "scene": "area_037",
       "preset": "diorama",
@@ -359,7 +359,7 @@
     },
     {
       "id": "fight-34-film-golden",
-      "title": "Outdoor battle   /   Late sunlight",
+      "title": "Outdoor battle / Late sunlight",
       "category": "Lighting & Shadows",
       "scene": "fight_34",
       "preset": "diorama",
@@ -402,7 +402,7 @@
     },
     {
       "id": "area-005-film-day",
-      "title": "Cedar Woods   /   Sheltered cabin",
+      "title": "Cedar Woods / Sheltered cabin",
       "category": "Lighting & Shadows",
       "scene": "area_005",
       "preset": "diorama",
@@ -445,7 +445,7 @@
     },
     {
       "id": "area-131-skyfx-rain",
-      "title": "Zig   /   Rain on the deck",
+      "title": "Zig / Rain on the deck",
       "category": "Lighting & Shadows",
       "scene": "area_131",
       "preset": "diorama",

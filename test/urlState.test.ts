@@ -7,8 +7,7 @@ import {
   parseCatalog,
   parseTrackManifest,
   type PreviewTrack,
-  viewerTrack,
-} from "../src/previews/model.ts";
+} from "../src/lib/model.ts";
 import {
   buildShareUrl,
   DEFAULT_URL_STATE,
@@ -19,7 +18,7 @@ import {
   resolveAbsoluteAssetUrl,
   searchTracks,
   serializeUrlState,
-} from "../src/previews/urlState.ts";
+} from "../src/lib/urlState.ts";
 
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
 
@@ -28,8 +27,7 @@ function loadAllTracks(): PreviewTrack[] {
     JSON.parse(readFileSync(join(PREVIEWS_DIR, "catalog.json"), "utf8")),
   );
   return catalog.tracks.map((track) => {
-    if (track.kind === "viewer") return viewerTrack(track);
-    const raw = JSON.parse(readFileSync(join(PREVIEWS_DIR, track.manifest!), "utf8"));
+    const raw = JSON.parse(readFileSync(join(PREVIEWS_DIR, track.manifest), "utf8"));
     return parseTrackManifest(track, raw);
   });
 }
@@ -129,20 +127,12 @@ test("parseUrlState clamps and sanitizes invalid values", () => {
   assert.equal(parseUrlState("?split=-20").split, 0);
 });
 
-test("parseItemRef and formatItemRef handle standard entries and viewer render boards", () => {
+test("parseItemRef and formatItemRef handle standard entries cleanly", () => {
   const std = formatItemRef("mount-lighting", "area-039-90-67-mount-lighting");
   assert.equal(std, "mount-lighting/area-039-90-67-mount-lighting");
   assert.deepEqual(parseItemRef(std), {
     trackId: "mount-lighting",
     entryId: "area-039-90-67-mount-lighting",
-  });
-
-  const renderRef = formatItemRef("guardian-party", "battle-47-command-guardian-party", 2);
-  assert.equal(renderRef, "guardian-party/battle-47-command-guardian-party:render:2");
-  assert.deepEqual(parseItemRef(renderRef), {
-    trackId: "guardian-party",
-    entryId: "battle-47-command-guardian-party",
-    renderIndex: 2,
   });
 
   assert.equal(parseItemRef(""), null);

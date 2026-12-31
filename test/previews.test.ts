@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { availableParallelism } from "node:os";
+import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import {
   categoryCounts,
   filterSpells,
@@ -14,17 +16,15 @@ import {
   parseSpellsManifest,
   parseTrackManifest,
   type PreviewTrack,
-} from "../src/previews/model.ts";
-import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "../src/previews/repro.ts";
+} from "../src/lib/model.ts";
+import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "../src/lib/repro.ts";
 import {
   buildBugReproSnippet,
   buildCanonicalMediaUrl,
   buildDirectPagesUrl,
   buildDiscordSnippet,
   buildRawAssetUrl,
-  extractQaBadges,
-  VISUAL_PR_LEDGER,
-} from "../src/previews/share.ts";
+} from "../src/lib/share.ts";
 import {
   applyLocalFolderScan,
   attachDiscFiles,
@@ -53,7 +53,7 @@ import {
   resolveRuntimeOrigin,
   scanLocalFolderFiles,
   type StudioInputsState,
-} from "../src/previews/studioInputs.ts";
+} from "../src/lib/studioInputs.ts";
 import {
   buildCommandPaletteItems,
   cleanDisplayTitle,
@@ -67,9 +67,75 @@ import {
   parsePrRefs,
   searchCommandPalette,
   sortTracksChronologically,
-} from "../src/previews/workbench.ts";
+} from "../src/lib/workbench.ts";
 
+const execFileAsync = promisify(execFile);
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PREVIEWS_DIR = fileURLToPath(new URL("../public/previews", import.meta.url));
+
+interface FfprobeSummary {
+  width: number;
+  height: number;
+  fps: number;
+  duration: number;
+  audioStreams: number;
+}
+
+async function probeMp4(filePath: string): Promise<FfprobeSummary> {
+  const { stdout } = await execFileAsync("ffprobe", [
+    "-v",
+    "error",
+    "-show_entries",
+    "stream=codec_type,width,height,r_frame_rate:format=duration",
+    "-of",
+    "json",
+    filePath,
+  ]);
+  const parsed = JSON.parse(stdout) as {
+    streams?: Array<{
+      codec_type?: string;
+      width?: number;
+      height?: number;
+      r_frame_rate?: string;
+    }>;
+    format?: { duration?: string };
+  };
+  const streams = parsed.streams ?? [];
+  const video = streams.find((s) => s.codec_type === "video");
+  const audioStreams = streams.filter((s) => s.codec_type === "audio").length;
+  const [num, den] = (video?.r_frame_rate ?? "0/1").split("/").map(Number);
+  const fps = den ? (num ?? 0) / den : 0;
+  return {
+    width: video?.width ?? 0,
+    height: video?.height ?? 0,
+    fps,
+    duration: Number(parsed.format?.duration ?? 0),
+    audioStreams,
+  };
+}
+
+async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIdx = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++;
+      results[idx] = await fn(items[idx]!);
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
+function walkFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) out.push(...walkFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
 
 function readJson(relPath: string): unknown {
   return JSON.parse(readFileSync(join(PREVIEWS_DIR, relPath), "utf8"));
@@ -193,7 +259,6 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
       kind: "manifest",
       pr: "#289",
       manifest: "lighting-shadows/manifest.json",
-      renders: [],
       metrics: [],
     },
     {
@@ -243,7 +308,7 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(clip.hasAudio, true);
 });
 
-test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and zero bloated GIFs", () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and zero bloated GIFs", async () => {
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
   assert.ok(shorts.length >= 9, `expected >= 9 true live-motion shorts, got ${shorts.length}`);
   const ids = new Set(shorts.map((s) => s.id));
@@ -261,14 +326,26 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
     assert.ok(ids.has(required), `missing required live-motion short ${required}`);
   }
 
-  const audioStreamCount = (filePath: string): number => {
-    const out = execFileSync("ffprobe", [
-      "-v", "error", "-select_streams", "a",
-      "-show_entries", "stream=codec_type",
-      "-of", "csv=p=0", filePath,
-    ]).toString().trim();
-    return out ? out.split(/\r?\n/).filter(Boolean).length : 0;
-  };
+  // Probe every MP4 in shorts/ once in parallel
+  const shortsDir = join(PREVIEWS_DIR, "shorts");
+  const allShortNames = readdirSync(shortsDir);
+  const mp4FilesToProbe = new Set<string>();
+  for (const name of allShortNames) {
+    assert.ok(!name.endsWith(".gif"), `bloated .gif file must not be published in shorts/: ${name}`);
+    if (name.endsWith(".mp4")) mp4FilesToProbe.add(join(shortsDir, name));
+  }
+  for (const item of shorts) {
+    mp4FilesToProbe.add(join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, "")));
+    if (item.beforeVideoSrc) mp4FilesToProbe.add(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, "")));
+    if (item.afterVideoSrc) mp4FilesToProbe.add(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, "")));
+  }
+
+  const probeList = [...mp4FilesToProbe];
+  const concurrency = Math.max(4, availableParallelism());
+  const probeValues = await mapPool(probeList, concurrency, probeMp4);
+  const probeMap = new Map<string, FfprobeSummary>(
+    probeList.map((file, i) => [file, probeValues[i]!]),
+  );
 
   let pairedCount = 0;
   let realAudioCount = 0;
@@ -295,59 +372,37 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       assert.ok(bSize > 0 && bSize <= 3.5 * 1024 * 1024, `${item.id} before mp4 exceeds 3.5MB: ${bSize}`);
       assert.ok(aSize > 0 && aSize <= 3.5 * 1024 * 1024, `${item.id} after mp4 exceeds 3.5MB: ${aSize}`);
       mp4Files.push(beforeFile, afterFile);
+
+      const bDur = probeMap.get(beforeFile)!.duration;
+      const aDur = probeMap.get(afterFile)!.duration;
+      assert.ok(
+        Math.abs(bDur - aDur) <= 0.15,
+        `${item.id} before/after duration mismatch: ${bDur}s vs ${aDur}s`,
+      );
     }
 
     if (item.hasAudio) {
       realAudioCount += 1;
       assert.doesNotMatch(item.audioNote ?? "", /procedural/i, `${item.id} must not claim procedural audio`);
       for (const f of new Set(mp4Files)) {
-        assert.ok(audioStreamCount(f) >= 1, `${item.id} (${f}) hasAudio=true but audio_streams < 1`);
+        assert.ok(probeMap.get(f)!.audioStreams >= 1, `${item.id} (${f}) hasAudio=true but audio_streams < 1`);
       }
     } else {
       assert.equal(item.audioNote, undefined, `${item.id} silent short must omit audioNote`);
       for (const f of new Set(mp4Files)) {
-        assert.equal(audioStreamCount(f), 0, `${item.id} (${f}) hasAudio=false but audio_streams !== 0`);
+        assert.equal(probeMap.get(f)!.audioStreams, 0, `${item.id} (${f}) hasAudio=false but audio_streams !== 0`);
       }
     }
   }
   assert.ok(pairedCount >= 4, `expected >= 4 synchronized live-motion A/B pairs, got ${pairedCount}`);
   assert.ok(realAudioCount >= 20, `expected >= 20 real engine audio shorts, got ${realAudioCount}`);
 
-  // Shift-left high-res floor gate using ffprobe across all shorts MP4s, and zero .gif files anywhere
-  const shortsDir = join(PREVIEWS_DIR, "shorts");
-  for (const name of readdirSync(shortsDir)) {
-    const full = join(shortsDir, name);
-    assert.ok(!name.endsWith(".gif"), `bloated .gif file must not be published in shorts/: ${name}`);
-    if (name.endsWith(".mp4")) {
-      const probe = execFileSync("ffprobe", [
-        "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height,r_frame_rate",
-        "-of", "csv=p=0", full,
-      ]).toString().trim();
-      const [wStr, , rateStr] = probe.split(",");
-      const w = Number(wStr);
-      const [num, den] = (rateStr ?? "0/1").split("/").map(Number);
-      const fps = den ? num! / den : 0;
-      assert.ok(w >= 1280, `MP4 ${name} width ${w} < 1280px floor`);
-      assert.ok(fps >= 23.9, `MP4 ${name} fps ${fps.toFixed(1)} < 24fps floor`);
-      // Verify faststart (moov atom appears near start of file)
-      const head = readFileSync(full).subarray(0, 65536);
-      assert.ok(head.includes(Buffer.from("moov")), `MP4 ${name} missing +faststart moov atom in header`);
-    }
-  }
-  // Verify paired MP4 duration parity
-  const probeDur = (filePath: string): number =>
-    Number(
-      execFileSync("ffprobe", [
-        "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath,
-      ]).toString().trim(),
-    );
-  for (const item of shorts) {
-    if (item.beforeVideoSrc && item.afterVideoSrc) {
-      const bDur = probeDur(join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, "")));
-      const aDur = probeDur(join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, "")));
-      assert.ok(Math.abs(bDur - aDur) <= 0.15, `${item.id} before/after duration mismatch: ${bDur}s vs ${aDur}s`);
-    }
+  for (const full of probeList) {
+    const info = probeMap.get(full)!;
+    assert.ok(info.width >= 1280, `MP4 ${full} width ${info.width} < 1280px floor`);
+    assert.ok(info.fps >= 23.9, `MP4 ${full} fps ${info.fps.toFixed(1)} < 24fps floor`);
+    const head = readFileSync(full).subarray(0, 65536);
+    assert.ok(head.includes(Buffer.from("moov")), `MP4 ${full} missing +faststart moov atom in header`);
   }
 });
 
@@ -396,7 +451,7 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
 });
 
-test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are valid", () => {
+test("og-card.png, Discord share helpers, and bug repro snippets are valid", () => {
   const ogPath = join(PREVIEWS_DIR, "og-card.png");
   assert.ok(existsSync(ogPath), "missing public/previews/og-card.png");
   assert.ok(statSync(ogPath).size > 20 * 1024, "og-card.png unexpectedly small");
@@ -436,12 +491,6 @@ test("og-card.png, Discord share helpers, QA badges, and bug repro snippets are 
   assert.match(repro, /Domain: Modern Assets/);
   assert.match(repro, /CLI: bof3-enhanced --preset modern-hd/);
   assert.doesNotMatch(repro, /[—–]/);
-
-  const badges = extractQaBadges("24/24 Vanilla (0 LSB), 3x5/5 Vulkan validation (0 VUIDs)");
-  assert.ok(badges.includes("0-LSB Vanilla"));
-  assert.ok(badges.includes("0 VUIDs"));
-  assert.ok(badges.includes("3-GPU Verified"));
-  assert.ok(VISUAL_PR_LEDGER.some((e) => e.pr === "#308" && e.status === "Live proof"));
 });
 
 test("spells manifest parses full 241-entry audit with valid assets, loops, and filters", () => {
@@ -507,7 +556,7 @@ test("spell repro uses --sim-setup effect.toml and never emits --ability-id", ()
   assert.match(buildSpellRepro(poison).toml, /^preview_aura = 5$/m);
 });
 
-test("zero client-side fake layout-lab sandbox exists and mobile touch CSS holds", () => {
+test("zero orphaned media files, zero dirty titles, zero slop, and official shadcn-svelte architecture gates", () => {
   assert.ok(
     !existsSync(join(PREVIEWS_DIR, "layout-lab")),
     "public/previews/layout-lab must be deleted (real engine captures only)",
@@ -515,41 +564,117 @@ test("zero client-side fake layout-lab sandbox exists and mobile touch CSS holds
   const catalogRaw = readFileSync(join(PREVIEWS_DIR, "catalog.json"), "utf8");
   assert.doesNotMatch(catalogRaw, /layout[- ]lab/i, "catalog.json must not reference retired Layout Lab");
 
-  // Confirm zero .gif files exist anywhere under public/previews/
-  const walkGifs = (dir: string): string[] => {
-    const out: string[] = [];
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) out.push(...walkGifs(full));
-      else if (name.toLowerCase().endsWith(".gif")) out.push(full);
-    }
-    return out;
+  // Zero-orphan media gate: every file under public/previews/ must be referenced
+  const referenced = new Set<string>([
+    "catalog.json",
+    "matrix.json",
+    "og-card.png",
+    "shorts/manifest.json",
+    "spells/manifest.json",
+  ]);
+  const addRef = (p?: string) => {
+    if (!p) return;
+    referenced.add(p.replace(/^\.\//, "").replace(/^\/+/, ""));
   };
-  const strayGifs = walkGifs(PREVIEWS_DIR);
+
+  const catalog = parseCatalog(readJson("catalog.json"));
+  for (const track of catalog.tracks) {
+    addRef(track.manifest);
+    const parsed = parseTrackManifest(track, readJson(track.manifest));
+    assert.doesNotMatch(parsed.title, /\s{2,}\/\s{2,}/, `dirty triple-space title in ${track.id}`);
+    addRef(parsed.overviewImage);
+    for (const entry of parsed.entries) {
+      assert.doesNotMatch(entry.title, /\s{2,}\/\s{2,}/, `dirty triple-space entry title in ${track.id}/${entry.id}`);
+      for (const pair of entry.pairs) {
+        addRef(pair.beforeSrc);
+        addRef(pair.afterSrc);
+      }
+      addRef(entry.clipSrc);
+      addRef(entry.posterSrc);
+      addRef(entry.gifSrc);
+      addRef(entry.beforeVideoSrc);
+      addRef(entry.afterVideoSrc);
+      if (entry.zoom?.kind === "image") addRef(entry.zoom.src);
+    }
+  }
+  for (const sh of parseShortsManifest(readJson("shorts/manifest.json"))) {
+    addRef(sh.videoSrc);
+    addRef(sh.posterSrc);
+    addRef(sh.beforeVideoSrc);
+    addRef(sh.afterVideoSrc);
+  }
+  for (const ds of parseMatrixManifest(readJson("matrix.json"))) {
+    for (const sc of ds.scenes) {
+      for (const scaleMap of Object.values(sc.scales)) {
+        for (const src of Object.values(scaleMap)) addRef(src);
+      }
+    }
+  }
+  for (const sp of parseSpellsManifest(readJson("spells/manifest.json")).spells) {
+    addRef(sp.beforeSrc);
+    addRef(sp.afterSrc);
+    addRef(sp.gifSrc);
+    addRef(sp.mp4Src);
+  }
+
+  const allPreviewFiles = walkFiles(PREVIEWS_DIR);
+  const strayGifs: string[] = [];
+  const orphans: string[] = [];
+  for (const full of allPreviewFiles) {
+    const rel = relative(PREVIEWS_DIR, full).replace(/\\/g, "/");
+    if (rel.toLowerCase().endsWith(".gif")) strayGifs.push(rel);
+    if (!referenced.has(rel)) orphans.push(rel);
+  }
   assert.equal(strayGifs.length, 0, `unexpected .gif files: ${strayGifs.join(", ")}`);
+  assert.equal(orphans.length, 0, `orphaned media files in public/previews/: ${orphans.slice(0, 10).join(", ")}`);
 
-  const css = readFileSync(fileURLToPath(new URL("../src/styles/app.css", import.meta.url)), "utf8");
-  assert.match(css, /img-comparison-slider\.bof3-slider[^}]*touch-action:\s*none/, "slider must isolate touch drag");
+  // Zero handwritten .js/.mjs/.cjs files in src/, scripts/, test/, or repo root
+  for (const dir of ["src", "scripts", "test"]) {
+    for (const full of walkFiles(join(REPO_ROOT, dir))) {
+      assert.doesNotMatch(full, /\.(js|mjs|cjs)$/, `handwritten JS file forbidden: ${full}`);
+    }
+  }
+  for (const name of readdirSync(REPO_ROOT)) {
+    const full = join(REPO_ROOT, name);
+    if (!statSync(full).isDirectory()) {
+      assert.doesNotMatch(name, /\.(js|mjs|cjs)$/, `handwritten root JS file forbidden: ${name}`);
+    }
+  }
+
+  // Official shadcn-svelte & Svelte 5 architecture assertions (zero SolidJS/React leftovers)
+  assert.ok(existsSync(join(REPO_ROOT, "components.json")), "missing shadcn-svelte components.json");
+  assert.ok(existsSync(join(REPO_ROOT, "src/lib/components/ui/button/index.ts")), "missing shadcn-svelte ui/button");
+  const pkgRaw = readFileSync(join(REPO_ROOT, "package.json"), "utf8");
+  for (const banned of ["solid-js", "vite-plugin-solid", "img-comparison-slider", "\"react\""]) {
+    assert.ok(!pkgRaw.includes(banned), `legacy dependency ${banned} must not exist in package.json`);
+  }
+
+  const css = readFileSync(join(REPO_ROOT, "src/index.css"), "utf8");
   assert.match(css, /\.bof3-wipe-stage[^}]*touch-action:\s*none/, "wipe stage must isolate touch drag");
-  assert.match(css, /min-height:\s*44px/, "app.css must enforce >=44px touch targets on coarse/mobile");
+  assert.match(css, /min-height:\s*44px/, "src/index.css must enforce >=44px touch targets on coarse/mobile");
   assert.match(css, /touch-action:\s*pan-y/, "body must keep native vertical scroll");
-});
 
-test("project selector uses dropdown with enhanced default and scene titles/stills open Lightbox", () => {
-  const appSrc = readFileSync(fileURLToPath(new URL("../src/previews/PreviewsApp.tsx", import.meta.url)), "utf8");
-  assert.match(appSrc, /@kobalte\/core\/select/, "PreviewsApp must use accessible dropdown for project selection");
-  assert.match(appSrc, /data-project-selector/, "PreviewsApp must expose project selector trigger");
+  const explorerSrc = readFileSync(
+    join(REPO_ROOT, "src/lib/components/studio/ExplorerSidebar.svelte"),
+    "utf8",
+  );
+  assert.match(explorerSrc, /data-project-selector/, "ExplorerSidebar must expose project selector trigger");
 
-  const stageSrc = readFileSync(fileURLToPath(new URL("../src/previews/CompareStage.tsx", import.meta.url)), "utf8");
-  assert.match(stageSrc, /onClick=\{\(\) => props\.onExpand\?\./, "CompareStage title must open Lightbox on click");
-  assert.match(stageSrc, /onStaticMediaPointerUp/, "CompareStage still/GIF views must open Lightbox on click");
+  const stageSrc = readFileSync(
+    join(REPO_ROOT, "src/lib/components/studio/MediaCompareStage.svelte"),
+    "utf8",
+  );
+  assert.match(stageSrc, /onExpand\?\./, "MediaCompareStage title/media must open Lightbox");
+  assert.match(stageSrc, /onStaticMediaPointerUp/, "MediaCompareStage still/loop views must open Lightbox");
 
-  const sliderSrc = readFileSync(fileURLToPath(new URL("../src/previews/CompareSlider.tsx", import.meta.url)), "utf8");
-  assert.match(sliderSrc, /onClick=\{\(\) => props\.onOpenLightbox\(currentPayload\(\)\)\}/, "CompareSlider title/badge must open Lightbox");
-
-  const tracksSrc = readFileSync(fileURLToPath(new URL("../src/previews/TracksView.tsx", import.meta.url)), "utf8");
-  assert.match(tracksSrc, /onDblClick=/, "TracksView scene pills must support double-click to open Lightbox");
-  assert.match(tracksSrc, /beforeVideoSrc=\{entry\(\)\.beforeVideoSrc\}/, "TracksView must pass paired clip videos to CompareStage");
+  // Zero em/en dashes or retired copy in index.html, README.md, AGENTS.md, and studio sources
+  for (const doc of ["index.html", "README.md", "AGENTS.md"]) {
+    const content = readFileSync(join(REPO_ROOT, doc), "utf8");
+    assert.doesNotMatch(content, /[\u2014\u2013]/, `${doc} must not contain em/en dashes`);
+    if (doc !== "AGENTS.md") {
+      assert.doesNotMatch(content, /Layout Lab|GIF Shorts|ryu-adult-3d/i, `${doc} contains retired copy`);
+    }
+  }
 });
 
 test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filters, project isolation, and Command Palette", () => {
@@ -643,11 +768,11 @@ test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filte
     "https://raulcorreia7.github.io/bof3-previews/shorts/v0150-ocean.gif",
   );
 
-  // Zero fake/procedural ambient audio UI strings in src/previews
-  const srcDir = fileURLToPath(new URL("../src/previews", import.meta.url));
-  for (const name of readdirSync(srcDir)) {
-    if (!name.endsWith(".ts") && !name.endsWith(".tsx")) continue;
-    const content = readFileSync(join(srcDir, name), "utf8");
+  // Zero fake/procedural ambient audio UI strings or em/en dashes in src/lib/components/studio
+  const studioDir = fileURLToPath(new URL("../src/lib/components/studio", import.meta.url));
+  for (const name of readdirSync(studioDir)) {
+    if (!name.endsWith(".svelte") && !name.endsWith(".ts")) continue;
+    const content = readFileSync(join(studioDir, name), "utf8");
     assert.doesNotMatch(
       content,
       /procedural ambient audio|Original ambient audio/i,
@@ -1081,7 +1206,7 @@ test("LiveEngineViewport origin resolution and postMessage origin enforcement re
   assert.equal(isAllowedRuntimeOrigin("null", "null"), false);
 
   const viewportSrc = readFileSync(
-    join(process.cwd(), "src", "previews", "LiveEngineViewport.tsx"),
+    join(process.cwd(), "src", "lib", "components", "studio", "LiveEngineViewport.svelte"),
     "utf8",
   );
   assert.doesNotMatch(

@@ -1,7 +1,7 @@
 {
   "name": "bof3-previews",
   "private": true,
-  "description": "Visual before/after previews for Breath of Fire III 2D-native remaster assets, modern lighting, spells and VFX, boss widescreen, and UI and fonts.",
+  "description": "Visual before/after preview studio for Breath of Fire III remaster assets, lighting, shadows, water, spells, boss widescreen, and UI.",
   "license": "LicenseRef-MITNC-1.0",
   "type": "module",
   "scripts": {
@@ -10,17 +10,7 @@
     "preview": "vite preview",
     "pack-media": "node scripts/pack-media.ts",
     "test": "node --test \"test/*.test.ts\"",
-    "lint": "tsc -p ."
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "4.3.5",
-    "@types/node": "^26.6.11",
-    "solid-js": "1.9.20",
-    "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
-    "vite": "^8.4.1",
-    "vite-plugin-solid": "2.11.17",
-    "zod": "4.6.7"
+    "lint": "svelte-check --tsconfig ./tsconfig.json"
   },
   "engines": {
     "node": ">=26"
@@ -28,10 +18,30 @@
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@kobalte/core": "^0.13.15",
+    "@internationalized/date": "^3.12.0",
+    "@lucide/svelte": "^0.561.0",
     "@panzoom/panzoom": "^4.6.2",
+    "@tanstack/svelte-virtual": "^3.14.6",
+    "bits-ui": "^2.24.5",
+    "clsx": "^2.1.1",
     "fuse.js": "^7.5.0",
-    "img-comparison-slider": "^8.0.7",
-    "lucide-solid": "^1.96.0"
+    "mode-watcher": "^1.1.0",
+    "paneforge": "^1.0.2",
+    "svelte": "^5.64.0",
+    "svelte-sonner": "^1.2.3",
+    "tailwind-merge": "^3.5.0",
+    "tailwind-variants": "^3.3.0",
+    "tw-animate-css": "^1.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.11",
+    "svelte-check": "^4.8.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "^8.4.1"
   }
 }

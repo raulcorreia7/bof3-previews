@@ -7,7 +7,7 @@ import {
   type SyncMediaElement,
   type VideoFrameCallbackElement,
   VideoSyncScheduler,
-} from "../src/previews/abVideoSync.ts";
+} from "../src/lib/abVideoSync.ts";
 
 class MockMediaElement implements SyncMediaElement {
   private _currentTime = 0;
