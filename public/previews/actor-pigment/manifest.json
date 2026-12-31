@@ -7,7 +7,7 @@
   "entries": [
     {
       "id": "room-12-pigment",
-      "title": "Dark Lab   /   Crystal light",
+      "title": "Dark Lab / Crystal light",
       "category": "Bugfixes",
       "scene": "room_12",
       "preset": "diorama",
@@ -47,7 +47,7 @@
     },
     {
       "id": "area-053-pigment",
-      "title": "Angel Tower camp   /   Firelight",
+      "title": "Angel Tower camp / Firelight",
       "category": "Bugfixes",
       "scene": "area_053",
       "preset": "diorama",
@@ -125,7 +125,7 @@
     },
     {
       "id": "fight-20-pigment",
-      "title": "Hall of Fire   /   Momo above lava",
+      "title": "Hall of Fire / Momo above lava",
       "category": "Bugfixes",
       "scene": "fight_20",
       "preset": "diorama",
@@ -165,7 +165,7 @@
     },
     {
       "id": "area-174-pigment",
-      "title": "Myria Station   /   Golden hair over a dark floor",
+      "title": "Myria Station / Golden hair over a dark floor",
       "category": "Bugfixes",
       "scene": "area_174",
       "preset": "diorama",
@@ -205,7 +205,7 @@
     },
     {
       "id": "fight-55-pigment",
-      "title": "Myria   /   A bright costume against black",
+      "title": "Myria / A bright costume against black",
       "category": "Bugfixes",
       "scene": "fight_55",
       "preset": "diorama",

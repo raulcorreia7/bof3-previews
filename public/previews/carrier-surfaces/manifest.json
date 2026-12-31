@@ -7,7 +7,7 @@
   "entries": [
     {
       "id": "fight-18-135-painted-off",
-      "title": "Hall of Fire   /   Ryu and Claw",
+      "title": "Hall of Fire / Ryu and Claw",
       "category": "Bugfixes",
       "scene": "fight_18",
       "preset": "diorama",
@@ -39,7 +39,7 @@
     },
     {
       "id": "fight-19-135-painted-off",
-      "title": "Hall of Fire   /   Nina and Cawer",
+      "title": "Hall of Fire / Nina and Cawer",
       "category": "Bugfixes",
       "scene": "fight_19",
       "preset": "diorama",
@@ -64,14 +64,14 @@
       "metrics": {
         "vblank": 4494,
         "changed_px": 469256,
-        "peak_luma_drop": 67.0,
+        "peak_luma_drop": 67,
         "peak_luma_gain": 28.7,
         "new_support_cells": 1807
       }
     },
     {
       "id": "fight-20-135-painted-off",
-      "title": "Hall of Fire   /   Momo and Patrio",
+      "title": "Hall of Fire / Momo and Patrio",
       "category": "Bugfixes",
       "scene": "fight_20",
       "preset": "diorama",
@@ -96,7 +96,7 @@
       "metrics": {
         "vblank": 4494,
         "changed_px": 465551,
-        "peak_luma_drop": 65.0,
+        "peak_luma_drop": 65,
         "peak_luma_gain": 27.6,
         "new_support_cells": 1827
       }

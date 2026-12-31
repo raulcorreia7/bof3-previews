@@ -1,27 +1,35 @@
 # bof3-previews
 
-Visual before/after previews for Breath of Fire III 2D-native remaster assets, modern lighting & shadows, spells & VFX, boss widescreen, and UI & fonts.
+Visual before/after review workbench for Breath of Fire III remaster assets, modern lighting and shadows, water and atmosphere, battle spells and VFX, boss widescreen, and UI.
 
-Live gallery: https://raulcorreia7.github.io/bof3-previews/
+Live workbench: https://raulcorreia7.github.io/bof3-previews/
 
-## Featured Tracks
+## Studio workbench
 
-- `modern-assets`: Canonical Wave 4 across 15 verified scenes (504 packs, 94,251 2D-native 4x sprite keys, 142,394 normal/ORM pairs, 24-category minimal JRPG icons)
-- `cinematic-atmosphere`: Filmic Neutral grading, continuous sun path, weather/storm wet-stone cooling, depth haze, and material fixes
-- `radiance-bleed`: Radiance cascade bleed fix before/after comparisons and preset progressions
-- `room-key`: Indoor room-key shadow steering toward windows and lamps with near-wall occlusion
-- `dark-lab-dev-room`: Dark Chrysm Lab v2 dynamic lighting across Vanilla, 2D HD, and Diorama presets
-- `camera-interp`: 60 Hz and 120 Hz camera interpolation across 4:3, 16:9, 21:9, and 32:9 aspects
-- `spell-vfx`: Integrated modern spell and battle VFX captures
-- `spell-vfx-all`: Full-roster modern spell VFX highlights (212 action IDs, 18 dragon breaths, 47 four-tier sets, actor-spill capped, 0 VUIDs)
-- `gaist-contours`: Joint-relative full-wing contours and Dragon Lord 16:9 lateral space
-- `gaist-widescreen`: Typed boss SpriteCompletion and widescreen edge-anchor framing captures
-- `gaist-fix`: Cliff Gaist and duel torch flame restoration captures
-- `modern-font`: Built-in BOF3 Modern Regular and Bold typeface at 1440p and 720p/200%
-- `mods-ui`: Mods manager, Display, Atmosphere, and Visual FX overlays with Live Preview Peek docks
-- `unlit-lanterns`, `mount-lighting`, `sky-bounds`, `stage-landings`, `actor-pigment`, `carrier-surfaces`, `elevator-fix`: Targeted lighting, camera, and rendering bugfix verification bundles
+- **Three-pane docking layout**: Resizable Explorer, central neutral `#080a0e` grading stage, and technical Inspector with Focus Mode (`F`) and responsive mobile drawers.
+- **Unified media comparison**: Synchronized lockstep A/B HD MP4 playback (`Wipe`, `Side-by-Side`, `Blink`, `Before`, `After`), DaVinci-style frame stepping (`,` / `.`), horizontal and vertical wipe sliders, Onion Skin, live `<canvas>` Pixel Diff (`1x/4x/8x/16x`), 2x crop zoom, and `@panzoom/panzoom` fullscreen Lightbox.
+- **Fast static boot**: Vite bundles all Compare track manifests into a single `compare-index.json` request on boot and lazy-loads `matrix.json` and `spells/manifest.json` on demand.
+- **Zero-copy Live Engine bridge**: Connects to a local Studio Server (`/api/v1/*`) or mounts a local game folder via zero-copy `File.slice()` streaming over a strict origin-checked `bof3:*` `postMessage` bridge.
 
-## Local Development
+## Keyboard shortcuts
+
+- `Ctrl+K` / `Cmd+K`: Open Command Palette across projects, releases, PRs, tracks, scenes, matrices, and spells
+- `/`: Focus Explorer search
+- `[` / `]`: Toggle Explorer / Inspector panels
+- `F`: Toggle Focus Mode (full-bleed viewport)
+- `1` / `2` / `3`: Switch between Compare, Matrix, and Spells views
+- `Space`: Play / pause video clips
+- `,` / `.`: Step back / forward one frame
+- `T`: Toggle Blink A/B (or hold `Alt` to peek Before)
+- `P`: Toggle 1:1 nearest-neighbor crisp pixels
+- `S`: Copy link at the current video timestamp
+
+## Stack
+
+- **UI**: Svelte 5 (runes), official `shadcn-svelte` (`bits-ui`, `paneforge`, `svelte-sonner`, `mode-watcher`), Tailwind CSS v4, `@lucide/svelte`, `@tanstack/svelte-virtual`, `@panzoom/panzoom`, `fuse.js`, `zod/mini`
+- **Build & QA**: Vite 8, TypeScript 7 (`svelte-check`), Node native test runner (`node --test`) with parallel `ffprobe` media gates and zero-orphan verification
+
+## Local development
 
 ```bash
 npm ci
