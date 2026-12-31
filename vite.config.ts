@@ -147,7 +147,7 @@ const OG_COVER_OVERRIDES: Readonly<Record<string, OgCoverSpec>> = {
   },
   "rmlui-classic-skin": {
     srcRel: "rmlui-classic-skin/after/settings-rmlui.webp",
-    vf: "crop=970:642:154:76,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
+    vf: "crop=970:642:154:38,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
   },
   // Focal-crop scene picks removing matte/pillarbox/void corners without cutting subjects
   "cooperative-shaders-stage2": {

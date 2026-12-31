@@ -208,6 +208,57 @@ test("Vite production build meets <=140 KiB gzip boot budget, 0 lazy bytes, and 
         if (dark / total >= 0.9) bad.push(label);
       }
       if (bad.length > 0) failures.push(`${name}: black corners [${bad.join(",")}]`);
+
+      // Structural framing guard for rmlui-classic-skin: keep #131a26 top/bottom padding
+      // and ensure the top help-panel border starts inside the frame without clipping.
+      if (name === "og/rmlui-classic-skin.webp") {
+        for (const padY of [4, H - 5]) {
+          let rSum = 0;
+          let gSum = 0;
+          let bSum = 0;
+          const samples = 600;
+          for (let x = 300; x < 900; x += 1) {
+            const idx = (padY * W + x) * 3;
+            rSum += rgb[idx]!;
+            gSum += rgb[idx + 1]!;
+            bSum += rgb[idx + 2]!;
+          }
+          assert.ok(
+            Math.abs(rSum / samples - 19) <= 10 &&
+              Math.abs(gSum / samples - 26) <= 10 &&
+              Math.abs(bSum / samples - 38) <= 10,
+            `${name} missing #131a26 padding at y=${padY} (avg RGB=${(rSum / samples).toFixed(1)},${(gSum / samples).toFixed(1)},${(bSum / samples).toFixed(1)})`,
+          );
+        }
+
+        let marginBrightSum = 0;
+        let marginPixels = 0;
+        for (let y = 20; y <= 25; y += 1) {
+          for (let x = 300; x < 900; x += 1) {
+            const idx = (y * W + x) * 3;
+            marginBrightSum += Math.max(rgb[idx]!, rgb[idx + 1]!, rgb[idx + 2]!);
+            marginPixels += 1;
+          }
+        }
+        assert.ok(
+          marginBrightSum / marginPixels <= 15,
+          `${name} top help-panel margin appears clipped at y=20..25 (mean max-channel=${(marginBrightSum / marginPixels).toFixed(1)})`,
+        );
+
+        let borderBrightPixels = 0;
+        for (let y = 28; y <= 45; y += 1) {
+          for (let x = 300; x < 900; x += 1) {
+            const idx = (y * W + x) * 3;
+            if (Math.max(rgb[idx]!, rgb[idx + 1]!, rgb[idx + 2]!) >= 90) {
+              borderBrightPixels += 1;
+            }
+          }
+        }
+        assert.ok(
+          borderBrightPixels >= 50,
+          `${name} missing visible top help-panel border/header in y=28..45 (brightPixels=${borderBrightPixels})`,
+        );
+      }
     }
     assert.deepEqual(failures, [], `OG covers with black corners:\n${failures.join("\n")}`);
   }
