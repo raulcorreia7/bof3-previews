@@ -152,7 +152,7 @@
       "before_label": "Before (Stuck Shaft & Sigil)",
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
-        "changed_px": 5512,
+        "changed_px": 18684,
         "vanilla_parity": "0 LSB (42/42)"
       }
     },
@@ -194,7 +194,7 @@
       "before_label": "Before (Stuck Shine)",
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
-        "changed_px": 5438
+        "changed_px": 21320
       }
     },
     {
@@ -214,7 +214,8 @@
       "before_label": "Before",
       "after_label": "Cohesive VFX",
       "metrics": {
-        "roster_sweep": "205/205 named actions completed"
+        "roster_sweep": "205/205 named actions completed",
+        "changed_px": 417
       }
     }
   ]
