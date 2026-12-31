@@ -61,6 +61,7 @@ export type StudioServerInput =
       discBytes?: number;
       hasDisc?: boolean;
       hasSlices?: boolean;
+      hasMods?: boolean;
       engines?: StudioServerEngineInfo[];
       serverMods?: StudioServerModInfo[];
       version?: string;

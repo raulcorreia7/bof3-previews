@@ -151,6 +151,34 @@ async function main(): Promise<void> {
     await checkCrawlerRoute(route);
   }
 
+  if (SERVER_MODE) {
+    const requiredOg = ["/og/index.webp", "/og/studio.webp", "/og/play.webp", "/og/rmlui-classic-skin.webp"];
+    const ogIssues: string[] = [];
+    for (const ogPath of requiredOg) {
+      const res = await fetch(`${BASE_URL}${ogPath}`);
+      const ctype = res.headers.get("content-type") ?? "";
+      if (res.status !== 200) {
+        ogIssues.push(`${ogPath} HTTP ${res.status}`);
+        continue;
+      }
+      if (!ctype.toLowerCase().includes("image/webp")) {
+        ogIssues.push(`${ogPath} content-type "${ctype}" (expected image/webp)`);
+      }
+      const buf = Buffer.from(await res.arrayBuffer());
+      const dims = parseWebpDimensions(buf);
+      if (buf.length === 0 || !dims || dims.width !== 1200 || dims.height !== 630) {
+        ogIssues.push(
+          `${ogPath} invalid WebP (${buf.length} B, dims=${dims ? `${dims.width}x${dims.height}` : "invalid"})`,
+        );
+      }
+    }
+    record(
+      "server:og-covers",
+      ogIssues.length === 0,
+      ogIssues.length === 0 ? `${requiredOg.length}/${requiredOg.length} 1200x630 image/webp` : ogIssues.join("; "),
+    );
+  }
+
   const { chromium } = await loadPlaywright();
   const launchOpts: Record<string, unknown> = { headless: true, args: ["--no-sandbox"] };
   if (fs.existsSync(CHROMIUM_BIN)) launchOpts.executablePath = CHROMIUM_BIN;

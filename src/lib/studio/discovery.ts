@@ -26,6 +26,7 @@ export interface StudioServerHealthResponse {
   slices?: boolean;
   slicesAvailable?: boolean;
   slices_available?: boolean;
+  mods?: boolean;
   studio?: boolean;
   default_engine?: string | null;
   defaultEngine?: string | null;
@@ -336,6 +337,7 @@ export async function probeStudioServer(
   const hasSlices = Boolean(
     data.slices || data.slicesAvailable || data.slices_available,
   );
+  const hasMods = Boolean(data.mods ?? data.studio);
   const origin: InputOrigin = opts.origin ?? (opts.autoDetected ? "auto" : "user");
 
   return {
@@ -346,6 +348,7 @@ export async function probeStudioServer(
     discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
     hasDisc,
     hasSlices,
+    hasMods,
     version: data.version,
     autoDetected: Boolean(opts.autoDetected),
     origin,
@@ -378,7 +381,9 @@ export async function discoverStudioServer(
       ? fetchJsonOptional<StudioDiscInfoResponse>(`${cleanBase}/api/v1/disc/info`, fetchFn, timeoutMs)
       : Promise.resolve(null),
     fetchJsonOptional<StudioEnginesResponse>(`${cleanBase}/api/v1/engines`, fetchFn, timeoutMs),
-    fetchJsonOptional<StudioModsListResponse>(`${cleanBase}/api/v1/mods/list`, fetchFn, timeoutMs),
+    base.hasMods
+      ? fetchJsonOptional<StudioModsListResponse>(`${cleanBase}/api/v1/mods/list`, fetchFn, timeoutMs)
+      : Promise.resolve(null),
   ]);
 
   const rawEntries =

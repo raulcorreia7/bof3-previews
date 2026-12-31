@@ -514,7 +514,13 @@ function sharePagesPlugin(): Plugin {
         trackJobKeys.set(track.id, registerJob(track.id, trackCoverMap.get(track.id) ?? flagshipCoverRel));
       }
 
+      const requireOgCovers = process.env.BOF3_REQUIRE_OG_COVERS === "1";
       const ffmpegOk = hasFfmpeg();
+      if (requireOgCovers && !ffmpegOk) {
+        throw new Error(
+          "BOF3_REQUIRE_OG_COVERS=1 requires ffmpeg on PATH to emit 1200x630 dist/og/*.webp covers",
+        );
+      }
       const encodedCache = new Map<string, Buffer>();
       if (ffmpegOk) {
         const entries = [...coverJobs.entries()];
@@ -523,7 +529,17 @@ function sharePagesPlugin(): Plugin {
           renderOgCover1200x630(join(PREVIEWS_ROOT, job.srcRel), job.vf),
         );
         for (let i = 0; i < entries.length; i += 1) {
-          encodedCache.set(entries[i]![0], buffers[i]!);
+          const buf = buffers[i]!;
+          if (
+            buf.byteLength < 30 ||
+            buf.toString("ascii", 0, 4) !== "RIFF" ||
+            buf.toString("ascii", 8, 12) !== "WEBP"
+          ) {
+            throw new Error(
+              `Invalid WebP OG cover generated for ${entries[i]![1].srcRel} (${buf.byteLength} B)`,
+            );
+          }
+          encodedCache.set(entries[i]![0], buf);
         }
       }
 
@@ -531,11 +547,16 @@ function sharePagesPlugin(): Plugin {
         const job = coverJobs.get(jobKey)!;
         if (ffmpegOk) {
           const buf = encodedCache.get(jobKey);
-          if (buf) {
+          if (buf && buf.byteLength > 0) {
             const fileName = `og/${slug}.webp`;
             this.emitFile({ type: "asset", fileName, source: buf });
             return { rel: fileName, width: 1200, height: 630 };
           }
+        }
+        if (requireOgCovers) {
+          throw new Error(
+            `BOF3_REQUIRE_OG_COVERS=1: missing generated og/${slug}.webp for ${job.srcRel}`,
+          );
         }
         const dims = readWebpDimensions(join(PREVIEWS_ROOT, job.srcRel));
         return { rel: job.srcRel, width: dims.width, height: dims.height };
