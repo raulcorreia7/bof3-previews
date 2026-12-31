@@ -29,6 +29,21 @@
         "frames": 319,
         "still_changed_px": 5512,
         "vanilla_parity": "0 LSB (42/42)"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45,
+        "args": [
+          "--sim-setup",
+          "kyrie_105_angler.toml"
+        ]
       }
     },
     {
@@ -154,6 +169,21 @@
       "metrics": {
         "changed_px": 18684,
         "vanilla_parity": "0 LSB (42/42)"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45,
+        "args": [
+          "--sim-setup",
+          "kyrie_105_angler.toml"
+        ]
       }
     },
     {
@@ -175,19 +205,39 @@
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
         "changed_px": 5512
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45,
+        "args": [
+          "--sim-setup",
+          "kyrie_105_angler.toml"
+        ]
       }
     },
     {
       "id": "kyrie-105-dauna-crop",
-      "title": "Kyrie (105) / Dauna Whelp 2x Close-Up",
+      "title": "Kyrie (105) / Dauna Mine (1/24) Forced Whelp Control 2x Close-Up",
       "category": "Spells & VFX",
-      "scene": "fight_04",
+      "scene": "fight_01",
       "preset": "diorama",
       "settings": {
         "renderer": "Vulkan",
         "internal_res": 2,
         "vblank": 7580,
-        "ability_id": 105
+        "ability_id": 105,
+        "encounter_id": 1,
+        "area_id": 24,
+        "caster": "Whelp",
+        "proof_role": "forced_control",
+        "authentic_proof_entry": "kyrie-105-angler-still"
       },
       "before": "105-dauna-before-2x.webp",
       "after": "105-dauna-after-2x.webp",
@@ -195,6 +245,16 @@
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
         "changed_px": 21320
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 1,
+        "area": 24,
+        "args": [
+          "--sim-setup",
+          "kyrie_105_dauna_control.toml"
+        ]
       }
     },
     {
@@ -218,5 +278,9 @@
         "changed_px": 417
       }
     }
-  ]
+  ],
+  "repro": {
+    "launcher": "bof3-enhanced",
+    "preset": "diorama"
+  }
 }
