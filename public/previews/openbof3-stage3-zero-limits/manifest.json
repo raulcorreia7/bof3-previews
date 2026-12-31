@@ -2,7 +2,7 @@
   "schema": 1,
   "track": "openbof3-stage3-zero-limits",
   "title": "OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes",
-  "commit": "ec3e5e1",
+  "commit": "0fbd1e6",
   "entries": [
     {
       "id": "wyndia-courtyard-zero-haze",
@@ -34,41 +34,6 @@
         "zoom_x": 480,
         "zoom_y": 300,
         "stage2_changed_px": 0
-      }
-    },
-    {
-      "id": "boss25-elder-retail-camera",
-      "title": "Boss 25 Elder: Retail scena13 (36, 28.5) Camera (16:9)",
-      "category": "Boss & Widescreen",
-      "scene": "battle/37",
-      "preset": "balanced",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "resolution": "1280x720",
-        "preset": "balanced",
-        "area_id": 144,
-        "encounter_id": 37
-      },
-      "before": "before/boss25-elder-retail-camera.webp",
-      "after": "after/boss25-elder-retail-camera.webp",
-      "before_label": "Stage 2 (16:9)",
-      "after_label": "Stage 3 (16:9, Retail Elder Camera)",
-      "zoom": "zoom/boss25-elder-retail-camera.webp",
-      "metrics": {
-        "area_id": 144,
-        "encounter_id": 37,
-        "tick": 4360,
-        "changed_px": 897350,
-        "vulkan_vuids": 0,
-        "group": "Boss Camera & Staging",
-        "mean_luma_ratio_center": 1.4473,
-        "center_p5_before": 31,
-        "center_p5_after": 31,
-        "zoom_x": 160,
-        "zoom_y": 240,
-        "camera_x": 36,
-        "camera_y": 28.5
       }
     },
     {
@@ -238,6 +203,41 @@
       }
     },
     {
+      "id": "boss25-elder-retail-camera",
+      "title": "Boss 25 Elder: Retail scena13 (36, 28.5) Camera (16:9)",
+      "category": "Boss & Widescreen",
+      "scene": "battle/37",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced",
+        "area_id": 144,
+        "encounter_id": 37
+      },
+      "before": "before/boss25-elder-retail-camera.webp",
+      "after": "after/boss25-elder-retail-camera.webp",
+      "before_label": "Stage 2 (16:9)",
+      "after_label": "Stage 3 (16:9, Retail Elder Camera)",
+      "zoom": "zoom/boss25-elder-retail-camera.webp",
+      "metrics": {
+        "area_id": 144,
+        "encounter_id": 37,
+        "tick": 4360,
+        "changed_px": 897350,
+        "vulkan_vuids": 0,
+        "group": "Boss Camera & Staging",
+        "mean_luma_ratio_center": 1.4473,
+        "center_p5_before": 31,
+        "center_p5_after": 31,
+        "zoom_x": 160,
+        "zoom_y": 240,
+        "camera_x": 36,
+        "camera_y": 28.5
+      }
+    },
+    {
       "id": "boss26-ammonite-four",
       "title": "Boss 26 Ammonite: 4 Distinct Non-Overlapping Battlers (16:9)",
       "category": "Boss & Widescreen",
@@ -260,14 +260,14 @@
         "area_id": 134,
         "encounter_id": 38,
         "tick": 4360,
-        "changed_px": 911777,
+        "changed_px": 915971,
         "vulkan_vuids": 0,
         "group": "Boss Camera & Staging",
-        "mean_luma_ratio_center": 1.0376,
+        "mean_luma_ratio_center": 1.0886,
         "center_p5_before": 33,
         "center_p5_after": 32,
-        "zoom_x": 80,
-        "zoom_y": 60
+        "zoom_x": 380,
+        "zoom_y": 80
       }
     }
   ]
