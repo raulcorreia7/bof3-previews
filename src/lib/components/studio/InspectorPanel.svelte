@@ -1,8 +1,10 @@
 <script lang="ts">
   import CheckIcon from "@lucide/svelte/icons/check";
+  import DownloadIcon from "@lucide/svelte/icons/download";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import GitPullRequestIcon from "@lucide/svelte/icons/git-pull-request";
   import Grid3x3Icon from "@lucide/svelte/icons/grid-3x3";
+  import ImageIcon from "@lucide/svelte/icons/image";
   import Link2Icon from "@lucide/svelte/icons/link-2";
   import Maximize2Icon from "@lucide/svelte/icons/maximize-2";
   import MessageSquareIcon from "@lucide/svelte/icons/message-square";
@@ -13,6 +15,7 @@
   import { Kbd } from "$lib/components/ui/kbd/index.js";
   import { Separator } from "$lib/components/ui/separator/index.js";
   import { copyToClipboard } from "$lib/clipboard.ts";
+  import { copyActiveSplitImage, downloadActiveSplitImage } from "$lib/exportComposite.ts";
   import {
     type MatrixDataset,
     type MatrixScene,
@@ -428,6 +431,29 @@
           <MessageSquareIcon class="size-3" />
         {/if}
         <span>Discord</span>
+      </Button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5">
+      <Button
+        variant="outline"
+        size="xs"
+        class="h-7 gap-1 text-[11px]"
+        onclick={() => void copyActiveSplitImage()}
+        title="Copy current Wipe/Side-by-side frame as PNG for Discord"
+      >
+        <ImageIcon class="size-3" />
+        <span>Copy Split</span>
+      </Button>
+      <Button
+        variant="outline"
+        size="xs"
+        class="h-7 gap-1 text-[11px]"
+        onclick={() => void downloadActiveSplitImage()}
+        title="Download current Wipe/Side-by-side frame as PNG"
+      >
+        <DownloadIcon class="size-3" />
+        <span>Save PNG</span>
       </Button>
     </div>
 

@@ -40,7 +40,7 @@
     type SpellsManifest,
     type SpellStatus,
   } from "$lib/model.ts";
-  import type { AppView } from "$lib/urlState.ts";
+  import { buildShareUrl, type AppView, type UrlState } from "$lib/urlState.ts";
   import {
     cleanDisplayTitle,
     type ExplorerGroup,
@@ -68,6 +68,7 @@
     groups: ExplorerGroup[];
     activeTrackId: string | null;
     activeAssetKey: string | null;
+    urlState?: UrlState;
     onSelectTrack: (trackId: string, assetKey?: string) => void;
     archivedCount: number;
     showArchived: boolean;
@@ -102,6 +103,7 @@
     groups,
     activeTrackId,
     activeAssetKey,
+    urlState,
     onSelectTrack,
     archivedCount,
     showArchived,
@@ -165,6 +167,30 @@
       activePrFilter !== null ||
       mediaFilter !== "all",
   );
+
+  function buildTrackHref(trackId: string, asset?: { shortItem?: { id: string }; entry?: { id: string } }): string {
+    const base = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "./";
+    if (!urlState) {
+      const qs = new URLSearchParams({ track: trackId });
+      if (asset?.shortItem) qs.set("short", asset.shortItem.id);
+      else if (asset?.entry) qs.set("item", `${trackId}/${asset.entry.id}`);
+      return `?${qs.toString()}`;
+    }
+    return buildShareUrl(base, {
+      ...urlState,
+      view: "compare",
+      track: trackId,
+      short: asset?.shortItem ? asset.shortItem.id : null,
+      item: asset?.entry && !asset?.shortItem ? `${trackId}/${asset.entry.id}` : null,
+      t: null,
+    });
+  }
+
+  function handleSpaLinkClick(e: MouseEvent, fn: () => void) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    fn();
+  }
 </script>
 
 <aside class="flex h-full min-h-0 flex-col bg-card">
@@ -411,10 +437,10 @@
                 {#if group.kind === "assets"}
                   {#each group.tracks as row (row.track.id)}
                     {#each row.assets as asset (asset.key)}
-                      <button
-                        type="button"
-                        onclick={() => onSelectTrack(row.track.id, asset.key)}
-                        class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs transition-colors ${
+                      <a
+                        href={buildTrackHref(row.track.id, asset)}
+                        onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id, asset.key))}
+                        class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs no-underline transition-colors ${
                           activeTrackId === row.track.id && activeAssetKey === asset.key
                             ? "bg-primary/15 font-medium text-primary"
                             : "text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -428,15 +454,15 @@
                           {/if}
                           <span class="truncate">{asset.title}</span>
                         </span>
-                      </button>
+                      </a>
                     {/each}
                   {/each}
                 {:else}
                   {#each group.tracks as row (row.track.id)}
-                    <button
-                      type="button"
-                      onclick={() => onSelectTrack(row.track.id)}
-                      class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs transition-colors ${
+                    <a
+                      href={buildTrackHref(row.track.id)}
+                      onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id))}
+                      class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs no-underline transition-colors ${
                         activeTrackId === row.track.id
                           ? "bg-primary/15 font-medium text-primary"
                           : "text-foreground/85 hover:bg-accent hover:text-foreground"
@@ -451,7 +477,7 @@
                         {/if}
                         <span>{row.assets.length}</span>
                       </span>
-                    </button>
+                    </a>
                   {/each}
                 {/if}
               </Collapsible.Content>

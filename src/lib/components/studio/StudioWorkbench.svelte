@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import * as Resizable from "$lib/components/ui/resizable/index.js";
   import * as Sheet from "$lib/components/ui/sheet/index.js";
+  import { toast } from "svelte-sonner";
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   import {
@@ -513,6 +514,52 @@
     const lb = activeDataset.permutations.find((p) => p.id === matrixPermB)?.label ?? matrixPermB;
     return `${la} vs ${lb}`;
   });
+
+  function navigateToAsset(trackId: string, assetKey?: string, push = true) {
+    liveMode = false;
+    const track = projectTracks.find((t) => t.id === trackId) ?? activeTrack;
+    const assets = track ? getTrackAssets(track, projectShorts) : activeTrackAssets;
+    const asset = assetKey ? assets.find((a) => a.key === assetKey) : undefined;
+    if (assetKey) activeAssetKey = assetKey;
+    if (asset?.shortItem) {
+      updateUrl(
+        { view: "compare", track: trackId, short: asset.shortItem.id, item: null, t: null },
+        push,
+      );
+    } else if (asset?.entry) {
+      updateUrl(
+        { view: "compare", track: trackId, item: `${trackId}/${asset.entry.id}`, short: null, t: null },
+        push,
+      );
+    } else {
+      updateUrl({ view: "compare", track: trackId, item: null, short: null, t: null }, push);
+    }
+  }
+
+  let notifiedNewBuildSha = $state<string | null>(null);
+  $effect(() => {
+    if (typeof window === "undefined") return;
+    const checkVersion = async () => {
+      try {
+        const res = await fetch(`./version.json?ts=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { sha?: string };
+        if (data.sha && data.sha !== __APP_BUILD_SHA__ && data.sha !== notifiedNewBuildSha) {
+          notifiedNewBuildSha = data.sha;
+          toast.info(`New Studio build (${data.sha}) deployed`, {
+            action: {
+              label: "Reload",
+              onClick: () => window.location.reload(),
+            },
+          });
+        }
+      } catch {
+        // Ignore offline/dev check failures.
+      }
+    };
+    window.addEventListener("focus", checkVersion);
+    return () => window.removeEventListener("focus", checkVersion);
+  });
 </script>
 
 <ModeWatcher defaultMode="dark" disableHeadScriptInjection={true} />
@@ -582,11 +629,8 @@
               groups={explorerGroups}
               activeTrackId={activeTrack?.id ?? null}
               {activeAssetKey}
-              onSelectTrack={(trackId, assetKey) => {
-                liveMode = false;
-                if (assetKey) activeAssetKey = assetKey;
-                updateUrl({ track: trackId, short: null }, true);
-              }}
+              {urlState}
+              onSelectTrack={(trackId, assetKey) => navigateToAsset(trackId, assetKey, true)}
               {archivedCount}
               {showArchived}
               onToggleArchived={() => (showArchived = !showArchived)}
@@ -676,12 +720,8 @@
               shorts={projectShorts}
               {activeAssetKey}
               onSelectAssetKey={(key) => {
-                activeAssetKey = key;
-                const asset = activeTrackAssets.find((a) => a.key === key);
-                if (asset?.shortItem) {
-                  updateUrl({ short: asset.shortItem.id, item: null });
-                } else if (asset?.entry && activeTrack) {
-                  updateUrl({ item: `${activeTrack.id}/${asset.entry.id}`, short: null });
+                if (activeTrack) {
+                  navigateToAsset(activeTrack.id, key, true);
                 }
               }}
               {stageView}
@@ -768,10 +808,9 @@
           groups={explorerGroups}
           activeTrackId={activeTrack?.id ?? null}
           {activeAssetKey}
+          {urlState}
           onSelectTrack={(trackId, assetKey) => {
-            liveMode = false;
-            if (assetKey) activeAssetKey = assetKey;
-            updateUrl({ track: trackId, short: null }, true);
+            navigateToAsset(trackId, assetKey, true);
             mobileLeftOpen = false;
           }}
           {archivedCount}

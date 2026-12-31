@@ -56,6 +56,7 @@
     VideoSyncScheduler,
   } from "$lib/abVideoSync.ts";
   import { copyToClipboard } from "$lib/clipboard.ts";
+  import { registerActiveStageExporter } from "$lib/exportComposite.ts";
   import type { ZoomSpec } from "$lib/model.ts";
   import { clampSplit, formatTimestamp } from "$lib/urlState.ts";
   import { isVideoUrl } from "$lib/workbench.ts";
@@ -149,6 +150,7 @@
   // Video transport state
   let playing = $state(false);
   let muted = $state(true);
+  let volume = $state(0.85);
   let looping = $state(true);
   let playbackRate = $state<0.25 | 0.5 | 1 | 2>(1);
   let currentTime = $state(0);
@@ -169,6 +171,34 @@
   let activeSyncMode = $state<ActiveSyncMode>("dual");
 
   const effectiveDuration = $derived(mediaDuration || propDuration || 0);
+
+  // Sync volume across video elements
+  $effect(() => {
+    const v = Math.max(0, Math.min(1, volume));
+    if (beforeVideoEl) beforeVideoEl.volume = v;
+    if (afterVideoEl) afterVideoEl.volume = v;
+    if (singleVideoEl) singleVideoEl.volume = v;
+  });
+
+  // Register live stage exporter for 1-click Discord Wipe-Split PNG copy/download
+  $effect(() => {
+    return registerActiveStageExporter(() => {
+      const imgs = stageEl ? Array.from(stageEl.querySelectorAll("img")) : [];
+      const bEl = isPairedVideo ? beforeVideoEl : (imgs[0] ?? null);
+      const aEl = isPairedVideo ? afterVideoEl : (imgs[1] ?? imgs[0] ?? null);
+      const sEl = isSingleVideo ? singleVideoEl : (imgs[0] ?? null);
+      return {
+        beforeEl: bEl,
+        afterEl: aEl,
+        singleEl: sEl,
+        view,
+        splitPct: localSplit,
+        beforeLabel,
+        afterLabel,
+        title,
+      };
+    });
+  });
 
   // Report media info upward cleanly (untracked callback to prevent reactive cycles)
   $effect(() => {
@@ -1155,6 +1185,47 @@
         >
           <SkipForwardIcon class="size-3.5" />
         </Button>
+
+        {#if hasAudio}
+          <div class="ml-1 flex items-center gap-1 border-l pl-1.5">
+            <Button
+              variant={muted ? "outline" : "secondary"}
+              size="xs"
+              class="h-6 gap-1 px-1.5 text-[11px]"
+              onclick={() => (muted = !muted)}
+              aria-label={muted ? "Unmute engine audio" : "Mute engine audio"}
+              aria-pressed={!muted}
+              title={audioNote ?? "Original engine playback audio"}
+            >
+              {#if muted}
+                <VolumeXIcon class="size-3" />
+                <span class="hidden sm:inline">Muted</span>
+              {:else}
+                <Volume2Icon class="size-3 text-primary" />
+                <span class="eq-bars text-primary" aria-hidden="true"><span></span><span></span><span></span></span>
+              {/if}
+            </Button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value={muted ? 0 : volume}
+              oninput={(e) => {
+                const next = Number((e.currentTarget as HTMLInputElement).value);
+                volume = next;
+                muted = next <= 0.001;
+              }}
+              aria-label="Audio volume"
+              title="Audio volume"
+              class="h-1 w-14 cursor-pointer accent-primary"
+            />
+          </div>
+        {:else}
+          <Badge variant="outline" class="ml-1 h-6 font-mono text-[10px] text-muted-foreground">
+            Silent
+          </Badge>
+        {/if}
       </div>
 
       <span class="min-w-20 font-mono text-[11px] tabular-nums text-muted-foreground">
@@ -1202,30 +1273,6 @@
         >
           <RepeatIcon class="size-3" />
         </Toggle>
-
-        {#if hasAudio}
-          <Button
-            variant={muted ? "outline" : "secondary"}
-            size="xs"
-            class="h-6 gap-1.5 px-2 text-[11px]"
-            onclick={() => (muted = !muted)}
-            aria-label={muted ? "Unmute engine audio" : "Mute engine audio"}
-            aria-pressed={!muted}
-            title={audioNote ?? "Original engine playback audio"}
-          >
-            {#if muted}
-              <VolumeXIcon class="size-3" />
-              <span class="hidden sm:inline">Muted</span>
-            {:else}
-              <Volume2Icon class="size-3 text-primary" />
-              <span class="eq-bars text-primary" aria-hidden="true"><span></span><span></span><span></span></span>
-            {/if}
-          </Button>
-        {:else}
-          <Badge variant="outline" class="h-6 font-mono text-[10px] text-muted-foreground">
-            Silent
-          </Badge>
-        {/if}
 
         {#if onCopyTimeUrl}
           <Button
