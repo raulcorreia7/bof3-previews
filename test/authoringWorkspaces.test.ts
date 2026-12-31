@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EditorWorkspaceClient } from "../src/lib/studio/workspaces/editorClient.ts";
 import {
+  extractTierAndRelPath,
+  PipelineReviewClient,
+} from "../src/lib/studio/workspaces/pipelineClient.ts";
+import {
   ENGINE_EDITOR_ABI_VERSION,
   ENGINE_EDITOR_SYMBOLS,
 } from "../src/lib/studio/workspaces/schema.ts";
@@ -203,4 +207,101 @@ test("WasmCookClient cooks deterministic .pk4 and BGR555 CLUT .zip in fallback a
   });
   assert.equal(out.backend, "wasm");
   assert.deepEqual(out.bytes, mockPayload);
+});
+
+test("PipelineReviewClient gates availability, fetches detail/peaks, and handles overrides", async () => {
+  const unavailable = new PipelineReviewClient({
+    baseUrl: "http://127.0.0.1:8765",
+    fetchImpl: async () => new Response("Not Found", { status: 404 }),
+  });
+  assert.equal(await unavailable.probeIndex(), null);
+
+  const seen: Array<{ method: string; url: string }> = [];
+  const client = new PipelineReviewClient({
+    baseUrl: "http://127.0.0.1:8765/",
+    fetchImpl: async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? "GET";
+      seen.push({ method, url });
+      if (url.endsWith("/api/v1/remaster/index")) {
+        return jsonResponse({
+          summary: { tiers: 4, t1: 12, t2: 40, t3: 8, t4: { packs: 3, dashboard: 1 } },
+          assets: [
+            {
+              id: "audio/bgm_01",
+              group: "audio",
+              category: "music",
+              kind: "wav",
+              title: "Cedar Woods",
+            },
+          ],
+        });
+      }
+      if (url.endsWith("/api/v1/remaster/asset/audio/bgm_01")) {
+        return jsonResponse({
+          item: {
+            id: "audio/bgm_01",
+            group: "audio",
+            category: "music",
+            kind: "wav",
+            title: "Cedar Woods",
+          },
+          files: [
+            {
+              role: "source",
+              name: "bgm_01.wav",
+              url: "/api/v1/remaster/file/t2/audio/bgm_01.wav",
+              rel_path: "audio/bgm_01.wav",
+              bytes: 4096,
+            },
+          ],
+          sidecars: { meta: { loop: true } },
+          override: null,
+        });
+      }
+      if (url.includes("/api/v1/remaster/peaks/t2/audio/bgm_01.wav?n=240")) {
+        return jsonResponse({
+          duration_sec: 12.5,
+          sample_rate: 44100,
+          buckets: 2,
+          min: [-0.5, -0.25],
+          max: [0.5, 0.25],
+        });
+      }
+      if (url.endsWith("/api/v1/remaster/override/audio/bgm_01")) {
+        return jsonResponse({ asset: "audio/bgm_01", override: { gain_db: -1.5 } });
+      }
+      if (url.endsWith("/api/v1/remaster/revert/audio/bgm_01")) {
+        return new Response("Forbidden", { status: 403 });
+      }
+      return new Response("Not Found", { status: 404 });
+    },
+  });
+
+  const idx = await client.probeIndex();
+  assert.equal(idx?.summary.t2, 40);
+  assert.equal(idx?.assets.length, 1);
+
+  const detail = await client.getAsset("audio/bgm_01");
+  assert.equal(detail?.files.length, 1);
+  assert.equal(
+    client.fileUrl(detail?.files[0]?.url ?? ""),
+    "http://127.0.0.1:8765/api/v1/remaster/file/t2/audio/bgm_01.wav",
+  );
+  assert.equal(client.fileUrl("https://evil.example/a.png"), null);
+
+  const loc = extractTierAndRelPath(detail?.files[0]?.url ?? "");
+  assert.deepEqual(loc, { tier: "t2", relPath: "audio/bgm_01.wav" });
+
+  const peaks = await client.getAudioPeaks("t2", "audio/bgm_01.wav", 240);
+  assert.equal(peaks?.sample_rate, 44100);
+
+  const saved = await client.saveOverride("audio/bgm_01", { gain_db: -1.5 });
+  assert.equal(saved.ok, true);
+
+  const reverted = await client.revertOverride("audio/bgm_01");
+  assert.equal(reverted.ok, false);
+  if (!reverted.ok) assert.equal(reverted.status, 403);
+
+  assert.ok(seen.some((r) => r.method === "POST" && r.url.endsWith("/api/v1/remaster/override/audio/bgm_01")));
 });
