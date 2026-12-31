@@ -41,12 +41,20 @@
   }: Props = $props();
 
   let stageView = $state<CompareStageView>("wipe");
-  let showMp4 = $state(false);
+  let showMotion = $state(true);
+
+  const hasPairedVideo = $derived(Boolean(spell?.beforeVideoSrc && spell?.afterVideoSrc));
+  const hasMotionVideo = $derived(Boolean(hasPairedVideo || spell?.mp4Src));
 
   $effect(() => {
     void spell?.id;
-    showMp4 = false;
-    if (stageView === "loop" && !spell?.gifSrc) {
+    const paired = Boolean(spell?.beforeVideoSrc && spell?.afterVideoSrc);
+    showMotion = Boolean(paired || spell?.mp4Src);
+    if (paired) {
+      if (!["wipe", "side", "blink", "before", "after"].includes(stageView)) {
+        stageView = "wipe";
+      }
+    } else if (stageView === "loop" && !spell?.gifSrc) {
       stageView = "wipe";
     }
   });
@@ -63,14 +71,14 @@
   );
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
+<div class="studio-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-2.5 sm:p-3">
   {#if !manifest || !spell}
     <div class="flex flex-1 items-center justify-center rounded-xl border bg-card/60 p-8 text-xs text-muted-foreground">
       Loading 241-spell audit catalog...
     </div>
   {:else}
     <!-- Spell Header Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/85 px-3 py-2">
+    <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/85 px-3 py-2">
       <div class="flex flex-wrap items-center gap-1.5">
         <SparklesIcon class="size-4 text-amber-400" />
         <span class="text-xs font-semibold text-foreground">
@@ -97,15 +105,27 @@
       </div>
 
       <div class="flex items-center gap-1.5">
-        {#if spell.mp4Src}
+        {#if hasMotionVideo}
           <Button
-            variant={showMp4 ? "secondary" : "outline"}
+            variant={showMotion ? "secondary" : "outline"}
             size="xs"
+            data-testid="spell-media-toggle"
             class="h-6.5 gap-1 text-[11px]"
-            onclick={() => (showMp4 = !showMp4)}
+            onclick={() => (showMotion = !showMotion)}
           >
             <FilmIcon class="size-3" />
-            <span>{showMp4 ? "Back to Stills" : "Full-Cycle MP4"}</span>
+            <span>{showMotion ? "Peak Still" : "Video"}</span>
+          </Button>
+        {:else if spell.gifSrc}
+          <Button
+            variant={stageView === "loop" ? "secondary" : "outline"}
+            size="xs"
+            data-testid="spell-media-toggle"
+            class="h-6.5 gap-1 text-[11px]"
+            onclick={() => (stageView = stageView === "loop" ? "wipe" : "loop")}
+          >
+            <FilmIcon class="size-3" />
+            <span>{stageView === "loop" ? "Peak Still" : "Animated Loop"}</span>
           </Button>
         {/if}
         {#if spell.trackId && onOpenLinkedTrack}
@@ -126,16 +146,20 @@
     <MediaCompareStage
       title={spell.name}
       subtitle={`${spell.element} / ${spell.family}`}
-      beforeSrc={showMp4 ? undefined : spell.beforeSrc}
-      afterSrc={showMp4 ? undefined : spell.afterSrc}
+      beforeSrc={showMotion ? undefined : spell.beforeSrc}
+      afterSrc={showMotion ? undefined : spell.afterSrc}
       beforeLabel={spell.beforeLabel ?? "Vanilla"}
       afterLabel={spell.afterLabel ?? "Modern VFX"}
-      clipSrc={showMp4 ? spell.mp4Src : undefined}
+      beforeVideoSrc={showMotion ? spell.beforeVideoSrc : undefined}
+      afterVideoSrc={showMotion ? spell.afterVideoSrc : undefined}
+      clipSrc={showMotion && !hasPairedVideo ? spell.mp4Src : undefined}
       posterSrc={spell.afterSrc}
-      loopImageSrc={showMp4 ? undefined : spell.gifSrc}
-      view={showMp4 ? "after" : stageView}
+      loopImageSrc={showMotion ? undefined : spell.gifSrc}
+      hasAudio={showMotion ? spell.hasAudio : false}
+      audioNote={showMotion ? spell.audioNote : undefined}
+      view={showMotion ? (hasPairedVideo ? stageView : "after") : stageView}
       onViewChange={(v) => {
-        if (!showMp4) stageView = v;
+        stageView = v;
       }}
       split={urlState.split}
       onSplitChange={(s) => onUpdateUrl({ split: s })}
@@ -146,7 +170,7 @@
     />
 
     <!-- QA Audit Checklist & Honest Finding -->
-    <div class="grid grid-cols-1 gap-2 lg:grid-cols-12">
+    <div class="grid shrink-0 grid-cols-1 gap-2 lg:grid-cols-12">
       <div class="flex flex-wrap items-center gap-1.5 rounded-lg border bg-card/80 p-2.5 lg:col-span-5">
         {#each checklistRows as row (row.key)}
           <div class="inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2 py-1 text-[11px]">
@@ -173,14 +197,18 @@
       onOpenChange={(o) => onLightboxOpenChange?.(o)}
       title={spell.name}
       subtitle={`${spell.element} / ${spell.family}`}
-      beforeSrc={showMp4 ? undefined : spell.beforeSrc}
-      afterSrc={showMp4 ? undefined : spell.afterSrc}
+      beforeSrc={showMotion ? undefined : spell.beforeSrc}
+      afterSrc={showMotion ? undefined : spell.afterSrc}
       beforeLabel={spell.beforeLabel ?? "Vanilla"}
       afterLabel={spell.afterLabel ?? "Modern VFX"}
-      clipSrc={showMp4 ? spell.mp4Src : undefined}
+      beforeVideoSrc={showMotion ? spell.beforeVideoSrc : undefined}
+      afterVideoSrc={showMotion ? spell.afterVideoSrc : undefined}
+      clipSrc={showMotion && !hasPairedVideo ? spell.mp4Src : undefined}
       posterSrc={spell.afterSrc}
-      loopImageSrc={showMp4 ? undefined : spell.gifSrc}
-      initialView={showMp4 ? "after" : stageView}
+      loopImageSrc={showMotion ? undefined : spell.gifSrc}
+      hasAudio={showMotion ? spell.hasAudio : false}
+      audioNote={showMotion ? spell.audioNote : undefined}
+      initialView={showMotion ? (hasPairedVideo ? stageView : "after") : stageView}
       initialSplit={urlState.split}
       pixel={urlState.pixel}
       onPixelChange={(px) => onUpdateUrl({ pixel: px })}

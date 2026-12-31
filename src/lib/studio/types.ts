@@ -21,6 +21,30 @@ export type EngineRuntimeInput =
   | { kind: "url"; url: string; label: string; origin?: InputOrigin }
   | { kind: "local"; files: LocalInputFile[]; entryUrl?: string; label: string };
 
+export interface OpfsDiscFileEntry {
+  path: string;
+  size: number;
+}
+
+export interface OpfsDiscManifest {
+  version: 1;
+  name: string;
+  kind: "image" | "folder";
+  entryPath: string;
+  totalBytes: number;
+  savedAt: number;
+  files: OpfsDiscFileEntry[];
+}
+
+export interface OpfsDiscCacheMeta {
+  namespace: "bof3-disc-cache/v1";
+  name: string;
+  kind: "image" | "folder";
+  entryPath: string;
+  totalBytes: number;
+  savedAt: number;
+}
+
 export type DiscInput =
   | { kind: "none" }
   | {
@@ -28,6 +52,7 @@ export type DiscInput =
       files: LocalInputFile[];
       primaryName: string;
       totalBytes: number;
+      opfsCache?: OpfsDiscCacheMeta;
     }
   | {
       kind: "url";
@@ -124,7 +149,13 @@ export interface Bof3MountInputsMessage {
   type: "bof3:mount-inputs";
   disc:
     | { kind: "none" }
-    | { kind: "local"; name: string; totalBytes: number; files: { name: string; size: number }[] }
+    | {
+        kind: "local";
+        name: string;
+        totalBytes: number;
+        files: { name: string; size: number }[];
+        opfsCache?: OpfsDiscCacheMeta;
+      }
     | { kind: "url"; url: string; manifestType: "range" | "sources.toml"; totalBytes: number };
   mods: { id: string; name: string; size: number }[];
   modIds?: string[];

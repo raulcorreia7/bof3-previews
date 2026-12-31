@@ -527,6 +527,90 @@ async function main(): Promise<void> {
       `switchedOpen=${activeAfterOpen}, switchedEnhanced=${activeAfterEnh}`,
     );
     await multiEnginePage.close();
+
+    // Shared OPFS disc cache (bof3-disc-cache/v1/manifest.json) reload auto-restore + Forget check
+    const opfsPage: any = await desktopCtx.newPage();
+    await opfsPage.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    const seededOpfs = await opfsPage.evaluate(async () => {
+      if (!navigator.storage?.getDirectory) return false;
+      const root = await navigator.storage.getDirectory();
+      const cacheRoot = await root.getDirectoryHandle("bof3-disc-cache", { create: true });
+      const v1 = await cacheRoot.getDirectoryHandle("v1", { create: true });
+      const payload = new Uint8Array([0x42, 0x4f, 0x46, 0x33, 0x01, 0x02, 0x03, 0x04]);
+      const fh = await v1.getFileHandle("bof3-test.bin", { create: true });
+      const fw = await fh.createWritable();
+      await fw.write(payload);
+      await fw.close();
+      const mh = await v1.getFileHandle("manifest.json", { create: true });
+      const mw = await mh.createWritable();
+      await mw.write(
+        JSON.stringify({
+          version: 1,
+          name: "bof3-test.bin",
+          kind: "image",
+          entryPath: "bof3-test.bin",
+          totalBytes: payload.byteLength,
+          savedAt: Date.now(),
+          files: [{ path: "bof3-test.bin", size: payload.byteLength }],
+        }),
+      );
+      await mw.close();
+      return true;
+    });
+    await opfsPage.reload({ waitUntil: "networkidle" });
+    await opfsPage.waitForTimeout(300);
+    await opfsPage.locator('header button[aria-label="Configure Studio Inputs"]').click();
+    await opfsPage.waitForSelector('[data-testid="opfs-cached-badge"]', { timeout: 10000 });
+    const badgeText = ((await opfsPage.locator('[data-testid="opfs-cached-badge"]').textContent()) ?? "").trim();
+    await opfsPage.locator('[data-testid="forget-disc-cache"]').click();
+    await opfsPage.waitForTimeout(300);
+    const clearedOpfs = await opfsPage.evaluate(async () => {
+      try {
+        const root = await navigator.storage.getDirectory();
+        const cacheRoot = await root.getDirectoryHandle("bof3-disc-cache", { create: false });
+        const v1 = await cacheRoot.getDirectoryHandle("v1", { create: false });
+        await v1.getFileHandle("manifest.json", { create: false });
+        return false;
+      } catch {
+        return true;
+      }
+    });
+    const badgeGone = (await opfsPage.locator('[data-testid="opfs-cached-badge"]').count()) === 0;
+    record(
+      "desktop:opfs-disc-persistence",
+      seededOpfs && badgeText.includes("bof3-test.bin") && clearedOpfs && badgeGone,
+      `seeded=${seededOpfs}, badge="${badgeText}", clearedOpfs=${clearedOpfs}, badgeGone=${badgeGone}`,
+    );
+    await opfsPage.close();
+
+    // Always-visible playback controls on Spells (MP4 default + Peak Still toggle + Animated WebP ImageDecoder controls)
+    const spellsPage: any = await desktopCtx.newPage();
+    await spellsPage.goto(`${BASE_URL}/?view=spells&spell=105-kyrie`, { waitUntil: "networkidle" });
+    await spellsPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+    const kyrieHasVideoDefault = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) > 0;
+    await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+    await spellsPage.waitForTimeout(200);
+    const kyrieSwitchedToStill = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) === 0;
+    await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+    await spellsPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+    const kyrieBackToVideo = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) > 0;
+
+    await spellsPage.goto(`${BASE_URL}/?view=spells&spell=001-nue-stomp`, { waitUntil: "networkidle" });
+    await spellsPage.waitForSelector('[data-testid="spell-media-toggle"]', { timeout: 10000 });
+    await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+    await spellsPage.waitForSelector('[data-testid="loop-scrubber"]', { timeout: 10000 });
+    await spellsPage.locator('button[aria-label="Pause animation"]').click();
+    const frameBefore = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
+    await spellsPage.locator('button[aria-label="Next frame"]').click();
+    await spellsPage.waitForTimeout(150);
+    const frameAfter = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
+    const loopControlsOk = Boolean(frameBefore && frameAfter && frameBefore !== frameAfter);
+    record(
+      "desktop:spells-playback",
+      kyrieHasVideoDefault && kyrieSwitchedToStill && kyrieBackToVideo && loopControlsOk,
+      `kyrieDefaultVideo=${kyrieHasVideoDefault}, toggleStill=${kyrieSwitchedToStill}, backToVideo=${kyrieBackToVideo}, loopStep="${frameBefore}"->"${frameAfter}"`,
+    );
+    await spellsPage.close();
     await desktopCtx.close();
 
     // 2. Mobile (390x844)
@@ -575,11 +659,12 @@ async function main(): Promise<void> {
     }
     await mobileCtx.close();
 
-    // 3. Responsive geometry & hit-test guards (320x568 portrait, 844x390 landscape, 390x844 portrait)
+    // 3. Responsive geometry & hit-test guards (320x568 portrait, 844x390 landscape, 390x844 portrait, 1280x720 desktop)
     const responsiveViewports = [
       { name: "mobile-320", width: 320, height: 568, hasTouch: true },
       { name: "landscape-844", width: 844, height: 390, hasTouch: true },
       { name: "mobile-390", width: 390, height: 844, hasTouch: true },
+      { name: "desktop-1280", width: 1280, height: 720, hasTouch: false },
     ];
     const responsiveRoutes = ["/p/boss-shadows-fix/", "/p/openbof3-stage3-zero-limits/"];
 
@@ -664,7 +749,13 @@ async function main(): Promise<void> {
             }
           }
 
-          // 2. Stage media hit-test & non-overlapping filmstrip
+          // 2. Stage media hit-test, non-overlapping filmstrip, zero vertical auto-scroll, zero label overlap, zero vertical crop
+          const headerEl = document.querySelector("header") as HTMLElement | null;
+          const compareScrollEl = document.querySelector("main > div") as HTMLElement | null;
+          if (compareScrollEl && compareScrollEl.scrollTop > 1) {
+            issues.push(`workspace auto-scrolled vertically on load (scrollTop=${Math.round(compareScrollEl.scrollTop)}px)`);
+          }
+
           const viewportEl = document.querySelector('[data-testid="stage-viewport"]') as HTMLElement | null;
           const filmstripEl = document.querySelector('[role="listbox"][aria-label="Track media gallery"]') as HTMLElement | null;
           const mediaEl = (viewportEl?.querySelector("video") ??
@@ -679,6 +770,12 @@ async function main(): Promise<void> {
             if (mr.width <= 0 || mr.height <= 0) {
               issues.push("stage media has zero size");
             } else {
+              if (headerEl && mr.top < headerEl.getBoundingClientRect().bottom - 1) {
+                issues.push(`stage media hidden behind header (media.top=${Math.round(mr.top)} < header.bottom=${Math.round(headerEl.getBoundingClientRect().bottom)})`);
+              }
+              if (mr.top < vr.top - 1 || mr.bottom > vr.bottom + 1) {
+                issues.push(`stage media vertically cropped by viewport (media=${Math.round(mr.top)}..${Math.round(mr.bottom)}, viewport=${Math.round(vr.top)}..${Math.round(vr.bottom)})`);
+              }
               const mHit = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
               if (!mHit || !viewportEl.contains(mHit)) {
                 issues.push(
@@ -694,6 +791,17 @@ async function main(): Promise<void> {
               if (fr.top < vr.bottom - 1) {
                 issues.push(`filmstrip overlaps stage viewport (filmstrip.top=${Math.round(fr.top)} < viewport.bottom=${Math.round(vr.bottom)})`);
               }
+            }
+          }
+
+          // 2b. Wipe Before/After labels must never overlap horizontally
+          const lblBefore = document.querySelector('[data-testid="stage-label-before"]') as HTMLElement | null;
+          const lblAfter = document.querySelector('[data-testid="stage-label-after"]') as HTMLElement | null;
+          if (lblBefore && lblAfter) {
+            const lb = lblBefore.getBoundingClientRect();
+            const la = lblAfter.getBoundingClientRect();
+            if (lb.width > 0 && la.width > 0 && lb.right > la.left + 1) {
+              issues.push(`before/after labels overlap by ${Math.round(lb.right - la.left)}px`);
             }
           }
 

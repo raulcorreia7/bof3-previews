@@ -31,12 +31,24 @@
     parseSourcesToml,
   } from "$lib/studio/discovery.ts";
   import {
-    clearDirectoryHandle,
-    collectHandleFiles,
+    clearAllPersistedDiscCaches,
+    collectHandleFilesWithPaths,
     ensureDirectoryPermission,
-    loadDirectoryHandle,
+    ensureFileHandlesPermission,
+    extractDroppedItems,
+    loadFileHandles,
+    loadSavedFolderRecord,
     pickAndPersistDataFolder,
+    pickAndPersistDiscFiles,
+    readOpfsDiscManifest,
     readTextFromDirectory,
+    type SavedFilesRecord,
+    type SavedFolderRecord,
+    saveDirectoryHandle,
+    saveFileHandles,
+    saveOpfsDiscCache,
+    selectCacheableFolderFiles,
+    toOpfsCacheMeta,
     type WritableDirectoryHandle,
     writeFileToDirectory,
   } from "$lib/studio/folderStore.ts";
@@ -63,6 +75,7 @@
   } from "$lib/studio/streamHost.ts";
   import {
     EMPTY_INPUTS_STATE,
+    type OpfsDiscManifest,
     STUDIO_SERVER_PRESETS,
     type StreamTelemetry,
     type StudioInputsState,
@@ -91,10 +104,15 @@
   let customEngineUrl = $state("");
   let customDiscUrl = $state("");
   let folderInputEl = $state<HTMLInputElement | null>(null);
+  let discInputEl = $state<HTMLInputElement | null>(null);
 
-  // Persisted IndexedDB Data Folder handle
-  let savedDirHandle = $state<WritableDirectoryHandle | null>(null);
+  // Shared IndexedDB (bof3-web-handles) + OPFS (bof3-disc-cache/v1) persistence state
+  let savedDirRecord = $state<SavedFolderRecord | null>(null);
+  let savedFilesRecord = $state<SavedFilesRecord | null>(null);
   let activeDirHandle = $state<WritableDirectoryHandle | null>(null);
+  let opfsManifest = $state<OpfsDiscManifest | null>(null);
+  let cachingPct = $state<number | null>(null);
+  let dragOver = $state(false);
   let dirWritable = $state(false);
   let reconnectingFolder = $state(false);
 
@@ -126,13 +144,42 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
   $effect(() => {
     if (!open) return;
     let cancelled = false;
-    void loadDirectoryHandle().then((handle) => {
-      if (!cancelled) savedDirHandle = handle;
+    void Promise.all([
+      readOpfsDiscManifest(),
+      loadSavedFolderRecord(),
+      loadFileHandles(),
+    ]).then(([manifest, dirRec, filesRec]) => {
+      if (cancelled) return;
+      opfsManifest = manifest;
+      savedDirRecord = dirRec;
+      savedFilesRecord = filesRec;
     });
     return () => {
       cancelled = true;
     };
   });
+
+  const activeCacheInfo = $derived.by(() => {
+    if (opfsManifest) {
+      return {
+        name: opfsManifest.name,
+        totalBytes: opfsManifest.totalBytes,
+        kind: opfsManifest.kind,
+      };
+    }
+    if (inputs.disc.kind === "local" && inputs.disc.opfsCache) {
+      return {
+        name: inputs.disc.opfsCache.name,
+        totalBytes: inputs.disc.opfsCache.totalBytes,
+        kind: inputs.disc.opfsCache.kind,
+      };
+    }
+    return null;
+  });
+
+  const hasSavedPersistence = $derived(
+    Boolean(activeCacheInfo || savedDirRecord || savedFilesRecord),
+  );
 
   const liveReady = $derived(hasLiveEngineReady(inputs));
 
@@ -178,16 +225,45 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
     }
   }
 
+  async function cacheFilesToOpfs(
+    name: string,
+    kind: "image" | "folder",
+    entries: Array<{ path: string; source: File }>,
+    applyNext: (meta: ReturnType<typeof toOpfsCacheMeta>) => void,
+  ) {
+    const toCache = kind === "folder" ? selectCacheableFolderFiles(entries) : entries;
+    if (toCache.length === 0) return;
+    cachingPct = 0;
+    try {
+      const manifest = await saveOpfsDiscCache({
+        name,
+        kind,
+        files: toCache,
+        onProgress: (done, total) => {
+          cachingPct = total > 0 ? Math.round((done / total) * 100) : 100;
+        },
+      });
+      if (manifest) {
+        opfsManifest = manifest;
+        applyNext(toOpfsCacheMeta(manifest));
+      }
+    } finally {
+      cachingPct = null;
+    }
+  }
+
   async function mountDirectoryHandle(handle: WritableDirectoryHandle, writable: boolean) {
-    const files = await collectHandleFiles(handle);
+    const filesWithPaths = await collectHandleFilesWithPaths(handle);
+    const files = filesWithPaths.map((f) => f.file);
     const scan = scanLocalFolderFiles(files, {
       folderName: handle.name,
       createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
     });
     activeDirHandle = handle;
-    savedDirHandle = handle;
+    savedDirRecord = { name: handle.name, handle, savedAt: Date.now() };
     dirWritable = writable;
-    onChangeInputs(applyLocalFolderScan(inputs, scan));
+    const mounted = applyLocalFolderScan(inputs, scan);
+    onChangeInputs(mounted);
 
     const existingStateText = await readTextFromDirectory(handle, "mods/mod_state.toml");
     if (existingStateText) {
@@ -196,6 +272,16 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
       saveLocalModState(parsed);
     }
     toast.success(`Mounted ${handle.name}: ${scan.summaryLabel}`);
+    void cacheFilesToOpfs(
+      handle.name,
+      "folder",
+      filesWithPaths.map((f) => ({ path: f.path, source: f.file })),
+      (meta) => {
+        if (mounted.disc.kind === "local") {
+          onChangeInputs({ ...mounted, disc: { ...mounted.disc, opfsCache: meta } });
+        }
+      },
+    );
   }
 
   async function handlePickFolder() {
@@ -207,9 +293,10 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
         createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
       });
       activeDirHandle = picked.handle;
-      savedDirHandle = picked.handle;
+      savedDirRecord = { name: picked.folderName, handle: picked.handle, savedAt: Date.now() };
       dirWritable = picked.writable;
-      onChangeInputs(applyLocalFolderScan(inputs, scan));
+      const mounted = applyLocalFolderScan(inputs, scan);
+      onChangeInputs(mounted);
 
       const existingStateText = await readTextFromDirectory(picked.handle, "mods/mod_state.toml");
       if (existingStateText) {
@@ -218,44 +305,135 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
         saveLocalModState(parsed);
       }
       toast.success(`Mounted ${picked.folderName}: ${scan.summaryLabel}`);
+      void cacheFilesToOpfs(
+        picked.folderName,
+        "folder",
+        picked.filesWithPaths.map((f) => ({ path: f.path, source: f.file })),
+        (meta) => {
+          if (mounted.disc.kind === "local") {
+            onChangeInputs({ ...mounted, disc: { ...mounted.disc, opfsCache: meta } });
+          }
+        },
+      );
       return;
     }
     folderInputEl?.click();
   }
 
-  async function handleReconnectSavedFolder() {
-    if (!savedDirHandle) return;
-    reconnectingFolder = true;
-    try {
-      const perm = await ensureDirectoryPermission(savedDirHandle, "readwrite");
-      if (!perm.granted) {
-        toast.error("Folder permission was denied");
-        return;
+  async function handleReconnectSaved() {
+    if (savedDirRecord) {
+      reconnectingFolder = true;
+      try {
+        const perm = await ensureDirectoryPermission(savedDirRecord.handle, "readwrite");
+        if (!perm.granted) {
+          toast.error("Folder permission was denied");
+          return;
+        }
+        await mountDirectoryHandle(savedDirRecord.handle, perm.writable);
+      } finally {
+        reconnectingFolder = false;
       }
-      await mountDirectoryHandle(savedDirHandle, perm.writable);
-    } finally {
-      reconnectingFolder = false;
+      return;
+    }
+    if (savedFilesRecord) {
+      reconnectingFolder = true;
+      try {
+        const ok = await ensureFileHandlesPermission(savedFilesRecord.handles, true);
+        if (!ok) {
+          toast.error("Disc file permission was denied");
+          return;
+        }
+        const files = await Promise.all(savedFilesRecord.handles.map((h) => h.getFile()));
+        const nextDisc = attachDiscFiles(files);
+        onChangeInputs({ ...inputs, disc: nextDisc });
+        toast.success(`Reconnected ${savedFilesRecord.name}`);
+        void cacheFilesToOpfs(
+          savedFilesRecord.name,
+          "image",
+          files.map((f) => ({ path: f.name, source: f })),
+          (meta) => {
+            if (nextDisc.kind === "local") {
+              onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: meta } });
+            }
+          },
+        );
+      } finally {
+        reconnectingFolder = false;
+      }
     }
   }
 
-  async function handleForgetFolder() {
-    await clearDirectoryHandle();
-    savedDirHandle = null;
+  async function handleForgetCachedDisc() {
+    await clearAllPersistedDiscCaches();
+    opfsManifest = null;
+    savedDirRecord = null;
+    savedFilesRecord = null;
     activeDirHandle = null;
     dirWritable = false;
-    toast.info("Cleared remembered data folder");
+    if (inputs.disc.kind === "local") {
+      onChangeInputs({ ...inputs, disc: { kind: "none" } });
+    }
+    toast.info("Cleared cached disc and remembered handles");
   }
 
   function handleFallbackFolderChange(ev: Event) {
     const list = (ev.currentTarget as HTMLInputElement).files;
     if (!list || list.length === 0) return;
     const files = Array.from(list);
+    const firstRel = (files[0] as File & { webkitRelativePath?: string }).webkitRelativePath ?? "";
+    const folderName = firstRel.includes("/") ? firstRel.split("/")[0]! : "Local Folder";
     const scan = scanLocalFolderFiles(files, {
-      folderName: "Local Folder",
+      folderName,
       createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
     });
-    onChangeInputs(applyLocalFolderScan(inputs, scan));
+    const mounted = applyLocalFolderScan(inputs, scan);
+    onChangeInputs(mounted);
     toast.success(`Mounted ${scan.summaryLabel}`);
+    const entries = files.map((f) => {
+      const rel = (f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name;
+      const trimmed = rel.startsWith(`${folderName}/`) ? rel.slice(folderName.length + 1) : rel;
+      return { path: trimmed || f.name, source: f };
+    });
+    void cacheFilesToOpfs(folderName, "folder", entries, (meta) => {
+      if (mounted.disc.kind === "local") {
+        onChangeInputs({ ...mounted, disc: { ...mounted.disc, opfsCache: meta } });
+      }
+    });
+  }
+
+  async function handleDropZone(ev: DragEvent) {
+    ev.preventDefault();
+    dragOver = false;
+    if (!ev.dataTransfer) return;
+    const dropped = await extractDroppedItems(ev.dataTransfer);
+    if (dropped.kind === "folder") {
+      await saveDirectoryHandle(dropped.handle);
+      await mountDirectoryHandle(dropped.handle, true);
+      return;
+    }
+    if (dropped.kind === "files" && dropped.files.length > 0) {
+      if (dropped.handles.length > 0) {
+        await saveFileHandles(dropped.handles);
+        savedFilesRecord = {
+          name: dropped.files[0]!.name,
+          handles: dropped.handles,
+          savedAt: Date.now(),
+        };
+      }
+      const nextDisc = attachDiscFiles(dropped.files);
+      onChangeInputs({ ...inputs, disc: nextDisc });
+      toast.success(`Attached ${dropped.files[0]!.name} (caching to OPFS...)`);
+      void cacheFilesToOpfs(
+        dropped.files[0]!.name,
+        "image",
+        dropped.files.map((f) => ({ path: f.name, source: f })),
+        (meta) => {
+          if (nextDisc.kind === "local") {
+            onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: meta } });
+          }
+        },
+      );
+    }
   }
 
   async function handleProbeServer(targetUrl: string) {
@@ -397,14 +575,49 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
     toast.success("HTTP Range disc endpoint attached");
   }
 
+  async function handlePickDiscFiles() {
+    const picked = await pickAndPersistDiscFiles();
+    if (picked.supported) {
+      if (picked.cancelled) return;
+      savedFilesRecord = { name: picked.name, handles: picked.handles, savedAt: Date.now() };
+      const nextDisc = attachDiscFiles(picked.files);
+      onChangeInputs({ ...inputs, disc: nextDisc });
+      toast.success(`Attached ${picked.name} (zero-copy + OPFS cache)`);
+      void cacheFilesToOpfs(
+        picked.name,
+        "image",
+        picked.files.map((f) => ({ path: f.name, source: f })),
+        (meta) => {
+          if (nextDisc.kind === "local") {
+            onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: meta } });
+          }
+        },
+      );
+      return;
+    }
+    discInputEl?.click();
+  }
+
   function handleDiscFileUpload(ev: Event) {
     const files = (ev.currentTarget as HTMLInputElement).files;
     if (!files || files.length === 0) return;
+    const list = Array.from(files);
+    const nextDisc = attachDiscFiles(list);
     onChangeInputs({
       ...inputs,
-      disc: attachDiscFiles(Array.from(files)),
+      disc: nextDisc,
     });
-    toast.success("Local disc attached (zero-copy File.slice)");
+    toast.success("Local disc attached (zero-copy File.slice + OPFS cache)");
+    void cacheFilesToOpfs(
+      list[0]!.name,
+      "image",
+      list.map((f) => ({ path: f.name, source: f })),
+      (meta) => {
+        if (nextDisc.kind === "local") {
+          onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: meta } });
+        }
+      },
+    );
   }
 
   function handleModsUpload(ev: Event) {
@@ -524,50 +737,77 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
     </Sheet.Header>
 
     <div class="mt-4 space-y-4 text-xs">
-      <!-- 1. 1-Click Open / Reconnect Data Folder (IndexedDB FileSystemDirectoryHandle) -->
-      <Card.Root>
+      <!-- 1. 1-Click Open / Drop / Reconnect Data Folder & Shared OPFS Disc Cache -->
+      <Card.Root
+        class={dragOver ? "border-primary bg-primary/5" : ""}
+        ondragover={(ev) => {
+          ev.preventDefault();
+          dragOver = true;
+        }}
+        ondragleave={() => (dragOver = false)}
+        ondrop={(ev) => void handleDropZone(ev)}
+      >
         <Card.Header class="p-3 pb-2">
           <Card.Title class="flex items-center justify-between gap-1.5 text-xs">
             <span class="flex items-center gap-1.5">
               <FolderOpenIcon class="size-3.5 text-primary" />
-              <span>Data Folder (Zero-Copy Local)</span>
+              <span>Data Folder &amp; Shared Disc Cache</span>
             </span>
-            {#if activeDirHandle}
+            {#if cachingPct !== null}
+              <Badge variant="secondary" class="font-mono text-[10px]">
+                Caching {cachingPct}%
+              </Badge>
+            {:else if activeCacheInfo}
+              <Badge
+                variant="secondary"
+                data-testid="opfs-cached-badge"
+                class="border-emerald-500/40 bg-emerald-500/15 font-mono text-[10px] text-emerald-300"
+              >
+                Cached · {activeCacheInfo.name} ({formatBytesCompact(activeCacheInfo.totalBytes)})
+              </Badge>
+            {:else if activeDirHandle}
               <Badge variant="secondary" class="font-mono text-[10px]">
                 {activeDirHandle.name}{dirWritable ? " (RW)" : " (RO)"}
               </Badge>
             {/if}
           </Card.Title>
           <Card.Description class="text-[11px]">
-            Auto-detects disc (.cue/.bin), mods (.pk4/.zip), mod_state.toml, saves (.mcr/.srm), and
-            local WASM shell.
+            Pick or drop a disc (.bin/.cue/.iso) or game folder once. Cached in shared OPFS
+            (bof3-disc-cache/v1) and bof3-web-handles across reloads and /engines/latest/ or
+            /engines/openbof3/.
           </Card.Description>
         </Card.Header>
         <Card.Content class="space-y-2 p-3 pt-0">
-          {#if savedDirHandle && !activeDirHandle}
+          {#if (savedDirRecord || savedFilesRecord) && !activeDirHandle && !activeCacheInfo}
             <Button
               variant="default"
               size="sm"
               class="w-full gap-1.5 text-xs"
               disabled={reconnectingFolder}
-              onclick={() => void handleReconnectSavedFolder()}
+              onclick={() => void handleReconnectSaved()}
             >
               <RefreshCwIcon class={`size-3.5 ${reconnectingFolder ? "animate-spin" : ""}`} />
-              <span>1-Click Reconnect "{savedDirHandle.name}"</span>
+              <span>1-Click Reconnect "{savedDirRecord?.name ?? savedFilesRecord?.name}"</span>
             </Button>
           {/if}
           <div class="flex gap-1.5">
             <Button
-              variant={savedDirHandle && !activeDirHandle ? "outline" : "default"}
+              variant={hasSavedPersistence ? "outline" : "default"}
               size="sm"
               class="flex-1 gap-1.5 text-xs"
               onclick={() => void handlePickFolder()}
             >
               <FolderOpenIcon class="size-3.5" />
-              <span>{activeDirHandle ? "Change Data Folder" : "Open Data Folder"}</span>
+              <span>{hasSavedPersistence ? "Change Folder" : "Open Data Folder"}</span>
             </Button>
-            {#if savedDirHandle}
-              <Button variant="ghost" size="sm" class="px-2 text-xs text-muted-foreground" onclick={() => void handleForgetFolder()}>
+            {#if hasSavedPersistence}
+              <Button
+                variant="ghost"
+                size="sm"
+                data-testid="forget-disc-cache"
+                class="px-2 text-xs text-muted-foreground hover:text-destructive"
+                onclick={() => void handleForgetCachedDisc()}
+              >
                 Forget
               </Button>
             {/if}
@@ -732,16 +972,23 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
             <Button variant="outline" size="sm" onclick={() => void attachDiscUrl()}>Set</Button>
           </div>
           <div class="flex items-center justify-between gap-2 pt-1">
-            <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] hover:bg-accent">
-              <span>Attach local .bin / .cue</span>
-              <input
-                type="file"
-                multiple
-                accept=".bin,.cue,.iso,.img,.bfs"
-                class="hidden"
-                onchange={handleDiscFileUpload}
-              />
-            </label>
+            <Button
+              variant="outline"
+              size="xs"
+              class="h-7 gap-1.5 px-2.5 text-[11px]"
+              onclick={() => void handlePickDiscFiles()}
+            >
+              <DiscIcon class="size-3" />
+              <span>{inputs.disc.kind === "local" ? "Change .bin / .cue" : "Pick .bin / .cue"}</span>
+            </Button>
+            <input
+              bind:this={discInputEl}
+              type="file"
+              multiple
+              accept=".bin,.cue,.iso,.img,.bfs"
+              class="hidden"
+              onchange={handleDiscFileUpload}
+            />
             {#if inputs.disc.kind !== "none"}
               <span class="truncate font-mono text-[11px] text-muted-foreground">
                 {inputs.disc.kind === "local"

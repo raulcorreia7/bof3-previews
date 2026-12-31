@@ -6,6 +6,30 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { decodeB3frPacket } from "../src/lib/studio/b3fr.ts";
 import {
+  clearAllPersistedDiscCaches,
+  clearOpfsDiscCache,
+  HANDLE_DB_NAME,
+  HANDLE_STORE_NAME,
+  LAST_FILES_KEY,
+  LAST_FOLDER_KEY,
+  loadFileHandles,
+  loadOpfsDiscCache,
+  loadSavedFolderRecord,
+  type OpfsDirectoryLike,
+  type OpfsFileHandleLike,
+  readOpfsDiscManifest,
+  type ReadableFileHandle,
+  restorePersistedDiscCache,
+  sanitizeRelativePath,
+  saveDirectoryHandle,
+  saveFileHandles,
+  saveOpfsDiscCache,
+  selectCacheableFolderFiles,
+  selectPrimaryEntryPath,
+  toOpfsCacheMeta,
+  type WritableDirectoryHandle,
+} from "../src/lib/studio/folderStore.ts";
+import {
   computeModInstallStatus,
   parseModCatalogToml,
   parseModStateToml,
@@ -651,4 +675,275 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.match(viewportSrc, /buildLaunchSceneMessage/);
   assert.match(viewportSrc, /streamHost\.updateState\(inputs\)/);
   assert.doesNotMatch(viewportSrc, /bof3:stage-scene/, "must not send 4-message synchronous launch burst");
+});
+
+function createMockOpfsDir(name = "root"): OpfsDirectoryLike & {
+  dirs: Map<string, ReturnType<typeof createMockOpfsDir>>;
+  files: Map<string, Uint8Array>;
+} {
+  const dirs = new Map<string, ReturnType<typeof createMockOpfsDir>>();
+  const files = new Map<string, Uint8Array>();
+
+  const makeFileHandle = (fileName: string): OpfsFileHandleLike => ({
+    kind: "file",
+    name: fileName,
+    async getFile(): Promise<File> {
+      const bytes = files.get(fileName);
+      if (!bytes) throw new Error(`Missing OPFS file: ${fileName}`);
+      return new File([bytes.slice().buffer], fileName);
+    },
+    async createWritable() {
+      const chunks: Uint8Array[] = [];
+      return {
+        async write(data: Uint8Array | ArrayBuffer | string | Blob) {
+          if (typeof data === "string") {
+            chunks.push(new TextEncoder().encode(data));
+          } else if (data instanceof Uint8Array) {
+            chunks.push(data.slice());
+          } else if (data instanceof ArrayBuffer) {
+            chunks.push(new Uint8Array(data).slice());
+          } else {
+            chunks.push(new Uint8Array(await data.arrayBuffer()));
+          }
+        },
+        async close() {
+          const total = chunks.reduce((sum, c) => sum + c.byteLength, 0);
+          const merged = new Uint8Array(total);
+          let off = 0;
+          for (const c of chunks) {
+            merged.set(c, off);
+            off += c.byteLength;
+          }
+          files.set(fileName, merged);
+        },
+      };
+    },
+  });
+
+  return {
+    name,
+    dirs,
+    files,
+    async getDirectoryHandle(child: string, opts?: { create?: boolean }) {
+      const existing = dirs.get(child);
+      if (existing) return existing;
+      if (!opts?.create) throw new Error(`Missing OPFS dir: ${child}`);
+      const next = createMockOpfsDir(child);
+      dirs.set(child, next);
+      return next;
+    },
+    async getFileHandle(child: string, opts?: { create?: boolean }) {
+      if (!files.has(child) && !opts?.create) throw new Error(`Missing OPFS file: ${child}`);
+      if (!files.has(child)) files.set(child, new Uint8Array(0));
+      return makeFileHandle(child);
+    },
+    async removeEntry(child: string) {
+      dirs.delete(child);
+      files.delete(child);
+    },
+  };
+}
+
+function createMockIdbFactory(): {
+  idbFactory: IDBFactory;
+  opened: Array<{ name: string; version?: number }>;
+  stores: Map<string, Map<string, unknown>>;
+} {
+  const opened: Array<{ name: string; version?: number }> = [];
+  const stores = new Map<string, Map<string, unknown>>();
+  const idbFactory = {
+    open(name: string, version?: number) {
+      opened.push({ name, version });
+      const req: Record<string, unknown> = {};
+      const db = {
+        objectStoreNames: {
+          contains: (storeName: string) => stores.has(storeName),
+        },
+        createObjectStore(storeName: string) {
+          if (!stores.has(storeName)) stores.set(storeName, new Map());
+        },
+        transaction(storeName: string) {
+          const map = stores.get(storeName) ?? new Map<string, unknown>();
+          stores.set(storeName, map);
+          const tx: Record<string, unknown> = {};
+          const finish = () => queueMicrotask(() => (tx.oncomplete as (() => void) | undefined)?.());
+          return Object.assign(tx, {
+            objectStore() {
+              return {
+                put(value: unknown, key: string) {
+                  map.set(key, value);
+                  finish();
+                },
+                delete(key: string) {
+                  map.delete(key);
+                  finish();
+                },
+                get(key: string) {
+                  const getReq: Record<string, unknown> = { result: map.get(key) };
+                  queueMicrotask(() => (getReq.onsuccess as (() => void) | undefined)?.());
+                  return getReq;
+                },
+              };
+            },
+          });
+        },
+      };
+      req.result = db;
+      queueMicrotask(() => {
+        (req.onupgradeneeded as (() => void) | undefined)?.();
+        (req.onsuccess as (() => void) | undefined)?.();
+      });
+      return req;
+    },
+  } as unknown as IDBFactory;
+  return { idbFactory, opened, stores };
+}
+
+test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handles persist, restore, and forget cleanly", async () => {
+  assert.equal(HANDLE_DB_NAME, "bof3-web-handles");
+  assert.equal(HANDLE_STORE_NAME, "folders");
+  assert.equal(LAST_FOLDER_KEY, "last-disc-folder");
+  assert.equal(LAST_FILES_KEY, "last-disc-files");
+
+  assert.equal(sanitizeRelativePath("./disc\\track1.bin"), "disc/track1.bin");
+  assert.equal(sanitizeRelativePath("../escape.bin"), null);
+  assert.equal(
+    selectPrimaryEntryPath([
+      { path: "game.bin", size: 440_000_000 },
+      { path: "game.cue", size: 256 },
+    ]),
+    "game.cue",
+  );
+  assert.equal(
+    selectPrimaryEntryPath([
+      { path: "tiny.bin", size: 1024 },
+      { path: "disc.bin", size: 440_000_000 },
+    ]),
+    "disc.bin",
+  );
+
+  // 1. Save & reload OPFS bof3-disc-cache/v1/manifest.json (kind: "image")
+  const opfsRoot = createMockOpfsDir();
+  const { idbFactory, opened, stores } = createMockIdbFactory();
+  const cueBytes = new TextEncoder().encode('FILE "bof3.bin" BINARY\n');
+  const binBytes = new Uint8Array([0x00, 0xff, 0xff, 0xff, 0x42, 0x4f, 0x46, 0x33]);
+  const makeSrc = (name: string, bytes: Uint8Array) => ({
+    name,
+    size: bytes.byteLength,
+    slice: (s = 0, e = bytes.byteLength) => ({
+      arrayBuffer: async () => bytes.slice(s, e).buffer,
+    }),
+  });
+
+  const savedManifest = await saveOpfsDiscCache({
+    name: "bof3.cue",
+    kind: "image",
+    files: [
+      { path: "bof3.cue", source: makeSrc("bof3.cue", cueBytes) },
+      { path: "bof3.bin", source: makeSrc("bof3.bin", binBytes) },
+      { path: "../evil.bin", source: makeSrc("evil.bin", binBytes) },
+    ],
+    opfsRoot,
+  });
+  assert.ok(savedManifest);
+  assert.equal(savedManifest.version, 1);
+  assert.equal(savedManifest.kind, "image");
+  assert.equal(savedManifest.entryPath, "bof3.cue");
+  assert.equal(savedManifest.totalBytes, cueBytes.byteLength + binBytes.byteLength);
+  assert.deepEqual(savedManifest.files, [
+    { path: "bof3.cue", size: cueBytes.byteLength },
+    { path: "bof3.bin", size: binBytes.byteLength },
+  ]);
+
+  const rawManifestBytes = opfsRoot.dirs.get("bof3-disc-cache")?.dirs.get("v1")?.files.get("manifest.json");
+  assert.ok(rawManifestBytes, "manifest must live at bof3-disc-cache/v1/manifest.json");
+  const parsedDisk = await readOpfsDiscManifest({ opfsRoot });
+  assert.deepEqual(parsedDisk, savedManifest);
+
+  const loaded = await loadOpfsDiscCache({ opfsRoot });
+  assert.ok(loaded);
+  assert.equal(loaded.files.length, 2);
+  assert.deepEqual(Array.from(new Uint8Array(await loaded.files[1]!.arrayBuffer())), Array.from(binBytes));
+
+  // buildMountInputsMessage forwards optional opfsCache metadata
+  const discWithOpfs = attachDiscFiles(loaded.files, toOpfsCacheMeta(savedManifest));
+  const mountMsg = buildMountInputsMessage({ ...EMPTY_INPUTS_STATE, disc: discWithOpfs });
+  assert.equal(mountMsg.disc.kind, "local");
+  if (mountMsg.disc.kind === "local") {
+    assert.equal(mountMsg.disc.opfsCache?.namespace, "bof3-disc-cache/v1");
+    assert.equal(mountMsg.disc.opfsCache?.entryPath, "bof3.cue");
+  }
+
+  // 2. IndexedDB bof3-web-handles (version 1, store "folders") saves folder & file handles
+  let dirPerm: PermissionState = "prompt";
+  const fakeDirHandle: WritableDirectoryHandle = {
+    name: "bof3-game",
+    async queryPermission() {
+      return dirPerm;
+    },
+    async getDirectoryHandle() {
+      throw new Error("none");
+    },
+    async getFileHandle() {
+      throw new Error("none");
+    },
+    async *values() {
+      yield {
+        kind: "file" as const,
+        name: "disc.bin",
+        async getFile() {
+          return new File([binBytes], "disc.bin");
+        },
+      };
+    },
+  };
+  let filePerm: PermissionState = "prompt";
+  const fakeFileHandle: ReadableFileHandle = {
+    kind: "file",
+    name: "bof3.bin",
+    async queryPermission() {
+      return filePerm;
+    },
+    async getFile() {
+      return new File([binBytes], "bof3.bin");
+    },
+  };
+
+  assert.equal(await saveDirectoryHandle(fakeDirHandle, { idbFactory }), true);
+  assert.equal(await saveFileHandles([fakeFileHandle], { idbFactory }), true);
+  assert.ok(opened.every((o) => o.name === "bof3-web-handles" && o.version === 1));
+  assert.ok(stores.get("folders")?.has("last-disc-folder"));
+  assert.ok(stores.get("folders")?.has("last-disc-files"));
+  assert.equal((await loadSavedFolderRecord({ idbFactory }))?.name, "bof3-game");
+  assert.equal((await loadFileHandles({ idbFactory }))?.handles.length, 1);
+
+  // 3. restorePersistedDiscCache prioritizes OPFS (zero prompt) -> granted handle -> prompt
+  const fromOpfs = await restorePersistedDiscCache({ opfsRoot, idbFactory });
+  assert.equal(fromOpfs.source, "opfs");
+
+  await clearOpfsDiscCache({ opfsRoot });
+  assert.equal(await readOpfsDiscManifest({ opfsRoot }), null);
+
+  const needsPrompt = await restorePersistedDiscCache({ opfsRoot, idbFactory });
+  assert.equal(needsPrompt.source, "prompt");
+
+  dirPerm = "granted";
+  const fromDir = await restorePersistedDiscCache({ opfsRoot, idbFactory });
+  assert.equal(fromDir.source, "handle-folder");
+
+  dirPerm = "prompt";
+  filePerm = "granted";
+  const fromFiles = await restorePersistedDiscCache({ opfsRoot, idbFactory });
+  assert.equal(fromFiles.source, "handle-files");
+
+  // 4. Folder cache filtering skips non-game files and clearAllPersistedDiscCaches wipes everything
+  const filtered = selectCacheableFolderFiles([
+    { path: "disc/bof3.bin", source: makeSrc("bof3.bin", binBytes) },
+    { path: "mods/mod_state.toml", source: makeSrc("mod_state.toml", cueBytes) },
+    { path: "notes/readme.txt", source: makeSrc("readme.txt", cueBytes) },
+  ]);
+  assert.deepEqual(filtered.map((f) => f.path), ["disc/bof3.bin", "mods/mod_state.toml"]);
+
+  await clearAllPersistedDiscCaches({ opfsRoot, idbFactory });
+  assert.equal((await restorePersistedDiscCache({ opfsRoot, idbFactory })).source, "none");
 });

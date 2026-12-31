@@ -158,6 +158,16 @@
   let showBuffering = $state(false);
   let naturalWidth = $state<number | undefined>(undefined);
   let naturalHeight = $state<number | undefined>(undefined);
+  let AnimatedLoopPlayerComp = $state<
+    typeof import("./AnimatedLoopPlayer.svelte").default | null
+  >(null);
+
+  $effect(() => {
+    if (view !== "loop" || !loopImageSrc || AnimatedLoopPlayerComp) return;
+    void import("./AnimatedLoopPlayer.svelte").then((mod) => {
+      AnimatedLoopPlayerComp = mod.default;
+    });
+  });
 
   let stageEl = $state<HTMLDivElement | null>(null);
   let diffCanvas = $state<HTMLCanvasElement | null>(null);
@@ -851,9 +861,36 @@
   {/if}
 
   <!-- Main Neutral Grading Matte Viewport -->
+  {#if view === "loop" && loopImageSrc}
+    {#if AnimatedLoopPlayerComp}
+      <AnimatedLoopPlayerComp
+        src={loopImageSrc}
+        alt={`${title} animated loop`}
+        {pixel}
+        {onExpand}
+        onLoadDimensions={(w, h) => {
+          naturalWidth = w;
+          naturalHeight = h;
+          onMediaInfo?.({ width: w, height: h, isMotion: true, resolution });
+        }}
+      />
+    {:else}
+      <div
+        data-testid="stage-viewport"
+        class="stage-viewport-fit relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
+      >
+        <img
+          src={loopImageSrc}
+          alt={`${title} animated loop`}
+          onload={handleStillLoad}
+          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
+        />
+      </div>
+    {/if}
+  {:else}
   <div
     data-testid="stage-viewport"
-    class="relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
+    class="stage-viewport-fit relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
   >
     {#if isPairedVideo}
       <!-- PERSISTENT PAIRED <video> ELEMENTS: never unmounted across mode switches -->
@@ -901,7 +938,11 @@
           >
             <track kind="captions" />
           </video>
-          <span class="pointer-events-none absolute top-2.5 left-2.5 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
+          <span
+            data-testid="stage-label-before"
+            title={beforeLabel}
+            class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
+          >
             {beforeLabel}
           </span>
         </div>
@@ -939,7 +980,11 @@
           >
             <track kind="captions" />
           </video>
-          <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground backdrop-blur-sm">
+          <span
+            data-testid="stage-label-after"
+            title={afterLabel}
+            class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
+          >
             {afterLabel}
           </span>
         </div>
@@ -999,26 +1044,6 @@
         >
           <track kind="captions" />
         </video>
-      </div>
-    {:else if view === "loop" && loopImageSrc}
-      <div
-        role="button"
-        tabindex="0"
-        onpointerup={onStaticMediaPointerUp}
-        onkeydown={(e) => {
-          if (e.key === "Enter") onExpand?.();
-        }}
-        class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
-      >
-        <img
-          src={loopImageSrc}
-          alt={`${title} animated loop`}
-          onload={handleStillLoad}
-          class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
-        />
-        <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
-          Animated WebP Loop
-        </span>
       </div>
     {:else if view === "diff" && hasStillPair}
       <div
@@ -1196,10 +1221,18 @@
             crispActive ? "pixel-crisp" : ""
           }`}
         />
-        <span class="pointer-events-none absolute top-2.5 left-2.5 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] text-white backdrop-blur-sm">
+        <span
+          data-testid="stage-label-before"
+          title={beforeLabel}
+          class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
+        >
           {beforeLabel}
         </span>
-        <span class="pointer-events-none absolute top-2.5 right-2.5 rounded bg-primary/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground backdrop-blur-sm">
+        <span
+          data-testid="stage-label-after"
+          title={afterLabel}
+          class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
+        >
           {afterLabel}
         </span>
         {#if view === "vwipe"}
@@ -1241,6 +1274,7 @@
       </div>
     {/if}
   </div>
+  {/if}
 
   <!-- DaVinci-grade Video Transport Bar -->
   {#if isVideo}

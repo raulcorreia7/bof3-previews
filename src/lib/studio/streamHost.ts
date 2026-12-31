@@ -8,6 +8,7 @@ import {
   EMPTY_TELEMETRY,
   type EngineRuntimeInput,
   type LocalInputFile,
+  type OpfsDiscCacheMeta,
   type StreamTelemetry,
   type StudioInputsState,
 } from "./types.ts";
@@ -125,7 +126,10 @@ export function makeLocalInputFile(file: ByteSliceSource, mimeType = ""): LocalI
   };
 }
 
-export function attachDiscFiles(files: ByteSliceSource[]): DiscInput {
+export function attachDiscFiles(
+  files: ByteSliceSource[],
+  opfsCache?: OpfsDiscCacheMeta,
+): DiscInput {
   if (files.length === 0) return { kind: "none" };
   const mapped = files.map((f) => makeLocalInputFile(f));
   const totalBytes = mapped.reduce((acc, f) => acc + f.size, 0);
@@ -133,14 +137,21 @@ export function attachDiscFiles(files: ByteSliceSource[]): DiscInput {
     mapped.find((f) => DISC_IMAGE_RE.test(f.name)) ??
     mapped.find((f) => CUE_FILE_RE.test(f.name)) ??
     mapped[0]!;
-  return { kind: "local", files: mapped, primaryName: primary.name, totalBytes };
+  return {
+    kind: "local",
+    files: mapped,
+    primaryName: primary.name,
+    totalBytes,
+    ...(opfsCache ? { opfsCache } : {}),
+  };
 }
 
 export function applyLocalFolderScan(
   prev: StudioInputsState,
   scan: LocalFolderScanResult,
+  opfsCache?: OpfsDiscCacheMeta,
 ): StudioInputsState {
-  const disc = scan.discFiles.length > 0 ? attachDiscFiles(scan.discFiles) : prev.disc;
+  const disc = scan.discFiles.length > 0 ? attachDiscFiles(scan.discFiles, opfsCache) : prev.disc;
   const mods =
     scan.modFiles.length > 0
       ? dedupeLocalFiles(prev.mods, scan.modFiles.map((f) => makeLocalInputFile(f)))
