@@ -1380,7 +1380,7 @@ internal_res = 2
 
 ### OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras
 
-OpenBOF3 Stage 4 delivers live 3D field CSM shadows, hue-locked amethyst crystal glow, and Astra organic character auras. Six lossless still pairs with 2x nearest crops and a full-arc real-audio motion pair verify Wyndia Courtyard, Cedar Woods, Steel Beach Angler, Dauna Mine, and Whelp Barrier Ward. Strict vanilla stays byte-identical at 0 LSB with 0 Vulkan validation VUIDs.
+OpenBOF3 Stage 4 delivers live 3D field CSM shadows, hue-locked amethyst crystal glow, and organic character auras. Six lossless still pairs with 2x nearest crops and a full-arc real-audio motion pair verify Wyndia Courtyard, Cedar Woods, Steel Beach Angler, Dauna Mine, and Whelp Barrier Ward. Strict vanilla stays byte-identical at 0 LSB with 0 Vulkan validation VUIDs.
 
 - **Project:** OpenBOF3
 - **Category:** Lighting & Shadows

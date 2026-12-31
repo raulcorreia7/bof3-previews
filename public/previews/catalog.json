@@ -10,7 +10,7 @@
       "release": "v1.7.0-stage4",
       "updated_at": "2026-12-31T16:10:00Z",
       "manifest": "openbof3-stage4-real-3d-csm/manifest.json",
-      "summary": "OpenBOF3 Stage 4 delivers live 3D field CSM shadows, hue-locked amethyst crystal glow, and Astra organic character auras. Six lossless still pairs with 2x nearest crops and a full-arc real-audio motion pair verify Wyndia Courtyard, Cedar Woods, Steel Beach Angler, Dauna Mine, and Whelp Barrier Ward. Strict vanilla stays byte-identical at 0 LSB with 0 Vulkan validation VUIDs.",
+      "summary": "OpenBOF3 Stage 4 delivers live 3D field CSM shadows, hue-locked amethyst crystal glow, and organic character auras. Six lossless still pairs with 2x nearest crops and a full-arc real-audio motion pair verify Wyndia Courtyard, Cedar Woods, Steel Beach Angler, Dauna Mine, and Whelp Barrier Ward. Strict vanilla stays byte-identical at 0 LSB with 0 Vulkan validation VUIDs.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/89"
     },
     {

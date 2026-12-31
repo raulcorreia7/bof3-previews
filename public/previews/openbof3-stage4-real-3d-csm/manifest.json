@@ -57,7 +57,7 @@
       "after_video": "../shorts/openbof3-stage4-whelp-barrier-ward-after.mp4",
       "poster": "../shorts/openbof3-stage4-whelp-barrier-ward-poster.webp",
       "before_label": "Stage 3 (6b100d78, Pre-CSM / No Organic Aura)",
-      "after_label": "Stage 4 (3D CSM + Astra Organic Ward Aura)",
+      "after_label": "Stage 4 (3D CSM + Organic Ward Aura)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
@@ -206,7 +206,7 @@
     },
     {
       "id": "whelp-barrier-organic-aura",
-      "title": "Whelp Barrier Ward: Astra Character-Hugging Organic Prismatic Aura (16:9)",
+      "title": "Whelp Barrier Ward: Character-Hugging Organic Prismatic Aura (16:9)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -222,7 +222,7 @@
       "before": "before/whelp-barrier-organic-aura.webp",
       "after": "after/whelp-barrier-organic-aura.webp",
       "before_label": "Stage 3 (Aura Off / Pre-CSM)",
-      "after_label": "Stage 4 (Astra Organic Prismatic Ward)",
+      "after_label": "Stage 4 (Organic Prismatic Ward)",
       "zoom": "zoom/whelp-barrier-organic-aura.webp",
       "metrics": {
         "area_id": 75,
