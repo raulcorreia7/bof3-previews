@@ -2,11 +2,11 @@
   "schema": 1,
   "track": "openbof3-v141-production-hardening",
   "title": "OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi",
-  "commit": "d5e8d2e7",
+  "commit": "6b100d78",
   "entries": [
     {
       "id": "openbof3-v141-garr-kyrie-battle",
-      "title": "Garr Casting Kyrie (105) vs Angler (Live Real-Audio 16:9)",
+      "title": "Garr Casting Kyrie (105) vs Angler on Authentic Steel Beach (Live Real-Audio 16:9)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -14,19 +14,25 @@
         "renderer": "Vulkan",
         "aspect": "16:9",
         "resolution": "1280x720",
-        "preset": "balanced"
+        "preset": "balanced",
+        "area_id": 75,
+        "encounter_id": 36,
+        "origin": "34, 26.5",
+        "yaw": 45
       },
       "clip": "../shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
       "before_video": "../shorts/openbof3-v141-garr-kyrie-battle-before.mp4",
       "after_video": "../shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
       "poster": "../shorts/openbof3-v141-garr-kyrie-battle-poster.webp",
       "before_label": "Strict Vanilla (4:3)",
-      "after_label": "Enhanced (16:9)",
+      "after_label": "Enhanced (16:9, Authentic Steel Beach)",
       "resolution": "1280x720",
       "hasAudio": true,
       "audioNote": "Original engine playback audio",
       "metrics": {
-        "duration_s": 7.02,
+        "area_id": 75,
+        "encounter_id": 36,
+        "duration_s": 7.03,
         "drift_s": 0,
         "audio_hz": 44100,
         "vulkan_vuids": 0
@@ -80,7 +86,7 @@
     },
     {
       "id": "garr-angler-kyrie",
-      "title": "Garr Casting Kyrie (105) Rainbow VFX vs Angler",
+      "title": "Garr Casting Kyrie (105) Rainbow VFX vs Angler (Steel Beach)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -88,7 +94,11 @@
         "renderer": "Vulkan",
         "aspect": "16:9",
         "resolution": "1280x720",
-        "ability_id": 105
+        "ability_id": 105,
+        "area_id": 75,
+        "encounter_id": 36,
+        "origin": "34, 26.5",
+        "yaw": 45
       },
       "before": "before/garr-angler-kyrie.webp",
       "after": "after/garr-angler-kyrie.webp",
@@ -99,12 +109,14 @@
         "vulkan_vuids": 0,
         "ability_id": 105,
         "encounter_id": 36,
+        "area_id": 75,
+        "changed_px": 907966,
         "group": "Spells & Boss VFX"
       }
     },
     {
       "id": "dragon-accession-151",
-      "title": "Ryu Dragon Accession (151) Lightning Beam & Shockwave",
+      "title": "Ryu Dragon Accession (151) Lightning Beam & Shockwave (Steel Beach)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -112,7 +124,11 @@
         "renderer": "Vulkan",
         "aspect": "16:9",
         "resolution": "1280x720",
-        "ability_id": 151
+        "ability_id": 151,
+        "area_id": 75,
+        "encounter_id": 36,
+        "origin": "34, 26.5",
+        "yaw": 45
       },
       "before": "before/dragon-accession-151.webp",
       "after": "after/dragon-accession-151.webp",
@@ -123,6 +139,8 @@
         "vulkan_vuids": 0,
         "ability_id": 151,
         "encounter_id": 36,
+        "area_id": 75,
+        "changed_px": 906058,
         "group": "Spells & Boss VFX"
       }
     },
@@ -151,7 +169,7 @@
     },
     {
       "id": "rmlui-classic-ja-mod",
-      "title": "Classic Royal-Blue RmlUi (--lang ja + ModWidgets, Zero Double UI)",
+      "title": "Modernized Classic BOF3 RmlUi (--lang ja, Retail Portrait, Zero Double UI)",
       "category": "UI, Fonts & Native Layouts",
       "scene": "battle/36",
       "preset": "balanced",
@@ -160,17 +178,24 @@
         "aspect": "16:9",
         "resolution": "1280x720",
         "ui_backend": "document",
-        "lang": "ja"
+        "lang": "ja",
+        "area_id": 75,
+        "encounter_id": 36,
+        "origin": "34, 26.5",
+        "yaw": 45
       },
       "before": "before/rmlui-classic-ja-mod.webp",
       "after": "after/rmlui-classic-ja-mod.webp",
       "before_label": "Strict Vanilla (4:3 PS1 HUD)",
-      "after_label": "RmlUi Classic Blue (ja + ModWidgets)",
+      "after_label": "RmlUi Classic BOF3 (ja, Retail Portrait)",
       "zoom": "zoom/rmlui-classic-ja-mod.webp",
       "metrics": {
         "vulkan_vuids": 0,
         "double_ui_layers": 0,
         "locale": "ja",
+        "area_id": 75,
+        "encounter_id": 36,
+        "changed_px": 921017,
         "group": "UI & Localization"
       }
     }
