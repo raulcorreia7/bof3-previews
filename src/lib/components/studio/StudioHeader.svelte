@@ -95,13 +95,16 @@
       <Tooltip.Trigger>
         {#snippet child({ props })}
           <Button
+            {...props}
             variant="ghost"
             size="icon-sm"
             class="size-7.5"
-            onclick={onToggleLeft}
+            onclick={(e: MouseEvent) => {
+              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
+              onToggleLeft();
+            }}
             aria-pressed={leftOpen}
             aria-label={leftOpen ? "Hide Explorer sidebar" : "Show Explorer sidebar"}
-            {...props}
           >
             {#if leftOpen}
               <PanelLeftCloseIcon class="size-4" />
@@ -243,12 +246,15 @@
       <Tooltip.Trigger>
         {#snippet child({ props })}
           <Button
+            {...props}
             variant="ghost"
             size="icon-sm"
             class="size-7.5"
-            onclick={cycleTheme}
+            onclick={(e: MouseEvent) => {
+              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
+              cycleTheme();
+            }}
             aria-label={`Theme: ${themeLabel}. Click to switch`}
-            {...props}
           >
             {#if currentTheme === "light"}
               <SunIcon class="size-4" />
@@ -267,13 +273,16 @@
       <Tooltip.Trigger>
         {#snippet child({ props })}
           <Button
+            {...props}
             variant={focusMode ? "secondary" : "ghost"}
             size="icon-sm"
             class="hidden size-7.5 sm:inline-flex"
-            onclick={onToggleFocus}
+            onclick={(e: MouseEvent) => {
+              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
+              onToggleFocus();
+            }}
             aria-pressed={focusMode}
             aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
-            {...props}
           >
             {#if focusMode}
               <Minimize2Icon class="size-4" />
@@ -293,13 +302,16 @@
       <Tooltip.Trigger>
         {#snippet child({ props })}
           <Button
+            {...props}
             variant="ghost"
             size="icon-sm"
             class="size-7.5"
-            onclick={onToggleRight}
+            onclick={(e: MouseEvent) => {
+              (props.onclick as ((ev: MouseEvent) => void) | undefined)?.(e);
+              onToggleRight();
+            }}
             aria-pressed={rightOpen}
             aria-label={rightOpen ? "Hide Inspector panel" : "Show Inspector panel"}
-            {...props}
           >
             {#if rightOpen}
               <PanelRightCloseIcon class="size-4" />

@@ -85,6 +85,7 @@
     onPixelChange?: (px: boolean) => void;
     initialTime?: number | null;
     aspectRatioSafe?: boolean;
+    hideHeader?: boolean;
     onExpand?: () => void;
     onCopyTimeUrl?: (timeSec: number) => string;
     onMediaInfo?: (info: StageMediaInfo) => void;
@@ -115,6 +116,7 @@
     onPixelChange,
     initialTime = null,
     aspectRatioSafe = false,
+    hideHeader = false,
     onExpand,
     onCopyTimeUrl,
     onMediaInfo,
@@ -594,21 +596,25 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2">
   <!-- Stage Top Toolbar -->
   <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/80 px-2.5 py-1.5 sm:flex-nowrap">
-    <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-      <button
-        type="button"
-        onclick={() => onExpand?.()}
-        class="shrink-0 truncate text-left text-xs font-semibold text-foreground transition-colors hover:text-primary sm:max-w-[55%] sm:text-[13px]"
-        title="Click to inspect fullscreen"
-      >
-        {title}
-      </button>
-      {#if subtitle}
-        <span class="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground lg:inline">
-          {subtitle}
-        </span>
-      {/if}
-    </div>
+    {#if !hideHeader}
+      <div class="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+        <button
+          type="button"
+          onclick={() => onExpand?.()}
+          class="shrink-0 truncate text-left text-xs font-semibold text-foreground transition-colors hover:text-primary sm:max-w-[55%] sm:text-[13px]"
+          title="Click to inspect fullscreen"
+        >
+          {title}
+        </button>
+        {#if subtitle}
+          <span class="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground lg:inline">
+            {subtitle}
+          </span>
+        {/if}
+      </div>
+    {:else}
+      <div class="text-[11px] font-medium text-muted-foreground">Inspection Mode</div>
+    {/if}
 
     <div class="flex shrink-0 flex-wrap items-center gap-1.5">
       {#if availableModes.length > 1}
@@ -1203,11 +1209,13 @@
             size="xs"
             class="h-6 gap-1.5 px-2 text-[11px]"
             onclick={() => (muted = !muted)}
+            aria-label={muted ? "Unmute engine audio" : "Mute engine audio"}
+            aria-pressed={!muted}
             title={audioNote ?? "Original engine playback audio"}
           >
             {#if muted}
               <VolumeXIcon class="size-3" />
-              <span class="eq-bars eq-bars-muted" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span class="hidden sm:inline">Muted</span>
             {:else}
               <Volume2Icon class="size-3 text-primary" />
               <span class="eq-bars text-primary" aria-hidden="true"><span></span><span></span><span></span></span>

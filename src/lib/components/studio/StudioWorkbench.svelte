@@ -606,6 +606,7 @@
 
         <!-- Central Viewport (>= 60% desktop, 100% Focus Mode) -->
         <Resizable.Pane defaultSize={61} minSize={40} class="flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <main class="flex min-h-0 flex-1 flex-col overflow-hidden">
           {#if liveMode && activeStageScene}
             <LiveEngineViewport
               {inputs}
@@ -690,6 +691,7 @@
               onLightboxOpenChange={(o) => (lightboxOpen = o)}
             />
           {/if}
+          </main>
         </Resizable.Pane>
 
         {#if showRightDesktop}
@@ -734,7 +736,7 @@
 
     <!-- Mobile/Tablet Explorer Drawer (< 1024px) -->
     <Sheet.Root open={mobileLeftOpen} onOpenChange={(o) => (mobileLeftOpen = o)}>
-      <Sheet.Content side="left" class="w-[min(86vw,340px)] p-0">
+      <Sheet.Content side="left" class="w-[min(86vw,340px)] bg-card p-0 pt-10">
         <ExplorerSidebar
           {availableProjects}
           project={urlState.project}
@@ -791,7 +793,7 @@
 
     <!-- Mobile/Tablet Inspector Drawer (< 1280px) -->
     <Sheet.Root open={mobileRightOpen} onOpenChange={(o) => (mobileRightOpen = o)}>
-      <Sheet.Content side="right" class="w-[min(86vw,340px)] p-0">
+      <Sheet.Content side="right" class="w-[min(86vw,340px)] bg-card p-0 pt-10">
         <InspectorPanel
           project={urlState.project}
           view={urlState.view}

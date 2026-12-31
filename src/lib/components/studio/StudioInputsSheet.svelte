@@ -190,7 +190,7 @@
 </script>
 
 <Sheet.Root {open} {onOpenChange}>
-  <Sheet.Content side="right" class="studio-scroll w-full overflow-y-auto p-4 sm:max-w-md">
+  <Sheet.Content side="right" class="studio-scroll flex w-full flex-col overflow-y-auto p-4 sm:max-w-md">
     <Sheet.Header class="space-y-1 text-left">
       <Sheet.Title class="flex items-center gap-2 text-sm font-semibold">
         <HardDriveIcon class="size-4 text-primary" />
@@ -369,7 +369,7 @@
       </div>
     </div>
 
-    <Sheet.Footer class="mt-4 flex flex-row items-center justify-between gap-2">
+    <Sheet.Footer class="mt-auto flex flex-row items-center justify-between gap-2 border-t pt-3">
       <Button
         variant="ghost"
         size="sm"

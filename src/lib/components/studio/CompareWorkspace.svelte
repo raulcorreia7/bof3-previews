@@ -250,13 +250,13 @@
     <!-- Main Stage or Contact Sheet Grid -->
     {#if contactGrid}
       <div
-        class={`studio-scroll grid flex-1 gap-3 overflow-y-auto pr-1 ${
+        class={`studio-scroll grid flex-1 auto-rows-max content-start gap-3 overflow-y-auto pr-1 ${
           gridCols === "3up" ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-3" : "grid-cols-1 md:grid-cols-2"
         }`}
       >
         {#each trackAssets as item (item.key)}
           <Card.Root
-            class={`overflow-hidden transition-colors ${
+            class={`gap-0 overflow-hidden py-0 transition-colors ${
               item.key === activeAsset.key ? "ring-2 ring-primary" : "hover:border-primary/50"
             }`}
           >

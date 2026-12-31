@@ -269,6 +269,7 @@
           {pixel}
           {onPixelChange}
           {initialTime}
+          hideHeader={true}
         />
       {/if}
     </div>

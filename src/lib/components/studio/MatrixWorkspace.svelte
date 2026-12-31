@@ -200,10 +200,10 @@
     </div>
 
     {#if layout === "grid"}
-      <div class="studio-scroll grid flex-1 grid-cols-1 gap-3 overflow-y-auto md:grid-cols-2">
+      <div class="studio-scroll grid flex-1 auto-rows-max content-start grid-cols-1 gap-3 overflow-y-auto md:grid-cols-2">
         {#each activeMulti as permId (permId)}
           {#if scaleMap[permId]}
-            <Card.Root class="overflow-hidden">
+            <Card.Root class="gap-0 overflow-hidden py-0">
               <div class="relative flex items-center justify-center bg-canvas p-2">
                 <img
                   src={scaleMap[permId]}
