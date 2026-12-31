@@ -1,0 +1,22 @@
+# Contributing
+
+Issues and pull requests are welcome. Set up locally with `make setup` (Node 26, see `.node-version`).
+
+## What to change
+
+- Gallery application and UI components: `src/`. Keep all source files in strict TypeScript (`tsc -p .` clean, zero raw `.js`/`.mjs`/`.cjs` files).
+- Preview manifests and media bundles: `public/previews/` and `public/shorts/`. Validate every manifest against `schema: 1` in `src/previews/schema.ts`, encode compact `>= 1280x720` `+faststart` H.264/AAC MP4 clips (`<= 3.5 MB`) and lossless WebP stills via `npm run pack-media`, and preserve original engine playback audio only.
+- Tests: `test/*.test.ts`. Add a regression test for every schema, URL-state, media, or layout fix.
+
+No retail game data, disc images, or private asset packs belong in the repository.
+
+## Submit a change
+
+1. Create a topic branch in a dedicated worktree (`git worktree add ../bof3-previews-<topic> -b <topic>`).
+2. Run the full gate: `make check` (`npm run lint && npm test && npm run build`).
+3. Write the commit subject as `type(scope): subject`, for example `fix(compare): preserve zoom state across track switches`.
+4. Open a pull request describing what changed, why, and the checks you ran.
+
+## License
+
+Contributions are under the repository's [MITNC-1.0 license](LICENSE). Do not submit code or assets you did not create or cannot license.
