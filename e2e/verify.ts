@@ -624,18 +624,39 @@ async function main(): Promise<void> {
 
     await spellsPage.goto(`${BASE_URL}/?view=spells&spell=001-nue-stomp`, { waitUntil: "networkidle" });
     await spellsPage.waitForSelector('[data-testid="spell-media-toggle"]', { timeout: 10000 });
-    await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
-    await spellsPage.waitForSelector('[data-testid="loop-scrubber"]', { timeout: 10000 });
-    await spellsPage.locator('button[aria-label="Pause animation"]').click();
-    const frameBefore = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
-    await spellsPage.locator('button[aria-label="Next frame"]').click();
-    await spellsPage.waitForTimeout(150);
-    const frameAfter = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
-    const loopControlsOk = Boolean(frameBefore && frameAfter && frameBefore !== frameAfter);
+    let nueMotionOk = false;
+    let nueMotionDetail = "";
+    if ((await spellsPage.locator('[data-testid="video-scrubber"]').count()) > 0) {
+      const scrub = spellsPage.locator('[data-testid="video-scrubber"]');
+      await scrub.evaluate((el: HTMLInputElement) => {
+        el.value = "0.5";
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await spellsPage.waitForTimeout(150);
+      const scrubbedVal = Number(await scrub.inputValue());
+      await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+      await spellsPage.waitForTimeout(150);
+      const switchedStill = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) === 0;
+      await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+      await spellsPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+      const backToVideo = (await spellsPage.locator('[data-testid="video-scrubber"]').count()) > 0;
+      nueMotionOk = scrubbedVal > 0 && switchedStill && backToVideo;
+      nueMotionDetail = `pairedVideoScrub=${scrubbedVal.toFixed(2)}s, toggleStill=${switchedStill}, backToVideo=${backToVideo}`;
+    } else {
+      await spellsPage.locator('[data-testid="spell-media-toggle"]').click();
+      await spellsPage.waitForSelector('[data-testid="loop-scrubber"]', { timeout: 10000 });
+      await spellsPage.locator('button[aria-label="Pause animation"]').click();
+      const frameBefore = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
+      await spellsPage.locator('button[aria-label="Next frame"]').click();
+      await spellsPage.waitForTimeout(150);
+      const frameAfter = ((await spellsPage.locator('[data-testid="loop-frame-counter"]').textContent()) ?? "").trim();
+      nueMotionOk = Boolean(frameBefore && frameAfter && frameBefore !== frameAfter);
+      nueMotionDetail = `loopStep="${frameBefore}"->"${frameAfter}"`;
+    }
     record(
       "desktop:spells-playback",
-      spellPlaceholderOk && kyrieHasVideoDefault && kyrieSwitchedToStill && kyrieBackToVideo && loopControlsOk,
-      `placeholder="${spellPlaceholder}", kyrieDefaultVideo=${kyrieHasVideoDefault}, toggleStill=${kyrieSwitchedToStill}, backToVideo=${kyrieBackToVideo}, loopStep="${frameBefore}"->"${frameAfter}"`,
+      spellPlaceholderOk && kyrieHasVideoDefault && kyrieSwitchedToStill && kyrieBackToVideo && nueMotionOk,
+      `placeholder="${spellPlaceholder}", kyrieDefaultVideo=${kyrieHasVideoDefault}, toggleStill=${kyrieSwitchedToStill}, backToVideo=${kyrieBackToVideo}, ${nueMotionDetail}`,
     );
 
     // Verify dynamic Matrix/Spells tab availability across projects matches compare-index.json meta

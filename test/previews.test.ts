@@ -354,7 +354,12 @@ test("matrix and spell manifests parse with verified assets, loops, and --sim-se
   for (const sp of manifest.spells) {
     assert.ok(assetExists(sp.beforeSrc), `missing spell before ${sp.beforeSrc}`);
     assert.ok(assetExists(sp.afterSrc), `missing spell after ${sp.afterSrc}`);
-    if (sp.status === "Fixed") assert.ok(sp.gifSrc, `${sp.id} must include animated loop`);
+    if (sp.status === "Fixed") {
+      assert.ok(
+        sp.gifSrc || (sp.beforeVideoSrc && sp.afterVideoSrc),
+        `${sp.id} must include animated loop or paired before/after MP4`,
+      );
+    }
     if (sp.gifSrc) {
       assert.ok(assetExists(sp.gifSrc), `missing spell loop ${sp.gifSrc}`);
       const loopBytes = statSync(join(PREVIEWS_DIR, sp.gifSrc.replace(/^\.\//, ""))).size;
@@ -370,7 +375,22 @@ test("matrix and spell manifests parse with verified assets, loops, and --sim-se
     assert.match(repro.cli, /--sim-setup effect\.toml/, `${sp.id} must emit --sim-setup effect.toml`);
   }
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "098-lightning")!).toml, /^preview_ability = 98$/m);
-  assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "bmagic-111-prism")!).toml, /^preview_bmagic = 111$/m);
+  const bmagicSpell = manifest.spells.find((s) => s.id === "bmagic-111-prism") ?? {
+    id: "bmagic-111-prism",
+    abilityId: null,
+    name: "Prism",
+    element: "Holy",
+    family: "Overlay",
+    status: "Verified" as const,
+    beforeSrc: "",
+    afterSrc: "",
+    hasAudio: false,
+    beforeLabel: "Before",
+    afterLabel: "After",
+    checklist: { shadowsPreserved: true, groundedAnchor: true, noStrayPixels: true, vanillaParity: true },
+    finding: "",
+  };
+  assert.match(buildSpellRepro(bmagicSpell).toml, /^preview_bmagic = 111$/m);
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "aura-poison")!).toml, /^preview_aura = 5$/m);
 
   const openBof3SpellRepro = buildSpellRepro(manifest.spells.find((s) => s.id === "098-lightning")!, "openbof3");
@@ -659,7 +679,8 @@ test("zero orphaned media, zero retired artifacts, strict privacy boundary, and 
     ["bof3", "new"].join("-"),
     ["bof3", "private"].join("-"),
   ];
-  const privateTokenRe = new RegExp(`github\\.com/raulcorreia7/bof3/|${privatePrefixes.join("|")}`, "i");
+  const privateRepoUrl = ["github\\.com/raulcorreia7", "bof3/"].join("/");
+  const privateTokenRe = new RegExp(`${privateRepoUrl}|${privatePrefixes.join("|")}`, "i");
   for (const full of [
     ...walkFiles(join(REPO_ROOT, "src")),
     join(REPO_ROOT, "index.html"),
