@@ -464,6 +464,7 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   const cineCat = catalog.tracks.find((t) => t.id === "cinematic-atmosphere")!;
   const cineTrack = parseTrackManifest(cineCat, readJson(cineCat.manifest!));
   const cineRepro = buildTrackRepro(cineTrack);
+  assert.equal(cineRepro.launcher, "bof3-enhanced");
   assert.match(cineRepro.cli, /^bof3-enhanced /);
   assert.match(cineRepro.cli, /--preset modern-hd/);
   assert.match(cineRepro.toml, /color_grade = "filmic_neutral"/);
@@ -471,12 +472,14 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   const assetsCat = catalog.tracks.find((t) => t.id === "modern-assets")!;
   const assetsTrack = parseTrackManifest(assetsCat, readJson(assetsCat.manifest!));
   const assetsRepro = buildTrackRepro(assetsTrack);
+  assert.equal(assetsRepro.launcher, "bof3-enhanced");
   assert.match(assetsRepro.cli, /^bof3-enhanced /);
   assert.match(assetsRepro.cli, /--mods-dir \.\/mods/);
 
   const stage2Cat = catalog.tracks.find((t) => t.id === "openbof3-stage2-modern-4plane")!;
   const stage2Track = parseTrackManifest(stage2Cat, readJson(stage2Cat.manifest!));
   const stage2Repro = buildTrackRepro(stage2Track);
+  assert.equal(stage2Repro.launcher, "bof3-client");
   assert.match(stage2Repro.cli, /^bof3-client /);
   assert.match(stage2Repro.cli, /--preset balanced/);
   assert.match(stage2Repro.cli, /--widescreen 16:9/);
@@ -489,8 +492,24 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
     project: "studio",
     title: "Studio Workspace Demo",
   });
+  assert.equal(studioRepro.launcher, "studio");
   assert.match(studioRepro.cli, /\/studio\//);
   assert.doesNotMatch(studioRepro.cli, /bof3-enhanced|bof3-studio/i);
+
+  // RunInGamePopover derives badge dynamically and supports 1-click initialOpen from InspectorPanel
+  const popoverSrc = readFileSync(
+    new URL("../src/lib/components/studio/RunInGamePopover.svelte", import.meta.url),
+    "utf8",
+  );
+  assert.doesNotMatch(popoverSrc, />bof3-enhanced<\/Badge>/, "RunInGamePopover must not hardcode bof3-enhanced badge");
+  assert.match(popoverSrc, /\{launcherBadge\}/);
+  assert.match(popoverSrc, /initialOpen\s*=\s*false/);
+  assert.match(popoverSrc, /<Popover\.Root bind:open>/);
+  const inspectorSrc = readFileSync(
+    new URL("../src/lib/components/studio/InspectorPanel.svelte", import.meta.url),
+    "utf8",
+  );
+  assert.match(inspectorSrc, /initialOpen=\{openRunInGameOnLoad\}/);
 });
 
 test("og-card.png, Discord share helpers, and bug repro snippets are valid", () => {

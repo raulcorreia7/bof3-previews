@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import PlayIcon from "@lucide/svelte/icons/play";
@@ -14,13 +15,26 @@
     repro: ReproSnippet;
     onRenderLive?: () => void;
     compact?: boolean;
+    initialOpen?: boolean;
   }
 
-  let { repro, onRenderLive, compact = false }: Props = $props();
+  let { repro, onRenderLive, compact = false, initialOpen = false }: Props = $props();
 
+  let open = $state(false);
   let tab = $state("cli");
   let copied = $state<string | null>(null);
   let timer: number | undefined;
+
+  const launcherBadge = $derived.by(() => {
+    if (repro.launcher) return repro.launcher;
+    const trimmed = repro.cli.trim();
+    if (trimmed.startsWith("#") || trimmed.includes("/studio/")) return "studio";
+    return trimmed.split(/\s+/)[0] || "bof3-enhanced";
+  });
+
+  onMount(() => {
+    if (initialOpen) open = true;
+  });
 
   async function copy(key: string, text: string, msg: string) {
     const ok = await copyToClipboard(text, msg);
@@ -33,7 +47,7 @@
   }
 </script>
 
-<Popover.Root>
+<Popover.Root bind:open>
   <Popover.Trigger>
     {#snippet child({ props })}
       <Button
@@ -55,7 +69,7 @@
           <div class="truncate text-[11px] text-muted-foreground">{repro.subtitle}</div>
         {/if}
       </div>
-      <Badge variant="secondary" class="shrink-0 font-mono text-[10px]">bof3-enhanced</Badge>
+      <Badge variant="secondary" class="shrink-0 font-mono text-[10px]">{launcherBadge}</Badge>
     </div>
 
     <Tabs.Root bind:value={tab}>
