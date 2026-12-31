@@ -15,6 +15,7 @@
     type StudioInputsState,
   } from "$lib/studioInputs.ts";
   import {
+    hasPipelineCapability,
     PipelineReviewClient,
     type PipelineIndex,
   } from "$lib/studio/workspaces/pipelineClient.ts";
@@ -75,11 +76,15 @@
     const api = client;
     const pipelineApi = pipelineClient;
     let cancelled = false;
+    pipelineIndex = null;
     void api.probeCapabilities().then((caps) => {
-      if (!cancelled) capabilities = caps;
-    });
-    void pipelineApi.probeIndex().then((idx) => {
-      if (!cancelled) pipelineIndex = idx;
+      if (cancelled) return;
+      capabilities = caps;
+      if (hasPipelineCapability(caps.workspaces)) {
+        void pipelineApi.probeIndex().then((idx) => {
+          if (!cancelled) pipelineIndex = idx;
+        });
+      }
     });
     return () => {
       cancelled = true;
