@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "landingCovers": {
+    "index": {
+      "src": "shorts/v0150-crystal-poster.webp"
+    },
+    "studio": {
+      "src": "shorts/v0153-mine-lantern-stairwell-poster.webp"
+    },
+    "play": {
+      "src": "shorts/v0161-water-ws-boat-poster.webp"
+    }
+  },
+  "projects": {
+    "enhanced": {
+      "launcher": "bof3-enhanced",
+      "binary": "bof3-enhanced",
+      "defaultPreset": "modern-hd",
+      "useEnhancedPresets": true,
+      "includeModsDir": false
+    },
+    "assets": {
+      "launcher": "bof3-enhanced",
+      "binary": "bof3-enhanced",
+      "defaultPreset": "modern-hd",
+      "useEnhancedPresets": true,
+      "includeModsDir": true
+    },
+    "openbof3": {
+      "launcher": "bof3-client",
+      "binary": "bof3-client",
+      "defaultPreset": "balanced",
+      "useEnhancedPresets": false,
+      "includeModsDir": false
+    },
+    "studio": {
+      "launcher": "studio",
+      "cli": "# Open in BOF3 Previews Studio (/studio/)"
+    }
+  }
+}

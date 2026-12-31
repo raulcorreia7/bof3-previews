@@ -5,9 +5,53 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, type Rollup } from "vite";
+import { cleanProse, compileOgFilter } from "../vite.config.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_INITIAL_BOOT_JS_GZIP_BYTES = 140 * 1024; // 140 KiB gzip ceiling
+
+test("cleanProse preserves decimals and version tokens without mid-number sentence truncation", () => {
+  const motionSummary =
+    "The 1280x720 motion pair runs 7.05 seconds with 0.005 s audio/video drift and 0.96x center luma on v1.4.1 builds. Extra detail pushes this string well past 155 characters.";
+  assert.equal(
+    cleanProse(motionSummary, 155),
+    "The 1280x720 motion pair runs 7.05 seconds with 0.005 s audio/video drift and 0.96x center luma on v1.4.1 builds.",
+  );
+
+  const releaseSummary =
+    "Release 0.17.1 calibrates 1.0x neutral sun cascades and 7.05 s real-audio captures across all 35 bosses. Follow-up verification notes continue past the 155-character limit.";
+  assert.equal(
+    cleanProse(releaseSummary, 155),
+    "Release 0.17.1 calibrates 1.0x neutral sun cascades and 7.05 s real-audio captures across all 35 bosses.",
+  );
+
+  const shortLead =
+    "v1.4.1 update. Ships 7.05 s captures and 0.17.1 shadow fixes with 0.96x luma parity across Cedar Woods. Trailing audit numbers and extra notes push this description well beyond 155 characters.";
+  assert.equal(
+    cleanProse(shortLead, 155),
+    "v1.4.1 update. Ships 7.05 s captures and 0.17.1 shadow fixes with 0.96x luma parity across Cedar Woods.",
+  );
+});
+
+test("vite.config.ts and repro.ts are 100% data-driven with safe OG filter compilation", () => {
+  const viteSrc = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(viteSrc, /\bSHARE_SUMMARIES\b/, "vite.config.ts must not hardcode SHARE_SUMMARIES");
+  assert.doesNotMatch(viteSrc, /\bOG_COVER_OVERRIDES\b/, "vite.config.ts must not hardcode OG_COVER_OVERRIDES");
+
+  const reproSrc = readFileSync(new URL("../src/lib/repro.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(reproSrc, /track\.id\s*===\s*"modern-assets"/, "repro.ts must not special-case track IDs");
+
+  assert.equal(
+    compileOgFilter({ crop: { x: 0, y: 10, w: 1280, h: 672 } }),
+    "crop=1280:672:0:10,scale=1200:630:flags=lanczos",
+  );
+  assert.equal(
+    compileOgFilter({ crop: { x: 154, y: 38, w: 970, h: 642 }, mode: "card", padColor: "#131a26" }),
+    "crop=970:642:154:38,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
+  );
+  assert.throws(() => compileOgFilter({ crop: { x: -1, y: 0, w: 100, h: 100 } }));
+  assert.throws(() => compileOgFilter({ mode: "card", padColor: "red;rm -rf /" }));
+});
 
 interface ViteManifestEntry {
   file: string;

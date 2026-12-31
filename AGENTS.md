@@ -57,6 +57,28 @@ https://raulcorreia7.github.io/bof3-previews/
 - Target WCAG `>= 4.5:1` contrast, `>= 44px` coarse/mobile touch targets, 1:1 uniform pixel aspect
   ratio, soft layered surfaces, and delete dead wrappers/assets whenever touching an area.
 
+## Data-driven track authoring
+
+- Never hardcode per-track share summaries, OG cover crops, or launcher tables in `vite.config.ts`
+  or `src/lib/repro.ts`.
+- Landing covers (`index`, `studio`, `play`) and per-project launcher defaults live in
+  `public/previews/site.json` (`SiteConfigSchema`, `schema: 1`).
+- Per-track share metadata lives declaratively under `share: { summary?, og?: { src?, crop?: { x, y, w, h }, mode?: "cover" | "card", padColor? } }`
+  in `public/previews/catalog.json` (or in the track's own `manifest.json`). `compileOgFilter()` in
+  `vite.config.ts` compiles structured crop/card specs into safe FFmpeg filters with zero raw `-vf`
+  strings in JSON.
+- Per-track and per-entry repro overrides live declaratively under
+  `repro: { launcher?, cli?, args?, preset?, encounter?, area?, origin?, cameraOffsetY? }`.
+
+## Previewing changes and PR previews
+
+- Run `make preview` to build `dist/` with `BOF3_REQUIRE_OG_COVERS=1` and serve the built gallery at
+  `http://127.0.0.1:4173/` (override with `PORT=`).
+- Every pull request builds `dist/` with `BOF3_REQUIRE_OG_COVERS=1`, publishes a Markdown preview
+  summary to the workflow step summary and sticky PR comment, and uploads `dist/` as artifact
+  `pr-preview-pr<N>` (retained 7 days).
+- Run `make preview-pr PR=<num>` to download and serve any open PR's built preview artifact locally.
+
 ## Worktree, verification, and Git hygiene
 
 - Work on a topic branch in a dedicated worktree (`git worktree add ../bof3-previews-<topic> -b <topic>`)

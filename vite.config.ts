@@ -7,6 +7,8 @@ import { promisify } from "node:util";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import type { OgSpec, ShareSpec, SiteConfig } from "./src/lib/model.ts";
+import { CatalogSchema, SiteConfigSchema } from "./src/lib/schema.ts";
 
 const execFileAsync = promisify(execFile);
 const PREVIEWS_ROOT = fileURLToPath(new URL("./public/previews", import.meta.url));
@@ -42,151 +44,63 @@ function escapeHtmlAttr(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
-function cleanProse(raw: string, maxLen = 155): string {
+export function cleanProse(raw: string, maxLen = 155): string {
   const singleLine = raw
     .replace(/[\u2014\u2013]/g, " - ")
     .replace(/\s+\/\s+/g, " / ")
     .replace(/\s+/g, " ")
     .trim();
   if (singleLine.length <= maxLen) return singleLine;
-  const firstSentence = singleLine.match(/^[^.!?]+[.!?]/)?.[0]?.trim();
-  if (firstSentence && firstSentence.length >= 45 && firstSentence.length <= maxLen) {
-    return firstSentence;
+
+  // Match sentence endings '.', '!', '?' ONLY when followed by whitespace or end-of-string
+  // so decimals and version tokens ('7.05', '0.005', 'v1.4.1', '0.17.1', '0.96x') never split mid-number.
+  const sentenceRe = /[.!?](?=\s|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = sentenceRe.exec(singleLine)) !== null) {
+    const endIdx = match.index + 1;
+    if (endIdx > maxLen) break;
+    const candidate = singleLine.slice(0, endIdx).trim();
+    if (candidate.length >= 45) return candidate;
   }
+
   const cut = singleLine.slice(0, maxLen - 3);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s-]+$/, "")}...`;
 }
 
-const SHARE_SUMMARIES: Readonly<Record<string, string>> = {
-  "openbof3-stage2-modern-4plane":
-    "Neutral amethyst Dauna Mine Chrysm, point-sampled Cedar Woods shadows, 16:9 and 21:9 Wyndia, authentic Boss 19/24 arenas, and Steel Beach Kyrie.",
-  "openbof3-v141-production-hardening":
-    "Edge-to-edge 16:9 and 21:9 widescreen fields, battle magic captures, focused security lasers, and classic royal-blue Japanese RmlUi overlays.",
-  "openbof3-v140-full-refactor":
-    "Dauna Mine Chrysm lighting, Whelp hatching, suppressed painted oval shadows, Rhapala ocean water, hearth bounce, and classic single-layer UI.",
-  "boss-shadows-fix":
-    "Restores full grounded shadows under Angler, Garr, Gaist, Sample 9, and Dragon Lord using unified signed actor heights.",
-  "chrysm-lasers-fix":
-    "Refines luminous Chrysm accents, cuts Myria Station laser light spill, and tightens Eye Beam impact radius without drifting control scenes.",
-  "water-worldspace-fix":
-    "Projects ocean waves, caustics, refraction, and weather in true 3D world space across the Middle Sea, World Map, Rhapala Dock, and Tidal Caves.",
-  "kyrie-stitch-fix":
-    "Eliminates checkerboard seams on translucent Kyrie spell ribbons across Angler and Sample 9 battles while keeping strict Vanilla parity.",
-  "rmlui-classic-skin":
-    "Brings the classic Breath of Fire III Pause, Settings, and Confirm overlays into a unified RmlUi skin with hardware-tiled panels.",
-  "softer-shadows":
-    "Softens harsh outdoor shadow contrast, balances Hall of Fire lava glow, and keeps character stances cleanly grounded across all frames.",
-  "rhapala-cloud-fix":
-    "Fixes elevated 3D clouds in Rhapala, Wyndia, and Steel Beach so they stay crisp instead of being misclassified as 2D spell strips.",
-  "water-fishing-opt":
-    "Cuts fishing GPU pass time by 91.5% and halves ordinary water shader lookups across Fishing, Rhapala Dock, Middle Sea, and Tidal Caves.",
-  "battle-shimmer-stitch":
-    "Keeps Gaist and Sample 9 wing extensions shimmering in lockstep with their bodies and closes sprite edge gaps on Kyrie and Myria.",
-  "sprite-contours":
-    "Softens jagged single-texel character outlines while leaving interior pixel art, shadows, and background edges untouched.",
-  "dauna-mine-lanterns":
-    "Casts warm volumetric amber light pools from hanging cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors.",
-  "universal-shadows":
-    "Removes detached indoor shadows and keeps characters and large bosses grounded under sunlight, grates, and arena lighting.",
-  "water-clouds-fix":
-    "Preserves ripples, water depth, sky reflection, and night grading beneath moving Middle Sea cloud shadows with zero green seams.",
-  "vfx-cohesion":
-    "Clears stuck light shafts and diamond sigils during Kyrie and adds staged captures for Weretiger, Head Cracker, Paralyzer, and Restore Form.",
-  "dev-room-sandbox":
-    "Stages retail party members, dragon forms, scripted bosses, battle spells, and field rooms inside the Dev Room with live Vanilla/HD compare.",
-  "sprite-composition":
-    "Unifies all 44 Gaist and Sample 9 wing poses through data-driven sprite composition with zero detached wing tips across attack and Corona cycles.",
-  "dynamic-water-fx":
-    "Rolling ocean currents, caustics, refraction, night glints, translucent fishing water, forest mist, and rain across nine comparison scenes.",
-  "actor-pigment":
-    "Caps bright lighting spillover so sprites keep their original colors while weather, bloom, and glow stay clean over the scene.",
-  "sky-bounds":
-    "Restores natural daylight on open balconies, roofs, courtyards, and ramps while keeping covered interior rooms properly shaded.",
-  "cooperative-shaders-stage2":
-    "Lossless Vanilla vs Stage 2 cooperative shader stills, 2x zoom crops, and live Vulkan motion capture with original engine audio.",
-};
-
-interface OgCoverSpec {
-  srcRel?: string;
-  vf?: string;
-}
-
 const DEFAULT_OG_VF = "scale=1200:630:force_original_aspect_ratio=increase:flags=lanczos,crop=1200:630";
 
-const OG_COVER_OVERRIDES: Readonly<Record<string, OgCoverSpec>> = {
-  // Distinct, iconic, corner-clean landing covers
-  index: { srcRel: "shorts/v0150-crystal-poster.webp" },
-  studio: { srcRel: "shorts/v0153-mine-lantern-stairwell-poster.webp" },
-  play: { srcRel: "shorts/v0161-water-ws-boat-poster.webp" },
-  // Corner-clean alternate entry picks within each track's manifest
-  "openbof3-stage2-modern-4plane": {
-    srcRel: "shorts/openbof3-stage2-garr-kyrie-steel-beach-poster.webp",
-    vf: "crop=1280:672:0:10,scale=1200:630:flags=lanczos",
-  },
-  "openbof3-v141-production-hardening": {
-    srcRel: "openbof3-v141-production-hardening/after/cedar-woods-widescreen.webp",
-  },
-  "openbof3-v130-craft-feel": {
-    srcRel: "openbof3-v130-craft-feel/after/battle-16x9-balanced.webp",
-  },
-  "battle-reveals": { srcRel: "battle-reveals/after/battle-27-fresnel-glass.webp" },
-  "battle-shimmer-stitch": { srcRel: "battle-shimmer-stitch/crops/kyrie-105-after.webp" },
-  "gaist-contours": { srcRel: "gaist-contours/dragon-16x9-after.webp" },
-  "mount-lighting": { srcRel: "shorts/v0150-lit-lanterns-poster.webp" },
-  "gaist-widescreen": { srcRel: "gaist-widescreen/dragon-21x9-after.webp" },
-  "guardian-party": {
-    srcRel: "guardian-party/after/battle-52-dragon.webp",
-    vf: "crop=1280:672:0:48,scale=1200:630:flags=lanczos",
-  },
-  "radiance-bleed": { srcRel: "radiance-bleed/after/area-168-4-night-primary.webp" },
-  // UI-panel safe-frame cards preserving full help headers and footer legends
-  "modern-font": {
-    srcRel: "modern-font/overlay-after.webp",
-    vf: "crop=2084:1372:238:34,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
-  },
-  "mods-ui": {
-    srcRel: "mods-ui/mods-after.webp",
-    vf: "scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
-  },
-  "rmlui-classic-skin": {
-    srcRel: "rmlui-classic-skin/after/settings-rmlui.webp",
-    vf: "crop=970:642:154:38,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
-  },
-  // Focal-crop scene picks removing matte/pillarbox/void corners without cutting subjects
-  "cooperative-shaders-stage2": {
-    srcRel: "cooperative-shaders-stage2/after/intro-180.webp",
-    vf: "crop=972:510:154:70,scale=1200:630:flags=lanczos",
-  },
-  "elevator-fix": {
-    srcRel: "elevator-fix/186-after.webp",
-    vf: "crop=590:310:330:145,scale=1200:630:flags=lanczos",
-  },
-  "room-key": {
-    srcRel: "room-key/after/area-041.webp",
-    vf: "crop=1126:591:15:129,scale=1200:630:flags=lanczos",
-  },
-  "spell-vfx": {
-    srcRel: "spell-vfx/093-inferno-after.webp",
-    vf: "crop=876:460:42:96,scale=1200:630:flags=lanczos",
-  },
-  "spell-vfx-all": {
-    srcRel: "spell-vfx-all/whelp-after.webp",
-    vf: "crop=876:460:42:96,scale=1200:630:flags=lanczos",
-  },
-  "dev-room-sandbox": {
-    srcRel: "shorts/v0153-devroom-gaist-compare-poster.webp",
-    vf: "crop=1140:598:90:72,scale=1200:630:flags=lanczos",
-  },
-  "sprite-composition": {
-    srcRel: "sprite-composition/gaist-open-after.webp",
-    vf: "crop=1140:598:90:72,scale=1200:630:flags=lanczos",
-  },
-  "gaist-fix": {
-    srcRel: "gaist-fix/battle/enhanced-after.webp",
-    vf: "crop=640:336:0:0,scale=1200:630:flags=lanczos",
-  },
-};
+export function compileOgFilter(og?: OgSpec): string {
+  if (!og) return DEFAULT_OG_VF;
+  let cropPrefix = "";
+  if (og.crop) {
+    const { x, y, w, h } = og.crop;
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !Number.isFinite(w) ||
+      !Number.isFinite(h) ||
+      x < 0 ||
+      y < 0 ||
+      w <= 0 ||
+      h <= 0
+    ) {
+      throw new Error(`Invalid OG crop coordinates: ${JSON.stringify(og.crop)}`);
+    }
+    cropPrefix = `crop=${Math.round(w)}:${Math.round(h)}:${Math.round(x)}:${Math.round(y)},`;
+  }
+  if (og.mode === "card") {
+    const padColor = og.padColor ?? "#131a26";
+    if (!/^#[0-9a-fA-F]{6}$/.test(padColor)) {
+      throw new Error(`Invalid OG padColor hex: ${padColor}`);
+    }
+    return `${cropPrefix}scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=${padColor}`;
+  }
+  if (cropPrefix) {
+    return `${cropPrefix}scale=1200:630:flags=lanczos`;
+  }
+  return DEFAULT_OG_VF;
+}
 
 function readWebpDimensions(filePath: string): { width: number; height: number } {
   try {
@@ -466,30 +380,51 @@ function sharePagesPlugin(): Plugin {
       }
 
       const catalogPath = join(PREVIEWS_ROOT, "catalog.json");
+      const sitePath = join(PREVIEWS_ROOT, "site.json");
       const shortsPath = join(PREVIEWS_ROOT, "shorts/manifest.json");
       if (!existsSync(catalogPath)) return;
 
-      const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
-        tracks?: CatalogTrackSeed[];
-      };
+      const catalog = CatalogSchema.parse(JSON.parse(readFileSync(catalogPath, "utf8")));
+      const siteConfig: SiteConfig | null = existsSync(sitePath)
+        ? SiteConfigSchema.parse(JSON.parse(readFileSync(sitePath, "utf8")))
+        : null;
       const shorts = existsSync(shortsPath)
         ? ((JSON.parse(readFileSync(shortsPath, "utf8")) as { shorts?: ShortSeed[] }).shorts ?? [])
         : [];
-      const tracks = catalog.tracks ?? [];
+      const tracks = catalog.tracks;
 
-      const resolveCoverJob = (slug: string, fallbackRel: string): { srcRel: string; vf: string } => {
-        const override = OG_COVER_OVERRIDES[slug];
+      const resolveTrackShare = (track: (typeof tracks)[number]): ShareSpec => {
+        let manifestShare: ShareSpec | undefined;
+        if (track.manifest) {
+          const manifestPath = join(PREVIEWS_ROOT, track.manifest);
+          if (existsSync(manifestPath)) {
+            const raw = JSON.parse(readFileSync(manifestPath, "utf8")) as { share?: ShareSpec };
+            manifestShare = raw.share;
+          }
+        }
+        return {
+          summary: manifestShare?.summary ?? track.share?.summary,
+          og:
+            track.share?.og || manifestShare?.og
+              ? { ...track.share?.og, ...manifestShare?.og }
+              : undefined,
+        };
+      };
+
+      const resolveCoverJob = (ogSpec: OgSpec | undefined, fallbackRel: string): { srcRel: string; vf: string } => {
+        const cleanOverrideSrc = ogSpec?.src?.replace(/^\.\//, "").replace(/^\/+/, "");
         const candidateRel =
-          override?.srcRel && existsSync(join(PREVIEWS_ROOT, override.srcRel))
-            ? override.srcRel
+          cleanOverrideSrc && existsSync(join(PREVIEWS_ROOT, cleanOverrideSrc))
+            ? cleanOverrideSrc
             : fallbackRel;
-        const vf = override?.vf ?? DEFAULT_OG_VF;
-        return { srcRel: candidateRel, vf };
+        return { srcRel: candidateRel, vf: compileOgFilter(ogSpec) };
       };
 
       const trackCoverMap = new Map<string, string>();
+      const trackShareMap = new Map<string, ShareSpec>();
       let flagshipCoverRel: string | null = null;
       for (const track of tracks) {
+        trackShareMap.set(track.id, resolveTrackShare(track));
         const coverRel = resolveTrackCoverRel(track, shorts);
         if (coverRel) {
           trackCoverMap.set(track.id, coverRel);
@@ -499,19 +434,23 @@ function sharePagesPlugin(): Plugin {
       if (!flagshipCoverRel) return;
 
       const coverJobs = new Map<string, { srcRel: string; vf: string }>();
-      const registerJob = (slug: string, fallbackRel: string): string => {
-        const job = resolveCoverJob(slug, fallbackRel);
+      const registerJob = (ogSpec: OgSpec | undefined, fallbackRel: string): string => {
+        const job = resolveCoverJob(ogSpec, fallbackRel);
         const key = `${job.srcRel}|${job.vf}`;
         if (!coverJobs.has(key)) coverJobs.set(key, job);
         return key;
       };
 
-      const indexJobKey = registerJob("index", flagshipCoverRel);
-      const studioJobKey = registerJob("studio", flagshipCoverRel);
-      const playJobKey = registerJob("play", flagshipCoverRel);
+      const indexJobKey = registerJob(siteConfig?.landingCovers.index, flagshipCoverRel);
+      const studioJobKey = registerJob(siteConfig?.landingCovers.studio, flagshipCoverRel);
+      const playJobKey = registerJob(siteConfig?.landingCovers.play, flagshipCoverRel);
       const trackJobKeys = new Map<string, string>();
       for (const track of tracks) {
-        trackJobKeys.set(track.id, registerJob(track.id, trackCoverMap.get(track.id) ?? flagshipCoverRel));
+        const share = trackShareMap.get(track.id);
+        trackJobKeys.set(
+          track.id,
+          registerJob(share?.og, trackCoverMap.get(track.id) ?? flagshipCoverRel),
+        );
       }
 
       const requireOgCovers = process.env.BOF3_REQUIRE_OG_COVERS === "1";
@@ -582,8 +521,9 @@ function sharePagesPlugin(): Plugin {
       for (const track of tracks) {
         const cover = emitCover(track.id, trackJobKeys.get(track.id)!);
         const cleanTitle = cleanProse(track.title, 70);
+        const shareSummary = trackShareMap.get(track.id)?.summary;
         const desc = cleanProse(
-          SHARE_SUMMARIES[track.id] ??
+          shareSummary ??
             track.summary ??
             `${cleanTitle} before/after visual comparison for Breath of Fire III.`,
           155,

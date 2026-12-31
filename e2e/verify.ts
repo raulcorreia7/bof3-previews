@@ -147,12 +147,26 @@ async function main(): Promise<void> {
     }
   }
 
-  for (const route of ["/", "/p/boss-shadows-fix/", "/p/luminous-materials/", "/studio/", "/studio/engine/", "/play/"]) {
+  for (const route of [
+    "/",
+    "/p/boss-shadows-fix/",
+    "/p/luminous-materials/",
+    "/p/openbof3-stage3-zero-limits/",
+    "/studio/",
+    "/studio/engine/",
+    "/play/",
+  ]) {
     await checkCrawlerRoute(route);
   }
 
   if (SERVER_MODE) {
-    const requiredOg = ["/og/index.webp", "/og/studio.webp", "/og/play.webp", "/og/rmlui-classic-skin.webp"];
+    const requiredOg = [
+      "/og/index.webp",
+      "/og/studio.webp",
+      "/og/play.webp",
+      "/og/rmlui-classic-skin.webp",
+      "/og/openbof3-stage3-zero-limits.webp",
+    ];
     const ogIssues: string[] = [];
     for (const ogPath of requiredOg) {
       const res = await fetch(`${BASE_URL}${ogPath}`);
@@ -259,7 +273,7 @@ async function main(): Promise<void> {
     );
     record("desktop:breadcrumbs", crumbs.length >= 3, `${crumbs.length} crumbs: ${crumbs.join(" > ")}`);
 
-    // Filmstrip scroll + keyboard 'j' step
+    // Filmstrip scroll + keyboard 'j' step + ArrowRight/ArrowLeft navigation
     const filmstripInfo = await page.evaluate(() => {
       const buttons = Array.from(document.querySelectorAll("button")).filter((b) =>
         b.querySelector("img") && /overflow-x-auto/.test(b.parentElement?.className ?? ""),
@@ -270,6 +284,31 @@ async function main(): Promise<void> {
     await page.keyboard.press("j");
     await page.waitForTimeout(250);
     record("desktop:filmstrip", filmstripInfo.count >= 2 && filmstripInfo.hasScroller, `${filmstripInfo.count} thumbs`);
+
+    const filmstripBox = page.locator('[role="listbox"][aria-label="Track media gallery"]').first();
+    const activeBeforeArrow = await page.evaluate(
+      () => (document.querySelector('[data-active-thumb="true"]')?.textContent ?? "").trim(),
+    );
+    await filmstripBox.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(200);
+    const activeAfterRight = await page.evaluate(
+      () => (document.querySelector('[data-active-thumb="true"]')?.textContent ?? "").trim(),
+    );
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForTimeout(200);
+    const activeAfterLeft = await page.evaluate(
+      () => (document.querySelector('[data-active-thumb="true"]')?.textContent ?? "").trim(),
+    );
+    const arrowsOk =
+      Boolean(activeBeforeArrow) &&
+      activeAfterRight !== activeBeforeArrow &&
+      activeAfterLeft === activeBeforeArrow;
+    record(
+      "desktop:filmstrip-arrows",
+      arrowsOk,
+      `start="${activeBeforeArrow.slice(0, 28)}", right="${activeAfterRight.slice(0, 28)}", left="${activeAfterLeft.slice(0, 28)}"`,
+    );
 
     // Play paired video and verify progress dot + currentTime advance across mode & rate switches
     const playBtn = page.locator('button[aria-label*="Play"]').first();
@@ -304,6 +343,29 @@ async function main(): Promise<void> {
       pairedAdvancing,
       `t1=${t1.slider.toFixed(3)}s, t2=${t2.slider.toFixed(3)}s (paused=${t2.paused}), t3=${t3.slider.toFixed(3)}s (after Side+2x)`,
     );
+
+    // Pause, scrub to 1.0s via user input event, and switch to a different video thumbnail in the filmstrip
+    await page.locator('button[aria-label*="Pause"]').first().click().catch(() => {});
+    const scrubResult = await page.evaluate(async () => {
+      const s = document.querySelector('[data-testid="video-scrubber"]') as HTMLInputElement | null;
+      if (!s) return { ok: false, t: 0 };
+      s.value = "1.0";
+      s.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 250));
+      const v = document.querySelector("video") as HTMLVideoElement | null;
+      return { ok: Boolean(v && v.currentTime >= 0.7 && v.currentTime <= 1.4), t: v?.currentTime ?? 0 };
+    });
+    const thirdThumb = page.locator('[role="listbox"][aria-label="Track media gallery"] [role="option"]').nth(2);
+    await thirdThumb.click();
+    await page.waitForTimeout(300);
+    const switchedTitle = await page.evaluate(
+      () => (document.querySelector('[data-active-thumb="true"]')?.textContent ?? "").trim(),
+    );
+    record(
+      "desktop:video-scrub",
+      scrubResult.ok && /Gaist/i.test(switchedTitle),
+      `scrubbed=${scrubResult.t.toFixed(3)}s, switched="${switchedTitle.slice(0, 32)}"`,
+    );
     // Keyboard accessibility check: focus Run in Game on cold page, wait 450ms, verify focus stays on BUTTON, press Enter
     const runInGameBtn = page.locator("button", { hasText: /Run in Game/i }).first();
     await runInGameBtn.focus();
@@ -332,6 +394,27 @@ async function main(): Promise<void> {
       `activeAfter450ms=${activeAfterFocus.tag}("${activeAfterFocus.text}"), opened=${popoverState.opened}, badge=${popoverState.hasBadge}`,
     );
     await page.keyboard.press("Escape");
+
+    // Breadcrumb back-navigation: Track crumb toggles Contact Sheet, Domain crumb filters Explorer & clears track
+    const crumbButtons = page.locator('nav[aria-label="breadcrumb" i] button');
+    await crumbButtons.nth(2).click();
+    await page.waitForTimeout(200);
+    const contactSheetOpened = await page.evaluate(() =>
+      document.body.innerText.includes("Contact Sheet") ||
+      document.querySelectorAll('[role="option"]').length === 0,
+    );
+    await crumbButtons.nth(1).click();
+    await page.waitForTimeout(250);
+    const urlAfterDomainCrumb = page.url();
+    const breadcrumbBackOk =
+      contactSheetOpened &&
+      urlAfterDomainCrumb.includes("cat=") &&
+      !urlAfterDomainCrumb.includes("track=boss-shadows-fix");
+    record(
+      "desktop:breadcrumb-back",
+      breadcrumbBackOk,
+      `contactSheet=${contactSheetOpened}, domainUrl=${urlAfterDomainCrumb}`,
+    );
 
     await assertClean("desktop:/p/boss-shadows-fix/");
 
@@ -392,6 +475,58 @@ async function main(): Promise<void> {
       missingSections.length === 0 ? "all 5 sections rendered" : `missing: ${missingSections.join(", ")}`,
     );
     await assertClean("desktop:StudioInputsSheet-clean");
+
+    // Multi-engine <Select> switching between bof3-enhanced and openbof3
+    const multiEnginePage: any = await desktopCtx.newPage();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await multiEnginePage.route("**/api/v1/health", (route: any) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          disc: false,
+          studio: false,
+          mods: false,
+          slices: false,
+          default_engine: "bof3-enhanced",
+          engine_url: "/engines/enhanced/",
+        }),
+      }),
+    );
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await multiEnginePage.route("**/api/v1/engines", (route: any) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          default: "bof3-enhanced",
+          engines: [
+            { id: "bof3-enhanced", label: "BOF3 Enhanced (WASM)", url: "/engines/enhanced/" },
+            { id: "openbof3", label: "OpenBOF3 (WASM)", url: "/engines/openbof3/" },
+          ],
+        }),
+      }),
+    );
+    await multiEnginePage.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+    await multiEnginePage.locator("header button", { hasText: /Inputs/i }).first().click();
+    await multiEnginePage.waitForSelector('[data-testid="engine-runtime-select"]', { timeout: 10000 });
+    await multiEnginePage.locator('[data-testid="engine-runtime-select"]').click();
+    await multiEnginePage.locator('[role="option"]', { hasText: /OpenBOF3 \(WASM\)/i }).first().click();
+    await multiEnginePage.waitForTimeout(200);
+    const activeAfterOpen = await multiEnginePage.evaluate(() => document.body.innerText.includes("Active: OpenBOF3 (WASM)"));
+    await multiEnginePage.locator('[data-testid="engine-runtime-select"]').click();
+    await multiEnginePage.locator('[role="option"]', { hasText: /BOF3 Enhanced \(WASM\)/i }).first().click();
+    await multiEnginePage.waitForTimeout(200);
+    const activeAfterEnh = await multiEnginePage.evaluate(() =>
+      document.body.innerText.includes("Active: BOF3 Enhanced (WASM)"),
+    );
+    record(
+      "desktop:multi-engine-select",
+      activeAfterOpen && activeAfterEnh,
+      `switchedOpen=${activeAfterOpen}, switchedEnhanced=${activeAfterEnh}`,
+    );
+    await multiEnginePage.close();
     await desktopCtx.close();
 
     // 2. Mobile (390x844)

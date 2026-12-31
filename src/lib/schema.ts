@@ -31,6 +31,55 @@ const ZoomObjectSchema = z.object({
 
 export const ZoomSchema = z.union([z.string(), ZoomObjectSchema]);
 
+export const OgCropSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+});
+
+export const OgSpecSchema = z.object({
+  src: z.optional(z.string()),
+  crop: z.optional(OgCropSchema),
+  mode: z.optional(z.enum(["cover", "card"])),
+  padColor: z.optional(z.string()),
+});
+
+export const ShareSpecSchema = z.object({
+  summary: z.optional(z.string()),
+  og: z.optional(OgSpecSchema),
+});
+
+export const ReproSpecSchema = z.object({
+  launcher: z.optional(z.string()),
+  cli: z.optional(z.string()),
+  args: z.optional(z.array(z.string())),
+  preset: z.optional(z.string()),
+  encounter: z.optional(z.number()),
+  area: z.optional(z.number()),
+  origin: z.optional(z.tuple([z.number(), z.number()])),
+  cameraOffsetY: z.optional(z.number()),
+});
+
+export const ProjectLauncherConfigSchema = z.object({
+  launcher: z.string(),
+  binary: z.optional(z.string()),
+  cli: z.optional(z.string()),
+  defaultPreset: z.optional(z.string()),
+  includeModsDir: z.optional(z.boolean()),
+  useEnhancedPresets: z.optional(z.boolean()),
+});
+
+export const SiteConfigSchema = z.object({
+  schema: z.literal(1),
+  landingCovers: z.object({
+    index: OgSpecSchema,
+    studio: OgSpecSchema,
+    play: OgSpecSchema,
+  }),
+  projects: z.record(ProjectIdSchema, ProjectLauncherConfigSchema),
+});
+
 export const ManifestEntrySchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -52,6 +101,7 @@ export const ManifestEntrySchema = z.object({
   hasAudio: z.optional(z.boolean()),
   audioNote: z.optional(z.string()),
   metrics: z.optional(ScalarRecord),
+  repro: z.optional(ReproSpecSchema),
 });
 
 export const FrozenManifestSchema = z.object({
@@ -60,6 +110,8 @@ export const FrozenManifestSchema = z.object({
   title: z.string(),
   base_commit: z.optional(z.string()),
   commit: z.optional(z.string()),
+  share: z.optional(ShareSpecSchema),
+  repro: z.optional(ReproSpecSchema),
   entries: z.array(ManifestEntrySchema),
 });
 
@@ -97,6 +149,8 @@ export const CatalogTrackSchema = z.object({
   updated_at: z.optional(z.string()),
   order: z.optional(z.number()),
   summary: z.optional(z.string()),
+  share: z.optional(ShareSpecSchema),
+  repro: z.optional(ReproSpecSchema),
   manifest: z.string(),
   metrics: z.optional(ScalarRecord),
 });

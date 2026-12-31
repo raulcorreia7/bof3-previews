@@ -6,7 +6,7 @@ Visual before/after review workbench for Breath of Fire III remaster assets, mod
 
 ## Previews
 
-The live workbench is https://raulcorreia7.github.io/bof3-previews/ and the [preview guide](docs/previews.md) lists every track with its discussion, reproduction steps, and engine settings. The hero image is a 1200x630 WebP compressed from `public/previews/og-card.png`.
+The live workbench is https://raulcorreia7.github.io/bof3-previews/ and the [preview guide](docs/previews.md) lists every track with its discussion, reproduction steps, and engine settings. Build-time dynamic `1200x630` WebP Open Graph covers are generated per track from declarative framing metadata in `public/previews/site.json` and `public/previews/catalog.json`.
 
 ## Studio workbench
 
@@ -58,10 +58,17 @@ git clone https://github.com/raulcorreia7/bof3-previews.git
 cd bof3-previews
 make setup   # npm ci from package-lock.json
 make check   # type-check, media tests, production build
+make preview # build dist/ with OG covers and serve locally on port 4173
 ```
 
 `make check` matches CI (`npm run lint`, `npm test`, and `npm run build`); `make dev` starts the Vite
 development server. The same npm scripts live in `package.json`.
+
+## Previewing changes and PR previews
+
+- **Local preview**: Run `make preview` (or `make preview PORT=4174`) to build `dist/` with `BOF3_REQUIRE_OG_COVERS=1` and inspect the exact production gallery, dynamic `/p/<slug>/` share pages, and `1200x630` WebP covers locally.
+- **PR previews**: Every pull request uploads its built `dist/` bundle as `pr-preview-pr<N>` (retained 7 days) and posts a preview summary table. Inspect any PR locally in one command with `make preview-pr PR=<num>`.
+- **Data-driven tracks**: Adding a new preview track requires only manifest/media assets plus an entry in `public/previews/catalog.json` (with optional `share` and `repro` fields); `public/previews/site.json` holds landing covers and project launcher defaults.
 
 ## Legal
 

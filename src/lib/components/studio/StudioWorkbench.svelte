@@ -819,12 +819,18 @@
       }
       liveMode = !liveMode;
     }}
-    onResetProject={() => handleSelectProject(urlState.project)}
+    onResetProject={() => {
+      contactGrid = false;
+      lightboxOpen = false;
+      handleSelectProject(urlState.project);
+    }}
     onClickBreadcrumbDomain={() => {
       if (urlState.view === "studio") {
         updateUrl({ view: "studio", tab: "overview" }, true);
       } else if (urlState.view === "compare" && activeTrack) {
         contactGrid = false;
+        focusMode = false;
+        leftOpen = true;
         updateUrl({ cat: activeTrack.category, track: null, item: null, short: null }, true);
       } else if (urlState.view === "spells") {
         updateUrl({ q: "" });
