@@ -1379,7 +1379,7 @@ internal_res = 2
 
 ### OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes
 
-7 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.05-second real-audio boss motion pair (0.005 s audio/video drift). Boss 3 Worker & Operator gets a canonical leader sync and uncropped framing. Boss 23 Gaist shows its horns, wings, and forge torches. Boss 25 Elder uses the retail scena13 (36, 28.5) camera. Boss 26 Ammonite shows 4 distinct, non-overlapping battlers. Dauna Mine, Cedar Woods, and Wyndia match Stage 2 pixel for pixel, at 0.96x to 0.98x center luma against strict vanilla, with 0 Vulkan 1.3 validation VUIDs.
+OpenBOF3 Stage 3 fixes the Boss 3, 23, 25, and 26 framing, shown in 7 lossless still pairs with 2x crops and a real-audio motion pair. The 1280x720 motion pair runs 7.05 seconds with 0.005 s audio/video drift. Boss 3 Worker & Operator gets a canonical leader sync and uncropped framing. Boss 23 Gaist shows its horns, wings, and forge torches. Boss 25 Elder uses the retail scena13 (36, 28.5) camera. Boss 26 Ammonite shows 4 distinct, non-overlapping battlers. Dauna Mine, Cedar Woods, and Wyndia match Stage 2 pixel for pixel, at 0.96x to 0.98x center luma against strict vanilla, with 0 Vulkan 1.3 validation VUIDs.
 
 - **Project:** OpenBOF3
 - **Category:** Boss & Widescreen
@@ -1389,7 +1389,7 @@ internal_res = 2
 - **Pull requests:** None
 - **Manifest:** [`public/previews/openbof3-stage3-zero-limits/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/openbof3-stage3-zero-limits/manifest.json)
 
-First comparison: `Boss 26 Ammonite: 4 Distinct Battlers, Stage 2 vs Stage 3 (Live Real-Audio 16:9)` (8 entries). Use **Run in Game** in the workbench for any entry.
+First comparison: `Wyndia Courtyard Zero Haze With Zero Stage 2 Drift (16:9)` (8 entries). Use **Run in Game** in the workbench for any entry.
 
 ```sh
 bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --widescreen 16:9 --renderer vulkan
@@ -1397,7 +1397,7 @@ bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --widescr
 
 ```toml
 # OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes
-# scene: battle/38
+# scene: area/37
 [video]
 scene_preset = "diorama"
 ```
