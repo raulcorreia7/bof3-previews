@@ -263,6 +263,13 @@
   }
 }
 
+@media (min-height: 700px) {
+  .stage-viewport-fit {
+    container-type: size;
+    --stage-media-max-h: calc(100cqh - 4px);
+  }
+}
+
 /* Animated equalizer bars for active engine audio */
 @keyframes eq-bounce {
   0%,

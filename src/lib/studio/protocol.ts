@@ -279,6 +279,7 @@ export function buildMountInputsMessage(
           name: state.disc.primaryName,
           totalBytes: state.disc.totalBytes,
           files: state.disc.files.map((f) => ({ name: f.name, size: f.size })),
+          ...(state.disc.opfsCache ? { opfsCache: state.disc.opfsCache } : {}),
         }
       : state.disc.kind === "url"
         ? {

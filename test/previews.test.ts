@@ -315,6 +315,8 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
       assert.ok(loopBytes > 0 && loopBytes <= 1024 * 1024, `${sp.id} loop exceeds 1MB`);
     }
     if (sp.mp4Src) assert.ok(assetExists(sp.mp4Src), `missing spell mp4 ${sp.mp4Src}`);
+    if (sp.beforeVideoSrc) assert.ok(assetExists(sp.beforeVideoSrc), `missing spell before_video ${sp.beforeVideoSrc}`);
+    if (sp.afterVideoSrc) assert.ok(assetExists(sp.afterVideoSrc), `missing spell after_video ${sp.afterVideoSrc}`);
     assert.ok(sp.finding.length > 20, `${sp.id} missing audit finding`);
 
     const repro = buildSpellRepro(sp);
@@ -324,6 +326,41 @@ test("matrix and 241-spell manifests parse with verified assets, loops, and --si
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "098-lightning")!).toml, /^preview_ability = 98$/m);
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "bmagic-111-prism")!).toml, /^preview_bmagic = 111$/m);
   assert.match(buildSpellRepro(manifest.spells.find((s) => s.id === "aura-poison")!).toml, /^preview_aura = 5$/m);
+
+  // Verify SpellItemSchema accepts paired before_video/after_video + hasAudio/audioNote
+  const syntheticSpell = parseSpellsManifest({
+    schema: 1,
+    title: "Paired Spell Test",
+    coverage_summary: {
+      captured: 1,
+      catalogued_action_ids: 1,
+      dragon_breaths: 0,
+      four_tier_sets: 0,
+      pending_audit_note: "",
+    },
+    spells: [
+      {
+        id: "105-kyrie",
+        ability_id: 105,
+        name: "Kyrie",
+        element: "Holy",
+        family: "Holy",
+        status: "Fixed",
+        before: "spells/207-kyrie-before.webp",
+        after: "spells/207-kyrie-after.webp",
+        before_video: "shorts/kyrie-before.mp4",
+        after_video: "shorts/kyrie-after.mp4",
+        hasAudio: true,
+        audioNote: "Original engine playback audio",
+        checklist: { shadows_preserved: true, grounded_anchor: true, no_stray_pixels: true, vanilla_parity: true },
+        finding: "Full-arc paired before/after capture.",
+      },
+    ],
+  });
+  assert.equal(syntheticSpell.spells[0]?.beforeVideoSrc, "./shorts/kyrie-before.mp4");
+  assert.equal(syntheticSpell.spells[0]?.afterVideoSrc, "./shorts/kyrie-after.mp4");
+  assert.equal(syntheticSpell.spells[0]?.hasAudio, true);
+  assert.equal(syntheticSpell.spells[0]?.audioNote, "Original engine playback audio");
 });
 
 test("data-driven repro and share helpers route launchers by project with zero private leaks", () => {
@@ -442,7 +479,7 @@ test("zero orphaned media, zero retired artifacts, strict privacy boundary, and 
     }
   }
   for (const sp of parseSpellsManifest(readJson("spells/manifest.json")).spells) {
-    for (const opt of [sp.beforeSrc, sp.afterSrc, sp.gifSrc, sp.mp4Src]) addRef(opt);
+    for (const opt of [sp.beforeSrc, sp.afterSrc, sp.gifSrc, sp.mp4Src, sp.beforeVideoSrc, sp.afterVideoSrc]) addRef(opt);
   }
 
   const strayGifs: string[] = [];

@@ -1,14 +1,28 @@
 <script lang="ts">
   import AlertCircleIcon from "@lucide/svelte/icons/alert-circle";
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+  import DiscIcon from "@lucide/svelte/icons/disc";
+  import FolderOpenIcon from "@lucide/svelte/icons/folder-open";
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import PlayIcon from "@lucide/svelte/icons/play";
   import SquareIcon from "@lucide/svelte/icons/square";
   import { untrack } from "svelte";
+  import { toast } from "svelte-sonner";
   import * as Alert from "$lib/components/ui/alert/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
+  import {
+    clearAllPersistedDiscCaches,
+    extractDroppedItems,
+    pickAndPersistDataFolder,
+    pickAndPersistDiscFiles,
+    saveDirectoryHandle,
+    saveFileHandles,
+    saveOpfsDiscCache,
+    selectCacheableFolderFiles,
+    toOpfsCacheMeta,
+  } from "$lib/studio/folderStore.ts";
   import {
     buildLaunchSceneMessage,
     buildMountInputsMessage,
@@ -19,7 +33,14 @@
     resolveRuntimeOrigin,
     resolveStudioEmbedUrl,
   } from "$lib/studio/protocol.ts";
-  import { ByteRangeStreamHost, formatStreamTelemetry } from "$lib/studio/streamHost.ts";
+  import {
+    applyLocalFolderScan,
+    attachDiscFiles,
+    ByteRangeStreamHost,
+    formatBytesCompact,
+    formatStreamTelemetry,
+    scanLocalFolderFiles,
+  } from "$lib/studio/streamHost.ts";
   import {
     type Bof3InboundRuntimeMessage,
     type Bof3ReadRangeRequest,
@@ -34,13 +55,15 @@
     inputs: StudioInputsState;
     stageScene: Bof3StageScenePayload;
     onTelemetry: (t: StreamTelemetry) => void;
+    onChangeInputs?: (next: StudioInputsState) => void;
     onOpenInputs: () => void;
     onExitLive: () => void;
   }
 
-  let { inputs, stageScene, onTelemetry, onOpenInputs, onExitLive }: Props = $props();
+  let { inputs, stageScene, onTelemetry, onChangeInputs, onOpenInputs, onExitLive }: Props = $props();
 
   let iframeEl = $state<HTMLIFrameElement | null>(null);
+  let dragOver = $state(false);
   let runtimeState = $state<LiveRuntimeProtocolState>({ ...INITIAL_LIVE_RUNTIME_STATE });
   let localTelemetry = $state<StreamTelemetry>({
     streamedBytes: 0,
@@ -151,6 +174,110 @@
     }
   }
 
+  const cachedDiscMeta = $derived(
+    inputs.disc.kind === "local" ? inputs.disc.opfsCache ?? null : null,
+  );
+
+  async function handleForgetCachedDisc() {
+    await clearAllPersistedDiscCaches();
+    if (inputs.disc.kind === "local" && onChangeInputs) {
+      onChangeInputs({ ...inputs, disc: { kind: "none" } });
+    }
+    toast.info("Cleared cached disc and remembered handles");
+  }
+
+  async function handleQuickPickFolder() {
+    if (!onChangeInputs) {
+      onOpenInputs();
+      return;
+    }
+    const picked = await pickAndPersistDataFolder();
+    if (!picked.supported) {
+      onOpenInputs();
+      return;
+    }
+    if (picked.cancelled) return;
+    const scan = scanLocalFolderFiles(picked.files, {
+      folderName: picked.folderName,
+      createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+    });
+    const mounted = applyLocalFolderScan(inputs, scan);
+    onChangeInputs(mounted);
+    toast.success(`Mounted ${picked.folderName}`);
+    const toCache = selectCacheableFolderFiles(
+      picked.filesWithPaths.map((f) => ({ path: f.path, source: f.file })),
+    );
+    const manifest = await saveOpfsDiscCache({ name: picked.folderName, kind: "folder", files: toCache });
+    if (manifest && mounted.disc.kind === "local") {
+      onChangeInputs({ ...mounted, disc: { ...mounted.disc, opfsCache: toOpfsCacheMeta(manifest) } });
+    }
+  }
+
+  async function handleQuickPickDisc() {
+    if (!onChangeInputs) {
+      onOpenInputs();
+      return;
+    }
+    const picked = await pickAndPersistDiscFiles();
+    if (!picked.supported) {
+      onOpenInputs();
+      return;
+    }
+    if (picked.cancelled) return;
+    const nextDisc = attachDiscFiles(picked.files);
+    onChangeInputs({ ...inputs, disc: nextDisc });
+    toast.success(`Attached ${picked.name}`);
+    const manifest = await saveOpfsDiscCache({
+      name: picked.name,
+      kind: "image",
+      files: picked.files.map((f) => ({ path: f.name, source: f })),
+    });
+    if (manifest && nextDisc.kind === "local") {
+      onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: toOpfsCacheMeta(manifest) } });
+    }
+  }
+
+  async function handleViewportDrop(ev: DragEvent) {
+    ev.preventDefault();
+    dragOver = false;
+    if (!ev.dataTransfer || !onChangeInputs) return;
+    const dropped = await extractDroppedItems(ev.dataTransfer);
+    if (dropped.kind === "folder") {
+      await saveDirectoryHandle(dropped.handle);
+      const files = dropped.filesWithPaths.map((f) => f.file);
+      const scan = scanLocalFolderFiles(files, {
+        folderName: dropped.folderName,
+        createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+      });
+      const mounted = applyLocalFolderScan(inputs, scan);
+      onChangeInputs(mounted);
+      const manifest = await saveOpfsDiscCache({
+        name: dropped.folderName,
+        kind: "folder",
+        files: selectCacheableFolderFiles(
+          dropped.filesWithPaths.map((f) => ({ path: f.path, source: f.file })),
+        ),
+      });
+      if (manifest && mounted.disc.kind === "local") {
+        onChangeInputs({ ...mounted, disc: { ...mounted.disc, opfsCache: toOpfsCacheMeta(manifest) } });
+      }
+      toast.success(`Mounted ${dropped.folderName}`);
+    } else if (dropped.kind === "files" && dropped.files.length > 0) {
+      if (dropped.handles.length > 0) await saveFileHandles(dropped.handles);
+      const nextDisc = attachDiscFiles(dropped.files);
+      onChangeInputs({ ...inputs, disc: nextDisc });
+      const manifest = await saveOpfsDiscCache({
+        name: dropped.files[0]!.name,
+        kind: "image",
+        files: dropped.files.map((f) => ({ path: f.name, source: f })),
+      });
+      if (manifest && nextDisc.kind === "local") {
+        onChangeInputs({ ...inputs, disc: { ...nextDisc, opfsCache: toOpfsCacheMeta(manifest) } });
+      }
+      toast.success(`Attached ${dropped.files[0]!.name}`);
+    }
+  }
+
   function unloadCurrentState() {
     lastLaunchKey = "";
     postToRuntime({ type: "bof3:unload-state", reason: "stop" });
@@ -227,9 +354,31 @@
       <Badge variant="secondary" class="font-mono text-[10px]">
         {runtimeState.statusLabel}
       </Badge>
+      {#if cachedDiscMeta}
+        <Badge
+          variant="secondary"
+          data-testid="viewport-cached-badge"
+          class="border-emerald-500/40 bg-emerald-500/15 font-mono text-[10px] text-emerald-300"
+        >
+          Cached · {cachedDiscMeta.name} ({formatBytesCompact(cachedDiscMeta.totalBytes)})
+        </Badge>
+      {/if}
     </div>
 
     <div class="flex items-center gap-1.5">
+      {#if cachedDiscMeta}
+        <Button variant="ghost" size="xs" class="px-1.5 text-[11px]" onclick={() => void handleQuickPickDisc()}>
+          Change
+        </Button>
+        <Button
+          variant="ghost"
+          size="xs"
+          class="px-1.5 text-[11px] text-muted-foreground hover:text-destructive"
+          onclick={() => void handleForgetCachedDisc()}
+        >
+          Forget
+        </Button>
+      {/if}
       <Button variant="outline" size="xs" class="gap-1" onclick={() => dispatchCurrentScene(true)}>
         <PlayIcon class="size-3" />
         <span>Reload Scene</span>
@@ -254,18 +403,34 @@
   {/if}
 
   {#if !iframeSrc || !targetOrigin}
-    <Card.Root class="flex flex-1 flex-col items-center justify-center p-8 text-center">
+    <Card.Root
+      class={`flex flex-1 flex-col items-center justify-center p-8 text-center ${dragOver ? "border-primary bg-primary/5" : ""}`}
+      ondragover={(ev) => {
+        ev.preventDefault();
+        dragOver = true;
+      }}
+      ondragleave={() => (dragOver = false)}
+      ondrop={(ev) => void handleViewportDrop(ev)}
+    >
       <Card.Header>
         <Card.Title class="text-sm">No Live Engine Runtime Configured</Card.Title>
         <Card.Description class="max-w-md text-xs">
-          Connect a local Studio Server or attach your local game folder and WASM engine runtime
-          in Studio Inputs to play this scene live.
+          Connect a local Studio Server, or pick/drop your game folder or disc image once. Cached
+          discs persist in shared OPFS (bof3-disc-cache/v1) across reloads and engine runtimes.
         </Card.Description>
       </Card.Header>
-      <Card.Content>
-        <Button variant="default" size="sm" class="gap-1.5" onclick={onOpenInputs}>
+      <Card.Content class="flex flex-wrap items-center justify-center gap-2">
+        <Button variant="default" size="sm" class="gap-1.5" onclick={() => void handleQuickPickFolder()}>
+          <FolderOpenIcon class="size-3.5" />
+          <span>Open Game Folder</span>
+        </Button>
+        <Button variant="outline" size="sm" class="gap-1.5" onclick={() => void handleQuickPickDisc()}>
+          <DiscIcon class="size-3.5" />
+          <span>Pick Disc Image</span>
+        </Button>
+        <Button variant="ghost" size="sm" class="gap-1.5" onclick={onOpenInputs}>
           <HardDriveIcon class="size-3.5" />
-          <span>Configure Studio Inputs</span>
+          <span>Studio Inputs</span>
         </Button>
       </Card.Content>
     </Card.Root>

@@ -190,6 +190,50 @@
     savePersistedInputs(inputs);
   });
 
+  // Silently auto-restore shared OPFS disc cache (bof3-disc-cache/v1) or granted bof3-web-handles
+  // via dynamic import so initial Compare boot keeps 0 bytes of folderStore.ts/streamHost.ts.
+  $effect(() => {
+    let cancelled = false;
+    if (untrack(() => inputs.disc.kind) !== "none") return;
+    void Promise.all([
+      import("$lib/studio/folderStore.ts"),
+      import("$lib/studio/streamHost.ts"),
+    ]).then(async ([folderMod, streamMod]) => {
+      if (cancelled || inputs.disc.kind !== "none") return;
+      const restored = await folderMod.restorePersistedDiscCache();
+      if (cancelled || inputs.disc.kind !== "none") return;
+      if (restored.source === "opfs") {
+        const meta = folderMod.toOpfsCacheMeta(restored.manifest);
+        if (restored.manifest.kind === "folder") {
+          const scan = streamMod.scanLocalFolderFiles(restored.files, {
+            folderName: restored.manifest.name,
+            createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+          });
+          inputs = streamMod.applyLocalFolderScan(inputs, scan, meta);
+        } else {
+          inputs = {
+            ...inputs,
+            disc: streamMod.attachDiscFiles(restored.files, meta),
+          };
+        }
+      } else if (restored.source === "handle-folder" && restored.files.length > 0) {
+        const scan = streamMod.scanLocalFolderFiles(restored.files, {
+          folderName: restored.folderName,
+          createObjectUrl: (src) => (src instanceof Blob ? URL.createObjectURL(src) : undefined),
+        });
+        inputs = streamMod.applyLocalFolderScan(inputs, scan);
+      } else if (restored.source === "handle-files" && restored.files.length > 0) {
+        inputs = {
+          ...inputs,
+          disc: streamMod.attachDiscFiles(restored.files),
+        };
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
   // Probe explicit query/persisted server OR silent same-origin /api/v1/* on non-github.io hosts
   $effect(() => {
     let cancelled = false;
@@ -911,6 +955,7 @@
                 {inputs}
                 stageScene={activeStageScene}
                 onTelemetry={(t) => (telemetry = t)}
+                onChangeInputs={(next) => (inputs = next)}
                 onOpenInputs={() => (inputsOpen = true)}
                 onExitLive={() => (liveMode = false)}
               />

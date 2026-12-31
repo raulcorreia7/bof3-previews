@@ -128,10 +128,13 @@
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    activeEl.scrollIntoView({
+    const cRect = container.getBoundingClientRect();
+    const aRect = activeEl.getBoundingClientRect();
+    const targetLeft =
+      container.scrollLeft + (aRect.left - cRect.left) - (cRect.width - aRect.width) / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
       behavior: reduced ? "auto" : "smooth",
-      block: "nearest",
-      inline: "center",
     });
   });
 

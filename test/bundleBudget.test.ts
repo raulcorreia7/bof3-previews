@@ -127,6 +127,7 @@ test("Vite production build meets <=140 KiB gzip boot budget, 0 lazy bytes, and 
     "SpellsExplorerList.svelte",
     "MobileDrawerSheet.svelte",
     "RunInGamePopover.svelte",
+    "AnimatedLoopPlayer.svelte",
     "src/lib/studio/modCatalog.ts",
     "src/lib/studio/folderStore.ts",
     "src/lib/studio/streamHost.ts",

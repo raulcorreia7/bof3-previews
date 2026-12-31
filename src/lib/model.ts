@@ -599,6 +599,10 @@ export interface SpellItem {
   afterSrc: string;
   gifSrc?: string;
   mp4Src?: string;
+  beforeVideoSrc?: string;
+  afterVideoSrc?: string;
+  hasAudio: boolean;
+  audioNote?: string;
   beforeLabel: string;
   afterLabel: string;
   checklist: SpellChecklist;
@@ -654,6 +658,10 @@ export function parseSpellsManifest(raw: unknown): SpellsManifest {
       afterSrc: resolveAsset("", s.after),
       gifSrc: s.gif ? resolveAsset("", s.gif) : undefined,
       mp4Src: s.mp4 ? resolveAsset("", s.mp4) : undefined,
+      beforeVideoSrc: s.before_video ? resolveAsset("", s.before_video) : undefined,
+      afterVideoSrc: s.after_video ? resolveAsset("", s.after_video) : undefined,
+      hasAudio: s.hasAudio ?? false,
+      audioNote: s.audioNote,
       beforeLabel: s.before_label ?? "Before",
       afterLabel: s.after_label ?? "Modern VFX",
       checklist: {
