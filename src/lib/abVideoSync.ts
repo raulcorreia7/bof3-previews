@@ -167,25 +167,28 @@ export class ABVideoSyncController {
     this.onStateChange = options.onStateChange;
   }
 
-  attach(before: SyncMediaElement | null, after: SyncMediaElement | null): void {
-    if (this.before === before && this.after === after) return;
-    this.before = before;
-    this.after = after;
+  private resetPlaybackTrackers(clearBuffering: boolean): void {
+    if (clearBuffering) {
+      this.buffering = false;
+      this.showBuffering = false;
+      this.bufferingSinceMs = null;
+      this.lastHardSeekMs = -Infinity;
+    }
     this.loopWrapSinceMs = null;
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
     this.emitState();
   }
 
+  attach(before: SyncMediaElement | null, after: SyncMediaElement | null): void {
+    if (this.before === before && this.after === after) return;
+    this.before = before;
+    this.after = after;
+    this.resetPlaybackTrackers(false);
+  }
+
   resetForSourceChange(): void {
-    this.buffering = false;
-    this.showBuffering = false;
-    this.bufferingSinceMs = null;
-    this.loopWrapSinceMs = null;
-    this.lastHardSeekMs = -Infinity;
-    if (this.before) this.before.playbackRate = this.baseRate;
-    if (this.after) this.after.playbackRate = this.baseRate;
-    this.emitState();
+    this.resetPlaybackTrackers(true);
   }
 
   setBaseRate(rate: number): void {
@@ -281,113 +284,104 @@ export class ABVideoSyncController {
       this.emitState();
       return;
     }
-
     if (!this.wantPlaying) {
-      for (const el of active) {
-        if (!el.paused) el.pause();
-      }
-      this.clearBuffering();
-      this.emitState();
+      this.stepPaused(active);
       return;
     }
-
-    // Dual-stream mode with both before & after attached
     if (this.mode === "dual" && this.before && this.after) {
-      const b = this.before;
-      const a = this.after;
-
-      const beforeReady = b.readyState >= this.readyStateMin;
-      const afterReady = a.readyState >= this.readyStateMin;
-
-      if (!beforeReady || !afterReady) {
-        this.enterBuffering(nowMs);
-        return;
-      }
-
-      // Both streams have buffered data and can resume together.
-      this.clearBuffering();
-
-      if (b.playbackRate !== this.baseRate) {
-        b.playbackRate = this.baseRate;
-      }
-
-      if (b.paused) safePlay(b);
-      if (a.paused) safePlay(a);
-
-      // Never drift-adjust or seek while either side is mid-seek
-      if (b.seeking || a.seeking) {
-        a.playbackRate = this.baseRate;
-        this.emitState();
-        return;
-      }
-
-      if (!Number.isFinite(b.currentTime) || !Number.isFinite(a.currentTime)) {
-        a.playbackRate = this.baseRate;
-        this.emitState();
-        return;
-      }
-
-      // Tolerate natural 1-2 frame loop-wrap skew without triggering a hard seek
-      if (
-        isLoopWrapTransition(
-          b.currentTime,
-          a.currentTime,
-          b.duration,
-          a.duration,
-          this.loopWrapEdgeSec,
-        )
-      ) {
-        if (this.loopWrapSinceMs === null) {
-          this.loopWrapSinceMs = nowMs;
-        }
-        if (nowMs - this.loopWrapSinceMs < this.loopWrapGraceMs) {
-          a.playbackRate = this.baseRate;
-          this.emitState();
-          return;
-        }
-      } else {
-        this.loopWrapSinceMs = null;
-      }
-
-      const diff = b.currentTime - a.currentTime;
-      const absDiff = Math.abs(diff);
-
-      if (absDiff <= this.driftDeadbandSec) {
-        a.playbackRate = this.baseRate;
-      } else if (absDiff <= this.hardSeekThresholdSec) {
-        const factor = computeDriftRateFactor(
-          b.currentTime,
-          a.currentTime,
-          this.rateNudgeGain,
-          this.rateNudgeMin,
-          this.rateNudgeMax,
-        );
-        a.playbackRate = this.baseRate * factor;
-      } else {
-        // Large drift (> 0.40s): guarded hard seek with 600ms cooldown
-        a.playbackRate = this.baseRate;
-        if (nowMs - this.lastHardSeekMs >= this.hardSeekCooldownMs) {
-          if (safeSeek(a, b.currentTime)) {
-            this.lastHardSeekMs = nowMs;
-            this.hardSeekCount += 1;
-            this.loopWrapSinceMs = null;
-          }
-        }
-      }
-
-      this.emitState();
+      this.stepDual(this.before, this.after, nowMs);
       return;
     }
+    this.stepSingle(active[0]!, nowMs);
+  }
 
-    // Single-stream active mode (before-only, after-only, or unpaired single video)
-    const primary = active[0]!;
-    const primaryReady = primary.readyState >= this.readyStateMin;
+  private stepPaused(active: SyncMediaElement[]): void {
+    for (const el of active) {
+      if (!el.paused) el.pause();
+    }
+    this.clearBuffering();
+    this.emitState();
+  }
 
-    if (!primaryReady) {
+  private isInLoopWrapGrace(
+    before: SyncMediaElement,
+    after: SyncMediaElement,
+    nowMs: number,
+  ): boolean {
+    const wrapping = isLoopWrapTransition(
+      before.currentTime,
+      after.currentTime,
+      before.duration,
+      after.duration,
+      this.loopWrapEdgeSec,
+    );
+    if (!wrapping) {
+      this.loopWrapSinceMs = null;
+      return false;
+    }
+    if (this.loopWrapSinceMs === null) this.loopWrapSinceMs = nowMs;
+    return nowMs - this.loopWrapSinceMs < this.loopWrapGraceMs;
+  }
+
+  private applyDualDriftControl(
+    before: SyncMediaElement,
+    after: SyncMediaElement,
+    nowMs: number,
+  ): void {
+    const absDiff = Math.abs(before.currentTime - after.currentTime);
+    if (absDiff <= this.driftDeadbandSec) {
+      after.playbackRate = this.baseRate;
+      return;
+    }
+    if (absDiff <= this.hardSeekThresholdSec) {
+      const factor = computeDriftRateFactor(
+        before.currentTime,
+        after.currentTime,
+        this.rateNudgeGain,
+        this.rateNudgeMin,
+        this.rateNudgeMax,
+      );
+      after.playbackRate = this.baseRate * factor;
+      return;
+    }
+    after.playbackRate = this.baseRate;
+    if (nowMs - this.lastHardSeekMs >= this.hardSeekCooldownMs && safeSeek(after, before.currentTime)) {
+      this.lastHardSeekMs = nowMs;
+      this.hardSeekCount += 1;
+      this.loopWrapSinceMs = null;
+    }
+  }
+
+  private stepDual(before: SyncMediaElement, after: SyncMediaElement, nowMs: number): void {
+    if (before.readyState < this.readyStateMin || after.readyState < this.readyStateMin) {
       this.enterBuffering(nowMs);
       return;
     }
+    this.clearBuffering();
+    if (before.playbackRate !== this.baseRate) before.playbackRate = this.baseRate;
+    if (before.paused) safePlay(before);
+    if (after.paused) safePlay(after);
 
+    const canTrack =
+      !before.seeking &&
+      !after.seeking &&
+      Number.isFinite(before.currentTime) &&
+      Number.isFinite(after.currentTime) &&
+      !this.isInLoopWrapGrace(before, after, nowMs);
+
+    if (canTrack) {
+      this.applyDualDriftControl(before, after, nowMs);
+    } else {
+      after.playbackRate = this.baseRate;
+    }
+    this.emitState();
+  }
+
+  private stepSingle(primary: SyncMediaElement, nowMs: number): void {
+    if (primary.readyState < this.readyStateMin) {
+      this.enterBuffering(nowMs);
+      return;
+    }
     this.clearBuffering();
     primary.playbackRate = this.baseRate;
     if (primary.paused) safePlay(primary);

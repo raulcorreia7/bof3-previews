@@ -1,0 +1,570 @@
+import {
+  type DiscInput,
+  EMPTY_INPUTS_STATE,
+  type EngineRuntimeInput,
+  type StudioInputsState,
+  type StudioServerEngineInfo,
+  type StudioServerInput,
+  type StudioServerModInfo,
+} from "./types.ts";
+
+const INPUTS_STORAGE_KEY = "bof3-studio-inputs-v1";
+
+interface PersistedInputsMeta {
+  studioServerUrl?: string;
+  engineUrl?: string;
+  discUrl?: string;
+  discManifestType?: "range" | "sources.toml";
+  discTotalBytes?: number;
+}
+
+export interface StudioServerHealthResponse {
+  ok?: boolean;
+  service?: string;
+  version?: string;
+  disc?: boolean;
+  studio?: boolean;
+  engineUrl?: string;
+  engine_url?: string;
+  discBytes?: number;
+  disc_bytes?: number;
+  discAttached?: boolean;
+  disc_attached?: boolean;
+}
+
+interface StudioDiscInfoResponse {
+  serial?: string;
+  total_bytes?: number;
+  totalBytes?: number;
+  sector_size?: number;
+}
+
+type RawServerEngineEntry =
+  | string
+  | {
+      id?: string;
+      name?: string;
+      label?: string;
+      url?: string;
+      path?: string;
+      shell?: string;
+      entry?: string;
+    };
+
+interface StudioEnginesResponse {
+  engines?: RawServerEngineEntry[];
+}
+
+type RawServerModEntry =
+  | string
+  | {
+      id?: string;
+      name?: string;
+      filename?: string;
+      size?: number;
+      bytes?: number;
+    };
+
+interface StudioModsListResponse {
+  packs?: RawServerModEntry[];
+  mods?: RawServerModEntry[];
+}
+
+export interface StudioCapabilities {
+  available: boolean;
+  schema: number;
+  studio: boolean;
+  workspaces: string[];
+  engineBackend?: string;
+  discAttached: boolean;
+  staticUi: boolean;
+}
+
+export interface StudioWorkspaceStats {
+  logical_assets?: number;
+  unique_blobs?: number;
+  saved_bytes?: number;
+  [key: string]: unknown;
+}
+
+export interface StudioAssetSummary {
+  id: string;
+  kind?: string;
+  path?: string;
+  size?: number;
+  [key: string]: unknown;
+}
+
+export interface StudioLayerSummary {
+  id: string;
+  name?: string;
+  enabled?: boolean;
+  [key: string]: unknown;
+}
+
+export interface StudioApiClientOptions {
+  baseUrl?: string;
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+function isLocalIpv4(host: string): boolean {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!match) return false;
+  const octets = match.slice(1).map(Number);
+  if (octets.some((v) => v > 255)) return false;
+  const [a, b] = octets as [number, number, number, number];
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 192 && b === 168) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 100 && b >= 64 && b <= 127)
+  );
+}
+
+function isLocalHost(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (
+    host === "localhost" ||
+    host === "::1" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".lan") ||
+    host.endsWith(".ts.net")
+  ) {
+    return true;
+  }
+  return isLocalIpv4(host);
+}
+
+export function isValidRuntimeUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("./") || trimmed.startsWith("/") || trimmed.startsWith("blob:")) {
+    return true;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      parsed.protocol === "https:" || (parsed.protocol === "http:" && isLocalHost(parsed.hostname))
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function isValidDiscUrl(raw: string): boolean {
+  return isValidRuntimeUrl(raw);
+}
+
+function applySourcesTomlEntry(
+  out: { engineUrl?: string; discUrl?: string; totalBytes?: number },
+  key: string,
+  val: string,
+): void {
+  if ((key === "engine_url" || key === "runtime_url") && isValidRuntimeUrl(val)) {
+    out.engineUrl = val;
+  } else if ((key === "disc_url" || key === "image_url" || key === "url") && isValidDiscUrl(val)) {
+    out.discUrl = val;
+  } else if (key === "total_bytes" || key === "size_bytes") {
+    const n = Number.parseInt(val, 10);
+    if (Number.isFinite(n) && n > 0) out.totalBytes = n;
+  }
+}
+
+export function parseSourcesToml(text: string): {
+  engineUrl?: string;
+  discUrl?: string;
+  totalBytes?: number;
+} {
+  const out: { engineUrl?: string; discUrl?: string; totalBytes?: number } = {};
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "").trim();
+    const eq = line.indexOf("=");
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim().toLowerCase();
+    const val = line.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+    applySourcesTomlEntry(out, key, val);
+  }
+  return out;
+}
+
+function normalizeServerBase(baseUrl: string): string {
+  return baseUrl.trim().replace(/\/+$/, "");
+}
+
+function resolveServerPath(cleanBase: string, pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+  const rel = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  return cleanBase ? `${cleanBase}${rel}` : rel;
+}
+
+export function labelFromUrl(url: string): string {
+  const trimmed = url.trim();
+  if (trimmed.startsWith("/") || trimmed.startsWith("./")) {
+    return trimmed;
+  }
+  try {
+    const u = new URL(trimmed, "https://raulcorreia7.github.io/bof3-previews/");
+    const tail = u.pathname.split("/").filter(Boolean).slice(-2).join("/");
+    return tail ? `${u.host}/${tail}` : u.host;
+  } catch {
+    return trimmed;
+  }
+}
+
+function normalizeEnginePath(pathOrUrl: string): string {
+  const hashIdx = pathOrUrl.indexOf("#");
+  const withoutHash = hashIdx >= 0 ? pathOrUrl.slice(0, hashIdx) : pathOrUrl;
+  const hash = hashIdx >= 0 ? pathOrUrl.slice(hashIdx + 1) : undefined;
+  const queryIdx = withoutHash.indexOf("?");
+  const pathname = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
+  const query = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : undefined;
+  const isDirectoryPath = !pathname.endsWith("/") && !/\.(?:html?|mjs|js|wasm)$/i.test(pathname);
+  const normalizedPath = isDirectoryPath ? `${pathname}/` : pathname;
+  return `${normalizedPath}${query !== undefined ? `?${query}` : ""}${hash !== undefined ? `#${hash}` : ""}`;
+}
+
+function normalizeEngineEntry(
+  cleanBase: string,
+  raw: RawServerEngineEntry,
+  index: number,
+): StudioServerEngineInfo | null {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const target =
+      trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : `/engines/${trimmed}`;
+    return {
+      id: trimmed,
+      label: trimmed,
+      url: normalizeEnginePath(resolveServerPath(cleanBase, target)),
+    };
+  }
+  const target =
+    raw.url ??
+    raw.path ??
+    (raw.shell ? `/engines/${raw.shell.replace(/^\/+/, "")}` : undefined) ??
+    (raw.entry ? `/engines/${raw.entry.replace(/^\/+/, "")}` : undefined) ??
+    (raw.id ? `/engines/${raw.id.replace(/^\/+/, "")}` : undefined);
+  if (!target) return null;
+  const id = raw.id ?? raw.name ?? raw.shell ?? `engine-${index}`;
+  const label = raw.label ?? raw.name ?? raw.id ?? labelFromUrl(target);
+  return { id, label, url: normalizeEnginePath(resolveServerPath(cleanBase, target)) };
+}
+
+function normalizeModEntry(raw: RawServerModEntry, index: number): StudioServerModInfo | null {
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    return trimmed ? { id: trimmed, name: trimmed } : null;
+  }
+  const name = raw.name ?? raw.filename ?? raw.id;
+  if (!name) return null;
+  return { id: raw.id ?? `${name}-${index}`, name, size: raw.size ?? raw.bytes };
+}
+
+async function fetchJsonOptional<T>(
+  url: string,
+  fetchFn: typeof fetch,
+  timeoutMs: number,
+  init?: RequestInit,
+): Promise<T | null> {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer =
+    controller && typeof setTimeout !== "undefined"
+      ? setTimeout(() => controller.abort(), timeoutMs)
+      : undefined;
+  try {
+    const res = await fetchFn(url, {
+      method: init?.method ?? "GET",
+      headers: { Accept: "application/json", ...init?.headers },
+      body: init?.body,
+      signal: controller?.signal,
+    });
+    if (!res.ok) return null;
+    const ct = res.headers?.get?.("content-type") ?? "";
+    if (ct && !ct.includes("json")) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/**
+ * Probes a `bof3-studio-server` instance at `<base>/api/v1/health` (same-origin when baseUrl is "").
+ * Fails silently when running on static GitHub Pages so local File.slice() fallback is seamless.
+ */
+export async function probeStudioServer(
+  baseUrl = "",
+  opts: { fetchImpl?: typeof fetch; timeoutMs?: number; autoDetected?: boolean } = {},
+): Promise<StudioServerInput> {
+  const cleanBase = normalizeServerBase(baseUrl);
+  if (cleanBase && !isValidRuntimeUrl(cleanBase)) return { kind: "none" };
+  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
+  if (typeof fetchFn !== "function") return { kind: "none" };
+
+  const data = await fetchJsonOptional<StudioServerHealthResponse>(
+    `${cleanBase}/api/v1/health`,
+    fetchFn,
+    opts.timeoutMs ?? 1600,
+  );
+  if (!data || data.ok === false) return { kind: "none" };
+
+  const rawEngine = data.engineUrl ?? data.engine_url;
+  const discBytes = data.discBytes ?? data.disc_bytes ?? 0;
+  const hasDisc = Boolean(
+    data.disc || data.discAttached || data.disc_attached || discBytes > 0,
+  );
+
+  return {
+    kind: "connected",
+    url: cleanBase,
+    engineUrl: resolveServerPath(cleanBase, rawEngine ?? "/runtime/"),
+    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined,
+    discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    version: data.version,
+    autoDetected: Boolean(opts.autoDetected),
+    label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
+  };
+}
+
+/**
+ * Full zero-config Studio Server discovery: probes `/api/v1/health` first and, when healthy,
+ * queries `/api/v1/disc/info`, `/api/v1/engines`, and `/api/v1/mods/list` in parallel.
+ */
+export async function discoverStudioServer(
+  baseUrl = "",
+  opts: { fetchImpl?: typeof fetch; timeoutMs?: number; autoDetected?: boolean } = {},
+): Promise<StudioServerInput> {
+  const base = await probeStudioServer(baseUrl, opts);
+  if (base.kind !== "connected") return base;
+
+  const cleanBase = normalizeServerBase(baseUrl);
+  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
+  const timeoutMs = opts.timeoutMs ?? 1800;
+
+  const [discInfo, enginesRes, modsRes] = await Promise.all([
+    fetchJsonOptional<StudioDiscInfoResponse>(`${cleanBase}/api/v1/disc/info`, fetchFn, timeoutMs),
+    fetchJsonOptional<StudioEnginesResponse>(`${cleanBase}/api/v1/engines`, fetchFn, timeoutMs),
+    fetchJsonOptional<StudioModsListResponse>(`${cleanBase}/api/v1/mods/list`, fetchFn, timeoutMs),
+  ]);
+
+  const engines = (enginesRes?.engines ?? [])
+    .map((entry, idx) => normalizeEngineEntry(cleanBase, entry, idx))
+    .filter((entry): entry is StudioServerEngineInfo => entry !== null);
+
+  const serverMods = (modsRes?.packs ?? modsRes?.mods ?? [])
+    .map((entry, idx) => normalizeModEntry(entry, idx))
+    .filter((entry): entry is StudioServerModInfo => entry !== null);
+
+  const discBytes = discInfo?.total_bytes ?? discInfo?.totalBytes ?? base.discBytes;
+  const discSerial = discInfo?.serial?.trim() || base.discSerial;
+  const hasDisc = Boolean(discInfo || base.discUrl || (discBytes && discBytes > 0));
+
+  return {
+    ...base,
+    engineUrl: engines[0]?.url ?? base.engineUrl,
+    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/bin") : undefined,
+    discSerial,
+    discBytes: discBytes && Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    engines,
+    serverMods,
+  };
+}
+
+export function autoWireStudioServer(
+  prev: StudioInputsState,
+  server: StudioServerInput,
+): StudioInputsState {
+  if (server.kind !== "connected") {
+    return { ...prev, studioServer: server };
+  }
+
+  let nextDisc = prev.disc;
+  if (nextDisc.kind === "none" && server.discUrl) {
+    nextDisc = {
+      kind: "url",
+      url: server.discUrl,
+      manifestType: "range",
+      totalBytes: server.discBytes ?? 0,
+      label: server.discSerial
+        ? `${server.discSerial} (Studio Server)`
+        : `${server.label} Disc`,
+    };
+  }
+
+  let nextEngine = prev.engine;
+  const discoveredEngine = server.engines?.[0];
+  if (nextEngine.kind === "none" && (discoveredEngine || server.engineUrl)) {
+    const engineUrl = discoveredEngine?.url ?? server.engineUrl!;
+    nextEngine = {
+      kind: "url",
+      url: engineUrl,
+      label: discoveredEngine?.label ?? labelFromUrl(engineUrl),
+    };
+  }
+
+  return { ...prev, studioServer: server, disc: nextDisc, engine: nextEngine };
+}
+
+export function loadPersistedInputs(): StudioInputsState {
+  try {
+    const raw = window.localStorage.getItem(INPUTS_STORAGE_KEY);
+    if (!raw) return { ...EMPTY_INPUTS_STATE };
+    const meta = JSON.parse(raw) as PersistedInputsMeta;
+    const studioServer: StudioServerInput =
+      meta.studioServerUrl && isValidRuntimeUrl(meta.studioServerUrl)
+        ? {
+            kind: "connected",
+            url: normalizeServerBase(meta.studioServerUrl),
+            engineUrl: `${normalizeServerBase(meta.studioServerUrl)}/runtime/`,
+            autoDetected: false,
+            label: labelFromUrl(meta.studioServerUrl),
+          }
+        : { kind: "none" };
+    const engine: EngineRuntimeInput =
+      meta.engineUrl && isValidRuntimeUrl(meta.engineUrl)
+        ? { kind: "url", url: meta.engineUrl, label: labelFromUrl(meta.engineUrl) }
+        : { kind: "none" };
+    const disc: DiscInput =
+      meta.discUrl && isValidDiscUrl(meta.discUrl)
+        ? {
+            kind: "url",
+            url: meta.discUrl,
+            manifestType: meta.discManifestType === "sources.toml" ? "sources.toml" : "range",
+            totalBytes: meta.discTotalBytes ?? 0,
+            label: labelFromUrl(meta.discUrl),
+          }
+        : { kind: "none" };
+    return { studioServer, engine, disc, mods: [], saves: [] };
+  } catch {
+    return { ...EMPTY_INPUTS_STATE };
+  }
+}
+
+export function savePersistedInputs(state: StudioInputsState): void {
+  try {
+    const meta: PersistedInputsMeta = {};
+    if (state.studioServer.kind === "connected" && state.studioServer.url) {
+      meta.studioServerUrl = state.studioServer.url;
+    }
+    if (state.engine.kind === "url") meta.engineUrl = state.engine.url;
+    if (state.disc.kind === "url") {
+      meta.discUrl = state.disc.url;
+      meta.discManifestType = state.disc.manifestType;
+      meta.discTotalBytes = state.disc.totalBytes;
+    }
+    if (!meta.studioServerUrl && !meta.engineUrl && !meta.discUrl) {
+      window.localStorage.removeItem(INPUTS_STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(INPUTS_STORAGE_KEY, JSON.stringify(meta));
+    }
+  } catch {
+    /* ignore storage limits or private mode */
+  }
+}
+
+const UNAVAILABLE_CAPABILITIES: StudioCapabilities = {
+  available: false,
+  schema: 1,
+  studio: false,
+  workspaces: [],
+  discAttached: false,
+  staticUi: false,
+};
+
+/**
+ * Shallow, typed client for the unified `/api/v1/capabilities` and `/api/v1/studio/*`
+ * contract. Degrades cleanly on static hosts (404 returns `{ available: false }` or `null`).
+ */
+export class StudioApiClient {
+  private readonly cleanBase: string;
+  private readonly fetchImpl: typeof fetch;
+  private readonly timeoutMs: number;
+  private readonly validBase: boolean;
+
+  constructor(opts: StudioApiClientOptions = {}) {
+    this.cleanBase = normalizeServerBase(opts.baseUrl ?? "");
+    this.validBase = this.cleanBase === "" || isValidRuntimeUrl(this.cleanBase);
+    this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
+    this.timeoutMs = opts.timeoutMs ?? 2400;
+  }
+
+  private get<T>(path: string): Promise<T | null> {
+    if (!this.validBase || typeof this.fetchImpl !== "function") return Promise.resolve(null);
+    return fetchJsonOptional<T>(
+      resolveServerPath(this.cleanBase, path),
+      this.fetchImpl,
+      this.timeoutMs,
+    );
+  }
+
+  private post<T>(path: string, payload: unknown): Promise<T | null> {
+    if (!this.validBase || typeof this.fetchImpl !== "function") return Promise.resolve(null);
+    return fetchJsonOptional<T>(
+      resolveServerPath(this.cleanBase, path),
+      this.fetchImpl,
+      this.timeoutMs,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  async probeCapabilities(): Promise<StudioCapabilities> {
+    const raw = await this.get<{
+      schema?: number;
+      studio?: boolean;
+      workspaces?: string[];
+      engine_backend?: string;
+      disc_attached?: boolean;
+      static_ui?: boolean;
+    }>("/api/v1/capabilities");
+    if (!raw || raw.studio !== true) return { ...UNAVAILABLE_CAPABILITIES };
+    return {
+      available: true,
+      schema: raw.schema ?? 1,
+      studio: true,
+      workspaces: Array.isArray(raw.workspaces) ? raw.workspaces : [],
+      engineBackend: raw.engine_backend,
+      discAttached: Boolean(raw.disc_attached),
+      staticUi: Boolean(raw.static_ui),
+    };
+  }
+
+  getStats(): Promise<StudioWorkspaceStats | null> {
+    return this.get<StudioWorkspaceStats>("/api/v1/studio/stats");
+  }
+
+  listAssets(query?: string): Promise<{ assets?: StudioAssetSummary[] } | null> {
+    const qs = query ? `?q=${encodeURIComponent(query)}` : "";
+    return this.get<{ assets?: StudioAssetSummary[] }>(`/api/v1/studio/assets${qs}`);
+  }
+
+  getLayers(): Promise<{ layers?: StudioLayerSummary[] } | null> {
+    return this.get<{ layers?: StudioLayerSummary[] }>("/api/v1/studio/layers");
+  }
+
+  getHistory(): Promise<Record<string, unknown> | null> {
+    return this.get<Record<string, unknown>>("/api/v1/studio/history");
+  }
+
+  getRenderOverrides(): Promise<Record<string, unknown> | null> {
+    return this.get<Record<string, unknown>>("/api/v1/studio/render-overrides");
+  }
+
+  getSubstitutions(): Promise<Record<string, unknown> | null> {
+    return this.get<Record<string, unknown>>("/api/v1/studio/substitutions");
+  }
+
+  simulateScaling(payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/scaling/simulate", payload);
+  }
+}

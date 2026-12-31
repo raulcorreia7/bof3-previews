@@ -26,9 +26,13 @@ export function normalizeAssetRelPath(src: string): string {
   return src.replace(/^\.\//, "").replace(/^\/+/, "");
 }
 
-export function buildRawAssetUrl(src: string): string {
+function resolvePublicAssetUrl(baseUrl: string, src: string): string {
   if (/^https?:\/\//.test(src)) return src;
-  return `${RAW_GITHUB_BASE_URL}${normalizeAssetRelPath(src)}`;
+  return `${baseUrl}${normalizeAssetRelPath(src)}`;
+}
+
+export function buildRawAssetUrl(src: string): string {
+  return resolvePublicAssetUrl(RAW_GITHUB_BASE_URL, src);
 }
 
 export function buildDirectPagesUrl(src: string, baseHref = SITE_BASE_URL): string {
@@ -39,8 +43,7 @@ export function buildDirectPagesUrl(src: string, baseHref = SITE_BASE_URL): stri
  * Emits canonical GitHub Pages URLs so pasted .mp4 and .webp links embed cleanly in Discord.
  */
 export function buildCanonicalMediaUrl(src: string): string {
-  if (/^https?:\/\//.test(src)) return src;
-  return `${SITE_BASE_URL}${normalizeAssetRelPath(src)}`;
+  return resolvePublicAssetUrl(SITE_BASE_URL, src);
 }
 
 export function buildDiscordSnippet(payload: SharePayload, baseHref = SITE_BASE_URL): string {
