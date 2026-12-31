@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | --- | --- | --- | --- | --- | --- |
+| [OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi](#track-openbof3-v141-production-hardening) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v141-production-hardening) | [#57](https://github.com/raulcorreia7/bof3-previews/discussions/57) | [previews#6](https://github.com/raulcorreia7/bof3-previews/pull/6) |
 | [OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water](#track-openbof3-v140-full-refactor) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v140-full-refactor) | [#8](https://github.com/raulcorreia7/bof3-previews/discussions/8) | None |
 | [Boss & Fighter Grounded Shadows](#track-boss-shadows-fix) | BOF3 Enhanced | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=enhanced&track=boss-shadows-fix) | [#9](https://github.com/raulcorreia7/bof3-previews/discussions/9) | [#323](https://github.com/raulcorreia7/bof3-enhanced/pull/323) |
 | [Chrysm Glow, Focused Myria Lasers & Spell Lights](#track-chrysm-lasers-fix) | BOF3 Enhanced | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=enhanced&track=chrysm-lasers-fix) | [#10](https://github.com/raulcorreia7/bof3-previews/discussions/10) | [#323](https://github.com/raulcorreia7/bof3-enhanced/pull/323) |
@@ -1371,6 +1372,33 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-v141-production-hardening" id="track-openbof3-v141-production-hardening"></a>
+
+### OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi
+
+6 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.02-second 0.000s-drift real-audio battle motion pair covering edge-to-edge 16:9 Cedar Woods with zero sawtooth and extra wing trees, 21:9 ultrawide Wyndia with full wing trees and pillars, Garr casting Kyrie (105) against Angler, Ryu casting Dragon Accession (151), focused Myria Station (#168) security lasers, and classic royal-blue Japanese (--lang ja) RmlUi with ModWidgets and zero double UI at 0 Vulkan VUIDs.
+
+- **Project:** OpenBOF3
+- **Category:** Boss & Widescreen
+- **Release:** v1.4.1
+- **Preview:** [Open in workbench](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v141-production-hardening)
+- **Discussion:** [#57](https://github.com/raulcorreia7/bof3-previews/discussions/57)
+- **Pull requests:** [previews#6](https://github.com/raulcorreia7/bof3-previews/pull/6)
+- **Manifest:** [`public/previews/openbof3-v141-production-hardening/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/openbof3-v141-production-hardening/manifest.json)
+
+First comparison: `Garr Casting Kyrie (105) vs Angler (Live Real-Audio 16:9)` (7 entries). Use **Run in Game** in the workbench for any entry.
+
+```sh
+bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --widescreen 16:9 --renderer vulkan
+```
+
+```toml
+# OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi
+# scene: battle/36
+[video]
+scene_preset = "diorama"
+```
 
 <a name="track-openbof3-v140-full-refactor" id="track-openbof3-v140-full-refactor"></a>
 
