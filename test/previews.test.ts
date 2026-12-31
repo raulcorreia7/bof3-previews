@@ -51,6 +51,7 @@ import {
   probeStudioServer,
   reduceLiveRuntimeMessage,
   resolveRuntimeOrigin,
+  resolveStudioEmbedUrl,
   scanLocalFolderFiles,
   type StudioInputsState,
 } from "../src/lib/studioInputs.ts";
@@ -1059,6 +1060,41 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   });
   assert.equal(staticHost.kind, "none");
   assert.deepEqual(offlineCalls, ["/api/v1/health"]);
+
+  // Bare directory engine IDs normalize with trailing slash and embed=studio query parameter
+  const dirDiscovered = await discoverStudioServer("", {
+    autoDetected: true,
+    fetchImpl: (async (url: string | URL | Request) => {
+      const s = String(url);
+      if (s === "/api/v1/health") {
+        return new Response(JSON.stringify({ ok: true, disc: false, capture: false }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (s === "/api/v1/engines") {
+        return new Response(JSON.stringify({ engines: ["bof3-enhanced"] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch,
+  });
+  assert.equal(dirDiscovered.kind, "connected");
+  if (dirDiscovered.kind === "connected") {
+    assert.equal(dirDiscovered.engineUrl, "/engines/bof3-enhanced/");
+    assert.equal(resolveStudioEmbedUrl(dirDiscovered.engineUrl), "/engines/bof3-enhanced/?embed=studio");
+  }
+  assert.equal(
+    resolveStudioEmbedUrl("/engines/bof3-enhanced/?foo=1#top"),
+    "/engines/bof3-enhanced/?foo=1&embed=studio#top",
+  );
+  assert.equal(
+    resolveStudioEmbedUrl("/engines/bof3-enhanced/?embed=studio"),
+    "/engines/bof3-enhanced/?embed=studio",
+  );
+  assert.equal(resolveStudioEmbedUrl("blob:https://example.test/1234"), "blob:https://example.test/1234");
 
   // 7. 1-click Local Game Folder scanner (disc + cue, mods, saves, local WASM shell)
   const makeMockFile = (name: string, size: number): ByteSliceSource => ({

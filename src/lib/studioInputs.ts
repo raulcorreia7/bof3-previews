@@ -446,6 +446,19 @@ function resolveServerPath(cleanBase: string, pathOrUrl: string): string {
   return cleanBase ? `${cleanBase}${rel}` : rel;
 }
 
+function normalizeEnginePath(pathOrUrl: string): string {
+  const hashIdx = pathOrUrl.indexOf("#");
+  const withoutHash = hashIdx >= 0 ? pathOrUrl.slice(0, hashIdx) : pathOrUrl;
+  const hash = hashIdx >= 0 ? pathOrUrl.slice(hashIdx + 1) : undefined;
+  const queryIdx = withoutHash.indexOf("?");
+  const pathname = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
+  const query = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : undefined;
+  const isDirectoryPath =
+    !pathname.endsWith("/") && !/\.(?:html?|mjs|js|wasm)$/i.test(pathname);
+  const normalizedPath = isDirectoryPath ? `${pathname}/` : pathname;
+  return `${normalizedPath}${query !== undefined ? `?${query}` : ""}${hash !== undefined ? `#${hash}` : ""}`;
+}
+
 function normalizeEngineEntry(
   cleanBase: string,
   raw: RawServerEngineEntry,
@@ -454,10 +467,11 @@ function normalizeEngineEntry(
   if (typeof raw === "string") {
     const trimmed = raw.trim();
     if (!trimmed) return null;
-    const url =
+    const rawTarget =
       trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)
-        ? resolveServerPath(cleanBase, trimmed)
-        : resolveServerPath(cleanBase, `/engines/${trimmed}`);
+        ? trimmed
+        : `/engines/${trimmed}`;
+    const url = resolveServerPath(cleanBase, normalizeEnginePath(rawTarget));
     return { id: trimmed, label: trimmed, url };
   }
   const target =
@@ -469,7 +483,7 @@ function normalizeEngineEntry(
   if (!target) return null;
   const id = raw.id ?? raw.name ?? raw.shell ?? `engine-${index}`;
   const label = raw.label ?? raw.name ?? raw.id ?? labelFromUrl(target);
-  return { id, label, url: resolveServerPath(cleanBase, target) };
+  return { id, label, url: resolveServerPath(cleanBase, normalizeEnginePath(target)) };
 }
 
 function normalizeModEntry(raw: RawServerModEntry, index: number): StudioServerModInfo | null {
@@ -976,6 +990,27 @@ export function resolveLiveRuntimeUrl(state: StudioInputsState): string | undefi
   if (state.engine.kind === "local") return state.engine.entryUrl;
   if (state.studioServer.kind === "connected") return state.studioServer.engineUrl;
   return undefined;
+}
+
+/**
+ * Ensures embedded WASM runtimes receive `?embed=studio` so the shell activates
+ * the `bof3:*` Studio bridge instead of the standalone drop-zone UI.
+ */
+export function resolveStudioEmbedUrl(runtimeUrl: string | undefined): string | undefined {
+  if (!runtimeUrl) return undefined;
+  if (/^(?:blob|data):/i.test(runtimeUrl)) return runtimeUrl;
+  const hashIdx = runtimeUrl.indexOf("#");
+  const withoutHash = hashIdx >= 0 ? runtimeUrl.slice(0, hashIdx) : runtimeUrl;
+  const hash = hashIdx >= 0 ? runtimeUrl.slice(hashIdx + 1) : undefined;
+  const queryIdx = withoutHash.indexOf("?");
+  const pathname = queryIdx >= 0 ? withoutHash.slice(0, queryIdx) : withoutHash;
+  const query = queryIdx >= 0 ? withoutHash.slice(queryIdx + 1) : "";
+  const params = new URLSearchParams(query);
+  if (!params.has("embed")) {
+    params.set("embed", "studio");
+  }
+  const nextQuery = params.toString();
+  return `${pathname}${nextQuery ? `?${nextQuery}` : ""}${hash !== undefined ? `#${hash}` : ""}`;
 }
 
 export function resolveRuntimeOrigin(

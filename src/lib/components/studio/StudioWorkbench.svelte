@@ -532,6 +532,8 @@
       {focusMode}
       inputsActiveCount={countActiveInputs(inputs)}
       liveEngineReady={hasLiveEngineReady(inputs)}
+      studioConnected={inputs.studioServer.kind === "connected"}
+      {liveMode}
       inputsDrawerOpen={inputsOpen}
       {sharePayload}
       onToggleLeft={toggleLeft}
@@ -539,6 +541,9 @@
       onToggleFocus={() => {
         focusMode = !focusMode;
         updateUrl({ focus: focusMode });
+      }}
+      onToggleLive={() => {
+        liveMode = !liveMode;
       }}
       onResetProject={() => handleSelectProject(urlState.project)}
       onClickBreadcrumbDomain={() => {

@@ -9,6 +9,7 @@
   import PanelLeftOpenIcon from "@lucide/svelte/icons/panel-left-open";
   import PanelRightCloseIcon from "@lucide/svelte/icons/panel-right-close";
   import PanelRightOpenIcon from "@lucide/svelte/icons/panel-right-open";
+  import PlayIcon from "@lucide/svelte/icons/play";
   import SearchIcon from "@lucide/svelte/icons/search";
   import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
   import SparklesIcon from "@lucide/svelte/icons/sparkles";
@@ -37,11 +38,14 @@
     focusMode: boolean;
     inputsActiveCount: number;
     liveEngineReady: boolean;
+    studioConnected: boolean;
+    liveMode: boolean;
     inputsDrawerOpen: boolean;
     sharePayload: SharePayload;
     onToggleLeft: () => void;
     onToggleRight: () => void;
     onToggleFocus: () => void;
+    onToggleLive: () => void;
     onResetProject: () => void;
     onClickBreadcrumbDomain: () => void;
     onClickBreadcrumbAsset: () => void;
@@ -62,11 +66,14 @@
     focusMode,
     inputsActiveCount,
     liveEngineReady,
+    studioConnected,
+    liveMode,
     inputsDrawerOpen,
     sharePayload,
     onToggleLeft,
     onToggleRight,
     onToggleFocus,
+    onToggleLive,
     onResetProject,
     onClickBreadcrumbDomain,
     onClickBreadcrumbAsset,
@@ -221,6 +228,20 @@
       <span class="hidden xl:inline">Jump...</span>
       <Kbd class="hidden sm:inline-flex">Ctrl K</Kbd>
     </Button>
+
+    {#if liveEngineReady}
+      <Button
+        variant={liveMode ? "default" : "outline"}
+        size="sm"
+        class="h-7 gap-1.5 px-2 text-xs"
+        onclick={onToggleLive}
+        aria-pressed={liveMode}
+        aria-label={liveMode ? "Return to Captured Previews" : "Launch Live WASM Engine"}
+      >
+        <PlayIcon class="size-3.5" />
+        <span class="hidden sm:inline">{liveMode ? "Live WASM" : studioConnected ? "Studio Live" : "Live"}</span>
+      </Button>
+    {/if}
 
     <Button
       variant={inputsDrawerOpen ? "secondary" : "outline"}
