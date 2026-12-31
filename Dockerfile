@@ -2,7 +2,7 @@
 # Multi-stage static preview gallery image.
 # Zero retail game data, disc images, or private asset packs are bundled.
 
-FROM node:22-slim AS builder
+FROM node:26-slim AS builder
 WORKDIR /src
 
 COPY package.json package-lock.json tsconfig.json vite.config.ts index.html ./

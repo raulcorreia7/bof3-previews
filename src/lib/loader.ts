@@ -72,28 +72,27 @@ export async function loadCompareGallery(): Promise<CompareGalleryData> {
   return { shorts, tracks };
 }
 
-let matrixPromise: Promise<MatrixDataset[]> | null = null;
-export function loadMatrixDatasets(): Promise<MatrixDataset[]> {
-  if (!matrixPromise) {
-    matrixPromise = fetchJson("./matrix.json")
-      .then(parseMatrixManifest)
-      .catch((err) => {
-        matrixPromise = null;
-        throw err;
-      });
-  }
-  return matrixPromise;
+function createCachedJsonLoader<T>(url: string, parse: (raw: unknown) => T): () => Promise<T> {
+  let inflight: Promise<T> | null = null;
+  return () => {
+    if (!inflight) {
+      inflight = fetchJson(url)
+        .then(parse)
+        .catch((err) => {
+          inflight = null;
+          throw err;
+        });
+    }
+    return inflight;
+  };
 }
 
-let spellsPromise: Promise<SpellsManifest> | null = null;
-export function loadSpellsManifest(): Promise<SpellsManifest> {
-  if (!spellsPromise) {
-    spellsPromise = fetchJson("./spells/manifest.json")
-      .then(parseSpellsManifest)
-      .catch((err) => {
-        spellsPromise = null;
-        throw err;
-      });
-  }
-  return spellsPromise;
-}
+export const loadMatrixDatasets: () => Promise<MatrixDataset[]> = createCachedJsonLoader(
+  "./matrix.json",
+  parseMatrixManifest,
+);
+
+export const loadSpellsManifest: () => Promise<SpellsManifest> = createCachedJsonLoader(
+  "./spells/manifest.json",
+  parseSpellsManifest,
+);
