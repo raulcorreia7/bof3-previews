@@ -1,9 +1,6 @@
-import Fuse from "fuse.js";
 import {
   CATEGORIES,
   type PreviewCategory,
-  type PreviewEntry,
-  type PreviewTrack,
   type ProjectId,
   PROJECTS,
 } from "./model.ts";
@@ -52,6 +49,7 @@ export interface UrlState {
   t: number | null;
   pixel: boolean;
   tab: string | null;
+  play: boolean;
 }
 
 export const DEFAULT_URL_STATE: UrlState = {
@@ -79,6 +77,7 @@ export const DEFAULT_URL_STATE: UrlState = {
   t: null,
   pixel: false,
   tab: null,
+  play: false,
 };
 
 export interface ItemRef {
@@ -116,27 +115,117 @@ export function formatTimestamp(seconds: number): string {
   return `${mins}:${pad(secs)}`;
 }
 
+/**
+ * Cleanly transitions URL state to a target project, clearing every project-scoped
+ * track, item, short, matrix, spell, and filter parameter so no cross-project state leaks.
+ */
+export function switchProjectUrlState(prev: UrlState, nextProject: ProjectId): UrlState {
+  return {
+    ...prev,
+    project: nextProject,
+    view: "compare",
+    group: "domain",
+    pr: null,
+    short: null,
+    ds: null,
+    scene: null,
+    a: null,
+    b: null,
+    scale: null,
+    multi: [],
+    cat: "All",
+    q: "",
+    track: null,
+    spell: null,
+    focus: false,
+    item: null,
+    pair: null,
+    t: null,
+    tab: null,
+    play: false,
+  };
+}
+
+function inferKnownProjectForTrackId(id: string | null): ProjectId | null {
+  if (!id) return null;
+  if (id.startsWith("openbof3-")) return "openbof3";
+  if (id === "modern-assets" || id === "wave4-materials") return "assets";
+  return null;
+}
+
+function isTrackCompatibleWithExplicitProject(trackId: string, project: ProjectId): boolean {
+  const known = inferKnownProjectForTrackId(trackId);
+  if (known !== null) return known === project;
+  // Explicit openbof3 or assets projects only own their dedicated tracks.
+  if (project === "openbof3" || project === "assets") return false;
+  return true;
+}
+
 function inferProjectFromParams(
   explicit: string | null,
   track: string | null,
+  itemTrackId: string | null,
   short: string | null,
   ds: string | null,
 ): ProjectId {
   if (explicit && PROJECT_SET.has(explicit)) return explicit as ProjectId;
-  if (
-    track?.startsWith("openbof3-") ||
-    short?.startsWith("openbof3-")
-  ) {
-    return "openbof3";
-  }
-  if (track === "modern-assets" || short === "wave4-materials" || ds === "wave4") {
-    return "assets";
-  }
+  const fromTrack =
+    inferKnownProjectForTrackId(track) ??
+    inferKnownProjectForTrackId(itemTrackId) ??
+    inferKnownProjectForTrackId(short);
+  if (fromTrack) return fromTrack;
+  if (ds === "wave4") return "assets";
   return "enhanced";
 }
 
-export function parseUrlState(search: string, hash = ""): UrlState {
+interface ParsedPathRoute {
+  view?: AppView;
+  track?: string;
+  tab?: string;
+  play?: boolean;
+}
+
+function parseCleanPathRoute(pathname: string): ParsedPathRoute {
+  if (!pathname) return {};
+  const clean = pathname.replace(/\/index\.html$/i, "").replace(/\/+$/, "");
+  const trackMatch = /(?:^|\/)p\/([^/]+)$/.exec(clean);
+  if (trackMatch?.[1]) {
+    try {
+      return { view: "compare", track: decodeURIComponent(trackMatch[1]) };
+    } catch {
+      return { view: "compare", track: trackMatch[1] };
+    }
+  }
+  const studioMatch = /(?:^|\/)studio\/([^/]+)$/.exec(clean);
+  if (studioMatch?.[1]) {
+    try {
+      return { view: "studio", tab: decodeURIComponent(studioMatch[1]) };
+    } catch {
+      return { view: "studio", tab: studioMatch[1] };
+    }
+  }
+  if (/(?:^|\/)studio$/.test(clean)) {
+    return { view: "studio", tab: "overview" };
+  }
+  if (/(?:^|\/)play$/.test(clean)) {
+    return { view: "compare", play: true };
+  }
+  return {};
+}
+
+export function stripCanonicalRouteFromPathname(pathname: string): string {
+  const clean = pathname.replace(/\/index\.html$/i, "");
+  const stripped = clean
+    .replace(/\/p\/[^/]+\/?$/, "/")
+    .replace(/\/studio\/[^/]+\/?$/, "/")
+    .replace(/\/studio\/?$/, "/")
+    .replace(/\/play\/?$/, "/");
+  return stripped.endsWith("/") ? stripped : `${stripped}/`;
+}
+
+export function parseUrlState(search: string, hash = "", pathname = ""): UrlState {
   const params = new URLSearchParams(search);
+  const pathRoute = parseCleanPathRoute(pathname);
 
   const rawCat = params.get("cat");
   const rawDomain = params.get("domain")?.toLowerCase();
@@ -151,14 +240,14 @@ export function parseUrlState(search: string, hash = ""): UrlState {
 
   const rawTrack = params.get("track")?.trim() || null;
   const cleanHash = hash.replace(/^#/, "").trim() || null;
-  const track = rawTrack ?? cleanHash;
+  let track = rawTrack ?? pathRoute.track ?? cleanHash;
   const spell = params.get("spell")?.trim() || null;
 
   const rawFocus = params.get("focus");
   const focus = rawFocus === "1" || rawFocus === "true";
 
   const rawItem = params.get("item")?.trim() || null;
-  const item = parseItemRef(rawItem) ? rawItem : null;
+  let item = parseItemRef(rawItem) ? rawItem : null;
 
   const rawMode = params.get("mode");
   const mode: ViewMode = rawMode && VIEW_MODE_SET.has(rawMode) ? (rawMode as ViewMode) : "slider";
@@ -179,7 +268,9 @@ export function parseUrlState(search: string, hash = ""): UrlState {
 
   const rawPixel = params.get("pixel");
   const pixel = rawPixel === "1" || rawPixel === "true";
-  const tab = params.get("tab")?.trim() || null;
+  const tab = params.get("tab")?.trim() || pathRoute.tab || null;
+  const rawPlay = params.get("play");
+  const play = pathRoute.play === true || rawPlay === "1" || rawPlay === "true";
 
   const rawPr = params.get("pr")?.trim().replace(/^#/, "") || null;
   const rawGroup = params.get("group")?.trim().toLowerCase();
@@ -191,7 +282,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
         : "domain";
   const pr = rawPr;
 
-  const short = params.get("short")?.trim() || null;
+  let short = params.get("short")?.trim() || null;
   const ds = params.get("ds")?.trim() || null;
   const scene = params.get("scene")?.trim() || null;
   const a = params.get("a")?.trim() || null;
@@ -205,12 +296,35 @@ export function parseUrlState(search: string, hash = ""): UrlState {
   const rawMulti = params.get("multi")?.trim() ?? "";
   const multi = rawMulti ? rawMulti.split(",").map((s) => s.trim()).filter(Boolean) : [];
 
-  const project = inferProjectFromParams(params.get("project"), track, short, ds);
+  const explicitProject = params.get("project");
+  const itemRef = parseItemRef(item);
+  const project = inferProjectFromParams(explicitProject, track, itemRef?.trackId ?? null, short, ds);
+
+  // Sanitize cross-project & cross-track mismatches
+  if (explicitProject && PROJECT_SET.has(explicitProject)) {
+    if (track && !isTrackCompatibleWithExplicitProject(track, project)) {
+      track = null;
+    }
+    if (itemRef && !isTrackCompatibleWithExplicitProject(itemRef.trackId, project)) {
+      item = null;
+    }
+    if (short && !isTrackCompatibleWithExplicitProject(short, project)) {
+      short = null;
+    }
+  }
+  if (track && item) {
+    const parsed = parseItemRef(item);
+    if (parsed && parsed.trackId !== track) {
+      item = null;
+    }
+  }
 
   const rawView = params.get("view");
   let view: AppView;
   if (rawView && APP_VIEW_SET.has(rawView)) {
     view = rawView as AppView;
+  } else if (pathRoute.view) {
+    view = pathRoute.view;
   } else if (rawView === "shorts" || rawView === "tracks") {
     view = spell || rawDomain === "spells" ? "spells" : "compare";
   } else if (spell || rawDomain === "spells") {
@@ -246,6 +360,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
     t,
     pixel,
     tab,
+    play,
   };
 }
 
@@ -294,6 +409,7 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
       params.set("t", String(Math.round(state.t * 10) / 10));
     }
     if (state.pixel) params.set("pixel", "1");
+    if (state.play) params.set("play", "1");
   }
 
   const qs = params.toString();
@@ -302,9 +418,60 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
 
 export function buildShareUrl(baseHref: string, state: Partial<UrlState>): string {
   const url = new URL(baseHref);
+  url.pathname = stripCanonicalRouteFromPathname(url.pathname);
   url.search = serializeUrlState(state);
   url.hash = "";
   return url.toString();
+}
+
+/**
+ * Produces clean pre-rendered landing URLs (`/p/<slug>/`, `/studio/<tab>/`, `/play/`)
+ * so shared links get per-track OpenGraph covers instead of query soup.
+ */
+export function buildCanonicalShareUrl(baseHref: string, partial: Partial<UrlState>): string {
+  const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
+  const url = new URL(baseHref);
+  const rootPath = stripCanonicalRouteFromPathname(url.pathname);
+  url.hash = "";
+
+  if (state.play) {
+    url.pathname = `${rootPath}play/`;
+    url.search = "";
+    return url.toString();
+  }
+
+  if (state.view === "studio") {
+    const tab = (state.tab || "overview").replace(/[^a-z0-9_-]/gi, "");
+    url.pathname = `${rootPath}studio/${encodeURIComponent(tab || "overview")}/`;
+    url.search = "";
+    return url.toString();
+  }
+
+  if (
+    state.view === "compare" &&
+    state.track &&
+    !state.q.trim() &&
+    state.cat === "All" &&
+    !state.pr
+  ) {
+    url.pathname = `${rootPath}p/${encodeURIComponent(state.track)}/`;
+    const params = new URLSearchParams();
+    if (state.short) params.set("short", state.short);
+    if (state.item) params.set("item", state.item);
+    if (state.pair) params.set("pair", state.pair);
+    if (state.mode !== "slider") params.set("mode", state.mode);
+    const split = clampSplit(state.split);
+    if (split !== 50) params.set("split", String(split));
+    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
+      params.set("t", String(Math.round(state.t * 10) / 10));
+    }
+    if (state.pixel) params.set("pixel", "1");
+    if (state.focus) params.set("focus", "1");
+    url.search = params.toString();
+    return url.toString();
+  }
+
+  return buildShareUrl(baseHref, state);
 }
 
 export function resolveAbsoluteAssetUrl(baseHref: string, assetPath: string): string {
@@ -317,7 +484,7 @@ export function resolveAbsoluteAssetUrl(baseHref: string, assetPath: string): st
 
 export function readWindowUrlState(): UrlState {
   try {
-    return parseUrlState(window.location.search, window.location.hash);
+    return parseUrlState(window.location.search, window.location.hash, window.location.pathname);
   } catch {
     return { ...DEFAULT_URL_STATE };
   }
@@ -345,89 +512,4 @@ export function subscribeUrlState(listener: (state: UrlState) => void): () => vo
     window.removeEventListener("popstate", onChange);
     window.removeEventListener("hashchange", onChange);
   };
-}
-
-interface SearchableEntry {
-  trackId: string;
-  trackPr: string;
-  trackTitle: string;
-  trackSummary: string;
-  entryId: string;
-  title: string;
-  category: string;
-  scene: string;
-  preset: string;
-  metricsText: string;
-  settingsText: string;
-  entry: PreviewEntry;
-}
-
-export function createTrackSearcher(tracks: PreviewTrack[]): (query: string) => PreviewTrack[] {
-  const docs: SearchableEntry[] = [];
-  for (const track of tracks) {
-    for (const entry of track.entries) {
-      docs.push({
-        trackId: track.id,
-        trackPr: track.pr ?? "",
-        trackTitle: track.title,
-        trackSummary: track.summary ?? "",
-        entryId: entry.id,
-        title: entry.title,
-        category: entry.category,
-        scene: entry.scene ?? "",
-        preset: entry.preset ?? "",
-        metricsText: entry.metrics.map((m) => `${m.label} ${m.value}`).join(" "),
-        settingsText: entry.settings.map((s) => `${s.label} ${s.value}`).join(" "),
-        entry,
-      });
-    }
-  }
-
-  const fuse = new Fuse(docs, {
-    keys: [
-      { name: "trackPr", weight: 2.6 },
-      { name: "title", weight: 2.2 },
-      { name: "trackTitle", weight: 2.0 },
-      { name: "scene", weight: 1.8 },
-      { name: "preset", weight: 1.4 },
-      { name: "category", weight: 1.3 },
-      { name: "trackId", weight: 1.5 },
-      { name: "entryId", weight: 1.4 },
-      { name: "trackSummary", weight: 1.0 },
-      { name: "metricsText", weight: 0.9 },
-      { name: "settingsText", weight: 0.7 },
-    ],
-    threshold: 0.35,
-    ignoreLocation: true,
-    minMatchCharLength: 2,
-  });
-
-  return (query: string): PreviewTrack[] => {
-    const trimmed = query.trim();
-    if (!trimmed) return tracks;
-
-    const matchedByTrack = new Map<string, Set<string>>();
-    for (const result of fuse.search(trimmed)) {
-      const { trackId, entryId } = result.item;
-      let set = matchedByTrack.get(trackId);
-      if (!set) {
-        set = new Set();
-        matchedByTrack.set(trackId, set);
-      }
-      set.add(entryId);
-    }
-
-    const out: PreviewTrack[] = [];
-    for (const track of tracks) {
-      const matchedIds = matchedByTrack.get(track.id);
-      if (!matchedIds || matchedIds.size === 0) continue;
-      const entries = track.entries.filter((entry) => matchedIds.has(entry.id));
-      if (entries.length > 0) out.push({ ...track, entries });
-    }
-    return out;
-  };
-}
-
-export function searchTracks(tracks: PreviewTrack[], query: string): PreviewTrack[] {
-  return createTrackSearcher(tracks)(query);
 }

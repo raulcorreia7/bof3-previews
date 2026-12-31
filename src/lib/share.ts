@@ -1,4 +1,8 @@
-import { buildShareUrl, resolveAbsoluteAssetUrl, type UrlState } from "./urlState.ts";
+import {
+  buildCanonicalShareUrl,
+  resolveAbsoluteAssetUrl,
+  type UrlState,
+} from "./urlState.ts";
 
 export const SITE_BASE_URL = "https://raulcorreia7.github.io/bof3-previews/";
 export const RAW_GITHUB_BASE_URL =
@@ -46,29 +50,38 @@ export function buildCanonicalMediaUrl(src: string): string {
   return resolvePublicAssetUrl(SITE_BASE_URL, src);
 }
 
+function resolveShareLink(payload: SharePayload, baseHref: string): string {
+  if (payload.deepLink) return payload.deepLink;
+  if (payload.urlState) {
+    const withTrack =
+      payload.trackId && !payload.urlState.track && payload.urlState.view !== "matrix" && payload.urlState.view !== "spells" && payload.urlState.view !== "studio"
+        ? { ...payload.urlState, track: payload.trackId }
+        : payload.urlState;
+    return buildCanonicalShareUrl(baseHref, withTrack);
+  }
+  if (payload.trackId) {
+    return buildCanonicalShareUrl(baseHref, { view: "compare", track: payload.trackId });
+  }
+  return baseHref;
+}
+
 export function buildDiscordSnippet(payload: SharePayload, baseHref = SITE_BASE_URL): string {
-  const deepUrl = payload.deepLink
-    ? payload.deepLink
-    : payload.urlState
-      ? buildShareUrl(baseHref, payload.urlState)
-      : baseHref;
+  const deepUrl = resolveShareLink(payload, baseHref);
   const heading = payload.pr ? `**${payload.pr} | ${payload.title}**` : `**${payload.title}**`;
   const lines = [heading];
-  if (payload.subtitle) lines.push(payload.subtitle);
+  if (payload.subtitle && payload.subtitle !== payload.title) {
+    lines.push(payload.subtitle);
+  }
   const directMedia = payload.mp4Path ?? payload.gifPath ?? payload.imagePath;
   if (directMedia) {
     lines.push(buildDirectPagesUrl(directMedia, baseHref));
   }
-  lines.push(`Interactive preview: ${deepUrl}`);
+  lines.push(deepUrl);
   return lines.join("\n");
 }
 
 export function buildBugReproSnippet(payload: SharePayload, baseHref = SITE_BASE_URL): string {
-  const deepUrl = payload.deepLink
-    ? payload.deepLink
-    : payload.urlState
-      ? buildShareUrl(baseHref, payload.urlState)
-      : baseHref;
+  const deepUrl = resolveShareLink(payload, baseHref);
   const lines = ["Visual Bug Triage Repro"];
   if (payload.pr) lines.push(`PR: ${payload.pr}`);
   if (payload.domain) lines.push(`Domain: ${payload.domain}`);

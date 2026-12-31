@@ -480,8 +480,25 @@ export class VideoSyncScheduler {
   }
 
   start(): void {
-    if (this.active) return;
     if (!this.shouldRun()) return;
+    if (this.active) {
+      const leader = this.getLeader();
+      if (this.vfcElement && (this.vfcElement !== leader || this.vfcElement.paused)) {
+        this.cancelPending();
+        this.tick();
+      }
+      return;
+    }
+    this.active = true;
+    this.tick();
+  }
+
+  reschedule(): void {
+    if (!this.shouldRun()) {
+      this.stop();
+      return;
+    }
+    this.cancelPending();
     this.active = true;
     this.tick();
   }

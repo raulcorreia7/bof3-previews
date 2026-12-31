@@ -1,3 +1,4 @@
+import { resolveLiveRuntimeUrl } from "./protocol.ts";
 import {
   type Bof3ReadRangeRequest,
   type Bof3ReadRangeResponse,
@@ -223,7 +224,27 @@ export function countActiveInputs(state: StudioInputsState): number {
 }
 
 export function hasLiveEngineReady(state: StudioInputsState): boolean {
-  return state.studioServer.kind === "connected" || (state.engine.kind !== "none" && state.disc.kind !== "none");
+  const hasEngine = Boolean(resolveLiveRuntimeUrl(state));
+  const hasDisc =
+    state.disc.kind !== "none" ||
+    (state.studioServer.kind === "connected" &&
+      Boolean(state.studioServer.hasDisc || state.studioServer.discUrl));
+  return hasEngine && hasDisc;
+}
+
+function isSameDiscInput(a: DiscInput, b: DiscInput): boolean {
+  if (a === b) return true;
+  if (a.kind !== b.kind) return false;
+  if (a.kind === "none" && b.kind === "none") return true;
+  if (a.kind === "url" && b.kind === "url") {
+    return a.url === b.url && a.manifestType === b.manifestType;
+  }
+  if (a.kind === "local" && b.kind === "local") {
+    if (a.primaryName !== b.primaryName || a.totalBytes !== b.totalBytes) return false;
+    if (a.files.length !== b.files.length) return false;
+    return a.files.every((f, i) => f.name === b.files[i]?.name && f.size === b.files[i]?.size);
+  }
+  return false;
 }
 
 export function formatBytesCompact(bytes: number): string {
@@ -254,6 +275,7 @@ export class ByteRangeStreamHost {
   private cacheBytes = 0;
   private readonly maxCacheBytes: number;
   private readonly fetchImpl: typeof fetch;
+  private remoteDiscEtag: string | null = null;
   private state: StudioInputsState;
   private telemetry: StreamTelemetry;
 
@@ -271,12 +293,13 @@ export class ByteRangeStreamHost {
   }
 
   updateState(next: StudioInputsState): void {
-    const discChanged = next.disc !== this.state.disc;
+    const discChanged = !isSameDiscInput(next.disc, this.state.disc);
     this.state = next;
     const totalDiscBytes = resolveTotalDiscBytes(next);
     if (discChanged) {
       this.cache.clear();
       this.cacheBytes = 0;
+      this.remoteDiscEtag = null;
       this.telemetry = { ...EMPTY_TELEMETRY, totalDiscBytes };
     } else {
       this.telemetry = { ...this.telemetry, totalDiscBytes };
@@ -288,8 +311,34 @@ export class ByteRangeStreamHost {
   }
 
   mergeRuntimeTelemetry(msg: Bof3TelemetryMessage): StreamTelemetry {
+    const streamedBytes =
+      typeof msg.bytesStreamed === "number" && Number.isFinite(msg.bytesStreamed)
+        ? Math.max(this.telemetry.streamedBytes, msg.bytesStreamed)
+        : this.telemetry.streamedBytes;
+    const totalDiscBytes =
+      typeof msg.totalBytes === "number" && Number.isFinite(msg.totalBytes) && msg.totalBytes > 0
+        ? msg.totalBytes
+        : this.telemetry.totalDiscBytes;
+    const rangeRequests =
+      typeof msg.requests === "number" && Number.isFinite(msg.requests)
+        ? Math.max(this.telemetry.rangeRequests, msg.requests)
+        : this.telemetry.rangeRequests;
+    const cacheHits =
+      typeof msg.hits === "number" && Number.isFinite(msg.hits)
+        ? Math.max(this.telemetry.cacheHits, msg.hits)
+        : this.telemetry.cacheHits;
+    const cacheHitPct =
+      typeof msg.cacheHitRate === "number" && Number.isFinite(msg.cacheHitRate)
+        ? Math.round(Math.max(0, Math.min(1, msg.cacheHitRate)) * 100)
+        : this.telemetry.cacheHitPct;
+
     this.telemetry = {
       ...this.telemetry,
+      streamedBytes,
+      totalDiscBytes,
+      rangeRequests,
+      cacheHits,
+      cacheHitPct,
       fps: msg.fps ?? this.telemetry.fps,
       frameMs: msg.frameMs ?? this.telemetry.frameMs,
       gpuName: msg.gpuName ?? this.telemetry.gpuName,
@@ -394,10 +443,15 @@ export class ByteRangeStreamHost {
     requestedLen: number,
   ): Promise<Bof3ReadRangeResponse> {
     const endByte = Math.max(offset, offset + Math.max(1, requestedLen) - 1);
-    const response = await this.fetchImpl(discUrl, {
-      headers: { Range: `bytes=${offset}-${endByte}` },
-    });
-    if (!response.ok && response.status !== 206) {
+    const headers: Record<string, string> = {
+      Range: `bytes=${offset}-${endByte}`,
+    };
+    if (this.remoteDiscEtag && !this.remoteDiscEtag.startsWith("W/")) {
+      headers["If-Range"] = this.remoteDiscEtag;
+    }
+    const response = await this.fetchImpl(discUrl, { headers });
+    if (response.status !== 206) {
+      await response.body?.cancel?.().catch(() => {});
       return {
         type: "bof3:read-range-result",
         requestId: req.requestId,
@@ -406,14 +460,47 @@ export class ByteRangeStreamHost {
         length: 0,
         totalSize: this.telemetry.totalDiscBytes,
         cacheHit: false,
-        error: `HTTP ${response.status} while streaming byte range`,
+        error: `Expected HTTP 206 Partial Content, got HTTP ${response.status}`,
       };
     }
+    const responseEtag = response.headers?.get?.("etag")?.trim() || null;
+    if (this.remoteDiscEtag && responseEtag && responseEtag !== this.remoteDiscEtag) {
+      await response.body?.cancel?.().catch(() => {});
+      return {
+        type: "bof3:read-range-result",
+        requestId: req.requestId,
+        ok: false,
+        offset,
+        length: 0,
+        totalSize: this.telemetry.totalDiscBytes,
+        cacheHit: false,
+        error: "Remote disc ETag changed during streaming",
+      };
+    }
+    if (!this.remoteDiscEtag && responseEtag && !responseEtag.startsWith("W/")) {
+      this.remoteDiscEtag = responseEtag;
+    }
     const contentRange = response.headers?.get?.("content-range") ?? "";
-    const totalMatch = /\/(\d+)$/.exec(contentRange);
-    if (totalMatch) {
-      const parsed = Number.parseInt(totalMatch[1]!, 10);
-      if (parsed > 0) this.telemetry.totalDiscBytes = parsed;
+    const rangeMatch = /^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i.exec(contentRange.trim());
+    if (rangeMatch) {
+      const start = Number.parseInt(rangeMatch[1]!, 10);
+      if (start !== offset) {
+        await response.body?.cancel?.().catch(() => {});
+        return {
+          type: "bof3:read-range-result",
+          requestId: req.requestId,
+          ok: false,
+          offset,
+          length: 0,
+          totalSize: this.telemetry.totalDiscBytes,
+          cacheHit: false,
+          error: `Unexpected Content-Range start ${start} (expected ${offset})`,
+        };
+      }
+      if (rangeMatch[3] && rangeMatch[3] !== "*") {
+        const parsed = Number.parseInt(rangeMatch[3], 10);
+        if (parsed > 0) this.telemetry.totalDiscBytes = parsed;
+      }
     }
     const buffer = await response.arrayBuffer();
     const view = new Uint8Array(buffer);

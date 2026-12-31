@@ -58,6 +58,7 @@ import {
   scanLocalFolderFiles,
   type StudioInputsState,
 } from "../src/lib/studioInputs.ts";
+import { searchCommandPalette } from "../src/lib/search.ts";
 import {
   buildCommandPaletteItems,
   cleanDisplayTitle,
@@ -69,7 +70,6 @@ import {
   matchesPrFilter,
   parsePrLink,
   parsePrRefs,
-  searchCommandPalette,
   sortTracksChronologically,
 } from "../src/lib/workbench.ts";
 
@@ -497,14 +497,14 @@ test("og-card.png, Discord share helpers, and bug repro snippets are valid", () 
 
   const repro = buildBugReproSnippet({
     title: "Black Ship boost counter",
-    pr: "bof3#571",
+    pr: "modpacks#58",
     domain: "Modern Assets",
     trackId: "modern-assets",
     pairLabel: "Vanilla vs Modern",
     cli: "bof3-enhanced --preset modern-hd",
     urlState: { project: "assets", view: "compare", track: "modern-assets" },
   });
-  assert.match(repro, /PR: bof3#571/);
+  assert.match(repro, /PR: modpacks#58/);
   assert.match(repro, /Domain: Modern Assets/);
   assert.match(repro, /CLI: bof3-enhanced --preset modern-hd/);
   assert.doesNotMatch(repro, /[—–]/);
@@ -751,6 +751,42 @@ test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filte
     parsePrLink("enhanced#307")?.url,
     "https://github.com/raulcorreia7/bof3-enhanced/pull/307",
   );
+  assert.equal(parsePrLink("modpacks#58")?.url, "https://github.com/raulcorreia7/bof3-modpacks/pull/58");
+  assert.equal(parsePrLink("tools#42")?.url, "https://github.com/raulcorreia7/bof3-tools/pull/42");
+  const privatePrefixes = [
+    ["bof3", "studio"].join("-"),
+    ["remaster", "assets"].join("-"),
+    ["bof3", "new"].join("-"),
+    ["bof3", "private"].join("-"),
+  ];
+  assert.equal(parsePrLink(`${privatePrefixes[0]}#12`), null, "private repo prefix must never resolve to a GitHub URL");
+
+  // Privacy boundary: zero private repo URLs or private repo names in src/, index.html, vite.config.ts
+  const privateTokenRe = new RegExp(
+    `github\\.com/raulcorreia7/bof3/|${privatePrefixes.join("|")}`,
+    "i",
+  );
+  for (const full of walkFiles(join(REPO_ROOT, "src"))) {
+    const content = readFileSync(full, "utf8");
+    assert.doesNotMatch(content, privateTokenRe, `private repo reference leaked in ${full}`);
+  }
+  for (const rootFile of ["index.html", "vite.config.ts"]) {
+    const content = readFileSync(join(REPO_ROOT, rootFile), "utf8");
+    assert.doesNotMatch(content, privateTokenRe, `private repo reference leaked in ${rootFile}`);
+  }
+
+  // Visual audit regression: Sample 9 entries in battle-shimmer-stitch must reference fight_47 (not Gaist fight_35)
+  const shimmerTrack: PreviewTrack | undefined = allTracks.find(
+    (t) => t.id === "battle-shimmer-stitch",
+  );
+  assert.ok(shimmerTrack, "missing battle-shimmer-stitch track");
+  for (const id of ["sample9-selection-crop", "sample9-selection-still"]) {
+    assert.equal(
+      shimmerTrack.entries.find((e) => e.id === id)?.scene,
+      "fight_47",
+      `${id} must point to Sample 9 (fight_47)`,
+    );
+  }
 
   const byRelease = groupTracksForExplorer(enhancedTracks, enhancedShorts, "release");
   assert.ok(byRelease.length >= 2);
@@ -986,21 +1022,30 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   const poison = spells.spells.find((s) => s.id === "aura-poison")!;
   assert.equal(buildStageSceneFromSpell(poison).auraIndex, 5);
 
-  // 5. Rust bof3-studio-server auto-detect & Play Live / bof3:play-slice payload generation
+  // 5. Rust Studio Server auto-detect & Play Live / bof3:play-slice payload generation
   const serverOk = await probeStudioServer("http://127.0.0.1:8787", {
     autoDetected: true,
     fetchImpl: (async (url: string | URL | Request) => {
       assert.equal(String(url), "http://127.0.0.1:8787/api/v1/health");
       return new Response(
-        JSON.stringify({ ok: true, version: "0.2.0", engine_url: "/runtime/", disc_bytes: 681574400 }),
+        JSON.stringify({
+          ok: true,
+          version: "0.2.0",
+          engine_url: "/engines/latest/",
+          disc: true,
+          slices: true,
+          disc_bytes: 681574400,
+        }),
         { status: 200, headers: { "content-type": "application/json" } },
       );
     }) as typeof fetch,
   });
   assert.equal(serverOk.kind, "connected");
   if (serverOk.kind === "connected") {
-    assert.equal(serverOk.engineUrl, "http://127.0.0.1:8787/runtime/");
+    assert.equal(serverOk.engineUrl, "http://127.0.0.1:8787/engines/latest/");
     assert.equal(serverOk.discBytes, 681574400);
+    assert.equal(serverOk.hasDisc, true);
+    assert.equal(serverOk.hasSlices, true);
     assert.equal(hasLiveEngineReady({ ...EMPTY_INPUTS_STATE, studioServer: serverOk }), true);
     const playSlice = buildPlaySlicePayload(spellStage, serverOk);
     assert.equal(playSlice.sliceId, "spell:098-lightning");
@@ -1054,7 +1099,7 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   assert.equal(discovered.kind, "connected");
   assert.equal(requestedUrls.length, 4);
   if (discovered.kind === "connected") {
-    assert.equal(discovered.discUrl, "http://192.168.100.30:8765/api/v1/disc/bin");
+    assert.equal(discovered.discUrl, "http://192.168.100.30:8765/api/v1/disc/range");
     assert.equal(discovered.discSerial, "SLUS-00422");
     assert.equal(discovered.discBytes, 442938048);
     assert.equal(discovered.engineUrl, "http://192.168.100.30:8765/engines/enhanced/index.html");
@@ -1064,7 +1109,7 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   const autoWired = autoWireStudioServer(EMPTY_INPUTS_STATE, discovered);
   assert.equal(autoWired.disc.kind, "url");
   if (autoWired.disc.kind === "url") {
-    assert.equal(autoWired.disc.url, "http://192.168.100.30:8765/api/v1/disc/bin");
+    assert.equal(autoWired.disc.url, "http://192.168.100.30:8765/api/v1/disc/range");
     assert.equal(autoWired.disc.totalBytes, 442938048);
   }
   assert.equal(autoWired.engine.kind, "url");
@@ -1154,7 +1199,7 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   const withCustomOverride = autoWireStudioServer(
     {
       ...EMPTY_INPUTS_STATE,
-      engine: { kind: "url", url: "https://custom.example/wasm/", label: "custom" },
+      engine: { kind: "url", url: "https://custom.example/wasm/", label: "custom", origin: "user" },
     },
     latestDiscovered,
   );
@@ -1509,12 +1554,12 @@ test("all 9/9 Studio embed protocol messages are typed, exported, and wired in L
       studioInputsSrc.includes(`"${msgType}"`),
       `studioInputs.ts must define ${msgType}`,
     );
-    const wiredInViewport =
-      viewportSrc.includes(`"${msgType}"`) ||
-      (msgType === "bof3:mount-inputs" && viewportSrc.includes("buildMountInputsMessage")) ||
-      (msgType === "bof3:load-state" && viewportSrc.includes("postLoadStateMessage"));
-    assert.ok(wiredInViewport, `LiveEngineViewport.svelte must wire ${msgType}`);
   }
+  assert.match(viewportSrc, /new MessageChannel\(\)/, "LiveEngineViewport must transfer MessageChannel port2");
+  assert.match(viewportSrc, /\[channel\.port2\]/, "LiveEngineViewport must transfer channel.port2 on bof3:mount-inputs");
+  assert.match(viewportSrc, /buildLaunchSceneMessage/, "LiveEngineViewport must collapse launch into 1 idempotent message");
+  assert.match(viewportSrc, /streamHost\.updateState\(inputs\)/, "LiveEngineViewport must call streamHost.updateState(inputs)");
+  assert.doesNotMatch(viewportSrc, /bof3:stage-scene/, "LiveEngineViewport must not send a 4-message synchronous launch burst");
 
   // Verify full typed load-state payload fields round-trip cleanly into Bof3RuntimeMessage
   const fullLoadState: Bof3RuntimeMessage = buildLoadStateMessage({

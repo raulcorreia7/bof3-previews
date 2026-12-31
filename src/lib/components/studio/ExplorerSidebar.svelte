@@ -1,9 +1,7 @@
 <script lang="ts">
-  import { createVirtualizer } from "@tanstack/svelte-virtual";
-  import { untrack } from "svelte";
-  import { get } from "svelte/store";
   import ArchiveIcon from "@lucide/svelte/icons/archive";
   import BugIcon from "@lucide/svelte/icons/bug";
+  import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import DropletsIcon from "@lucide/svelte/icons/droplets";
   import FilmIcon from "@lucide/svelte/icons/film";
@@ -22,25 +20,17 @@
   import XIcon from "@lucide/svelte/icons/x";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import * as Collapsible from "$lib/components/ui/collapsible/index.js";
-  import { Input } from "$lib/components/ui/input/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
-  import * as Select from "$lib/components/ui/select/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
   import {
-    filterSpells,
     type MatrixDataset,
     type PreviewCategory,
     PROJECT_LABELS,
     type ProjectId,
-    SPELL_ELEMENTS,
-    SPELL_STATUSES,
-    type SpellElement,
     type SpellItem,
     type SpellsManifest,
-    type SpellStatus,
   } from "$lib/model.ts";
-  import { buildShareUrl, type AppView, type UrlState } from "$lib/urlState.ts";
+  import { buildCanonicalShareUrl, type AppView, type UrlState } from "$lib/urlState.ts";
   import {
     cleanDisplayTitle,
     type ExplorerGroup,
@@ -118,46 +108,19 @@
     searchInputRef = $bindable(null),
   }: Props = $props();
 
-  // Collapsible open state per group
   let closedGroups = $state<Record<string, boolean>>({});
   function isGroupOpen(id: string): boolean {
     return !closedGroups[id];
   }
-  function setGroupOpen(id: string, open: boolean) {
-    closedGroups = { ...closedGroups, [id]: !open };
+  function toggleGroup(id: string) {
+    closedGroups = { ...closedGroups, [id]: !closedGroups[id] };
   }
 
-  // Spells view local filters + virtualizer
-  let spellElement = $state<SpellElement>("All");
-  let spellStatus = $state<SpellStatus>("All");
-  let spellScrollEl = $state<HTMLDivElement | null>(null);
-
-  const filteredSpells = $derived.by(() => {
-    if (!spellsManifest) return [];
-    return filterSpells(spellsManifest.spells, {
-      element: spellElement,
-      status: spellStatus,
-      q: searchQuery,
-    });
-  });
-
-  const spellVirtualizer = createVirtualizer<HTMLDivElement, HTMLButtonElement>({
-    count: 0,
-    getScrollElement: () => spellScrollEl,
-    estimateSize: () => 46,
-    overscan: 10,
-  });
-
+  let SpellsListComp = $state<typeof import("./SpellsExplorerList.svelte").default | null>(null);
   $effect(() => {
-    const count = filteredSpells.length;
-    const el = spellScrollEl;
-    untrack(() => {
-      get(spellVirtualizer).setOptions({
-        count,
-        getScrollElement: () => el,
-        estimateSize: () => 46,
-        overscan: 10,
-      });
+    if (view !== "spells" || SpellsListComp) return;
+    void import("./SpellsExplorerList.svelte").then((mod) => {
+      SpellsListComp = mod.default;
     });
   });
 
@@ -168,15 +131,19 @@
       mediaFilter !== "all",
   );
 
-  function buildTrackHref(trackId: string, asset?: { shortItem?: { id: string }; entry?: { id: string } }): string {
-    const base = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "./";
+  function buildTrackHref(
+    trackId: string,
+    asset?: { shortItem?: { id: string }; entry?: { id: string } },
+  ): string {
+    const base =
+      typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "./";
     if (!urlState) {
       const qs = new URLSearchParams({ track: trackId });
       if (asset?.shortItem) qs.set("short", asset.shortItem.id);
       else if (asset?.entry) qs.set("item", `${trackId}/${asset.entry.id}`);
       return `?${qs.toString()}`;
     }
-    return buildShareUrl(base, {
+    return buildCanonicalShareUrl(base, {
       ...urlState,
       view: "compare",
       track: trackId,
@@ -196,37 +163,30 @@
 <aside class="flex h-full min-h-0 flex-col bg-card">
   <!-- Project selector & Search -->
   <div class="space-y-2 border-b p-2.5">
-    <Select.Root
-      type="single"
-      value={project}
-      onValueChange={(val) => {
-        if (val) onSelectProject(val as ProjectId);
-      }}
-    >
-      <Select.Trigger
+    <div class="relative flex items-center">
+      <select
         data-project-selector
-        class="h-8 w-full justify-between bg-background text-xs font-semibold"
+        aria-label="Select project workspace"
+        value={project}
+        onchange={(e) => onSelectProject((e.currentTarget as HTMLSelectElement).value as ProjectId)}
+        class="h-8 w-full cursor-pointer appearance-none rounded-md border border-input bg-background pr-7 pl-2.5 text-xs font-semibold text-foreground focus:ring-1 focus:ring-ring focus:outline-none"
       >
-        <span class="truncate">{PROJECT_LABELS[project]}</span>
-      </Select.Trigger>
-      <Select.Content>
         {#each availableProjects as proj (proj)}
-          <Select.Item value={proj} label={PROJECT_LABELS[proj]} class="text-xs">
-            {PROJECT_LABELS[proj]}
-          </Select.Item>
+          <option value={proj}>{PROJECT_LABELS[proj]}</option>
         {/each}
-      </Select.Content>
-    </Select.Root>
+      </select>
+      <ChevronDownIcon class="pointer-events-none absolute right-2 size-3.5 text-muted-foreground" />
+    </div>
 
     <div class="relative flex items-center">
       <SearchIcon class="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
-      <Input
-        bind:ref={searchInputRef}
+      <input
+        bind:this={searchInputRef}
         type="search"
         value={searchQuery}
         oninput={(e) => onSearchChange((e.currentTarget as HTMLInputElement).value)}
         placeholder={view === "spells" ? "Filter 241 spells..." : "Filter tracks, #PR..."}
-        class="h-8 bg-background pr-9 pl-8 text-xs"
+        class="h-8 w-full rounded-md border border-input bg-background pr-9 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-ring focus:outline-none"
       />
       {#if searchQuery}
         <button
@@ -324,50 +284,6 @@
           </Button>
         </div>
       {/if}
-    {:else if view === "spells"}
-      <div class="grid grid-cols-2 gap-1.5">
-        <Select.Root
-          type="single"
-          value={spellElement}
-          onValueChange={(v) => {
-            if (v) spellElement = v as SpellElement;
-          }}
-        >
-          <Select.Trigger class="h-7 w-full bg-background text-[11px]">
-            <span class="truncate">
-              {spellElement === "All" ? "Element: All" : spellElement}
-            </span>
-          </Select.Trigger>
-          <Select.Content>
-            {#each SPELL_ELEMENTS as el (el)}
-              <Select.Item value={el} label={el} class="text-xs">{el}</Select.Item>
-            {/each}
-          </Select.Content>
-        </Select.Root>
-
-        <Select.Root
-          type="single"
-          value={spellStatus}
-          onValueChange={(v) => {
-            if (v) spellStatus = v as SpellStatus;
-          }}
-        >
-          <Select.Trigger class="h-7 w-full bg-background text-[11px]">
-            <span class="truncate">
-              {spellStatus === "All" ? "Status: All" : spellStatus}
-            </span>
-          </Select.Trigger>
-          <Select.Content>
-            {#each SPELL_STATUSES as st (st)}
-              <Select.Item value={st} label={st} class="text-xs">{st}</Select.Item>
-            {/each}
-          </Select.Content>
-        </Select.Root>
-      </div>
-      <div class="flex items-center justify-between text-[11px] text-muted-foreground">
-        <span>Audited spells</span>
-        <span class="font-mono">{filteredSpells.length} / {spellsManifest?.spells.length ?? 0}</span>
-      </div>
     {/if}
   </div>
 
@@ -382,12 +298,12 @@
       {:else}
         <div class="space-y-1">
           {#each groups as group (group.id)}
-            <Collapsible.Root
-              open={isGroupOpen(group.id)}
-              onOpenChange={(open) => setGroupOpen(group.id, open)}
-            >
-              <Collapsible.Trigger
-                class="flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium text-foreground/90 transition-colors hover:bg-accent"
+            <div>
+              <button
+                type="button"
+                aria-expanded={isGroupOpen(group.id)}
+                onclick={() => toggleGroup(group.id)}
+                class="flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs font-medium text-foreground/90 transition-colors hover:bg-accent"
               >
                 <span class="flex min-w-0 items-center gap-1.5">
                   <ChevronRightIcon
@@ -431,57 +347,59 @@
                     ? group.tracks.reduce((sum, r) => sum + r.assets.length, 0)
                     : group.tracks.length}
                 </span>
-              </Collapsible.Trigger>
+              </button>
 
-              <Collapsible.Content class="mt-0.5 space-y-0.5 pl-4">
-                {#if group.kind === "assets"}
-                  {#each group.tracks as row (row.track.id)}
-                    {#each row.assets as asset (asset.key)}
+              {#if isGroupOpen(group.id)}
+                <div class="mt-0.5 space-y-0.5 pl-4">
+                  {#if group.kind === "assets"}
+                    {#each group.tracks as row (row.track.id)}
+                      {#each row.assets as asset (asset.key)}
+                        <a
+                          href={buildTrackHref(row.track.id, asset)}
+                          onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id, asset.key))}
+                          class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs no-underline transition-colors ${
+                            activeTrackId === row.track.id && activeAssetKey === asset.key
+                              ? "bg-primary/15 font-medium text-primary"
+                              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                          }`}
+                        >
+                          <span class="flex min-w-0 items-center gap-1.5">
+                            {#if asset.isMotion}
+                              <FilmIcon class="size-3 shrink-0" />
+                            {:else}
+                              <ImageIcon class="size-3 shrink-0" />
+                            {/if}
+                            <span class="truncate">{asset.title}</span>
+                          </span>
+                        </a>
+                      {/each}
+                    {/each}
+                  {:else}
+                    {#each group.tracks as row (row.track.id)}
                       <a
-                        href={buildTrackHref(row.track.id, asset)}
-                        onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id, asset.key))}
-                        class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs no-underline transition-colors ${
-                          activeTrackId === row.track.id && activeAssetKey === asset.key
+                        href={buildTrackHref(row.track.id)}
+                        onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id))}
+                        class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs no-underline transition-colors ${
+                          activeTrackId === row.track.id
                             ? "bg-primary/15 font-medium text-primary"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                            : "text-foreground/85 hover:bg-accent hover:text-foreground"
                         }`}
                       >
-                        <span class="flex min-w-0 items-center gap-1.5">
-                          {#if asset.isMotion}
-                            <FilmIcon class="size-3 shrink-0" />
-                          {:else}
-                            <ImageIcon class="size-3 shrink-0" />
+                        <span class="min-w-0 flex-1 truncate">
+                          {cleanDisplayTitle(row.track.title)}
+                        </span>
+                        <span class="flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
+                          {#if row.motionCount > 0}
+                            <FilmIcon class="size-3 text-primary/80" />
                           {/if}
-                          <span class="truncate">{asset.title}</span>
+                          <span>{row.assets.length}</span>
                         </span>
                       </a>
                     {/each}
-                  {/each}
-                {:else}
-                  {#each group.tracks as row (row.track.id)}
-                    <a
-                      href={buildTrackHref(row.track.id)}
-                      onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id))}
-                      class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs no-underline transition-colors ${
-                        activeTrackId === row.track.id
-                          ? "bg-primary/15 font-medium text-primary"
-                          : "text-foreground/85 hover:bg-accent hover:text-foreground"
-                      }`}
-                    >
-                      <span class="min-w-0 flex-1 truncate">
-                        {cleanDisplayTitle(row.track.title)}
-                      </span>
-                      <span class="flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
-                        {#if row.motionCount > 0}
-                          <FilmIcon class="size-3 text-primary/80" />
-                        {/if}
-                        <span>{row.assets.length}</span>
-                      </span>
-                    </a>
-                  {/each}
-                {/if}
-              </Collapsible.Content>
-            </Collapsible.Root>
+                  {/if}
+                </div>
+              {/if}
+            </div>
           {/each}
         </div>
       {/if}
@@ -537,54 +455,21 @@
         {/each}
       </div>
     </div>
+  {:else if view === "spells"}
+    {#if SpellsListComp}
+      <SpellsListComp
+        {spellsManifest}
+        {searchQuery}
+        {activeSpellId}
+        {onSelectSpell}
+      />
+    {:else}
+      <div class="p-4 text-center text-xs text-muted-foreground">Loading spell catalog...</div>
+    {/if}
   {:else}
-    <!-- Virtualized 241-spell Explorer list -->
-    <div bind:this={spellScrollEl} class="studio-scroll flex-1 overflow-y-auto p-1.5">
-      {#if !spellsManifest}
-        <div class="p-4 text-center text-xs text-muted-foreground">Loading spell catalog...</div>
-      {:else if filteredSpells.length === 0}
-        <div class="p-4 text-center text-xs text-muted-foreground">No matching spells.</div>
-      {:else}
-        <div
-          class="relative w-full"
-          style={`height: ${$spellVirtualizer.getTotalSize()}px;`}
-        >
-          {#each $spellVirtualizer.getVirtualItems() as vRow (vRow.key)}
-            {#if filteredSpells[vRow.index]}
-              <button
-                type="button"
-                onclick={() => onSelectSpell(filteredSpells[vRow.index]!)}
-                style={`position: absolute; top: 0; left: 0; width: 100%; height: ${vRow.size}px; transform: translateY(${vRow.start}px);`}
-                class={`flex items-center justify-between gap-2 rounded-md px-2 text-left text-xs transition-colors ${
-                  activeSpellId === filteredSpells[vRow.index]!.id
-                    ? "bg-primary/15 font-medium text-primary"
-                    : "text-foreground/85 hover:bg-accent"
-                }`}
-              >
-                <div class="min-w-0 flex-1">
-                  <div class="truncate">
-                    {#if filteredSpells[vRow.index]!.abilityId !== null}
-                      <span class="mr-1 font-mono text-[10px] text-muted-foreground">
-                        {String(filteredSpells[vRow.index]!.abilityId).padStart(3, "0")}
-                      </span>
-                    {/if}
-                    <span>{filteredSpells[vRow.index]!.name}</span>
-                  </div>
-                  <div class="truncate text-[10px] text-muted-foreground">
-                    {filteredSpells[vRow.index]!.element} / {filteredSpells[vRow.index]!.family}
-                  </div>
-                </div>
-                <Badge
-                  variant={filteredSpells[vRow.index]!.status === "Fixed" ? "default" : "secondary"}
-                  class="shrink-0 text-[10px]"
-                >
-                  {filteredSpells[vRow.index]!.status === "Fixed" ? "Fixed" : "OK"}
-                </Badge>
-              </button>
-            {/if}
-          {/each}
-        </div>
-      {/if}
+    <div class="p-4 text-xs text-muted-foreground">
+      Studio authoring workspace active. Use the tabs in the main stage to inspect layers, catalog,
+      live engine stream, scaling, mods, or local disc files.
     </div>
   {/if}
 </aside>

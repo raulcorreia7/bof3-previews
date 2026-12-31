@@ -8,11 +8,10 @@
   import Maximize2Icon from "@lucide/svelte/icons/maximize-2";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import * as Card from "$lib/components/ui/card/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
   import type { PreviewTrack, ShortItem } from "$lib/model.ts";
   import {
-    buildShareUrl,
+    buildCanonicalShareUrl,
     type UrlState,
   } from "$lib/urlState.ts";
   import {
@@ -20,7 +19,6 @@
     getTrackAssets,
     type TrackAssetItem,
   } from "$lib/workbench.ts";
-  import LightboxDialog from "./LightboxDialog.svelte";
   import MediaCompareStage, {
     type CompareStageView,
     type StageMediaInfo,
@@ -65,6 +63,15 @@
 
   let gridCols = $state<"2up" | "3up">("2up");
   let activePairIdx = $state(0);
+  let filmstripEl = $state<HTMLDivElement | null>(null);
+  let LightboxComp = $state<typeof import("./LightboxDialog.svelte").default | null>(null);
+
+  $effect(() => {
+    if (!lightboxOpen || LightboxComp) return;
+    void import("./LightboxDialog.svelte").then((mod) => {
+      LightboxComp = mod.default;
+    });
+  });
 
   const prefetched = new Set<string>();
   function prefetchImage(src?: string) {
@@ -73,6 +80,14 @@
     const img = new Image();
     img.decoding = "async";
     img.src = src;
+  }
+
+  function prefetchAsset(item?: TrackAssetItem) {
+    if (!item) return;
+    prefetchImage(item.thumbSrc);
+    prefetchImage(item.shortItem?.posterSrc ?? item.entry?.posterSrc);
+    prefetchImage(item.entry?.pairs[0]?.beforeSrc);
+    prefetchImage(item.entry?.pairs[0]?.afterSrc);
   }
 
   const trackAssets = $derived<TrackAssetItem[]>(
@@ -91,6 +106,34 @@
   const activeAsset = $derived(
     activeAssetIndex >= 0 ? (trackAssets[activeAssetIndex] ?? null) : null,
   );
+
+  // Automatic neighbor prefetch so stepping scenes feels instantaneous
+  $effect(() => {
+    const idx = activeAssetIndex;
+    if (idx < 0 || trackAssets.length <= 1) return;
+    prefetchAsset(trackAssets[(idx + 1) % trackAssets.length]);
+    prefetchAsset(trackAssets[(idx - 1 + trackAssets.length) % trackAssets.length]);
+    if (trackAssets.length > 2) {
+      prefetchAsset(trackAssets[(idx + 2) % trackAssets.length]);
+    }
+  });
+
+  // Smoothly center the active filmstrip thumbnail on selection changes
+  $effect(() => {
+    void activeAsset?.key;
+    const container = filmstripEl;
+    if (!container || contactGrid) return;
+    const activeEl = container.querySelector<HTMLElement>('[data-active-thumb="true"]');
+    if (!activeEl) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    activeEl.scrollIntoView({
+      behavior: reduced ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  });
 
   // Reset pair index when asset changes
   $effect(() => {
@@ -139,6 +182,67 @@
     const next = trackAssets[nextIdx];
     if (next) onSelectAssetKey(next.key);
   }
+
+  function scrollFilmstrip(direction: -1 | 1) {
+    if (!filmstripEl) return;
+    const delta = Math.max(240, Math.round(filmstripEl.clientWidth * 0.65)) * direction;
+    filmstripEl.scrollBy({ left: delta, behavior: "smooth" });
+  }
+
+  function onFilmstripWheel(ev: WheelEvent) {
+    if (!filmstripEl) return;
+    if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+      ev.preventDefault();
+      filmstripEl.scrollLeft += ev.deltaY;
+    }
+  }
+
+  function onFilmstripKeyDown(ev: KeyboardEvent) {
+    if (trackAssets.length <= 1) return;
+    if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      stepAsset(-1);
+    } else if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      stepAsset(1);
+    } else if (ev.key === "Home") {
+      ev.preventDefault();
+      if (trackAssets[0]) onSelectAssetKey(trackAssets[0].key);
+    } else if (ev.key === "End") {
+      ev.preventDefault();
+      const last = trackAssets[trackAssets.length - 1];
+      if (last) onSelectAssetKey(last.key);
+    }
+  }
+
+  // Gallery keyboard navigation: j/k, PageUp/PageDown, and ArrowLeft/Right when not in wipe mode
+  $effect(() => {
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (trackAssets.length <= 1) return;
+      const target = ev.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+
+      const inWipe = !contactGrid && (stageView === "wipe" || stageView === "vwipe");
+      if (ev.key === "PageUp" || ev.key === "k" || ev.key === "K" || (!inWipe && ev.key === "ArrowLeft")) {
+        ev.preventDefault();
+        stepAsset(-1);
+      } else if (ev.key === "PageDown" || ev.key === "j" || ev.key === "J" || (!inWipe && ev.key === "ArrowRight")) {
+        ev.preventDefault();
+        stepAsset(1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
@@ -230,7 +334,8 @@
               variant="outline"
               size="icon-xs"
               onclick={() => stepAsset(-1)}
-              aria-label="Previous scene"
+              aria-label="Previous scene (K / PageUp)"
+              title="Previous scene (K / PageUp)"
             >
               <ChevronLeftIcon class="size-3.5" />
             </Button>
@@ -238,7 +343,8 @@
               variant="outline"
               size="icon-xs"
               onclick={() => stepAsset(1)}
-              aria-label="Next scene"
+              aria-label="Next scene (J / PageDown)"
+              title="Next scene (J / PageDown)"
             >
               <ChevronRightIcon class="size-3.5" />
             </Button>
@@ -255,8 +361,8 @@
         }`}
       >
         {#each trackAssets as item (item.key)}
-          <Card.Root
-            class={`gap-0 overflow-hidden py-0 transition-colors ${
+          <div
+            class={`overflow-hidden rounded-xl border bg-card transition-colors ${
               item.key === activeAsset.key ? "ring-2 ring-primary" : "hover:border-primary/50"
             }`}
           >
@@ -270,7 +376,8 @@
                 onSelectAssetKey(item.key);
                 onLightboxOpenChange?.(true);
               }}
-              class="block w-full text-left"
+              onmouseenter={() => prefetchAsset(item)}
+              class="block w-full cursor-pointer text-left"
             >
               <div class="relative aspect-video w-full overflow-hidden bg-canvas">
                 {#if item.thumbSrc}
@@ -278,6 +385,7 @@
                     src={item.thumbSrc}
                     alt={item.title}
                     loading="lazy"
+                    decoding="async"
                     class="size-full object-contain"
                   />
                 {/if}
@@ -294,14 +402,14 @@
                   {/if}
                 </Badge>
               </div>
-              <Card.Content class="p-2.5">
+              <div class="p-2.5">
                 <div class="truncate text-xs font-medium text-foreground">{item.title}</div>
                 {#if item.summary}
                   <div class="truncate text-[11px] text-muted-foreground">{item.summary}</div>
                 {/if}
-              </Card.Content>
+              </div>
             </button>
-          </Card.Root>
+          </div>
         {/each}
       </div>
     {:else}
@@ -330,80 +438,115 @@
         initialTime={urlState.t}
         onExpand={() => onLightboxOpenChange?.(true)}
         onCopyTimeUrl={(sec) =>
-          buildShareUrl(window.location.href, {
+          buildCanonicalShareUrl(window.location.href, {
             ...urlState,
+            track: activeTrack.id,
             t: Math.round(sec * 10) / 10,
           })}
         {onMediaInfo}
       />
     {/if}
 
-    <!-- Bottom Filmstrip Dock -->
+    <!-- Smooth Scrolling Bottom Filmstrip Dock with Keyboard Nav & Prefetch -->
     {#if trackAssets.length > 1 && !contactGrid}
-      <div class="filmstrip-scroll flex shrink-0 items-center gap-2 overflow-x-auto rounded-lg border bg-card/85 p-1.5">
-        {#each trackAssets as item (item.key)}
-          <button
-            type="button"
-            onclick={() => onSelectAssetKey(item.key)}
-            ondblclick={() => {
-              onSelectAssetKey(item.key);
-              onLightboxOpenChange?.(true);
-            }}
-            onmouseenter={() => {
-              prefetchImage(item.entry?.pairs[0]?.beforeSrc);
-              prefetchImage(item.entry?.pairs[0]?.afterSrc);
-            }}
-            class={`group flex w-36 shrink-0 flex-col overflow-hidden rounded-md border text-left transition-all ${
-              item.key === activeAsset.key
-                ? "border-primary bg-primary/10 ring-1 ring-primary"
-                : "border-border bg-background/70 hover:border-primary/50"
-            }`}
-          >
-            <div class="relative aspect-video w-full overflow-hidden bg-canvas">
-              {#if item.thumbSrc}
-                <img
-                  src={item.thumbSrc}
-                  alt={item.title}
-                  loading="lazy"
-                  class="size-full object-cover"
-                />
-              {/if}
-              {#if item.isMotion}
-                <span class="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 font-mono text-[9px] text-white">
-                  {item.isPairedMotion ? "A/B" : "MP4"}
-                </span>
-              {/if}
-            </div>
-            <div class="truncate px-1.5 py-1 text-[11px] font-medium text-foreground">
-              {item.title}
-            </div>
-          </button>
-        {/each}
+      <div class="relative flex shrink-0 items-center gap-1 rounded-lg border bg-card/85 p-1.5">
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          class="hidden shrink-0 sm:inline-flex"
+          onclick={() => scrollFilmstrip(-1)}
+          aria-label="Scroll gallery left"
+        >
+          <ChevronLeftIcon class="size-3.5" />
+        </Button>
+
+        <div
+          bind:this={filmstripEl}
+          role="listbox"
+          tabindex="0"
+          aria-label="Track media gallery"
+          onwheel={onFilmstripWheel}
+          onkeydown={onFilmstripKeyDown}
+          class="filmstrip-scroll flex flex-1 snap-x snap-mandatory items-center gap-2 overflow-x-auto scroll-smooth py-0.5 focus:outline-none"
+        >
+          {#each trackAssets as item (item.key)}
+            <button
+              type="button"
+              role="option"
+              aria-selected={item.key === activeAsset.key}
+              data-active-thumb={item.key === activeAsset.key ? "true" : "false"}
+              onclick={() => onSelectAssetKey(item.key)}
+              ondblclick={() => {
+                onSelectAssetKey(item.key);
+                onLightboxOpenChange?.(true);
+              }}
+              onmouseenter={() => prefetchAsset(item)}
+              onfocus={() => prefetchAsset(item)}
+              class={`group flex w-36 shrink-0 snap-center cursor-pointer flex-col overflow-hidden rounded-md border text-left transition-all ${
+                item.key === activeAsset.key
+                  ? "border-primary bg-primary/10 ring-1 ring-primary"
+                  : "border-border bg-background/70 hover:border-primary/50"
+              }`}
+            >
+              <div class="relative aspect-video w-full overflow-hidden bg-canvas">
+                {#if item.thumbSrc}
+                  <img
+                    src={item.thumbSrc}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    class="size-full object-cover"
+                  />
+                {/if}
+                {#if item.isMotion}
+                  <span class="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-0.5 font-mono text-[9px] text-white">
+                    {item.isPairedMotion ? "A/B" : "MP4"}
+                  </span>
+                {/if}
+              </div>
+              <div class="truncate px-1.5 py-1 text-[11px] font-medium text-foreground">
+                {item.title}
+              </div>
+            </button>
+          {/each}
+        </div>
+
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          class="hidden shrink-0 sm:inline-flex"
+          onclick={() => scrollFilmstrip(1)}
+          aria-label="Scroll gallery right"
+        >
+          <ChevronRightIcon class="size-3.5" />
+        </Button>
       </div>
     {/if}
 
-    <!-- Fullscreen Lightbox -->
-    <LightboxDialog
-      open={lightboxOpen}
-      onOpenChange={(o) => onLightboxOpenChange?.(o)}
-      title={activeAsset.title}
-      subtitle={cleanDisplayTitle(activeTrack.title)}
-      beforeSrc={activePair?.beforeSrc}
-      afterSrc={activePair?.afterSrc}
-      beforeLabel={activeBeforeLabel}
-      afterLabel={activeAfterLabel}
-      clipSrc={activeClipSrc}
-      posterSrc={activePosterSrc}
-      beforeVideoSrc={activeBeforeVideo}
-      afterVideoSrc={activeAfterVideo}
-      zoom={activeAsset.entry?.zoom}
-      hasAudio={activeAsset.hasAudio}
-      audioNote={activeAsset.audioNote}
-      initialView={stageView}
-      initialSplit={urlState.split}
-      pixel={urlState.pixel}
-      onPixelChange={(px) => onUpdateUrl({ pixel: px })}
-      initialTime={urlState.t}
-    />
+    <!-- Lazy Fullscreen Lightbox (0 bytes on initial boot) -->
+    {#if lightboxOpen && LightboxComp}
+      <LightboxComp
+        open={lightboxOpen}
+        onOpenChange={(o) => onLightboxOpenChange?.(o)}
+        title={activeAsset.title}
+        subtitle={cleanDisplayTitle(activeTrack.title)}
+        beforeSrc={activePair?.beforeSrc}
+        afterSrc={activePair?.afterSrc}
+        beforeLabel={activeBeforeLabel}
+        afterLabel={activeAfterLabel}
+        clipSrc={activeClipSrc}
+        posterSrc={activePosterSrc}
+        beforeVideoSrc={activeBeforeVideo}
+        afterVideoSrc={activeAfterVideo}
+        zoom={activeAsset.entry?.zoom}
+        hasAudio={activeAsset.hasAudio}
+        audioNote={activeAsset.audioNote}
+        initialView={stageView}
+        initialSplit={urlState.split}
+        pixel={urlState.pixel}
+        onPixelChange={(px) => onUpdateUrl({ pixel: px })}
+        initialTime={urlState.t}
+      />
+    {/if}
   {/if}
 </div>

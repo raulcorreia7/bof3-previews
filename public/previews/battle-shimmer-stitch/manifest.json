@@ -107,7 +107,7 @@
       "id": "sample9-selection-crop",
       "title": "Sample 9 Target Selection / 2x Wing Tip Close-Up",
       "category": "Boss & Widescreen",
-      "scene": "fight_35",
+      "scene": "fight_47",
       "preset": "modern_hd",
       "settings": {
         "renderer": "Vulkan",
@@ -188,7 +188,7 @@
       "id": "sample9-selection-still",
       "title": "Sample 9 / Target-Selection White Shimmer Full Frame",
       "category": "Boss & Widescreen",
-      "scene": "fight_35",
+      "scene": "fight_47",
       "preset": "modern_hd",
       "settings": {
         "renderer": "Vulkan",

@@ -166,9 +166,58 @@
   let singleVideoEl = $state<HTMLVideoElement | null>(null);
 
   const syncCtrl = new ABVideoSyncController();
-  let scheduler: VideoSyncScheduler | null = null;
   let initialTimeApplied = false;
   let activeSyncMode = $state<ActiveSyncMode>("dual");
+
+  function computePairedSyncMode(): ActiveSyncMode {
+    if (view === "before") return "before";
+    if (view === "after") return "after";
+    if (view === "blink") return blinkShowBefore || altPeek ? "before" : "after";
+    return "dual";
+  }
+
+  function getActivePairedLeader(): HTMLVideoElement | null {
+    return activeSyncMode === "after"
+      ? (afterVideoEl ?? beforeVideoEl)
+      : (beforeVideoEl ?? afterVideoEl);
+  }
+
+  const scheduler = new VideoSyncScheduler({
+    getLeader: () => getActivePairedLeader() as unknown as VideoFrameCallbackElement | null,
+    shouldRun: () => {
+      if (!isPairedVideo) return false;
+      const st = syncCtrl.getState();
+      return st.wantPlaying || st.buffering;
+    },
+    onTick: () => {
+      syncCtrl.step();
+      const st = syncCtrl.getState();
+      showBuffering = st.showBuffering;
+      const leader = getActivePairedLeader();
+      if (leader) {
+        if (Number.isFinite(leader.currentTime)) currentTime = leader.currentTime;
+        if (Number.isFinite(leader.duration) && leader.duration > 0) {
+          mediaDuration = leader.duration;
+        }
+      }
+    },
+  });
+
+  const singleScheduler = new VideoSyncScheduler({
+    getLeader: () => singleVideoEl as unknown as VideoFrameCallbackElement | null,
+    shouldRun: () =>
+      isSingleVideo &&
+      playing &&
+      Boolean(singleVideoEl && !singleVideoEl.paused && !singleVideoEl.ended),
+    onTick: () => {
+      const el = singleVideoEl;
+      if (!el) return;
+      if (Number.isFinite(el.currentTime)) currentTime = el.currentTime;
+      if (Number.isFinite(el.duration) && el.duration > 0) {
+        mediaDuration = el.duration;
+      }
+    },
+  });
 
   const effectiveDuration = $derived(mediaDuration || propDuration || 0);
 
@@ -215,87 +264,59 @@
     untrack(() => onMediaInfo?.(payload));
   });
 
-  // Reset natural dimensions when source changes
+  // Reset natural dimensions and stop active schedulers when media sources change
   $effect(() => {
     void beforeVideoSrc;
     void afterVideoSrc;
     void clipSrc;
     void beforeSrc;
     void afterSrc;
+    scheduler.stop();
+    singleScheduler.stop();
+    syncCtrl.requestPause();
+    syncCtrl.resetForSourceChange();
     naturalWidth = undefined;
     naturalHeight = undefined;
     mediaDuration = 0;
     currentTime = 0;
     playing = false;
+    showBuffering = false;
     initialTimeApplied = false;
   });
 
-  // Wire ABVideoSyncController for paired persistent <video> elements
+  // Attach ABVideoSyncController strictly to live paired <video> element refs.
+  // Never track view/blinkShowBefore/altPeek/playbackRate here so mode & rate toggles
+  // do not tear down or freeze the active VideoSyncScheduler.
   $effect(() => {
     if (!isPairedVideo || !beforeVideoEl || !afterVideoEl) return;
-    const bEl = beforeVideoEl;
-    const aEl = afterVideoEl;
-    syncCtrl.attach(bEl, aEl);
-    syncCtrl.setBaseRate(playbackRate);
-
-    const syncMode: ActiveSyncMode =
-      view === "before"
-        ? "before"
-        : view === "after"
-          ? "after"
-          : view === "blink"
-            ? blinkShowBefore || altPeek
-              ? "before"
-              : "after"
-            : "dual";
-    activeSyncMode = syncMode;
-    syncCtrl.setMode(syncMode);
-
-    if (!scheduler) {
-      scheduler = new VideoSyncScheduler({
-        getLeader: () => {
-          return (activeSyncMode === "after" ? aEl : bEl) as unknown as VideoFrameCallbackElement;
-        },
-        shouldRun: () => {
-          const st = syncCtrl.getState();
-          return st.wantPlaying || st.buffering;
-        },
-        onTick: () => {
-          syncCtrl.step();
-          const st = syncCtrl.getState();
-          showBuffering = st.showBuffering;
-          const leader = activeSyncMode === "after" ? aEl : bEl;
-          if (Number.isFinite(leader.currentTime)) currentTime = leader.currentTime;
-          if (Number.isFinite(leader.duration) && leader.duration > 0) {
-            mediaDuration = leader.duration;
-          }
-        },
-      });
-    }
+    syncCtrl.attach(beforeVideoEl, afterVideoEl);
+    untrack(() => {
+      syncCtrl.setBaseRate(playbackRate);
+      const syncMode = computePairedSyncMode();
+      activeSyncMode = syncMode;
+      syncCtrl.setMode(syncMode);
+      if (playing || syncCtrl.getState().wantPlaying) {
+        scheduler.reschedule();
+      }
+    });
 
     return () => {
-      scheduler?.stop();
+      scheduler.stop();
     };
   });
 
-  // Update active sync mode when view / blink changes without unmounting <video>
+  // Update active sync mode when view / blink / altPeek changes without stopping playback
   $effect(() => {
     if (!isPairedVideo) return;
-    const syncMode: ActiveSyncMode =
-      view === "before"
-        ? "before"
-        : view === "after"
-          ? "after"
-          : view === "blink"
-            ? blinkShowBefore || altPeek
-              ? "before"
-              : "after"
-            : "dual";
+    const syncMode = computePairedSyncMode();
     activeSyncMode = syncMode;
     syncCtrl.setMode(syncMode);
+    if (untrack(() => playing || syncCtrl.getState().wantPlaying)) {
+      scheduler.reschedule();
+    }
   });
 
-  // Apply playbackRate & muted/loop to video elements
+  // Apply playbackRate & muted/loop to video elements without disturbing schedulers
   $effect(() => {
     if (isPairedVideo) {
       syncCtrl.setBaseRate(playbackRate);
@@ -314,10 +335,11 @@
     }
   });
 
-  // Cleanup scheduler on destroy
+  // Cleanup schedulers on destroy
   $effect(() => {
     return () => {
-      scheduler?.stop();
+      scheduler.stop();
+      singleScheduler.stop();
       syncCtrl.requestPause();
     };
   });
@@ -326,21 +348,26 @@
     if (isPairedVideo) {
       if (playing) {
         syncCtrl.requestPause();
-        scheduler?.stop();
+        scheduler.stop();
         playing = false;
         showBuffering = false;
       } else {
         syncCtrl.requestPlay();
-        scheduler?.start();
         playing = true;
+        scheduler.reschedule();
       }
     } else if (isSingleVideo && singleVideoEl) {
       if (singleVideoEl.paused) {
-        void singleVideoEl.play().catch(() => {});
         playing = true;
+        void singleVideoEl.play().catch(() => {
+          playing = false;
+          singleScheduler.stop();
+        });
+        singleScheduler.reschedule();
       } else {
         singleVideoEl.pause();
         playing = false;
+        singleScheduler.stop();
       }
     }
   }
@@ -373,6 +400,49 @@
     if (!initialTimeApplied && initialTime !== null && initialTime > 0) {
       initialTimeApplied = true;
       seekTo(initialTime);
+    }
+  }
+
+  function handleVideoDurationChange(ev: Event) {
+    const v = ev.currentTarget as HTMLVideoElement;
+    if (Number.isFinite(v.duration) && v.duration > 0) {
+      mediaDuration = v.duration;
+    }
+  }
+
+  function handleVideoSeeked(ev: Event, side?: "before" | "after") {
+    const v = ev.currentTarget as HTMLVideoElement;
+    if (!side || v === getActivePairedLeader()) {
+      if (Number.isFinite(v.currentTime)) currentTime = v.currentTime;
+    }
+    if (side) {
+      syncCtrl.step();
+    }
+  }
+
+  function handleVideoEnded(ev: Event, side?: "before" | "after") {
+    if (looping) return;
+    const v = ev.currentTarget as HTMLVideoElement;
+    if (!side) {
+      playing = false;
+      singleScheduler.stop();
+      if (Number.isFinite(v.duration) && v.duration > 0) {
+        mediaDuration = v.duration;
+        currentTime = v.duration;
+      } else if (Number.isFinite(v.currentTime)) {
+        currentTime = v.currentTime;
+      }
+      return;
+    }
+    if (v === getActivePairedLeader()) {
+      syncCtrl.requestPause();
+      scheduler.stop();
+      playing = false;
+      showBuffering = false;
+      if (Number.isFinite(v.duration) && v.duration > 0) {
+        mediaDuration = v.duration;
+        currentTime = v.duration;
+      }
     }
   }
 
@@ -815,11 +885,17 @@
             playsinline
             preload="auto"
             onloadedmetadata={handleVideoMeta}
+            ondurationchange={handleVideoDurationChange}
+            onseeked={(e) => handleVideoSeeked(e, "before")}
+            onended={(e) => handleVideoEnded(e, "before")}
             onwaiting={() => syncCtrl.handleMediaEvent("before", "waiting")}
             onstalled={() => syncCtrl.handleMediaEvent("before", "stalled")}
             oncanplay={() => syncCtrl.handleMediaEvent("before", "canplay")}
             oncanplaythrough={() => syncCtrl.handleMediaEvent("before", "canplaythrough")}
-            onplaying={() => syncCtrl.handleMediaEvent("before", "playing")}
+            onplaying={() => {
+              syncCtrl.handleMediaEvent("before", "playing");
+              if (playing) scheduler.reschedule();
+            }}
             class="max-h-[68vh] w-auto max-w-full object-contain"
           >
             <track kind="captions" />
@@ -847,11 +923,17 @@
             playsinline
             preload="auto"
             onloadedmetadata={handleVideoMeta}
+            ondurationchange={handleVideoDurationChange}
+            onseeked={(e) => handleVideoSeeked(e, "after")}
+            onended={(e) => handleVideoEnded(e, "after")}
             onwaiting={() => syncCtrl.handleMediaEvent("after", "waiting")}
             onstalled={() => syncCtrl.handleMediaEvent("after", "stalled")}
             oncanplay={() => syncCtrl.handleMediaEvent("after", "canplay")}
             oncanplaythrough={() => syncCtrl.handleMediaEvent("after", "canplaythrough")}
-            onplaying={() => syncCtrl.handleMediaEvent("after", "playing")}
+            onplaying={() => {
+              syncCtrl.handleMediaEvent("after", "playing");
+              if (playing) scheduler.reschedule();
+            }}
             class="max-h-[68vh] w-auto max-w-full object-contain"
           >
             <track kind="captions" />
@@ -898,11 +980,20 @@
           playsinline
           preload="metadata"
           onloadedmetadata={handleVideoMeta}
+          ondurationchange={handleVideoDurationChange}
+          onseeked={(e) => handleVideoSeeked(e)}
+          onended={(e) => handleVideoEnded(e)}
           ontimeupdate={(e) => {
             currentTime = (e.currentTarget as HTMLVideoElement).currentTime;
           }}
-          onplay={() => (playing = true)}
-          onpause={() => (playing = false)}
+          onplay={() => {
+            playing = true;
+            singleScheduler.reschedule();
+          }}
+          onpause={() => {
+            playing = false;
+            singleScheduler.stop();
+          }}
           class="max-h-[68vh] w-full object-contain"
         >
           <track kind="captions" />
