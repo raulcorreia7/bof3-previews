@@ -23,9 +23,9 @@
   import { Kbd } from "$lib/components/ui/kbd/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
   import {
+    getProjectLabel,
     type MatrixDataset,
     type PreviewCategory,
-    PROJECT_LABELS,
     type ProjectId,
     type SpellItem,
     type SpellsManifest,
@@ -68,6 +68,7 @@
     activeMatrixSceneId: string | null;
     onSelectMatrixScene: (dsId: string, sceneId: string) => void;
     spellsManifest: SpellsManifest | null;
+    spellCount?: number;
     activeSpellId: string | null;
     onSelectSpell: (spell: SpellItem) => void;
     searchInputRef?: HTMLInputElement | null;
@@ -103,6 +104,7 @@
     activeMatrixSceneId,
     onSelectMatrixScene,
     spellsManifest,
+    spellCount = 0,
     activeSpellId,
     onSelectSpell,
     searchInputRef = $bindable(null),
@@ -123,6 +125,8 @@
       SpellsListComp = mod.default;
     });
   });
+
+  const activeSpellCount = $derived(spellsManifest?.spells.length ?? spellCount);
 
   const hasActiveFilters = $derived(
     searchQuery.trim().length > 0 ||
@@ -172,7 +176,7 @@
         class="h-8 w-full cursor-pointer appearance-none rounded-md border border-input bg-background pr-7 pl-2.5 text-xs font-semibold text-foreground focus:ring-1 focus:ring-ring focus:outline-none"
       >
         {#each availableProjects as proj (proj)}
-          <option value={proj}>{PROJECT_LABELS[proj]}</option>
+          <option value={proj}>{getProjectLabel(proj)}</option>
         {/each}
       </select>
       <ChevronDownIcon class="pointer-events-none absolute right-2 size-3.5 text-muted-foreground" />
@@ -185,7 +189,11 @@
         type="search"
         value={searchQuery}
         oninput={(e) => onSearchChange((e.currentTarget as HTMLInputElement).value)}
-        placeholder={view === "spells" ? "Filter 241 spells..." : "Filter tracks, #PR..."}
+        placeholder={view === "spells"
+          ? activeSpellCount > 0
+            ? `Filter ${activeSpellCount} spells...`
+            : "Filter spells..."
+          : "Filter tracks, #PR..."}
         class="h-8 w-full rounded-md border border-input bg-background pr-9 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-ring focus:outline-none"
       />
       {#if searchQuery}

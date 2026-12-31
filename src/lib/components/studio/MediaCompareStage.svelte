@@ -187,9 +187,9 @@
   }
 
   function getActivePairedLeader(): HTMLVideoElement | null {
-    return activeSyncMode === "after"
-      ? (afterVideoEl ?? beforeVideoEl)
-      : (beforeVideoEl ?? afterVideoEl);
+    return activeSyncMode === "before"
+      ? (beforeVideoEl ?? afterVideoEl)
+      : (afterVideoEl ?? beforeVideoEl);
   }
 
   const scheduler = new VideoSyncScheduler({

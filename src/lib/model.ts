@@ -5,7 +5,6 @@ import {
   MatrixManifestSchema,
   type PreviewCategory,
   type ProjectId,
-  PROJECTS,
   ShortsManifestSchema,
   SiteConfigSchema,
   SPELL_ELEMENTS,
@@ -15,32 +14,41 @@ import {
   type SpellStatus,
   WaveManifestSchema,
 } from "./schema.ts";
+import {
+  DEFAULT_PROJECT,
+  getProjectConfig,
+  getProjectLabel,
+  type OgCrop,
+  type OgSpec,
+  PROJECT_LABELS,
+  type ProjectLauncherConfig,
+  PROJECTS,
+  type RepoConfig,
+  SITE_CONFIG,
+  type SiteConfig,
+} from "./siteConfig.ts";
 
 export {
   CATEGORIES,
+  DEFAULT_PROJECT,
+  getProjectConfig,
+  getProjectLabel,
+  type OgCrop,
+  type OgSpec,
   type PreviewCategory,
+  PROJECT_LABELS,
   type ProjectId,
+  type ProjectLauncherConfig,
   PROJECTS,
+  type RepoConfig,
+  SITE_CONFIG,
+  type SiteConfig,
   SiteConfigSchema,
   SPELL_ELEMENTS,
   SPELL_STATUSES,
   type SpellElement,
   type SpellStatus,
 };
-
-export interface OgCrop {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface OgSpec {
-  src?: string;
-  crop?: OgCrop;
-  mode?: "cover" | "card";
-  padColor?: string;
-}
 
 export interface ShareSpec {
   summary?: string;
@@ -57,32 +65,6 @@ export interface ReproSpec {
   origin?: [number, number];
   cameraOffsetY?: number;
 }
-
-export interface ProjectLauncherConfig {
-  launcher: string;
-  binary?: string;
-  cli?: string;
-  defaultPreset?: string;
-  includeModsDir?: boolean;
-  useEnhancedPresets?: boolean;
-}
-
-export interface SiteConfig {
-  schema: 1;
-  landingCovers: {
-    index: OgSpec;
-    studio: OgSpec;
-    play: OgSpec;
-  };
-  projects: Record<ProjectId, ProjectLauncherConfig>;
-}
-
-export const PROJECT_LABELS: Record<ProjectId, string> = {
-  enhanced: "BOF3 Enhanced",
-  openbof3: "OpenBOF3",
-  assets: "Modern Assets",
-  studio: "Studio",
-};
 
 export type Scalar = string | number | boolean;
 
@@ -334,7 +316,7 @@ export function parseCatalog(raw: unknown): Catalog {
     schema: parsed.schema,
     tracks: parsed.tracks.map((track) => ({
       id: track.id,
-      project: track.project ?? "enhanced",
+      project: track.project ?? DEFAULT_PROJECT,
       title: track.title,
       category: normalizeCategory(track.category),
       kind: track.kind,
@@ -557,7 +539,7 @@ export function parseShortsManifest(raw: unknown): ShortItem[] {
   const parsed = ShortsManifestSchema.parse(raw);
   return parsed.shorts.map((item) => ({
     id: item.id,
-    project: item.project ?? "enhanced",
+    project: item.project ?? DEFAULT_PROJECT,
     title: item.title,
     tag: item.tag,
     summary: item.summary,
@@ -588,6 +570,7 @@ export interface SpellChecklist {
 
 export interface SpellItem {
   id: string;
+  project?: ProjectId;
   abilityId: number | null;
   name: string;
   element: string;
@@ -621,6 +604,7 @@ export interface SpellPendingSlot {
 
 export interface SpellsManifest {
   title: string;
+  projects: ProjectId[];
   auditSource?: string;
   coverageSummary: {
     captured: number;
@@ -635,8 +619,18 @@ export interface SpellsManifest {
 
 export function parseSpellsManifest(raw: unknown): SpellsManifest {
   const parsed = SpellsManifestSchema.parse(raw);
+  const projectSet = new Set<ProjectId>();
+  for (const p of parsed.projects ?? []) projectSet.add(p);
+  if (parsed.project) projectSet.add(parsed.project);
+  for (const s of parsed.spells) {
+    if (s.project) projectSet.add(s.project);
+  }
+  if (projectSet.size === 0 && parsed.spells.length > 0) {
+    projectSet.add(DEFAULT_PROJECT);
+  }
   return {
     title: parsed.title,
+    projects: [...projectSet],
     auditSource: parsed.audit_source,
     coverageSummary: {
       captured: parsed.coverage_summary.captured,
@@ -647,6 +641,7 @@ export function parseSpellsManifest(raw: unknown): SpellsManifest {
     },
     spells: parsed.spells.map((s) => ({
       id: s.id,
+      project: s.project,
       abilityId: s.ability_id,
       name: s.name,
       element: s.element,
@@ -703,7 +698,7 @@ export function parseMatrixManifest(raw: unknown): MatrixDataset[] {
   const parsed = MatrixManifestSchema.parse(raw);
   return parsed.datasets.map((ds) => ({
     id: ds.id,
-    project: ds.project ?? "enhanced",
+    project: ds.project ?? DEFAULT_PROJECT,
     compareKind: ds.compare_kind ?? "standard",
     title: ds.title,
     summary: ds.summary,

@@ -1,4 +1,3 @@
-import siteConfigRaw from "../../public/previews/site.json" with { type: "json" };
 import type {
   MatrixDataset,
   MatrixScene,
@@ -7,15 +6,18 @@ import type {
   ProjectId,
   ProjectLauncherConfig,
   ReproSpec,
-  SiteConfig,
   SpellItem,
 } from "./model.ts";
-import { SiteConfigSchema } from "./schema.ts";
-
-const SITE_CONFIG: SiteConfig = SiteConfigSchema.parse(siteConfigRaw);
+import { DEFAULT_PROJECT, getProjectConfig } from "./siteConfig.ts";
 
 function resolveProjectLauncher(project: ProjectId): ProjectLauncherConfig {
-  return SITE_CONFIG.projects[project];
+  return (
+    getProjectConfig(project) ??
+    getProjectConfig(DEFAULT_PROJECT) ?? {
+      launcher: project,
+      binary: project,
+    }
+  );
 }
 
 export interface ReproSnippet {
@@ -124,12 +126,12 @@ export function buildMatrixRepro(
     if (ws) cliParts.push(`--widescreen ${ws}`);
     tomlLines.push(`scene_preset = ${JSON.stringify(preset)}`);
     if (scale !== "1x") comments.push(`preview crop scale: ${scale}`);
-  } else if (dataset.id === "wave4") {
+  } else if (launcherCfg.includeModsDir) {
     const cliPreset = cliPresetForScenePreset(id);
     cliParts.push(`--preset ${cliPreset}`, "--renderer vulkan", "--internal-res 2");
-    if (id === "modern" || (launcherCfg.includeModsDir && id !== "vanilla")) {
+    if (id !== "vanilla") {
       cliParts.push("--mods-dir ./mods");
-      comments.push("enable the Wave 4 materials & sprites pack from ./mods");
+      if (launcherCfg.modsNote) comments.push(launcherCfg.modsNote);
     }
     tomlLines.push(
       `scene_preset = ${JSON.stringify(id === "vanilla" ? "vanilla" : "diorama")}`,
@@ -201,7 +203,8 @@ const PREVIEW_AURA_INDEX: Readonly<Record<string, number>> = {
   "aura-fire-vulnerability": 18,
 };
 
-export function buildSpellRepro(spell: SpellItem): ReproSnippet {
+export function buildSpellRepro(spell: SpellItem, project?: ProjectId): ReproSnippet {
+  const launcherCfg = resolveProjectLauncher(project ?? spell.project ?? DEFAULT_PROJECT);
   const bmagicMatch = /^bmagic-(\d+)/.exec(spell.id);
   const auraIndex = PREVIEW_AURA_INDEX[spell.id];
   let selectorLine: string;
@@ -215,8 +218,12 @@ export function buildSpellRepro(spell: SpellItem): ReproSnippet {
     selectorLine = `# select spell ${spell.id} in effect.toml`;
   }
 
+  const binary = launcherCfg.binary ?? launcherCfg.launcher;
+  const preset = launcherCfg.defaultPreset ?? "modern-hd";
   const cli =
-    'bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --renderer vulkan --sim-setup effect.toml';
+    launcherCfg.spellCli ??
+    launcherCfg.cli ??
+    `${binary} --disc "Breath of Fire III (USA).cue" --preset ${preset} --renderer vulkan --sim-setup effect.toml`;
   const toml = [
     `# effect.toml: ${spell.name} (${spell.element} / ${spell.family})`,
     spell.vblank !== undefined ? `# vblank: ${spell.vblank}` : "# status aura",
@@ -228,7 +235,7 @@ export function buildSpellRepro(spell: SpellItem): ReproSnippet {
   return {
     title: `${spell.name} (${spell.element})`,
     subtitle: spell.family,
-    launcher: "bof3-enhanced",
+    launcher: launcherCfg.launcher,
     cli,
     toml,
   };
@@ -298,7 +305,7 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
 
   if (launcherCfg.includeModsDir) {
     cliParts.push("--mods-dir ./mods");
-    comments.push("enable the Wave 4 materials & sprites pack from ./mods");
+    if (launcherCfg.modsNote) comments.push(launcherCfg.modsNote);
   }
 
   if (spec.args && spec.args.length > 0) {

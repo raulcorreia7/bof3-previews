@@ -313,10 +313,16 @@
     return hasEngine && hasDisc;
   });
 
-  // Available projects derived from tracks
+  // Available projects derived from tracks, matrix datasets, and spells
   const availableProjects = $derived.by<ProjectId[]>(() => {
     const present = new Set<ProjectId>(initialData.tracks.map((t) => t.project));
-    return PROJECTS.filter((p) => present.has(p));
+    for (const p of initialData.matrixProjects) present.add(p);
+    for (const p of initialData.spellProjects) present.add(p);
+    const ordered = PROJECTS.filter((p) => present.has(p));
+    for (const p of present) {
+      if (!ordered.includes(p)) ordered.push(p);
+    }
+    return ordered;
   });
 
   // Project-isolated tracks & shorts
@@ -331,12 +337,21 @@
     initialData.shorts.filter((s) => s.project === urlState.project),
   );
 
-  // Runtime catalog guard: clear any stale cross-project track/item/short in URL
+  // Runtime catalog guard: align non-explicit track project or clear stale cross-project params
   $effect(() => {
     if (urlState.view !== "compare") return;
     const patch: Partial<UrlState> = {};
     let dirty = false;
     if (urlState.track && !projectTracksAll.some((t) => t.id === urlState.track)) {
+      const hasExplicitProject =
+        typeof window !== "undefined" && new URLSearchParams(window.location.search).has("project");
+      const globalMatch = !hasExplicitProject
+        ? initialData.tracks.find((t) => t.id === urlState.track)
+        : undefined;
+      if (globalMatch && globalMatch.project !== urlState.project) {
+        updateUrl({ project: globalMatch.project }, false);
+        return;
+      }
       patch.track = null;
       dirty = true;
     }
@@ -496,8 +511,23 @@
       : null,
   );
 
-  const hasMatrix = $derived(urlState.project === "enhanced" || urlState.project === "assets");
-  const hasSpells = $derived(urlState.project === "enhanced");
+  const matrixProjectSet = $derived.by(() => {
+    const set = new Set<ProjectId>(initialData.matrixProjects);
+    for (const ds of datasets) set.add(ds.project);
+    return set;
+  });
+
+  const spellProjectSet = $derived.by(() => {
+    const set = new Set<ProjectId>(initialData.spellProjects);
+    if (spellsManifest) {
+      for (const p of spellsManifest.projects) set.add(p);
+    }
+    return set;
+  });
+
+  const hasMatrix = $derived(matrixProjectSet.has(urlState.project));
+  const hasSpells = $derived(spellProjectSet.has(urlState.project));
+  const spellCount = $derived(spellsManifest?.spells.length ?? initialData.spellCount);
 
   // Active live stage scene payload (computed lazily only when protocolMod is loaded)
   const activeStageScene = $derived.by<Bof3StageScenePayload | null>(() => {
@@ -622,7 +652,7 @@
         true,
       );
     } else if (item.kind === "spell" && item.spellId) {
-      updateUrl({ project: "enhanced", view: "spells", spell: item.spellId }, true);
+      updateUrl({ project: item.project, view: "spells", spell: item.spellId }, true);
     } else if (item.trackId) {
       if (item.assetKey) activeAssetKey = item.assetKey;
       updateUrl(
@@ -935,6 +965,7 @@
               updateUrl({ ds: dsId, scene: sceneId }, true);
             }}
             {spellsManifest}
+            {spellCount}
             activeSpellId={activeSpell?.id ?? null}
             onSelectSpell={(sp) => {
               liveMode = false;
@@ -1023,7 +1054,7 @@
               />
             {:else}
               <div class="flex flex-1 items-center justify-center text-xs text-muted-foreground">
-                Loading 241-Spell Audit...
+                Loading Spell Audit...
               </div>
             {/if}
           {:else if urlState.view === "studio"}
@@ -1149,6 +1180,7 @@
           mobileLeftOpen = false;
         }}
         {spellsManifest}
+        {spellCount}
         activeSpellId={activeSpell?.id ?? null}
         onSelectSpell={(sp) => {
           liveMode = false;

@@ -6,6 +6,7 @@ import {
   parseSpellsManifest,
   parseTrackManifest,
   type PreviewTrack,
+  type ProjectId,
   resolveAsset,
   type ShortItem,
   type SpellsManifest,
@@ -14,6 +15,9 @@ import {
 export interface CompareGalleryData {
   shorts: ShortItem[];
   tracks: PreviewTrack[];
+  matrixProjects: ProjectId[];
+  spellProjects: ProjectId[];
+  spellCount: number;
 }
 
 interface CompareIndexPayload {
@@ -21,6 +25,11 @@ interface CompareIndexPayload {
   catalog: unknown;
   shorts: unknown;
   manifests: Record<string, unknown>;
+  meta?: {
+    matrixProjects?: ProjectId[];
+    spellProjects?: ProjectId[];
+    spellCount?: number;
+  };
 }
 
 /**
@@ -107,16 +116,24 @@ export async function loadCompareGallery(): Promise<CompareGalleryData> {
           }
           return rebaseTrack(parseTrackManifest(track, manifestRaw), base);
         });
-        return { shorts, tracks };
+        return {
+          shorts,
+          tracks,
+          matrixProjects: Array.isArray(raw.meta?.matrixProjects) ? raw.meta.matrixProjects : [],
+          spellProjects: Array.isArray(raw.meta?.spellProjects) ? raw.meta.spellProjects : [],
+          spellCount: typeof raw.meta?.spellCount === "number" ? raw.meta.spellCount : 0,
+        };
       }
     }
   } catch {
     /* fall back to individual manifests */
   }
 
-  const [catalogRaw, shortsRaw] = await Promise.all([
+  const [catalogRaw, shortsRaw, matrixRes, spellsRes] = await Promise.all([
     fetchJson(`${base}catalog.json`),
     fetchJson(`${base}shorts/manifest.json`),
+    fetchJson(`${base}matrix.json`).catch(() => null),
+    fetchJson(`${base}spells/manifest.json`).catch(() => null),
   ]);
   const catalog = parseCatalog(catalogRaw);
   const shorts = parseShortsManifest(shortsRaw).map((s) => rebaseShort(s, base));
@@ -126,7 +143,17 @@ export async function loadCompareGallery(): Promise<CompareGalleryData> {
       return rebaseTrack(parseTrackManifest(track, raw), base);
     }),
   );
-  return { shorts, tracks };
+  const matrixProjects = matrixRes
+    ? [...new Set(parseMatrixManifest(matrixRes).map((ds) => ds.project))]
+    : [];
+  const parsedSpells = spellsRes ? parseSpellsManifest(spellsRes) : null;
+  return {
+    shorts,
+    tracks,
+    matrixProjects,
+    spellProjects: parsedSpells?.projects ?? [],
+    spellCount: parsedSpells?.spells.length ?? 0,
+  };
 }
 
 function createCachedJsonLoader<T>(relPath: string, parse: (raw: unknown, base: string) => T): () => Promise<T> {

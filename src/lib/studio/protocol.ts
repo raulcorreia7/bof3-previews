@@ -1,10 +1,11 @@
-import type {
-  MatrixDataset,
-  MatrixScene,
-  PreviewEntry,
-  PreviewTrack,
-  ProjectId,
-  SpellItem,
+import {
+  DEFAULT_PROJECT,
+  type MatrixDataset,
+  type MatrixScene,
+  type PreviewEntry,
+  type PreviewTrack,
+  type ProjectId,
+  type SpellItem,
 } from "../model.ts";
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro, type ReproSnippet } from "../repro.ts";
 import { cleanDisplayTitle, type TrackAssetItem } from "../workbench.ts";
@@ -523,7 +524,7 @@ export function buildStageSceneFromMatrix(
 export function buildStageSceneFromSpell(spell: SpellItem): Bof3StageScenePayload {
   return assembleStageScene({
     kind: "spell",
-    project: "enhanced",
+    project: spell.project ?? DEFAULT_PROJECT,
     id: spell.id,
     title:
       spell.abilityId !== null

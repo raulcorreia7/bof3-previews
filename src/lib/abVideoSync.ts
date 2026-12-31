@@ -56,13 +56,13 @@ export function clampNumber(value: number, min: number, max: number): number {
 }
 
 export function computeDriftRateFactor(
-  beforeTime: number,
-  afterTime: number,
+  masterTime: number,
+  followerTime: number,
   gain = DEFAULT_RATE_NUDGE_GAIN,
   minFactor = DEFAULT_RATE_NUDGE_MIN,
   maxFactor = DEFAULT_RATE_NUDGE_MAX,
 ): number {
-  return clampNumber(1 + gain * (beforeTime - afterTime), minFactor, maxFactor);
+  return clampNumber(1 + gain * (masterTime - followerTime), minFactor, maxFactor);
 }
 
 export function isLoopWrapTransition(
@@ -111,12 +111,15 @@ function safeSeek(el: SyncMediaElement, sec: number): boolean {
 
 /**
  * Coordinated A/B dual-video sync controller designed for WAN/Tailscale streaming:
+ * - Video-follows-Audio-Clock rule: in dual mode, the audio-bearing `after` stream is the
+ *   immutable master clock (never rate-nudged or hard-seeked during drift control), while
+ *   muted `before` smoothly chases `after` so engine audio plays with zero WSOLA warble or clicks.
  * - Dual-stream buffer barrier: waits until both streams reach HAVE_FUTURE_DATA (readyState >= 3)
  *   before starting/resuming playback, and pauses the peer if either side stalls.
  * - Zero-seek playbackRate drift-lock: corrects 45ms..400ms drift smoothly via +/-8% playbackRate
- *   nudging without flushing decoders or aborting HTTP 206 Range requests.
- * - Guarded hard seek: only seeks when drift > 400ms, both sides are ready & not seeking,
- *   outside natural loop-wrap skew, and >= 600ms since the last catch-up seek.
+ *   nudging on muted `before` without flushing decoders or aborting HTTP 206 Range requests.
+ * - Guarded hard seek: only seeks muted `before` when drift > 400ms, both sides are ready and
+ *   not seeking, outside natural loop-wrap skew, and >= 600ms since the last catch-up seek.
  */
 export class ABVideoSyncController {
   private before: SyncMediaElement | null = null;
@@ -261,10 +264,10 @@ export class ABVideoSyncController {
   }
 
   getCurrentTime(): number {
-    if (this.mode === "after") {
-      return this.after?.currentTime ?? this.before?.currentTime ?? 0;
+    if (this.mode === "before") {
+      return this.before?.currentTime ?? this.after?.currentTime ?? 0;
     }
-    return this.before?.currentTime ?? this.after?.currentTime ?? 0;
+    return this.after?.currentTime ?? this.before?.currentTime ?? 0;
   }
 
   getState(): ABVideoSyncState {
@@ -328,24 +331,29 @@ export class ABVideoSyncController {
     after: SyncMediaElement,
     nowMs: number,
   ): void {
-    const absDiff = Math.abs(before.currentTime - after.currentTime);
+    // Audio-bearing `after` is the immutable master clock: never nudge its rate or hard-seek it.
+    if (after.playbackRate !== this.baseRate) after.playbackRate = this.baseRate;
+    const absDiff = Math.abs(after.currentTime - before.currentTime);
     if (absDiff <= this.driftDeadbandSec) {
-      after.playbackRate = this.baseRate;
+      before.playbackRate = this.baseRate;
       return;
     }
     if (absDiff <= this.hardSeekThresholdSec) {
       const factor = computeDriftRateFactor(
-        before.currentTime,
         after.currentTime,
+        before.currentTime,
         this.rateNudgeGain,
         this.rateNudgeMin,
         this.rateNudgeMax,
       );
-      after.playbackRate = this.baseRate * factor;
+      before.playbackRate = this.baseRate * factor;
       return;
     }
-    after.playbackRate = this.baseRate;
-    if (nowMs - this.lastHardSeekMs >= this.hardSeekCooldownMs && safeSeek(after, before.currentTime)) {
+    before.playbackRate = this.baseRate;
+    if (
+      nowMs - this.lastHardSeekMs >= this.hardSeekCooldownMs &&
+      safeSeek(before, after.currentTime)
+    ) {
       this.lastHardSeekMs = nowMs;
       this.hardSeekCount += 1;
       this.loopWrapSinceMs = null;
@@ -358,9 +366,9 @@ export class ABVideoSyncController {
       return;
     }
     this.clearBuffering();
-    if (before.playbackRate !== this.baseRate) before.playbackRate = this.baseRate;
-    if (before.paused) safePlay(before);
+    if (after.playbackRate !== this.baseRate) after.playbackRate = this.baseRate;
     if (after.paused) safePlay(after);
+    if (before.paused) safePlay(before);
 
     const canTrack =
       !before.seeking &&
@@ -372,7 +380,7 @@ export class ABVideoSyncController {
     if (canTrack) {
       this.applyDualDriftControl(before, after, nowMs);
     } else {
-      after.playbackRate = this.baseRate;
+      before.playbackRate = this.baseRate;
     }
     this.emitState();
   }

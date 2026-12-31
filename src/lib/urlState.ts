@@ -2,8 +2,14 @@ import {
   CATEGORIES,
   type PreviewCategory,
   type ProjectId,
-  PROJECTS,
 } from "./model.ts";
+import {
+  DEFAULT_PROJECT,
+  inferProjectForDatasetId,
+  inferProjectForTrackId,
+  isKnownProject,
+  isProjectExclusiveTracks,
+} from "./siteConfig.ts";
 
 export const APP_VIEWS = ["compare", "matrix", "spells", "studio"] as const;
 export type AppView = (typeof APP_VIEWS)[number];
@@ -18,7 +24,6 @@ export const EXPLORER_GROUPS = ["domain", "pr", "release", "assets"] as const;
 export type ExplorerGroupMode = (typeof EXPLORER_GROUPS)[number];
 
 const APP_VIEW_SET = new Set<string>(APP_VIEWS);
-const PROJECT_SET = new Set<string>(PROJECTS);
 const MATRIX_LAYOUT_SET = new Set<string>(MATRIX_LAYOUTS);
 const VIEW_MODE_SET = new Set<string>(VIEW_MODES);
 const EXPLORER_GROUP_SET = new Set<string>(EXPLORER_GROUPS);
@@ -53,7 +58,7 @@ export interface UrlState {
 }
 
 export const DEFAULT_URL_STATE: UrlState = {
-  project: "enhanced",
+  project: DEFAULT_PROJECT,
   view: "compare",
   group: "domain",
   pr: null,
@@ -146,18 +151,10 @@ export function switchProjectUrlState(prev: UrlState, nextProject: ProjectId): U
   };
 }
 
-function inferKnownProjectForTrackId(id: string | null): ProjectId | null {
-  if (!id) return null;
-  if (id.startsWith("openbof3-")) return "openbof3";
-  if (id === "modern-assets" || id === "wave4-materials") return "assets";
-  return null;
-}
-
 function isTrackCompatibleWithExplicitProject(trackId: string, project: ProjectId): boolean {
-  const known = inferKnownProjectForTrackId(trackId);
+  const known = inferProjectForTrackId(trackId);
   if (known !== null) return known === project;
-  // Explicit openbof3 or assets projects only own their dedicated tracks.
-  if (project === "openbof3" || project === "assets") return false;
+  if (isProjectExclusiveTracks(project)) return false;
   return true;
 }
 
@@ -168,14 +165,15 @@ function inferProjectFromParams(
   short: string | null,
   ds: string | null,
 ): ProjectId {
-  if (explicit && PROJECT_SET.has(explicit)) return explicit as ProjectId;
+  if (isKnownProject(explicit)) return explicit;
   const fromTrack =
-    inferKnownProjectForTrackId(track) ??
-    inferKnownProjectForTrackId(itemTrackId) ??
-    inferKnownProjectForTrackId(short);
+    inferProjectForTrackId(track) ??
+    inferProjectForTrackId(itemTrackId) ??
+    inferProjectForTrackId(short);
   if (fromTrack) return fromTrack;
-  if (ds === "wave4") return "assets";
-  return "enhanced";
+  const fromDs = inferProjectForDatasetId(ds);
+  if (fromDs) return fromDs;
+  return DEFAULT_PROJECT;
 }
 
 interface ParsedPathRoute {
@@ -301,7 +299,7 @@ export function parseUrlState(search: string, hash = "", pathname = ""): UrlStat
   const project = inferProjectFromParams(explicitProject, track, itemRef?.trackId ?? null, short, ds);
 
   // Sanitize cross-project & cross-track mismatches
-  if (explicitProject && PROJECT_SET.has(explicitProject)) {
+  if (isKnownProject(explicitProject)) {
     if (track && !isTrackCompatibleWithExplicitProject(track, project)) {
       track = null;
     }
@@ -368,7 +366,7 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
   const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
   const params = new URLSearchParams();
 
-  if (state.project !== "enhanced") params.set("project", state.project);
+  if (state.project !== DEFAULT_PROJECT) params.set("project", state.project);
   if (state.view !== "compare") params.set("view", state.view);
 
   if (state.view === "matrix") {
