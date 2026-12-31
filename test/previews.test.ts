@@ -1117,7 +1117,7 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
       const s = String(url);
       requestedUrls.push(s);
       if (s.endsWith("/api/v1/health")) {
-        return new Response(JSON.stringify({ ok: true, disc: true, capture: false }), {
+        return new Response(JSON.stringify({ ok: true, disc: true, mods: true, capture: false }), {
           status: 200,
           headers: { "content-type": "application/json" },
         });
@@ -1175,6 +1175,79 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
   });
   assert.equal(staticHost.kind, "none");
   assert.deepEqual(offlineCalls, ["/api/v1/health"]);
+
+  // Gate /api/v1/mods/list on health.mods ?? health.studio (zero 404s on public read-only edge)
+  const makeModsMock = (health: Record<string, unknown>, seen: string[]): typeof fetch =>
+    (async (url: string | URL | Request) => {
+      const s = String(url);
+      seen.push(s);
+      if (s.endsWith("/api/v1/health")) {
+        return new Response(JSON.stringify(health), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (s.endsWith("/api/v1/engines")) {
+        return new Response(JSON.stringify({ engines: [] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (s.endsWith("/api/v1/mods/list")) {
+        return new Response(JSON.stringify({ packs: [{ id: "hd-ui", name: "hd-ui.pk4" }] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch;
+
+  const noModsSeen: string[] = [];
+  const noModsServer = await discoverStudioServer("", {
+    autoDetected: true,
+    fetchImpl: makeModsMock({ ok: true, disc: false, studio: false }, noModsSeen),
+  });
+  assert.equal(noModsServer.kind, "connected");
+  if (noModsServer.kind === "connected") {
+    assert.equal(noModsServer.hasMods, false);
+    assert.equal(noModsServer.serverMods?.length, 0);
+  }
+  assert.equal(
+    noModsSeen.some((u) => u.endsWith("/api/v1/mods/list")),
+    false,
+    "must not probe /api/v1/mods/list when studio=false and mods omitted",
+  );
+
+  const explicitFalseSeen: string[] = [];
+  const explicitFalseServer = await discoverStudioServer("", {
+    autoDetected: true,
+    fetchImpl: makeModsMock({ ok: true, mods: false, studio: true }, explicitFalseSeen),
+  });
+  assert.equal(explicitFalseServer.kind, "connected");
+  if (explicitFalseServer.kind === "connected") {
+    assert.equal(explicitFalseServer.hasMods, false);
+  }
+  assert.equal(
+    explicitFalseSeen.some((u) => u.endsWith("/api/v1/mods/list")),
+    false,
+    "explicit mods:false overrides studio:true",
+  );
+
+  const legacyStudioSeen: string[] = [];
+  const legacyStudioServer = await discoverStudioServer("", {
+    autoDetected: true,
+    fetchImpl: makeModsMock({ ok: true, studio: true }, legacyStudioSeen),
+  });
+  assert.equal(legacyStudioServer.kind, "connected");
+  if (legacyStudioServer.kind === "connected") {
+    assert.equal(legacyStudioServer.hasMods, true);
+    assert.equal(legacyStudioServer.serverMods?.length, 1);
+  }
+  assert.equal(
+    legacyStudioSeen.some((u) => u.endsWith("/api/v1/mods/list")),
+    true,
+    "legacy studio:true without mods field still discovers /api/v1/mods/list",
+  );
 
   // Bare directory engine IDs normalize with trailing slash and embed=studio query parameter
   const dirDiscovered = await discoverStudioServer("", {

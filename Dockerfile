@@ -5,6 +5,10 @@
 FROM node:26-slim AS builder
 WORKDIR /src
 
+RUN apt-get update -qq \
+  && apt-get install -y --no-install-recommends ffmpeg \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY package.json package-lock.json tsconfig.json vite.config.ts index.html ./
 COPY src ./src
 
@@ -12,7 +16,7 @@ RUN npm ci --no-audit --no-fund
 
 COPY public/previews ./public/previews
 
-RUN VITE_SKIP_PUBLIC_COPY=1 npx vite build --emptyOutDir
+RUN VITE_SKIP_PUBLIC_COPY=1 BOF3_REQUIRE_OG_COVERS=1 npx vite build --emptyOutDir
 
 FROM ghcr.io/static-web-server/static-web-server:2
 
