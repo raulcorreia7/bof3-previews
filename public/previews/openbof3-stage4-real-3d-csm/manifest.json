@@ -3,7 +3,7 @@
   "track": "openbof3-stage4-real-3d-csm",
   "title": "OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras",
   "base_commit": "6b100d78",
-  "commit": "869cc9e",
+  "commit": "51764ac",
   "entries": [
     {
       "id": "wyndia-courtyard-field-csm",
@@ -66,9 +66,9 @@
         "encounter_id": 36,
         "spell_id": 86,
         "tick_start": 2576,
-        "tick_end": 3116,
-        "duration_s": 9.0,
-        "drift_s": 0.027,
+        "tick_end": 3296,
+        "duration_s": 12.0,
+        "drift_s": 0.036,
         "audio_hz": 44100,
         "vulkan_vuids": 0,
         "group": "Live Full-Arc Motion"
