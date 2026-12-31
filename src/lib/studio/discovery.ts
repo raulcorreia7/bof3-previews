@@ -374,7 +374,9 @@ export async function discoverStudioServer(
   const timeoutMs = opts.timeoutMs ?? 1800;
 
   const [discInfo, enginesRes, modsRes] = await Promise.all([
-    fetchJsonOptional<StudioDiscInfoResponse>(`${cleanBase}/api/v1/disc/info`, fetchFn, timeoutMs),
+    base.hasDisc
+      ? fetchJsonOptional<StudioDiscInfoResponse>(`${cleanBase}/api/v1/disc/info`, fetchFn, timeoutMs)
+      : Promise.resolve(null),
     fetchJsonOptional<StudioEnginesResponse>(`${cleanBase}/api/v1/engines`, fetchFn, timeoutMs),
     fetchJsonOptional<StudioModsListResponse>(`${cleanBase}/api/v1/mods/list`, fetchFn, timeoutMs),
   ]);
