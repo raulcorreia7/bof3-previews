@@ -119,6 +119,20 @@
     toast.success("Engine runtime URL attached");
   }
 
+  function resetEngineOverride() {
+    const cleared: StudioInputsState = { ...inputs, engine: { kind: "none" } };
+    onChangeInputs(
+      inputs.studioServer.kind === "connected"
+        ? autoWireStudioServer(cleared, inputs.studioServer)
+        : cleared,
+    );
+    toast.success(
+      inputs.studioServer.kind === "connected"
+        ? "Reverted to Studio Server latest WASM"
+        : "Cleared engine runtime override",
+    );
+  }
+
   async function attachDiscUrl() {
     const trimmed = customDiscUrl.trim();
     if (!isValidDiscUrl(trimmed)) {
@@ -294,8 +308,11 @@
             <Button variant="outline" size="sm" onclick={attachEngineUrl}>Set</Button>
           </div>
           {#if inputs.engine.kind !== "none"}
-            <div class="font-mono text-[11px] text-muted-foreground">
-              Active: {inputs.engine.label}
+            <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+              <span class="truncate">Active: {inputs.engine.label}</span>
+              <Button variant="ghost" size="xs" class="h-5 px-1.5 text-[10px]" onclick={resetEngineOverride}>
+                {inputs.studioServer.kind === "connected" ? "Use Auto" : "Clear"}
+              </Button>
             </div>
           {/if}
         </div>

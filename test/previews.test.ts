@@ -47,6 +47,7 @@ import {
   INITIAL_LIVE_RUNTIME_STATE,
   isAllowedRuntimeOrigin,
   isValidRuntimeUrl,
+  loadPersistedInputs,
   makeLocalInputFile,
   parseSourcesToml,
   postLoadStateMessage,
@@ -1109,6 +1110,58 @@ test("StudioInputs state, zero-copy File.slice() and HTTP Range byte streaming, 
     resolveStudioEmbedUrl("/engines/bof3-enhanced/?embed=studio"),
     "/engines/bof3-enhanced/?embed=studio",
   );
+
+  // Preferred /engines/latest/ auto-selection + custom override preservation + query override
+  const latestDiscovered = await discoverStudioServer("", {
+    autoDetected: true,
+    fetchImpl: (async (url: string | URL | Request) => {
+      const s = String(url);
+      if (s === "/api/v1/health") {
+        return new Response(
+          JSON.stringify({ ok: true, disc: false, default_engine: "bof3-enhanced", engine_url: "/engines/latest/" }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      if (s === "/api/v1/engines") {
+        return new Response(
+          JSON.stringify({
+            engines: ["alpha", "bof3-enhanced"],
+            default: "bof3-enhanced",
+            latest: "/engines/latest/",
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response("Not Found", { status: 404 });
+    }) as typeof fetch,
+  });
+  assert.equal(latestDiscovered.kind, "connected");
+  if (latestDiscovered.kind === "connected") {
+    assert.equal(latestDiscovered.engineUrl, "/engines/latest/");
+  }
+  const autoLatest = autoWireStudioServer(EMPTY_INPUTS_STATE, latestDiscovered);
+  assert.equal(autoLatest.engine.kind, "url");
+  if (autoLatest.engine.kind === "url") {
+    assert.equal(autoLatest.engine.url, "/engines/latest/");
+  }
+  const withCustomOverride = autoWireStudioServer(
+    {
+      ...EMPTY_INPUTS_STATE,
+      engine: { kind: "url", url: "https://custom.example/wasm/", label: "custom" },
+    },
+    latestDiscovered,
+  );
+  assert.equal(withCustomOverride.engine.kind, "url");
+  if (withCustomOverride.engine.kind === "url") {
+    assert.equal(withCustomOverride.engine.url, "https://custom.example/wasm/");
+  }
+  const fromQuery = loadPersistedInputs("?engine=https://custom.example/wasm/");
+  assert.equal(fromQuery.engine.kind, "url");
+  if (fromQuery.engine.kind === "url") {
+    assert.equal(fromQuery.engine.url, "https://custom.example/wasm/");
+  }
+  const rejectedQuery = loadPersistedInputs("?engine=javascript:alert(1)");
+  assert.equal(rejectedQuery.engine.kind, "none");
   assert.equal(resolveStudioEmbedUrl("blob:https://example.test/1234"), "blob:https://example.test/1234");
 
   // 7. 1-click Local Game Folder scanner (disc + cue, mods, saves, local WASM shell)
