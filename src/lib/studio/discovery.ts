@@ -589,28 +589,98 @@ export class StudioApiClient {
     return this.get<StudioWorkspaceStats>("/api/v1/studio/stats");
   }
 
-  listAssets(query?: string): Promise<{ assets?: StudioAssetSummary[] } | null> {
-    const qs = query ? `?q=${encodeURIComponent(query)}` : "";
-    return this.get<{ assets?: StudioAssetSummary[] }>(`/api/v1/studio/assets${qs}`);
+  getWorkspaceMode(): Promise<Record<string, unknown> | null> {
+    return this.get<Record<string, unknown>>("/api/v1/studio/workspace/mode");
   }
 
-  getLayers(): Promise<{ layers?: StudioLayerSummary[] } | null> {
-    return this.get<{ layers?: StudioLayerSummary[] }>("/api/v1/studio/layers");
+  async listAssets(query?: string, kind?: string): Promise<{ assets: StudioAssetSummary[] } | null> {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (kind) params.set("kind", kind);
+    const qs = params.toString();
+    const res = await this.get<StudioAssetSummary[] | { assets?: StudioAssetSummary[] }>(
+      `/api/v1/studio/assets${qs ? `?${qs}` : ""}`,
+    );
+    if (!res) return null;
+    return Array.isArray(res) ? { assets: res } : { assets: res.assets ?? [] };
   }
 
-  getHistory(): Promise<Record<string, unknown> | null> {
-    return this.get<Record<string, unknown>>("/api/v1/studio/history");
+  getAssetHex(path: string, len = 256): Promise<Record<string, unknown> | null> {
+    const params = new URLSearchParams({ path, len: String(len) });
+    return this.get<Record<string, unknown>>(`/api/v1/studio/asset/hex?${params.toString()}`);
+  }
+
+  getLayers(): Promise<{ stack?: { layers?: StudioLayerSummary[] }; layers?: StudioLayerSummary[]; diff?: unknown } | null> {
+    return this.get<{ stack?: { layers?: StudioLayerSummary[] }; layers?: StudioLayerSummary[]; diff?: unknown }>(
+      "/api/v1/studio/layers",
+    );
+  }
+
+  mutateLayers(payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/layers", payload);
+  }
+
+  getHistory(): Promise<{ dirty?: boolean; undo?: string[]; redo?: string[] } | null> {
+    return this.get<{ dirty?: boolean; undo?: string[]; redo?: string[] }>("/api/v1/studio/history");
+  }
+
+  undo(): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/history/undo", {});
+  }
+
+  redo(): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/history/redo", {});
   }
 
   getRenderOverrides(): Promise<Record<string, unknown> | null> {
     return this.get<Record<string, unknown>>("/api/v1/studio/render-overrides");
   }
 
+  saveRenderOverrides(doc: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/render-overrides", doc);
+  }
+
   getSubstitutions(): Promise<Record<string, unknown> | null> {
     return this.get<Record<string, unknown>>("/api/v1/studio/substitutions");
   }
 
+  registerSubstitution(payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/substitutions/register", payload);
+  }
+
+  removeSubstitution(id: string): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/substitutions/remove", { id });
+  }
+
   simulateScaling(payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
     return this.post<Record<string, unknown>>("/api/v1/studio/scaling/simulate", payload);
+  }
+
+  getEngineStatus(): Promise<Record<string, unknown> | null> {
+    return this.get<Record<string, unknown>>("/api/v1/studio/engine/status");
+  }
+
+  setEngineMode(action: "play" | "pause" | "stop" | "step" | "hot_reload"): Promise<Record<string, unknown> | null> {
+    return this.post<Record<string, unknown>>("/api/v1/studio/engine/mode", { action });
+  }
+
+  buildEngineFrameUrl(w = 320, h = 180): string {
+    return resolveServerPath(this.cleanBase, `/api/v1/studio/engine/frame?w=${w}&h=${h}`);
+  }
+
+  buildEngineWsUrl(w = 320, h = 180, hz = 30, pageHref?: string): string | null {
+    if (!this.validBase) return null;
+    try {
+      const httpUrl = resolveServerPath(
+        this.cleanBase,
+        `/api/v1/studio/engine/ws?w=${w}&h=${h}&hz=${hz}`,
+      );
+      const base = pageHref ?? (typeof window !== "undefined" ? window.location.href : "http://127.0.0.1:8765/");
+      const parsed = new URL(httpUrl, base);
+      parsed.protocol = parsed.protocol === "https:" ? "wss:" : "ws:";
+      return parsed.toString();
+    } catch {
+      return null;
+    }
   }
 }
