@@ -1,8 +1,8 @@
-export type SyncSide = "before" | "after";
+export type SyncSide = "before" | "after" | "vanilla";
 
 export type SyncMediaEvent = "waiting" | "stalled" | "canplay" | "canplaythrough" | "playing";
 
-export type ActiveSyncMode = "dual" | "before" | "after";
+export type ActiveSyncMode = "dual" | "before" | "after" | "triple";
 
 export interface SyncMediaElement {
   currentTime: number;
@@ -124,6 +124,7 @@ function safeSeek(el: SyncMediaElement, sec: number): boolean {
 export class ABVideoSyncController {
   private before: SyncMediaElement | null = null;
   private after: SyncMediaElement | null = null;
+  private vanilla: SyncMediaElement | null = null;
 
   private baseRate: number;
   private mode: ActiveSyncMode;
@@ -144,8 +145,10 @@ export class ABVideoSyncController {
   private buffering = false;
   private showBuffering = false;
   private bufferingSinceMs: number | null = null;
-  private lastHardSeekMs = -Infinity;
-  private loopWrapSinceMs: number | null = null;
+  private lastHardSeekBeforeMs = -Infinity;
+  private lastHardSeekVanillaMs = -Infinity;
+  private loopWrapBeforeSinceMs: number | null = null;
+  private loopWrapVanillaSinceMs: number | null = null;
   private hardSeekCount = 0;
 
   private lastNotifiedKey = "";
@@ -175,18 +178,26 @@ export class ABVideoSyncController {
       this.buffering = false;
       this.showBuffering = false;
       this.bufferingSinceMs = null;
-      this.lastHardSeekMs = -Infinity;
+      this.lastHardSeekBeforeMs = -Infinity;
+      this.lastHardSeekVanillaMs = -Infinity;
     }
-    this.loopWrapSinceMs = null;
+    this.loopWrapBeforeSinceMs = null;
+    this.loopWrapVanillaSinceMs = null;
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
+    if (this.vanilla) this.vanilla.playbackRate = this.baseRate;
     this.emitState();
   }
 
-  attach(before: SyncMediaElement | null, after: SyncMediaElement | null): void {
-    if (this.before === before && this.after === after) return;
+  attach(
+    before: SyncMediaElement | null,
+    after: SyncMediaElement | null,
+    vanilla: SyncMediaElement | null = null,
+  ): void {
+    if (this.before === before && this.after === after && this.vanilla === vanilla) return;
     this.before = before;
     this.after = after;
+    this.vanilla = vanilla;
     this.resetPlaybackTrackers(false);
   }
 
@@ -199,27 +210,59 @@ export class ABVideoSyncController {
     this.baseRate = rate;
     if (this.before) this.before.playbackRate = rate;
     if (this.after) this.after.playbackRate = rate;
+    if (this.vanilla) this.vanilla.playbackRate = rate;
   }
 
   setMode(nextMode: ActiveSyncMode): void {
     const prevMode = this.mode;
     if (prevMode === nextMode) return;
     this.mode = nextMode;
-    this.loopWrapSinceMs = null;
+    this.loopWrapBeforeSinceMs = null;
+    this.loopWrapVanillaSinceMs = null;
 
-    // The visible side owns the playhead, even when switching directly between solo views.
-    if (prevMode !== "dual" && this.before && this.after) {
-      const leader = prevMode === "after" ? this.after : this.before;
-      const follower = prevMode === "after" ? this.before : this.after;
-      if (Math.abs(leader.currentTime - follower.currentTime) > this.driftDeadbandSec &&
-          safeSeek(follower, leader.currentTime)) {
-        this.lastHardSeekMs = this.now();
+    // Preserve visible playhead when transitioning between solo, dual, and triple modes
+    // without seeking audio-bearing `after` unless returning from solo `before`.
+    const nowMs = this.now();
+    if (prevMode === "before" && this.before && this.after) {
+      if (
+        Math.abs(this.before.currentTime - this.after.currentTime) > this.driftDeadbandSec &&
+        safeSeek(this.after, this.before.currentTime)
+      ) {
+        this.lastHardSeekBeforeMs = nowMs;
+      }
+      if (
+        nextMode === "triple" &&
+        this.vanilla &&
+        Math.abs(this.before.currentTime - this.vanilla.currentTime) > this.driftDeadbandSec &&
+        safeSeek(this.vanilla, this.before.currentTime)
+      ) {
+        this.lastHardSeekVanillaMs = nowMs;
+      }
+    } else if ((prevMode === "after" || prevMode === "dual") && this.after) {
+      if (
+        prevMode === "after" &&
+        this.before &&
+        Math.abs(this.after.currentTime - this.before.currentTime) > this.driftDeadbandSec &&
+        safeSeek(this.before, this.after.currentTime)
+      ) {
+        this.lastHardSeekBeforeMs = nowMs;
+      }
+      if (
+        nextMode === "triple" &&
+        this.vanilla &&
+        Math.abs(this.after.currentTime - this.vanilla.currentTime) > this.driftDeadbandSec &&
+        safeSeek(this.vanilla, this.after.currentTime)
+      ) {
+        this.lastHardSeekVanillaMs = nowMs;
       }
     }
+
     if (nextMode === "before") this.after?.pause();
     if (nextMode === "after") this.before?.pause();
+    if (nextMode !== "triple") this.vanilla?.pause();
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
+    if (this.vanilla) this.vanilla.playbackRate = this.baseRate;
 
     this.step();
   }
@@ -234,11 +277,14 @@ export class ABVideoSyncController {
     this.buffering = false;
     this.showBuffering = false;
     this.bufferingSinceMs = null;
-    this.loopWrapSinceMs = null;
+    this.loopWrapBeforeSinceMs = null;
+    this.loopWrapVanillaSinceMs = null;
     if (this.before && !this.before.paused) this.before.pause();
     if (this.after && !this.after.paused) this.after.pause();
+    if (this.vanilla && !this.vanilla.paused) this.vanilla.pause();
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
+    if (this.vanilla) this.vanilla.playbackRate = this.baseRate;
     this.emitState();
   }
 
@@ -252,15 +298,28 @@ export class ABVideoSyncController {
       safeSeek(this.after, clamped);
       this.after.playbackRate = this.baseRate;
     }
-    this.loopWrapSinceMs = null;
-    this.lastHardSeekMs = this.now();
+    if (this.vanilla) {
+      safeSeek(this.vanilla, clamped);
+      this.vanilla.playbackRate = this.baseRate;
+    }
+    this.loopWrapBeforeSinceMs = null;
+    this.loopWrapVanillaSinceMs = null;
+    const nowMs = this.now();
+    this.lastHardSeekBeforeMs = nowMs;
+    this.lastHardSeekVanillaMs = nowMs;
     this.step();
   }
 
   handleMediaEvent(side: SyncSide, _event: SyncMediaEvent): void {
     // Events can arrive after the next decoder state. A latched waiting flag would
-    // permanently stall both clips when no further canplay event is dispatched.
-    if (this.mode === "dual" || this.mode === side) this.step();
+    // permanently stall streams when no further canplay event is dispatched.
+    if (
+      this.mode === "triple" ||
+      (this.mode === "dual" && side !== "vanilla") ||
+      this.mode === side
+    ) {
+      this.step();
+    }
   }
 
   getCurrentTime(): number {
@@ -291,8 +350,15 @@ export class ABVideoSyncController {
       this.stepPaused(active);
       return;
     }
-    if (this.mode === "dual" && this.before && this.after) {
-      this.stepDual(this.before, this.after, nowMs);
+    if (this.mode === "triple" && this.before && this.after && this.vanilla) {
+      this.stepMulti(this.after, [
+        { el: this.before, slot: "before" },
+        { el: this.vanilla, slot: "vanilla" },
+      ], nowMs);
+      return;
+    }
+    if ((this.mode === "dual" || this.mode === "triple") && this.before && this.after) {
+      this.stepMulti(this.after, [{ el: this.before, slot: "before" }], nowMs);
       return;
     }
     this.stepSingle(active[0]!, nowMs);
@@ -307,80 +373,102 @@ export class ABVideoSyncController {
   }
 
   private isInLoopWrapGrace(
-    before: SyncMediaElement,
-    after: SyncMediaElement,
+    master: SyncMediaElement,
+    follower: SyncMediaElement,
+    slot: "before" | "vanilla",
     nowMs: number,
   ): boolean {
     const wrapping = isLoopWrapTransition(
-      before.currentTime,
-      after.currentTime,
-      before.duration,
-      after.duration,
+      follower.currentTime,
+      master.currentTime,
+      follower.duration,
+      master.duration,
       this.loopWrapEdgeSec,
     );
     if (!wrapping) {
-      this.loopWrapSinceMs = null;
+      if (slot === "before") this.loopWrapBeforeSinceMs = null;
+      else this.loopWrapVanillaSinceMs = null;
       return false;
     }
-    if (this.loopWrapSinceMs === null) this.loopWrapSinceMs = nowMs;
-    return nowMs - this.loopWrapSinceMs < this.loopWrapGraceMs;
+    const since = slot === "before" ? this.loopWrapBeforeSinceMs : this.loopWrapVanillaSinceMs;
+    if (since === null) {
+      if (slot === "before") this.loopWrapBeforeSinceMs = nowMs;
+      else this.loopWrapVanillaSinceMs = nowMs;
+      return true;
+    }
+    return nowMs - since < this.loopWrapGraceMs;
   }
 
-  private applyDualDriftControl(
-    before: SyncMediaElement,
-    after: SyncMediaElement,
+  private trackFollower(
+    master: SyncMediaElement,
+    follower: SyncMediaElement,
+    slot: "before" | "vanilla",
     nowMs: number,
   ): void {
-    // Audio-bearing `after` is the immutable master clock: never nudge its rate or hard-seek it.
-    if (after.playbackRate !== this.baseRate) after.playbackRate = this.baseRate;
-    const absDiff = Math.abs(after.currentTime - before.currentTime);
+    const canTrack =
+      !follower.seeking &&
+      !master.seeking &&
+      Number.isFinite(follower.currentTime) &&
+      Number.isFinite(master.currentTime) &&
+      !this.isInLoopWrapGrace(master, follower, slot, nowMs);
+
+    if (!canTrack) {
+      follower.playbackRate = this.baseRate;
+      return;
+    }
+
+    const absDiff = Math.abs(master.currentTime - follower.currentTime);
     if (absDiff <= this.driftDeadbandSec) {
-      before.playbackRate = this.baseRate;
+      follower.playbackRate = this.baseRate;
       return;
     }
     if (absDiff <= this.hardSeekThresholdSec) {
       const factor = computeDriftRateFactor(
-        after.currentTime,
-        before.currentTime,
+        master.currentTime,
+        follower.currentTime,
         this.rateNudgeGain,
         this.rateNudgeMin,
         this.rateNudgeMax,
       );
-      before.playbackRate = this.baseRate * factor;
+      follower.playbackRate = this.baseRate * factor;
       return;
     }
-    before.playbackRate = this.baseRate;
+    follower.playbackRate = this.baseRate;
+    const lastSeek = slot === "before" ? this.lastHardSeekBeforeMs : this.lastHardSeekVanillaMs;
     if (
-      nowMs - this.lastHardSeekMs >= this.hardSeekCooldownMs &&
-      safeSeek(before, after.currentTime)
+      nowMs - lastSeek >= this.hardSeekCooldownMs &&
+      safeSeek(follower, master.currentTime)
     ) {
-      this.lastHardSeekMs = nowMs;
+      if (slot === "before") {
+        this.lastHardSeekBeforeMs = nowMs;
+        this.loopWrapBeforeSinceMs = null;
+      } else {
+        this.lastHardSeekVanillaMs = nowMs;
+        this.loopWrapVanillaSinceMs = null;
+      }
       this.hardSeekCount += 1;
-      this.loopWrapSinceMs = null;
     }
   }
 
-  private stepDual(before: SyncMediaElement, after: SyncMediaElement, nowMs: number): void {
-    if (before.readyState < this.readyStateMin || after.readyState < this.readyStateMin) {
+  private stepMulti(
+    master: SyncMediaElement,
+    followers: Array<{ el: SyncMediaElement; slot: "before" | "vanilla" }>,
+    nowMs: number,
+  ): void {
+    if (
+      master.readyState < this.readyStateMin ||
+      followers.some((f) => f.el.readyState < this.readyStateMin)
+    ) {
       this.enterBuffering(nowMs);
       return;
     }
     this.clearBuffering();
-    if (after.playbackRate !== this.baseRate) after.playbackRate = this.baseRate;
-    if (after.paused) safePlay(after);
-    if (before.paused) safePlay(before);
-
-    const canTrack =
-      !before.seeking &&
-      !after.seeking &&
-      Number.isFinite(before.currentTime) &&
-      Number.isFinite(after.currentTime) &&
-      !this.isInLoopWrapGrace(before, after, nowMs);
-
-    if (canTrack) {
-      this.applyDualDriftControl(before, after, nowMs);
-    } else {
-      before.playbackRate = this.baseRate;
+    // Audio-bearing `after` (master) is immutable: never nudge its rate or hard-seek it.
+    if (master.playbackRate !== this.baseRate) master.playbackRate = this.baseRate;
+    if (master.paused) safePlay(master);
+    for (const f of followers) {
+      if (f.el.paused) safePlay(f.el);
+      this.trackFollower(master, f.el, f.slot, nowMs);
     }
     this.emitState();
   }
@@ -404,6 +492,7 @@ export class ABVideoSyncController {
       return this.after ? [this.after] : [];
     }
     const list: SyncMediaElement[] = [];
+    if (this.mode === "triple" && this.vanilla) list.push(this.vanilla);
     if (this.before) list.push(this.before);
     if (this.after) list.push(this.after);
     return list;
@@ -416,8 +505,10 @@ export class ABVideoSyncController {
     }
     if (this.before && !this.before.paused) this.before.pause();
     if (this.after && !this.after.paused) this.after.pause();
+    if (this.vanilla && !this.vanilla.paused) this.vanilla.pause();
     if (this.before) this.before.playbackRate = this.baseRate;
     if (this.after) this.after.playbackRate = this.baseRate;
+    if (this.vanilla) this.vanilla.playbackRate = this.baseRate;
 
     if (
       this.bufferingSinceMs !== null &&

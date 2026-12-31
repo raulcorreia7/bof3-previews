@@ -537,20 +537,77 @@ test("VideoSyncScheduler reschedules onto new live leader when mode switch pause
   liveRefScheduler.stop();
 });
 
-test("MediaCompareStage keeps paired attach effect decoupled and wires all 3 video lifecycle events", () => {
+test("triple 3-Up A | B | C sync keeps audio-bearing after (C) immutable while muted vanilla (A) and before (B) chase C", () => {
+  let clockMs = 1000;
+  const vanilla = new MockMediaElement({ readyState: 1, currentTime: 2.0 });
+  const before = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+  const after = new MockMediaElement({ readyState: 4, currentTime: 2.0 });
+
+  const ctrl = new ABVideoSyncController({ now: () => clockMs, mode: "triple", baseRate: 1 });
+  ctrl.attach(before, after, vanilla);
+  ctrl.requestPlay();
+
+  // Barrier holds all 3 while vanilla readyState < 3
+  assert.equal(vanilla.paused, true);
+  assert.equal(before.paused, true);
+  assert.equal(after.paused, true);
+  assert.equal(ctrl.getState().buffering, true);
+
+  // Vanilla finishes buffering -> all 3 start together
+  vanilla.readyState = 4;
+  ctrl.handleMediaEvent("vanilla", "canplay");
+  assert.equal(vanilla.paused, false);
+  assert.equal(before.paused, false);
+  assert.equal(after.paused, false);
+  assert.equal(ctrl.getState().buffering, false);
+
+  // Drift on BOTH muted followers (vanilla behind 180ms, before ahead 550ms):
+  // audio master `after` stays strictly at baseRate with 0 hard seeks.
+  clockMs = 2000;
+  vanilla.currentTime = 1.82;
+  before.currentTime = 2.55;
+  const vanillaSeeksPrior = vanilla.seekCalls;
+  const beforeSeeksPrior = before.seekCalls;
+  ctrl.step();
+
+  assert.equal(after.playbackRate, 1, "after (C) playbackRate must stay locked at baseRate");
+  assert.equal(after.seekCalls, 0, "after (C) must never be hard-seeked in 3-Up mode");
+  assert.equal(vanilla.playbackRate, 1.08, "muted vanilla (A) nudges up to chase C");
+  assert.equal(vanilla.seekCalls, vanillaSeeksPrior, "180ms drift on vanilla uses rate-nudge, 0 seeks");
+  assert.equal(before.seekCalls, beforeSeeksPrior + 1, "550ms drift on before triggers guarded hard seek");
+  assert.equal(before.currentTime, after.currentTime);
+
+  // Switching triple -> dual pauses vanilla cleanly without touching after
+  ctrl.setMode("dual");
+  assert.equal(vanilla.paused, true);
+  assert.equal(after.paused, false);
+  assert.equal(after.seekCalls, 0);
+
+  // Switching dual -> triple aligns lagging vanilla onto after without seeking after
+  after.advance(0.6);
+  clockMs += 600;
+  const vanillaSeeksBeforeReenter = vanilla.seekCalls;
+  ctrl.setMode("triple");
+  assert.equal(after.seekCalls, 0, "returning to 3-Up never seeks audio master after");
+  assert.equal(vanilla.seekCalls, vanillaSeeksBeforeReenter + 1);
+  assert.equal(vanilla.currentTime, after.currentTime);
+  assert.equal(vanilla.paused, false);
+});
+
+test("MediaCompareStage keeps paired attach effect decoupled and wires all video lifecycle events", () => {
   const stagePath = fileURLToPath(
     new URL("../src/lib/components/studio/MediaCompareStage.svelte", import.meta.url),
   );
   const src = readFileSync(stagePath, "utf8");
 
   assert.match(src, /const singleScheduler = new VideoSyncScheduler/, "single-video must use VideoSyncScheduler");
-  assert.equal((src.match(/ondurationchange=\{handleVideoDurationChange\}/g) ?? []).length, 3);
-  assert.equal((src.match(/onseeked=\{\(e\) => handleVideoSeeked/g) ?? []).length, 3);
-  assert.equal((src.match(/onended=\{\(e\) => handleVideoEnded/g) ?? []).length, 3);
+  assert.equal((src.match(/ondurationchange=\{handleVideoDurationChange\}/g) ?? []).length, 4);
+  assert.equal((src.match(/onseeked=\{\(e\) => handleVideoSeeked/g) ?? []).length, 4);
+  assert.equal((src.match(/onended=\{\(e\) => handleVideoEnded/g) ?? []).length, 4);
 
   // Verify the attach $effect block wraps mode/rate reads inside untrack()
-  const attachIdx = src.indexOf("syncCtrl.attach(beforeVideoEl, afterVideoEl)");
-  assert.ok(attachIdx > 0, "expected paired attach effect");
+  const attachIdx = src.indexOf("syncCtrl.attach(beforeVideoEl, afterVideoEl, vanillaVideoEl)");
+  assert.ok(attachIdx > 0, "expected paired/triple attach effect");
   const attachBlock = src.slice(attachIdx - 120, attachIdx + 360);
   assert.match(attachBlock, /untrack\(\(\) => \{/, "attach effect must untrack mode/rate updates");
 
@@ -563,10 +620,10 @@ test("MediaCompareStage keeps paired attach effect decoupled and wires all 3 vid
     "bits-ui Slider onValueChange must not drive seekTo (causes programmatic seek-to-step loop)",
   );
 
-  // Paired leader must track audio-bearing afterVideoEl in dual mode (only beforeVideoEl in solo before mode)
+  // Paired leader must track audio-bearing afterVideoEl in dual & triple modes (only beforeVideoEl in solo before mode)
   assert.match(
     src,
     /function getActivePairedLeader\(\)[\s\S]*?activeSyncMode === "before"\s*\?\s*\(beforeVideoEl \?\? afterVideoEl\)\s*:\s*\(afterVideoEl \?\? beforeVideoEl\)/,
-    "getActivePairedLeader must return afterVideoEl in dual mode so video follows the audio master clock",
+    "getActivePairedLeader must return afterVideoEl in dual/triple modes so video follows the audio master clock",
   );
 });

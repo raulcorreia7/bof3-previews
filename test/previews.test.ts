@@ -7,6 +7,12 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
+  buildLosslessStillArgs,
+  buildMp4EncodeArgs,
+  buildPosterEncodeArgs,
+  MAX_MP4_BYTES as PACK_MEDIA_MAX_MP4_BYTES,
+} from "../scripts/pack-media.ts";
+import {
   categoryCounts,
   filterSpells,
   filterTracks,
@@ -215,6 +221,9 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
           settings: { shadow_map: 2048 },
           before: "mcneil-before.webp",
           after: "mcneil-after.webp",
+          vanilla: "mcneil-vanilla.webp",
+          vanilla_label: "Vanilla PS1",
+          vanilla_crop: "mcneil-vanilla-crop.webp",
           zoom: "mcneil-zoom.webp",
           metrics: { frame_ms: 1.4 },
         },
@@ -223,6 +232,11 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
           title: "Water reel",
           category: "Water & Atmosphere",
           clip: "../shorts/dynamic-water-fx.mp4",
+          before_video: "../shorts/dynamic-water-before.mp4",
+          after_video: "../shorts/dynamic-water-after.mp4",
+          vanilla_video: "../shorts/dynamic-water-vanilla.mp4",
+          vanilla_poster: "../shorts/dynamic-water-vanilla-poster.webp",
+          vanilla_label: "Vanilla PS1",
           poster: "../shorts/dynamic-water-fx-poster.webp",
           gif: "../shorts/dynamic-water-fx.gif",
           hasAudio: true,
@@ -233,7 +247,13 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   );
   assert.equal(track.entries[0]?.zoom?.kind, "image");
   assert.equal(track.entries[0]?.zoom?.src, "./lighting-shadows/mcneil-zoom.webp");
+  assert.equal(track.entries[0]?.vanillaSrc, "./lighting-shadows/mcneil-vanilla.webp");
+  assert.equal(track.entries[0]?.vanillaLabel, "Vanilla PS1");
+  assert.equal(track.entries[0]?.vanillaCrop?.kind, "image");
+  assert.equal(track.entries[0]?.vanillaCrop?.src, "./lighting-shadows/mcneil-vanilla-crop.webp");
   assert.equal(track.entries[1]?.clipSrc, "./shorts/dynamic-water-fx.mp4");
+  assert.equal(track.entries[1]?.vanillaVideoSrc, "./shorts/dynamic-water-vanilla.mp4");
+  assert.equal(track.entries[1]?.vanillaPosterSrc, "./shorts/dynamic-water-vanilla-poster.webp");
   assert.equal(track.entries[1]?.hasAudio, true);
 });
 
@@ -380,8 +400,13 @@ test("matrix and spell manifests parse with verified assets, loops, and --sim-se
         status: "Fixed",
         before: "spells/207-kyrie-before.webp",
         after: "spells/207-kyrie-after.webp",
+        vanilla: "spells/207-kyrie-vanilla.webp",
+        vanilla_crop: "spells/207-kyrie-vanilla-crop.webp",
+        vanilla_poster: "spells/207-kyrie-vanilla-poster.webp",
+        vanilla_label: "Vanilla PS1",
         before_video: "shorts/kyrie-before.mp4",
         after_video: "shorts/kyrie-after.mp4",
+        vanilla_video: "shorts/kyrie-vanilla.mp4",
         hasAudio: true,
         audioNote: "Original engine playback audio",
         checklist: { shadows_preserved: true, grounded_anchor: true, no_stray_pixels: true, vanilla_parity: true },
@@ -391,6 +416,11 @@ test("matrix and spell manifests parse with verified assets, loops, and --sim-se
   });
   assert.deepEqual(syntheticSpell.projects, ["enhanced", "openbof3"]);
   assert.equal(syntheticSpell.spells[0]?.project, "openbof3");
+  assert.equal(syntheticSpell.spells[0]?.vanillaSrc, "./spells/207-kyrie-vanilla.webp");
+  assert.equal(syntheticSpell.spells[0]?.vanillaCrop?.src, "./spells/207-kyrie-vanilla-crop.webp");
+  assert.equal(syntheticSpell.spells[0]?.vanillaPosterSrc, "./spells/207-kyrie-vanilla-poster.webp");
+  assert.equal(syntheticSpell.spells[0]?.vanillaVideoSrc, "./shorts/kyrie-vanilla.mp4");
+  assert.equal(syntheticSpell.spells[0]?.vanillaLabel, "Vanilla PS1");
   assert.equal(syntheticSpell.spells[0]?.beforeVideoSrc, "./shorts/kyrie-before.mp4");
   assert.equal(syntheticSpell.spells[0]?.afterVideoSrc, "./shorts/kyrie-after.mp4");
   assert.equal(syntheticSpell.spells[0]?.hasAudio, true);
@@ -498,12 +528,33 @@ test("zero orphaned media, zero retired artifacts, strict privacy boundary, and 
         addRef(pair.beforeSrc);
         addRef(pair.afterSrc);
       }
-      for (const opt of [entry.clipSrc, entry.posterSrc, entry.gifSrc, entry.beforeVideoSrc, entry.afterVideoSrc]) addRef(opt);
+      for (const opt of [
+        entry.clipSrc,
+        entry.posterSrc,
+        entry.gifSrc,
+        entry.beforeVideoSrc,
+        entry.afterVideoSrc,
+        entry.vanillaSrc,
+        entry.vanillaVideoSrc,
+        entry.vanillaPosterSrc,
+      ]) {
+        addRef(opt);
+      }
       if (entry.zoom?.kind === "image") addRef(entry.zoom.src);
+      if (entry.vanillaCrop?.kind === "image") addRef(entry.vanillaCrop.src);
     }
   }
   for (const sh of parseShortsManifest(readJson("shorts/manifest.json"))) {
-    for (const opt of [sh.videoSrc, sh.posterSrc, sh.beforeVideoSrc, sh.afterVideoSrc]) addRef(opt);
+    for (const opt of [
+      sh.videoSrc,
+      sh.posterSrc,
+      sh.beforeVideoSrc,
+      sh.afterVideoSrc,
+      sh.vanillaVideoSrc,
+      sh.vanillaPosterSrc,
+    ]) {
+      addRef(opt);
+    }
   }
   for (const ds of parseMatrixManifest(readJson("matrix.json"))) {
     for (const sc of ds.scenes) {
@@ -513,18 +564,72 @@ test("zero orphaned media, zero retired artifacts, strict privacy boundary, and 
     }
   }
   for (const sp of parseSpellsManifest(readJson("spells/manifest.json")).spells) {
-    for (const opt of [sp.beforeSrc, sp.afterSrc, sp.gifSrc, sp.mp4Src, sp.beforeVideoSrc, sp.afterVideoSrc]) addRef(opt);
+    for (const opt of [
+      sp.beforeSrc,
+      sp.afterSrc,
+      sp.vanillaSrc,
+      sp.vanillaPosterSrc,
+      sp.gifSrc,
+      sp.mp4Src,
+      sp.beforeVideoSrc,
+      sp.afterVideoSrc,
+      sp.vanillaVideoSrc,
+    ]) {
+      addRef(opt);
+    }
+    if (sp.vanillaCrop?.kind === "image") addRef(sp.vanillaCrop.src);
   }
 
-  const strayGifs: string[] = [];
+  const ALLOWED_PUBLIC_EXTS = new Set([".webp", ".mp4", ".json"]);
+  const forbiddenRawFiles: string[] = [];
   const orphans: string[] = [];
   for (const full of walkFiles(PREVIEWS_DIR)) {
     const rel = relative(PREVIEWS_DIR, full).replace(/\\/g, "/");
-    if (rel.toLowerCase().endsWith(".gif")) strayGifs.push(rel);
+    const ext = rel.slice(rel.lastIndexOf(".")).toLowerCase();
+    if (!ALLOWED_PUBLIC_EXTS.has(ext)) forbiddenRawFiles.push(rel);
     if (!referenced.has(rel)) orphans.push(rel);
   }
-  assert.equal(strayGifs.length, 0, `unexpected .gif files: ${strayGifs.join(", ")}`);
+  assert.equal(
+    forbiddenRawFiles.length,
+    0,
+    `uncompressed/raw/legacy media files forbidden in public/previews/ (use npm run pack-media): ${forbiddenRawFiles.join(", ")}`,
+  );
   assert.equal(orphans.length, 0, `orphaned media files: ${orphans.slice(0, 10).join(", ")}`);
+
+  // Optimal asset compression gate on scripts/pack-media.ts and vite.config.ts
+  assert.equal(PACK_MEDIA_MAX_MP4_BYTES, 8 * 1024 * 1024);
+  const mp4Args = buildMp4EncodeArgs({
+    input: "in.mp4",
+    output: "out.mp4",
+    vf: "format=yuv420p",
+    fps: 30,
+    crf: "19",
+    audioCodec: "aac",
+  });
+  assert.ok(mp4Args.includes("-preset") && mp4Args[mp4Args.indexOf("-preset") + 1] === "slow", "pack-media MP4 must use -preset slow");
+  assert.ok(mp4Args.includes("-movflags") && mp4Args[mp4Args.indexOf("-movflags") + 1] === "+faststart", "pack-media MP4 must use +faststart");
+
+  const posterArgs = buildPosterEncodeArgs("in.mp4", "poster.webp");
+  assert.ok(
+    posterArgs.includes("-compression_level") && posterArgs[posterArgs.indexOf("-compression_level") + 1] === "6",
+    "pack-media poster WebP must use -compression_level 6 (-m 6)",
+  );
+
+  const cwebpStill = buildLosslessStillArgs("in.png", "out.webp", true);
+  assert.equal(cwebpStill.cmd, "cwebp");
+  assert.ok(cwebpStill.args.includes("-lossless") && cwebpStill.args.includes("-z") && cwebpStill.args[cwebpStill.args.indexOf("-z") + 1] === "9");
+
+  const ffmpegStill = buildLosslessStillArgs("in.png", "out.webp", false);
+  assert.equal(ffmpegStill.cmd, "ffmpeg");
+  assert.ok(
+    ffmpegStill.args.includes("-lossless") &&
+      ffmpegStill.args[ffmpegStill.args.indexOf("-lossless") + 1] === "1" &&
+      ffmpegStill.args.includes("-compression_level") &&
+      ffmpegStill.args[ffmpegStill.args.indexOf("-compression_level") + 1] === "6",
+  );
+
+  const viteSrc = readFileSync(join(REPO_ROOT, "vite.config.ts"), "utf8");
+  assert.match(viteSrc, /"-compression_level",\s*"6"/, "vite.config.ts OG cover encoder must use -compression_level 6");
 
   for (const dir of ["src", "scripts", "test"]) {
     for (const full of walkFiles(join(REPO_ROOT, dir))) {

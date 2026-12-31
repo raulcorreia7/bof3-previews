@@ -217,6 +217,8 @@ async function renderOgCover1200x630(srcAbsPath: string, vf = DEFAULT_OG_VF): Pr
       "libwebp",
       "-quality",
       "88",
+      "-compression_level",
+      "6",
       "-f",
       "webp",
       "pipe:1",
