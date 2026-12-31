@@ -23,7 +23,19 @@
       "updated_at": "2026-12-31T05:10:00Z",
       "manifest": "openbof3-stage2-modern-4plane/manifest.json",
       "summary": "7 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.03-second 0.000s-drift real-audio battle motion pair covering Dauna Mine neutral amethyst Chrysm with 0-LSB vanilla black-floor parity, point-sampled Cedar Woods with native projected shadows, Wyndia courtyard 16:9 and 21:9 with zero clear haze, Boss 19 authentic Garr (0x0184) on Angel Tower, Boss 24 Angler on authentic Steel Beach (34, 26.5) with zero top-left black void, and Garr casting Kyrie (105) against Angler at 0 Vulkan 1.3 VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/73"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/73",
+      "share": {
+        "summary": "Neutral amethyst Dauna Mine Chrysm, point-sampled Cedar Woods shadows, 16:9 and 21:9 Wyndia, authentic Boss 19/24 arenas, and Steel Beach Kyrie.",
+        "og": {
+          "src": "shorts/openbof3-stage2-garr-kyrie-steel-beach-poster.webp",
+          "crop": {
+            "x": 0,
+            "y": 10,
+            "w": 1280,
+            "h": 672
+          }
+        }
+      }
     },
     {
       "id": "openbof3-v141-production-hardening",
@@ -35,7 +47,13 @@
       "updated_at": "2026-12-31T01:45:00Z",
       "manifest": "openbof3-v141-production-hardening/manifest.json",
       "summary": "6 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.02-second 0.000s-drift real-audio battle motion pair covering edge-to-edge 16:9 Cedar Woods with zero sawtooth and extra wing trees, 21:9 ultrawide Wyndia with full wing trees and pillars, Garr casting Kyrie (105) against Angler, Ryu casting Dragon Accession (151), focused Myria Station (#168) security lasers, and classic royal-blue Japanese (--lang ja) RmlUi with ModWidgets and zero double UI at 0 Vulkan VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/57"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/57",
+      "share": {
+        "summary": "Edge-to-edge 16:9 and 21:9 widescreen fields, battle magic captures, focused security lasers, and classic royal-blue Japanese RmlUi overlays.",
+        "og": {
+          "src": "openbof3-v141-production-hardening/after/cedar-woods-widescreen.webp"
+        }
+      }
     },
     {
       "id": "openbof3-v140-full-refactor",
@@ -47,7 +65,10 @@
       "updated_at": "2026-12-30T15:48:00Z",
       "manifest": "openbof3-v140-full-refactor/manifest.json",
       "summary": "10 lossless 1280x720 before/after comparisons with 2x nearest crops and 2 lockstep real-audio motion pairs covering Dauna Mine Chrysm lighting, crystal shatter and Whelp hatching, live Gary and Mogu battle with Whelp Breath, suppressed painted oval shadows, Cedar Woods, Rhapala ocean water, Camp hearth bounce, and single-layer classic UI at 0 Vulkan VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/8"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/8",
+      "share": {
+        "summary": "Dauna Mine Chrysm lighting, Whelp hatching, suppressed painted oval shadows, Rhapala ocean water, hearth bounce, and classic single-layer UI."
+      }
     },
     {
       "id": "boss-shadows-fix",
@@ -61,7 +82,10 @@
       "order": 1,
       "manifest": "boss-shadows-fix/manifest.json",
       "summary": "Keeps a single signed height reference across sprite cells and compares floor depth at the actor anchor, restoring grounded shadows under Angler, Garr vs Angler, Gaist (18,118 -> 37,488 px), Sample 9 (19,645 -> 38,352 px), and Dragon Lord (6,079 -> 29,007 px) with 0-LSB Vanilla parity and 0 VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/9"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/9",
+      "share": {
+        "summary": "Restores full grounded shadows under Angler, Garr, Gaist, Sample 9, and Dragon Lord using unified signed actor heights."
+      }
     },
     {
       "id": "chrysm-lasers-fix",
@@ -75,7 +99,10 @@
       "order": 2,
       "manifest": "chrysm-lasers-fix/manifest.json",
       "summary": "Adds luminous Chrysm ore, broken veins, Plant prism, and Dragon Gene emission across 13 stage placements, cuts Myria Station #168 laser spill by 22.6% while preserving core intensity (252.24 R), narrows Eye Beam (150) impact radius by 25%, and verifies zero unintended drift across 13 negative controls.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/10"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/10",
+      "share": {
+        "summary": "Refines luminous Chrysm accents, cuts Myria Station laser light spill, and tightens Eye Beam impact radius without drifting control scenes."
+      }
     },
     {
       "id": "water-worldspace-fix",
@@ -89,7 +116,10 @@
       "order": 3,
       "manifest": "water-worldspace-fix/manifest.json",
       "summary": "Projects water waves, caustics, refraction, and weather in true 3D world space using inverse view transforms across Middle Sea sailing (8.06 -> 1 px err), World Map (7 -> 0 px err), Rhapala Dock turns (13.60 -> 1 px err), Steel Beach surf, and Tidal Caves while keeping the 91.5% fishing GPU optimization byte-exact.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/11"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/11",
+      "share": {
+        "summary": "Projects ocean waves, caustics, refraction, and weather in true 3D world space across the Middle Sea, World Map, Rhapala Dock, and Tidal Caves."
+      }
     },
     {
       "id": "kyrie-stitch-fix",
@@ -103,7 +133,10 @@
       "order": 4,
       "manifest": "kyrie-stitch-fix/manifest.json",
       "summary": "Records active battle magic directly on world layer assignment so smooth motion interpolation skips terrain matching on translucent spell ribbons even when lighting is off, eliminating checkerboard seams on Kyrie (105) across Angler and Sample 9 with 42/42 byte-exact strict Vanilla parity.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/12"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/12",
+      "share": {
+        "summary": "Eliminates checkerboard seams on translucent Kyrie spell ribbons across Angler and Sample 9 battles while keeping strict Vanilla parity."
+      }
     },
     {
       "id": "rmlui-classic-skin",
@@ -117,7 +150,21 @@
       "order": 5,
       "manifest": "rmlui-classic-skin/manifest.json",
       "summary": "Ports the authentic classic Breath of Fire III Pause/Settings overlay and Confirm Modal into a single concrete RmlUi OverlayHost with 16 game://ui/* texture tokens, hardware tiled panel backgrounds, consolidated overlay_skin.rcss, strict Vanilla zero-pixel bypass, and 0 Vulkan validation VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/13"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/13",
+      "share": {
+        "summary": "Brings the classic Breath of Fire III Pause, Settings, and Confirm overlays into a unified RmlUi skin with hardware-tiled panels.",
+        "og": {
+          "src": "rmlui-classic-skin/after/settings-rmlui.webp",
+          "crop": {
+            "x": 154,
+            "y": 38,
+            "w": 970,
+            "h": 642
+          },
+          "mode": "card",
+          "padColor": "#131a26"
+        }
+      }
     },
     {
       "id": "softer-shadows",
@@ -131,7 +178,10 @@
       "order": 1,
       "manifest": "softer-shadows/manifest.json",
       "summary": "Cuts outdoor daylight shadow contrast by ~50% while preserving underfoot contact, restrains Hall of Fire lava wash (13.35 -> 4.03 field, 12.30 -> 2.95 battle) with 0.70x global RC diffuse and 40% window backplanes, and keeps Myria #168 at 0 detached hip pixels across all 60 frames.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/14"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/14",
+      "share": {
+        "summary": "Softens harsh outdoor shadow contrast, balances Hall of Fire lava glow, and keeps character stances cleanly grounded across all frames."
+      }
     },
     {
       "id": "rhapala-cloud-fix",
@@ -145,7 +195,10 @@
       "order": 2,
       "manifest": "rhapala-cloud-fix/manifest.json",
       "summary": "Stops elevated diagonal 3D clouds from being misclassified as 2D widescreen spell strips, eliminating erroneous rewrites across Rhapala (38 -> 0), Wyndia (126 -> 0), and Steel Beach (322 -> 0) while keeping 4:3 corner parity and 0-LSB Vanilla match.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/15"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/15",
+      "share": {
+        "summary": "Fixes elevated 3D clouds in Rhapala, Wyndia, and Steel Beach so they stay crisp instead of being misclassified as 2D spell strips."
+      }
     },
     {
       "id": "water-fishing-opt",
@@ -159,7 +212,10 @@
       "order": 3,
       "manifest": "water-fishing-opt/manifest.json",
       "summary": "Slashes fishing GPU lighting and field pass time by 91.5% (27.54 -> 2.35 ms, RADV iGPU 23-26 -> 55-79 equiv. FPS, RTX 5090 2.94 -> 0.57 ms) and cuts ordinary water shader lookups from 26 to 12 per pixel across Fishing, Rhapala Dock, Middle Sea, and Tidal Caves.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/16"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/16",
+      "share": {
+        "summary": "Cuts fishing GPU pass time by 91.5% and halves ordinary water shader lookups across Fishing, Rhapala Dock, Middle Sea, and Tidal Caves."
+      }
     },
     {
       "id": "battle-shimmer-stitch",
@@ -173,7 +229,13 @@
       "order": 4,
       "manifest": "battle-shimmer-stitch/manifest.json",
       "summary": "Fixes split battle target-selection flashes so attached wing extensions shimmer in lockstep with the torso on Gaist and Sample 9 (0/512 -> 512/512 wing pixels), and unifies precise sprite edge coverage across Kyrie 105 and Myria (boss055) with 0 projected gaps.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/17"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/17",
+      "share": {
+        "summary": "Keeps Gaist and Sample 9 wing extensions shimmering in lockstep with their bodies and closes sprite edge gaps on Kyrie and Myria.",
+        "og": {
+          "src": "battle-shimmer-stitch/crops/kyrie-105-after.webp"
+        }
+      }
     },
     {
       "id": "sprite-contours",
@@ -187,7 +249,10 @@
       "order": 1,
       "manifest": "sprite-contours/manifest.json",
       "summary": "Softens stair-stepped single-texel sprite silhouettes while keeping every interior pixel, shadow, and background edge untouched (0 ownership changes, 0 outside-edge changes). Includes 3 native 1280x720 real-audio clips and 5 lossless stills with 2x crops.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/18"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/18",
+      "share": {
+        "summary": "Softens jagged single-texel character outlines while leaving interior pixel art, shadows, and background edges untouched."
+      }
     },
     {
       "id": "dauna-mine-lanterns",
@@ -201,7 +266,10 @@
       "order": 2,
       "manifest": "dauna-mine-lanterns/manifest.json",
       "summary": "Native 1280x720 real-audio motion pairs and lossless stills showing volumetric amber light pools from hanging glass cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors, plus an extinguished control (0 px delta).",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/19"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/19",
+      "share": {
+        "summary": "Casts warm volumetric amber light pools from hanging cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors."
+      }
     },
     {
       "id": "luminous-materials",
@@ -229,7 +297,10 @@
       "order": 4,
       "manifest": "universal-shadows/manifest.json",
       "summary": "Removes detached indoor shadows such as Rei's hip patch in Myria Station (422 -> 0 px, tracked RMS 6.08 -> 0.80) and grounds stances under sunlight, dark grates, and large bosses. 96/96 Vanilla byte-identical (0 LSB), 3-GPU Vulkan validation (0 VUIDs).",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/21"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/21",
+      "share": {
+        "summary": "Removes detached indoor shadows and keeps characters and large bosses grounded under sunlight, grates, and arena lighting."
+      }
     },
     {
       "id": "water-clouds-fix",
@@ -243,7 +314,10 @@
       "order": 5,
       "manifest": "water-clouds-fix/manifest.json",
       "summary": "Preserves ripples, water depth, diffuse sky reflection, and consistent time-of-day grading beneath moving Middle Sea cloud shadows, eliminating bright green night seams. 20/20 Vanilla byte-identical (0 LSB), 3-GPU Vulkan validation (0 VUIDs).",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/22"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/22",
+      "share": {
+        "summary": "Preserves ripples, water depth, sky reflection, and night grading beneath moving Middle Sea cloud shadows with zero green seams."
+      }
     },
     {
       "id": "vfx-cohesion",
@@ -257,7 +331,10 @@
       "order": 6,
       "manifest": "vfx-cohesion/manifest.json",
       "summary": "Fixes stationary light shafts and diamond sigils left stuck on sprites during Kyrie (105) and stages authentic captures for Weretiger (064), Head Cracker (128), Paralyzer (139), and Restore Form (217). 42/42 Vanilla byte-identical (0 LSB), 0 VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/23"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/23",
+      "share": {
+        "summary": "Clears stuck light shafts and diamond sigils during Kyrie and adds staged captures for Weretiger, Head Cracker, Paralyzer, and Restore Form."
+      }
     },
     {
       "id": "dev-room-sandbox",
@@ -271,7 +348,19 @@
       "order": 1,
       "manifest": "dev-room-sandbox/manifest.json",
       "summary": "Stages retail characters, dragon forms, scripted bosses, battle spells, and field rooms inside the in-game Dev Room with bookmark return, live Vanilla/HD compare, and deterministic capture. 31/31 Vanilla byte-identical (0 LSB), 0 VUIDs.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/24"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/24",
+      "share": {
+        "summary": "Stages retail party members, dragon forms, scripted bosses, battle spells, and field rooms inside the Dev Room with live Vanilla/HD compare.",
+        "og": {
+          "src": "shorts/v0153-devroom-gaist-compare-poster.webp",
+          "crop": {
+            "x": 90,
+            "y": 72,
+            "w": 1140,
+            "h": 598
+          }
+        }
+      }
     },
     {
       "id": "sprite-composition",
@@ -285,7 +374,19 @@
       "order": 2,
       "manifest": "sprite-composition/manifest.json",
       "summary": "Data-driven schema 2 sprite composition across all 44 Gaist and Sample 9 wing poses (28 open, 11 raised, 2 bent) with full-cycle attack, Corona, and recovery pairs, zero detached tips, and byte-exact Vanilla parity (0 LSB, 0 VUIDs).",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/25"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/25",
+      "share": {
+        "summary": "Unifies all 44 Gaist and Sample 9 wing poses through data-driven sprite composition with zero detached wing tips across attack and Corona cycles.",
+        "og": {
+          "src": "sprite-composition/gaist-open-after.webp",
+          "crop": {
+            "x": 90,
+            "y": 72,
+            "w": 1140,
+            "h": 598
+          }
+        }
+      }
     },
     {
       "id": "steam-deck-updater",
@@ -312,7 +413,12 @@
       "order": 1,
       "manifest": "gaist-contours/manifest.json",
       "summary": "Smoothly curved full wings for Gaist and Sample 9 across 41 poses rebuilt from original art, plus wider 16:10 and 16:9 framing for Dragon Lord.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/27"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/27",
+      "share": {
+        "og": {
+          "src": "gaist-contours/dragon-16x9-after.webp"
+        }
+      }
     },
     {
       "id": "guardian-party",
@@ -326,7 +432,18 @@
       "order": 2,
       "manifest": "guardian-party/manifest.json",
       "summary": "Clean 2+1 party gauge and command menu layout for Sample 9 across 16:9, 3:2, 16:10, and ultrawide screens, keeping classic 4:3 exact.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/28"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/28",
+      "share": {
+        "og": {
+          "src": "guardian-party/after/battle-52-dragon.webp",
+          "crop": {
+            "x": 0,
+            "y": 48,
+            "w": 1280,
+            "h": 672
+          }
+        }
+      }
     },
     {
       "id": "gaist-widescreen",
@@ -341,7 +458,12 @@
       "order": 3,
       "manifest": "gaist-widescreen/manifest.json",
       "summary": "Earlier boss framing archive covering all 200 areas and 55 scripted fights. Superseded by Gaist Wing Contours; kept archived so existing links stay valid.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/29"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/29",
+      "share": {
+        "og": {
+          "src": "gaist-widescreen/dragon-21x9-after.webp"
+        }
+      }
     },
     {
       "id": "gaist-fix",
@@ -356,7 +478,18 @@
       "order": 4,
       "manifest": "gaist-fix/manifest.json",
       "summary": "Earlier duel torch flame and Cliff Gaist captures across four presets. Kept archived so existing image links stay valid.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/30"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/30",
+      "share": {
+        "og": {
+          "src": "gaist-fix/battle/enhanced-after.webp",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "w": 640,
+            "h": 336
+          }
+        }
+      }
     },
     {
       "id": "shadow-sovereignty",
@@ -395,7 +528,12 @@
       "updated_at": "2026-12-29T17:10:48Z",
       "manifest": "battle-reveals/manifest.json",
       "summary": "Reveals battle characters hidden behind scenery with subtle frosted edges or rising glints while keeping foreground objects clear.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/33"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/33",
+      "share": {
+        "og": {
+          "src": "battle-reveals/after/battle-27-fresnel-glass.webp"
+        }
+      }
     },
     {
       "id": "seamless-transitions",
@@ -422,7 +560,18 @@
       "order": 1,
       "manifest": "spell-vfx/manifest.json",
       "summary": "Upgraded particle effects for Inferno, Blizzard, Lightning, Kyrie, Whelp Breath, Firebreath, Icebreath, and the Poison status aura.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/35"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/35",
+      "share": {
+        "og": {
+          "src": "spell-vfx/093-inferno-after.webp",
+          "crop": {
+            "x": 42,
+            "y": 96,
+            "w": 876,
+            "h": 460
+          }
+        }
+      }
     },
     {
       "id": "spell-vfx-all",
@@ -436,7 +585,18 @@
       "order": 2,
       "manifest": "spell-vfx-all/manifest.json",
       "summary": "Covers 212 battle actions, 18 dragon breaths, and 47 four-tier spell sets without washing out character sprites.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/36"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/36",
+      "share": {
+        "og": {
+          "src": "spell-vfx-all/whelp-after.webp",
+          "crop": {
+            "x": 42,
+            "y": 96,
+            "w": 876,
+            "h": 460
+          }
+        }
+      }
     },
     {
       "id": "dynamic-water-fx",
@@ -449,7 +609,10 @@
       "updated_at": "2026-12-29T17:09:52Z",
       "manifest": "dynamic-water-fx/manifest.json",
       "summary": "Rolling ocean currents, caustics, refraction, night sky glints, translucent fishing water, forest mist, and rain across nine comparison boards and a motion clip.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/37"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/37",
+      "share": {
+        "summary": "Rolling ocean currents, caustics, refraction, night glints, translucent fishing water, forest mist, and rain across nine comparison scenes."
+      }
     },
     {
       "id": "cinematic-atmosphere",
@@ -475,7 +638,10 @@
       "updated_at": "2026-12-29T17:08:46Z",
       "manifest": "actor-pigment/manifest.json",
       "summary": "Caps bright lighting spillover on characters so sprites keep their original colors while weather, bloom, and glow stay clean over the scene. Myria Station #168 updated with the PR #323 grounded shadow fix.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/39"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/39",
+      "share": {
+        "summary": "Caps bright lighting spillover so sprites keep their original colors while weather, bloom, and glow stay clean over the scene."
+      }
     },
     {
       "id": "room-key",
@@ -488,7 +654,18 @@
       "updated_at": "2026-12-29T17:08:35Z",
       "manifest": "room-key/manifest.json",
       "summary": "Points indoor shadows away from windows and candles, including the Cedar Woods window and Wyndia Castle basement candle, blocked naturally by nearby walls.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/40"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/40",
+      "share": {
+        "og": {
+          "src": "room-key/after/area-041.webp",
+          "crop": {
+            "x": 15,
+            "y": 129,
+            "w": 1126,
+            "h": 591
+          }
+        }
+      }
     },
     {
       "id": "carrier-surfaces",
@@ -514,7 +691,14 @@
       "updated_at": "2026-12-29T16:48:56Z",
       "manifest": "mods-ui/manifest.json",
       "summary": "Redesigned Mods, Display, Atmosphere, and Visual FX menus with bulk toggles, live peek previews, and crisp 200% scaling.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/42"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/42",
+      "share": {
+        "og": {
+          "src": "mods-ui/mods-after.webp",
+          "mode": "card",
+          "padColor": "#131a26"
+        }
+      }
     },
     {
       "id": "camera-interp",
@@ -539,7 +723,12 @@
       "updated_at": "2026-12-29T15:52:21Z",
       "manifest": "openbof3-v130-craft-feel/manifest.json",
       "summary": "Before-and-after captures from v1.2.0 to v1.3.0 across Dauna Mine, Deis Room (21:9), Cedar Woods, and battle, plus a smooth walking shadow loop.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/44"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/44",
+      "share": {
+        "og": {
+          "src": "openbof3-v130-craft-feel/after/battle-16x9-balanced.webp"
+        }
+      }
     },
     {
       "id": "unlit-lanterns",
@@ -565,7 +754,12 @@
       "updated_at": "2026-12-29T14:27:04Z",
       "manifest": "mount-lighting/manifest.json",
       "summary": "Places projected lights accurately on 21 lamp mounts across 18 locations and stops blankets, hay, signs, levers, and flowers from glowing by mistake.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/46"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/46",
+      "share": {
+        "og": {
+          "src": "shorts/v0150-lit-lanterns-poster.webp"
+        }
+      }
     },
     {
       "id": "modern-assets",
@@ -590,7 +784,10 @@
       "updated_at": "2026-12-29T12:15:07Z",
       "manifest": "sky-bounds/manifest.json",
       "summary": "Restores daylight on open balconies, roofs, courtyards, and ramps at Wyndia Castle, Lighthouse, Mount Boumore, and Factory while keeping covered machine rooms shaded.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/48"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/48",
+      "share": {
+        "summary": "Restores natural daylight on open balconies, roofs, courtyards, and ramps while keeping covered interior rooms properly shaded."
+      }
     },
     {
       "id": "stage-landings",
@@ -631,7 +828,12 @@
       "order": 2,
       "manifest": "radiance-bleed/manifest.json",
       "summary": "Removes unwanted light bleed around character silhouettes across preset comparisons.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/51"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/51",
+      "share": {
+        "og": {
+          "src": "radiance-bleed/after/area-168-4-night-primary.webp"
+        }
+      }
     },
     {
       "id": "elevator-fix",
@@ -645,7 +847,18 @@
       "order": 3,
       "manifest": "elevator-fix/manifest.json",
       "summary": "Steadies the moving lifts at Dauna Mine and Myria Station, removing roof jitter and edge flicker while keeping classic visuals unchanged.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/52"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/52",
+      "share": {
+        "og": {
+          "src": "elevator-fix/186-after.webp",
+          "crop": {
+            "x": 330,
+            "y": 145,
+            "w": 590,
+            "h": 310
+          }
+        }
+      }
     },
     {
       "id": "modern-font",
@@ -659,7 +872,20 @@
       "order": 4,
       "manifest": "modern-font/manifest.json",
       "summary": "Built-in BOF3 Modern Regular and Bold fonts (218 glyphs, 299 kerning pairs) shown in Settings and Mods menus at 1440p and 720p at 200% scale.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/53"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/53",
+      "share": {
+        "og": {
+          "src": "modern-font/overlay-after.webp",
+          "crop": {
+            "x": 238,
+            "y": 34,
+            "w": 2084,
+            "h": 1372
+          },
+          "mode": "card",
+          "padColor": "#131a26"
+        }
+      }
     },
     {
       "id": "cooperative-shaders-stage2",
@@ -673,7 +899,19 @@
       "order": 1,
       "manifest": "cooperative-shaders-stage2/manifest.json",
       "summary": "Lossless 1280x720 Vanilla vs Stage 2 Enhanced stills with 2x nearest-neighbor zoom crops and a 4.02-second 1280x720 live Vulkan capture with original 44.1 kHz engine audio.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/54"
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/54",
+      "share": {
+        "summary": "Lossless Vanilla vs Stage 2 cooperative shader stills, 2x zoom crops, and live Vulkan motion capture with original engine audio.",
+        "og": {
+          "src": "cooperative-shaders-stage2/after/intro-180.webp",
+          "crop": {
+            "x": 154,
+            "y": 70,
+            "w": 972,
+            "h": 510
+          }
+        }
+      }
     }
   ]
 }

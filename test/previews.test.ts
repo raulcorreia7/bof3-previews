@@ -16,6 +16,7 @@ import {
   parseSpellsManifest,
   parseTrackManifest,
   type PreviewTrack,
+  SiteConfigSchema,
 } from "../src/lib/model.ts";
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro } from "../src/lib/repro.ts";
 import {
@@ -496,6 +497,27 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   assert.match(studioRepro.cli, /\/studio\//);
   assert.doesNotMatch(studioRepro.cli, /bof3-enhanced|bof3-studio/i);
 
+  // Declarative track/entry repro overrides drive CLI & TOML metadata without code edits
+  const declarativeRepro = buildTrackRepro({
+    ...stage2Track,
+    repro: {
+      launcher: "bof3-client",
+      preset: "diorama",
+      args: ["--capture-audio"],
+      area: 75,
+      encounter: 36,
+      origin: [34, 26.5],
+      cameraOffsetY: 12,
+    },
+  });
+  assert.equal(declarativeRepro.launcher, "bof3-client");
+  assert.match(declarativeRepro.cli, /--preset diorama/);
+  assert.match(declarativeRepro.cli, /--capture-audio/);
+  assert.match(declarativeRepro.toml, /# area_id=75/);
+  assert.match(declarativeRepro.toml, /# encounter_id=36/);
+  assert.match(declarativeRepro.toml, /# origin=\(34, 26\.5\)/);
+  assert.match(declarativeRepro.toml, /# camera_offset_y=12/);
+
   // RunInGamePopover derives badge dynamically and supports 1-click initialOpen from InspectorPanel
   const popoverSrc = readFileSync(
     new URL("../src/lib/components/studio/RunInGamePopover.svelte", import.meta.url),
@@ -515,10 +537,11 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
   assert.doesNotMatch(inspectorSrc, /ensureRunInGameLoaded/);
 });
 
-test("og-card.png, Discord share helpers, and bug repro snippets are valid", () => {
-  const ogPath = join(PREVIEWS_DIR, "og-card.png");
-  assert.ok(existsSync(ogPath), "missing public/previews/og-card.png");
-  assert.ok(statSync(ogPath).size > 20 * 1024, "og-card.png unexpectedly small");
+test("Discord share helpers and bug repro snippets are valid", () => {
+  assert.ok(
+    !existsSync(join(PREVIEWS_DIR, "og-card.png")),
+    "legacy public/previews/og-card.png must stay removed (per-track 1200x630 WebP covers are generated at build time)",
+  );
 
   const rawImg = buildRawAssetUrl("./modern-assets/area-136-modern.webp");
   assert.equal(
@@ -628,11 +651,15 @@ test("zero orphaned media files, zero dirty titles, zero slop, and official shad
   const catalogRaw = readFileSync(join(PREVIEWS_DIR, "catalog.json"), "utf8");
   assert.doesNotMatch(catalogRaw, /layout[- ]lab/i, "catalog.json must not reference retired Layout Lab");
 
+  // Validate public/previews/site.json against SiteConfigSchema
+  const siteConfig = SiteConfigSchema.parse(readJson("site.json"));
+  assert.equal(siteConfig.schema, 1);
+
   // Zero-orphan media gate: every file under public/previews/ must be referenced
   const referenced = new Set<string>([
     "catalog.json",
     "matrix.json",
-    "og-card.png",
+    "site.json",
     "shorts/manifest.json",
     "spells/manifest.json",
   ]);

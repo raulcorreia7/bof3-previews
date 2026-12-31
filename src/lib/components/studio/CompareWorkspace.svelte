@@ -201,15 +201,19 @@
     if (trackAssets.length <= 1) return;
     if (ev.key === "ArrowLeft") {
       ev.preventDefault();
+      ev.stopPropagation();
       stepAsset(-1);
     } else if (ev.key === "ArrowRight") {
       ev.preventDefault();
+      ev.stopPropagation();
       stepAsset(1);
     } else if (ev.key === "Home") {
       ev.preventDefault();
+      ev.stopPropagation();
       if (trackAssets[0]) onSelectAssetKey(trackAssets[0].key);
     } else if (ev.key === "End") {
       ev.preventDefault();
+      ev.stopPropagation();
       const last = trackAssets[trackAssets.length - 1];
       if (last) onSelectAssetKey(last.key);
     }

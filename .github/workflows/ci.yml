@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
@@ -31,4 +33,112 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      - name: Build production gallery with required OG covers
+        env:
+          BOF3_REQUIRE_OG_COVERS: "1"
+        run: npm run build
+      - name: Generate PR preview summary
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { execFileSync } from "node:child_process";
+          import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+          import { gzipSync } from "node:zlib";
+
+          const prNum = process.env.PR_NUMBER ?? "";
+          const baseRef = process.env.BASE_REF || "main";
+          let changedFiles = [];
+          try {
+            const diffOut = execFileSync("git", ["diff", "--name-only", `origin/${baseRef}...HEAD`], {
+              encoding: "utf8",
+            });
+            changedFiles = diffOut.split(/\r?\n/).filter(Boolean);
+          } catch {
+            changedFiles = [];
+          }
+
+          const catalog = JSON.parse(readFileSync("public/previews/catalog.json", "utf8"));
+          const changedTracks = new Set();
+          for (const f of changedFiles) {
+            const m = /^public\/previews\/([^/]+)\//.exec(f);
+            if (m && catalog.tracks.some((t) => t.id === m[1])) changedTracks.add(m[1]);
+          }
+
+          const readWebpDims = (p) => {
+            if (!existsSync(p)) return "missing";
+            const buf = readFileSync(p);
+            if (buf.length < 30 || buf.toString("ascii", 0, 4) !== "RIFF") return "invalid";
+            const chunk = buf.toString("ascii", 12, 16);
+            if (chunk === "VP8X") return `${1 + buf.readUIntLE(24, 3)}x${1 + buf.readUIntLE(27, 3)}`;
+            if (chunk === "VP8 ") return `${buf.readUInt16LE(26) & 0x3fff}x${buf.readUInt16LE(28) & 0x3fff}`;
+            if (chunk === "VP8L") {
+              const bits = buf.readUInt32LE(21);
+              return `${(bits & 0x3fff) + 1}x${((bits >> 14) & 0x3fff) + 1}`;
+            }
+            return "unknown";
+          };
+
+          const indexHtml = readFileSync("dist/index.html", "utf8");
+          const entryJs = /src="\.\/(assets\/index-[^"]+\.js)"/.exec(indexHtml)?.[1];
+          const bootKiB = entryJs && existsSync(`dist/${entryJs}`)
+            ? (gzipSync(readFileSync(`dist/${entryJs}`)).byteLength / 1024).toFixed(2)
+            : "n/a";
+          const ogCount = existsSync("dist/og")
+            ? readdirSync("dist/og").filter((f) => f.endsWith(".webp")).length
+            : 0;
+
+          const lines = [
+            "<!-- bof3-pr-preview -->",
+            `## PR #${prNum} Preview`,
+            "",
+            `- **Initial boot JS (gzip)**: \`${bootKiB} KiB\` (budget \`<= 140.00 KiB\`)`,
+            `- **Generated 1200x630 WebP OG covers**: \`${ogCount}\` files in \`dist/og/\``,
+            `- **Local preview command**: \`make preview-pr PR=${prNum}\` (artifact \`pr-preview-pr${prNum}\`, retained 7 days)`,
+            "",
+          ];
+
+          if (changedTracks.size > 0) {
+            lines.push("| Track | Route | OG Cover | Share Summary |", "| --- | --- | --- | --- |");
+            for (const id of [...changedTracks].sort()) {
+              const pagePath = `dist/p/${id}/index.html`;
+              const html = existsSync(pagePath) ? readFileSync(pagePath, "utf8") : "";
+              const desc = (/<meta property="og:description" content="([^"]*)">/.exec(html)?.[1] ?? "")
+                .replace(/\|/g, "\\|");
+              const dims = readWebpDims(`dist/og/${id}.webp`);
+              lines.push(`| \`${id}\` | \`/p/${id}/\` | \`${dims}\` | ${desc} |`);
+            }
+            lines.push("");
+          } else {
+            lines.push("No track media directories changed in this PR. Landing covers (`/og/{index,studio,play}.webp`) and all share routes built cleanly.", "");
+          }
+
+          const md = lines.join("\n");
+          mkdirSync("node_modules/.cache", { recursive: true });
+          writeFileSync("node_modules/.cache/pr-preview-summary.md", md, "utf8");
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`, "utf8");
+          }
+          EOF
+      - name: Upload PR preview artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-preview-pr${{ github.event.number }}
+          path: dist
+          retention-days: 7
+      - name: Post or update PR preview comment
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          COMMENT_ID=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '[.[] | select(.body | contains("<!-- bof3-pr-preview -->")) | .id][0] // empty')
+          if [ -n "$COMMENT_ID" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${COMMENT_ID}" -F body=@node_modules/.cache/pr-preview-summary.md >/dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@node_modules/.cache/pr-preview-summary.md >/dev/null
+          fi

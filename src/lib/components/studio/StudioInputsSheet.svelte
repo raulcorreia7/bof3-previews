@@ -297,6 +297,11 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
       resetEngineOverride();
       return;
     }
+    if (val === "custom") {
+      const inputEl = document.querySelector<HTMLInputElement>('[data-testid="custom-engine-url"]');
+      inputEl?.focus();
+      return;
+    }
     if (val.startsWith("engine:")) {
       const id = val.slice("engine:".length);
       const found = serverEngines.find((e) => e.id === id);
@@ -664,7 +669,11 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
             value={engineSelectValue}
             onValueChange={handleEngineSelectChange}
           >
-            <Select.Trigger class="h-8 w-full justify-between bg-background text-xs">
+            <Select.Trigger
+              aria-label="WASM Engine Runtime"
+              data-testid="engine-runtime-select"
+              class="h-8 w-full justify-between bg-background text-xs"
+            >
               <span class="truncate">
                 {#if engineSelectValue === "auto"}
                   Auto (Latest)
@@ -693,6 +702,7 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
           <div class="flex gap-1.5">
             <Input
               bind:value={customEngineUrl}
+              data-testid="custom-engine-url"
               placeholder="https://... or http://127.0.0.1:8765/engines/enhanced/"
               class="h-8 text-xs"
             />

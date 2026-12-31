@@ -601,10 +601,10 @@
       } else if (ev.key === "." && isVideo) {
         ev.preventDefault();
         stepFrame(1);
-      } else if (ev.key === "ArrowLeft" && (view === "wipe" || view === "vwipe")) {
+      } else if (ev.key === "ArrowLeft" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
         ev.preventDefault();
         setSplit(localSplit - (ev.shiftKey ? 10 : 2));
-      } else if (ev.key === "ArrowRight" && (view === "wipe" || view === "vwipe")) {
+      } else if (ev.key === "ArrowRight" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
         ev.preventDefault();
         setSplit(localSplit + (ev.shiftKey ? 10 : 2));
       } else if (ev.key === "0" && (view === "wipe" || view === "vwipe")) {

@@ -7,6 +7,7 @@ import {
   type ProjectId,
   PROJECTS,
   ShortsManifestSchema,
+  SiteConfigSchema,
   SPELL_ELEMENTS,
   SPELL_STATUSES,
   type SpellElement,
@@ -20,11 +21,61 @@ export {
   type PreviewCategory,
   type ProjectId,
   PROJECTS,
+  SiteConfigSchema,
   SPELL_ELEMENTS,
   SPELL_STATUSES,
   type SpellElement,
   type SpellStatus,
 };
+
+export interface OgCrop {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface OgSpec {
+  src?: string;
+  crop?: OgCrop;
+  mode?: "cover" | "card";
+  padColor?: string;
+}
+
+export interface ShareSpec {
+  summary?: string;
+  og?: OgSpec;
+}
+
+export interface ReproSpec {
+  launcher?: string;
+  cli?: string;
+  args?: string[];
+  preset?: string;
+  encounter?: number;
+  area?: number;
+  origin?: [number, number];
+  cameraOffsetY?: number;
+}
+
+export interface ProjectLauncherConfig {
+  launcher: string;
+  binary?: string;
+  cli?: string;
+  defaultPreset?: string;
+  includeModsDir?: boolean;
+  useEnhancedPresets?: boolean;
+}
+
+export interface SiteConfig {
+  schema: 1;
+  landingCovers: {
+    index: OgSpec;
+    studio: OgSpec;
+    play: OgSpec;
+  };
+  projects: Record<ProjectId, ProjectLauncherConfig>;
+}
 
 export const PROJECT_LABELS: Record<ProjectId, string> = {
   enhanced: "BOF3 Enhanced",
@@ -81,6 +132,7 @@ export interface PreviewEntry {
   resolution?: string;
   hasAudio?: boolean;
   audioNote?: string;
+  repro?: ReproSpec;
 }
 
 export interface PreviewTrack {
@@ -96,6 +148,8 @@ export interface PreviewTrack {
   updatedAt?: string;
   order?: number;
   summary?: string;
+  share?: ShareSpec;
+  repro?: ReproSpec;
   baseCommit?: string;
   commit?: string;
   overviewImage?: string;
@@ -116,6 +170,8 @@ export interface CatalogTrack {
   updatedAt?: string;
   order?: number;
   summary?: string;
+  share?: ShareSpec;
+  repro?: ReproSpec;
   manifest: string;
   metrics: MetricItem[];
 }
@@ -290,6 +346,8 @@ export function parseCatalog(raw: unknown): Catalog {
       updatedAt: track.updated_at,
       order: track.order,
       summary: track.summary,
+      share: track.share,
+      repro: track.repro,
       manifest: track.manifest,
       metrics: toMetricItems(track.metrics),
     })),
@@ -359,8 +417,21 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
         resolution: entry.resolution,
         hasAudio: entry.hasAudio ?? false,
         audioNote: entry.audioNote,
+        repro: entry.repro,
       };
     });
+    const mergedShare: ShareSpec | undefined =
+      catalogTrack.share || data.share
+        ? {
+            summary: data.share?.summary ?? catalogTrack.share?.summary,
+            og:
+              catalogTrack.share?.og || data.share?.og
+                ? { ...catalogTrack.share?.og, ...data.share?.og }
+                : undefined,
+          }
+        : undefined;
+    const mergedRepro: ReproSpec | undefined =
+      catalogTrack.repro || data.repro ? { ...catalogTrack.repro, ...data.repro } : undefined;
     return {
       id: data.track,
       project: catalogTrack.project,
@@ -374,6 +445,8 @@ export function parseTrackManifest(catalogTrack: CatalogTrack, raw: unknown): Pr
       updatedAt: catalogTrack.updatedAt,
       order: catalogTrack.order,
       summary: catalogTrack.summary,
+      share: mergedShare,
+      repro: mergedRepro,
       baseCommit: data.base_commit,
       commit: data.commit,
       entries,
