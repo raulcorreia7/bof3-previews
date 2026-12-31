@@ -758,7 +758,7 @@
   });
 </script>
 
-<div class="flex shrink-0 flex-col gap-2 [@media(min-height:700px)]:min-h-0 [@media(min-height:700px)]:flex-1 [@media(min-height:700px)]:shrink">
+<div class="flex shrink-0 flex-col gap-2 [@media(min-width:768px)_and_(min-height:700px)]:min-h-0 [@media(min-width:768px)_and_(min-height:700px)]:flex-1 [@media(min-width:768px)_and_(min-height:700px)]:shrink">
   <!-- Stage Top Toolbar -->
   <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/80 px-2.5 py-1.5 sm:flex-nowrap">
     {#if !hideHeader}
@@ -996,7 +996,7 @@
     {:else}
       <div
         data-testid="stage-viewport"
-        class="stage-viewport-fit relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
+        class="stage-viewport-fit relative flex min-h-[160px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 [@media(min-width:768px)_and_(min-height:700px)]:min-h-[220px] [@media(min-width:768px)_and_(min-height:700px)]:flex-1 [@media(min-width:768px)_and_(min-height:700px)]:shrink"
       >
         <img
           src={loopImageSrc}
@@ -1009,7 +1009,7 @@
   {:else}
   <div
     data-testid="stage-viewport"
-    class="stage-viewport-fit relative flex min-h-[160px] flex-1 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 md:min-h-[220px]"
+    class="stage-viewport-fit relative flex min-h-[160px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 [@media(min-width:768px)_and_(min-height:700px)]:min-h-[220px] [@media(min-width:768px)_and_(min-height:700px)]:flex-1 [@media(min-width:768px)_and_(min-height:700px)]:shrink"
   >
     {#if isPairedVideo}
       <!-- PERSISTENT PAIRED / TRIPLE <video> ELEMENTS: never unmounted across mode switches -->
@@ -1034,7 +1034,7 @@
         {#if hasVanillaVideo}
           <div
             class={view === "triple"
-              ? "relative overflow-hidden rounded-lg border bg-black"
+              ? "relative flex items-center justify-center overflow-hidden rounded-lg border bg-black"
               : "pointer-events-none invisible absolute"}
           >
             <video
@@ -1072,7 +1072,7 @@
         <!-- Before (B) Video (or active left stream in 2-way A<->C / A<->B) -->
         <div
           class={view === "side" || (view === "triple" && hasVanillaVideo)
-            ? "relative overflow-hidden rounded-lg border bg-black"
+            ? "relative flex items-center justify-center overflow-hidden rounded-lg border bg-black"
             : `relative flex max-h-[var(--stage-media-max-h,66vh)] items-center justify-center ${
                 showBeforeVideo ? "" : "pointer-events-none invisible absolute"
               }`}
@@ -1111,7 +1111,7 @@
         <!-- After (C) Video: Immutable Audio Master Clock -->
         <div
           class={view === "side" || (view === "triple" && hasVanillaVideo)
-            ? "relative overflow-hidden rounded-lg border bg-black"
+            ? "relative flex items-center justify-center overflow-hidden rounded-lg border bg-black"
             : view === "wipe" || view === "vwipe"
               ? "pointer-events-none absolute inset-0 flex items-center justify-center"
               : `absolute inset-0 flex items-center justify-center ${
