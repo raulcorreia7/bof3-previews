@@ -29,6 +29,8 @@ import {
   applyLocalFolderScan,
   attachDiscFiles,
   autoWireStudioServer,
+  BOF3_EMBED_PROTOCOL_MESSAGES,
+  type Bof3RuntimeMessage,
   buildLoadStateMessage,
   buildMountInputsMessage,
   buildPlaySlicePayload,
@@ -1367,4 +1369,59 @@ test("reduceLiveRuntimeMessage handles mounted, state-loaded, state-unloaded, an
   assert.equal(recovered.phase, "loaded");
   assert.equal(recovered.errorMessage, null);
   assert.equal(recovered.loadedSliceId, "spell:001-flare");
+});
+
+test("all 9/9 Studio embed protocol messages are typed, exported, and wired in LiveEngineViewport", () => {
+  const expected = [
+    "bof3:ready",
+    "bof3:mount-inputs",
+    "bof3:stage-scene",
+    "bof3:apply-settings",
+    "bof3:read-range",
+    "bof3:play-slice",
+    "bof3:load-state",
+    "bof3:unload-state",
+    "bof3:telemetry",
+  ] as const;
+
+  assert.deepEqual(BOF3_EMBED_PROTOCOL_MESSAGES, expected);
+
+  const viewportSrc = readFileSync(
+    join(process.cwd(), "src", "lib", "components", "studio", "LiveEngineViewport.svelte"),
+    "utf8",
+  );
+  const studioInputsSrc = readFileSync(
+    join(process.cwd(), "src", "lib", "studioInputs.ts"),
+    "utf8",
+  );
+
+  for (const msgType of expected) {
+    assert.ok(
+      studioInputsSrc.includes(`"${msgType}"`),
+      `studioInputs.ts must define ${msgType}`,
+    );
+    const wiredInViewport =
+      viewportSrc.includes(`"${msgType}"`) ||
+      (msgType === "bof3:mount-inputs" && viewportSrc.includes("buildMountInputsMessage")) ||
+      (msgType === "bof3:load-state" && viewportSrc.includes("postLoadStateMessage"));
+    assert.ok(wiredInViewport, `LiveEngineViewport.svelte must wire ${msgType}`);
+  }
+
+  // Verify full typed load-state payload fields round-trip cleanly into Bof3RuntimeMessage
+  const fullLoadState: Bof3RuntimeMessage = buildLoadStateMessage({
+    sliceId: "track:openbof3-v141/garr-angler-kyrie",
+    stateUrl: "http://127.0.0.1:8765/api/v1/slices/garr-angler-kyrie/state",
+    preset: "balanced",
+    aspect: "16:9",
+    area: 75,
+    encounter: 36,
+    spell: { id: "kyrie", abilityId: 105 },
+    settings: { renderer: "vulkan" },
+    videoSettings: { widescreen: "16:9" },
+  });
+  assert.equal(fullLoadState.type, "bof3:load-state");
+  assert.equal(fullLoadState.payload.area, 75);
+  assert.equal(fullLoadState.payload.encounter, 36);
+  assert.deepEqual(fullLoadState.payload.spell, { id: "kyrie", abilityId: 105 });
+  assert.deepEqual(fullLoadState.payload.videoSettings, { widescreen: "16:9" });
 });

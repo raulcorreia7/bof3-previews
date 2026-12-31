@@ -2,6 +2,25 @@
   "schema": 1,
   "shorts": [
     {
+      "id": "openbof3-v141-garr-kyrie-battle",
+      "project": "openbof3",
+      "title": "OpenBOF3 v1.4.1: Garr Casting Kyrie (105) vs Angler (16:9)",
+      "tag": "Spells & VFX",
+      "summary": "7.02-second 1280x720 lockstep motion pair (0.000s drift) with original SPU+XA engine audio comparing strict Vanilla (4:3) against Enhanced (16:9) during Garr's full Kyrie (105) rainbow arc cast against Angler on Steel Beach.",
+      "video": "shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
+      "before_video": "shorts/openbof3-v141-garr-kyrie-battle-before.mp4",
+      "after_video": "shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9)",
+      "poster": "shorts/openbof3-v141-garr-kyrie-battle-poster.webp",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "duration": 7.02,
+      "size_kb": 2678,
+      "related_track": "openbof3-v141-production-hardening"
+    },
+    {
       "id": "openbof3-v140-dauna-shatter",
       "project": "openbof3",
       "title": "OpenBOF3 v1.4.0: Dauna Mine Crystal Shatter & Whelp Hatching (16:9)",

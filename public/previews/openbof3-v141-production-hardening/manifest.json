@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "track": "openbof3-v141-production-hardening",
+  "title": "OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi",
+  "commit": "d5e8d2e7",
+  "entries": [
+    {
+      "id": "openbof3-v141-garr-kyrie-battle",
+      "title": "Garr Casting Kyrie (105) vs Angler (Live Real-Audio 16:9)",
+      "category": "Spells & VFX",
+      "scene": "battle/36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "clip": "../shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
+      "before_video": "../shorts/openbof3-v141-garr-kyrie-battle-before.mp4",
+      "after_video": "../shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
+      "poster": "../shorts/openbof3-v141-garr-kyrie-battle-poster.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9)",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "duration_s": 7.02,
+        "drift_s": 0,
+        "audio_hz": 44100,
+        "vulkan_vuids": 0
+      }
+    },
+    {
+      "id": "cedar-woods-widescreen",
+      "title": "Cedar Woods Edge-to-Edge Widescreen (Zero Sawtooth + Wing Trees)",
+      "category": "Boss & Widescreen",
+      "scene": "area/9",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/cedar-woods-widescreen.webp",
+      "after": "after/cedar-woods-widescreen.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9, Zero Sawtooth)",
+      "zoom": "zoom/cedar-woods-widescreen.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "widescreen_sawtooth": 0,
+        "group": "Widescreen & Ultrawide"
+      }
+    },
+    {
+      "id": "wyndia-21x9-widescreen",
+      "title": "Wyndia Ultrawide (21:9 Full Wing Trees & Pillars)",
+      "category": "Boss & Widescreen",
+      "scene": "area/37",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "21:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/wyndia-21x9-widescreen.webp",
+      "after": "after/wyndia-21x9-widescreen.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (21:9 Ultrawide)",
+      "zoom": "zoom/wyndia-21x9-widescreen.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "aspect": "21:9",
+        "group": "Widescreen & Ultrawide"
+      }
+    },
+    {
+      "id": "garr-angler-kyrie",
+      "title": "Garr Casting Kyrie (105) Rainbow VFX vs Angler",
+      "category": "Spells & VFX",
+      "scene": "battle/36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "ability_id": 105
+      },
+      "before": "before/garr-angler-kyrie.webp",
+      "after": "after/garr-angler-kyrie.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9, Seamless Rainbow)",
+      "zoom": "zoom/garr-angler-kyrie.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "ability_id": 105,
+        "encounter_id": 36,
+        "group": "Spells & Boss VFX"
+      }
+    },
+    {
+      "id": "dragon-accession-151",
+      "title": "Ryu Dragon Accession (151) Lightning Beam & Shockwave",
+      "category": "Spells & VFX",
+      "scene": "battle/36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "ability_id": 151
+      },
+      "before": "before/dragon-accession-151.webp",
+      "after": "after/dragon-accession-151.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9, AgX Tone Map)",
+      "zoom": "zoom/dragon-accession-151.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "ability_id": 151,
+        "encounter_id": 36,
+        "group": "Spells & Boss VFX"
+      }
+    },
+    {
+      "id": "myria-station-lasers",
+      "title": "Myria Station (#168) Focused Red Security Lasers",
+      "category": "Lighting & Shadows",
+      "scene": "area/168",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "preset": "balanced"
+      },
+      "before": "before/myria-station-lasers.webp",
+      "after": "after/myria-station-lasers.webp",
+      "before_label": "Strict Vanilla (4:3)",
+      "after_label": "Enhanced (16:9, Focused Beams)",
+      "zoom": "zoom/myria-station-lasers.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "area_id": 168,
+        "group": "Lighting & Lasers"
+      }
+    },
+    {
+      "id": "rmlui-classic-ja-mod",
+      "title": "Classic Royal-Blue RmlUi (--lang ja + ModWidgets, Zero Double UI)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "battle/36",
+      "preset": "balanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "resolution": "1280x720",
+        "ui_backend": "document",
+        "lang": "ja"
+      },
+      "before": "before/rmlui-classic-ja-mod.webp",
+      "after": "after/rmlui-classic-ja-mod.webp",
+      "before_label": "Strict Vanilla (4:3 PS1 HUD)",
+      "after_label": "RmlUi Classic Blue (ja + ModWidgets)",
+      "zoom": "zoom/rmlui-classic-ja-mod.webp",
+      "metrics": {
+        "vulkan_vuids": 0,
+        "double_ui_layers": 0,
+        "locale": "ja",
+        "group": "UI & Localization"
+      }
+    }
+  ]
+}

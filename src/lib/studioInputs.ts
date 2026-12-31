@@ -266,6 +266,29 @@ export interface Bof3TelemetryMessage {
   gpuName?: string;
 }
 
+export const BOF3_EMBED_PROTOCOL_MESSAGES = [
+  "bof3:ready",
+  "bof3:mount-inputs",
+  "bof3:stage-scene",
+  "bof3:apply-settings",
+  "bof3:read-range",
+  "bof3:play-slice",
+  "bof3:load-state",
+  "bof3:unload-state",
+  "bof3:telemetry",
+] as const;
+
+export type Bof3EmbedProtocolMessageType = (typeof BOF3_EMBED_PROTOCOL_MESSAGES)[number];
+
+export type Bof3OutboundRuntimeMessage =
+  | Bof3MountInputsMessage
+  | Bof3StageSceneMessage
+  | Bof3ApplySettingsMessage
+  | Bof3PlaySliceMessage
+  | Bof3LoadStateMessage
+  | Bof3UnloadStateMessage
+  | Bof3ReadRangeResponse;
+
 export type Bof3InboundRuntimeMessage =
   | Bof3ReadyMessage
   | Bof3MountedMessage
@@ -274,6 +297,8 @@ export type Bof3InboundRuntimeMessage =
   | Bof3ErrorMessage
   | Bof3ReadRangeRequest
   | Bof3TelemetryMessage;
+
+export type Bof3RuntimeMessage = Bof3OutboundRuntimeMessage | Bof3InboundRuntimeMessage;
 
 export type LiveRuntimePhase =
   | "waiting"
