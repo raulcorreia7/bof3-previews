@@ -18,7 +18,7 @@
         "area_id": 75,
         "encounter_id": 36,
         "origin": "34, 26.5",
-        "yaw": 45
+        "camera_offset_y": 45
       },
       "clip": "../shorts/openbof3-v141-garr-kyrie-battle-after.mp4",
       "before_video": "../shorts/openbof3-v141-garr-kyrie-battle-before.mp4",
@@ -36,6 +36,17 @@
         "drift_s": 0,
         "audio_hz": 44100,
         "vulkan_vuids": 0
+      },
+      "repro": {
+        "launcher": "bof3-client",
+        "preset": "balanced",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -98,7 +109,7 @@
         "area_id": 75,
         "encounter_id": 36,
         "origin": "34, 26.5",
-        "yaw": 45
+        "camera_offset_y": 45
       },
       "before": "before/garr-angler-kyrie.webp",
       "after": "after/garr-angler-kyrie.webp",
@@ -112,6 +123,17 @@
         "area_id": 75,
         "changed_px": 907966,
         "group": "Spells & Boss VFX"
+      },
+      "repro": {
+        "launcher": "bof3-client",
+        "preset": "balanced",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -128,7 +150,7 @@
         "area_id": 75,
         "encounter_id": 36,
         "origin": "34, 26.5",
-        "yaw": 45
+        "camera_offset_y": 45
       },
       "before": "before/dragon-accession-151.webp",
       "after": "after/dragon-accession-151.webp",
@@ -142,6 +164,17 @@
         "area_id": 75,
         "changed_px": 906058,
         "group": "Spells & Boss VFX"
+      },
+      "repro": {
+        "launcher": "bof3-client",
+        "preset": "balanced",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -182,7 +215,7 @@
         "area_id": 75,
         "encounter_id": 36,
         "origin": "34, 26.5",
-        "yaw": 45
+        "camera_offset_y": 45
       },
       "before": "before/rmlui-classic-ja-mod.webp",
       "after": "after/rmlui-classic-ja-mod.webp",
@@ -197,7 +230,34 @@
         "encounter_id": 36,
         "changed_px": 921017,
         "group": "UI & Localization"
+      },
+      "repro": {
+        "launcher": "bof3-client",
+        "preset": "balanced",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45,
+        "args": [
+          "--ui-backend",
+          "document",
+          "--lang",
+          "ja"
+        ]
       }
     }
-  ]
+  ],
+  "share": {
+    "summary": "16:9 and 21:9 widescreen fields, void-free Steel Beach Angler battle magic, focused lasers, and modernized Japanese BOF3 RmlUi.",
+    "og": {
+      "src": "openbof3-v141-production-hardening/after/garr-angler-kyrie.webp"
+    }
+  },
+  "repro": {
+    "launcher": "bof3-client",
+    "preset": "balanced"
+  }
 }

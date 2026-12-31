@@ -28,7 +28,12 @@
       "audioNote": "Original engine playback audio",
       "metrics": {
         "changed_px": 514398,
-        "duration_s": 2.04
+        "duration_s": 5.05
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
       }
     },
     {
@@ -49,11 +54,15 @@
       "before_label": "Classic Baseline",
       "after_label": "Diorama (Passive Chrysm)",
       "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
+      "hasAudio": false,
       "metrics": {
         "changed_px": 599738,
-        "duration_s": 2.04
+        "duration_s": 5.05
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24
       }
     },
     {
@@ -79,7 +88,12 @@
       "metrics": {
         "prism_delta": "+1.26 R / -0.54 G / -2.20 B (5,312 samples, neutral dielectric)",
         "changed_px": 901499,
-        "duration_s": 2.04
+        "duration_s": 5.05
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
       }
     },
     {
@@ -148,9 +162,9 @@
         "encounter_id": 28,
         "area_id": 77,
         "origin": "46, 6",
-        "yaw": 229,
         "actor_slot": 3,
-        "target_slot": 0
+        "target_slot": 0,
+        "camera_offset_y": 229
       },
       "clip": "../shorts/v0161-chrysm-eye-beam-after.mp4",
       "before_video": "../shorts/v0161-chrysm-eye-beam-before.mp4",
@@ -163,9 +177,20 @@
       "audioNote": "Original engine playback audio",
       "metrics": {
         "vblank": 4346,
-        "contact_xy": "902, 507",
         "changed_px": 353906,
-        "duration_s": 4.05
+        "duration_s": 8.73,
+        "beam_core_centroid_xy": "902, 507"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 28,
+        "area": 77,
+        "origin": [
+          46,
+          6
+        ],
+        "cameraOffsetY": 229
       }
     },
     {
@@ -181,6 +206,11 @@
       "metrics": {
         "vblank": 4238,
         "changed_px": 514398
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
       }
     },
     {
@@ -196,6 +226,11 @@
       "metrics": {
         "crop_rect": "718, 420, 460, 296",
         "changed_px": 280352
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
       }
     },
     {
@@ -239,6 +274,11 @@
         "vblank": 4238,
         "changed_px": 901499,
         "prism_delta": "+1.26 R / -0.54 G / -2.20 B (5,312 samples, neutral dielectric)"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
       }
     },
     {
@@ -254,6 +294,11 @@
       "metrics": {
         "crop_rect": "88, 60, 478, 356",
         "changed_px": 676916
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
       }
     },
     {
@@ -313,6 +358,11 @@
       "metrics": {
         "vblank": 4238,
         "changed_px": 599738
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24
       }
     },
     {
@@ -343,9 +393,9 @@
         "encounter_id": 28,
         "area_id": 77,
         "origin": "46, 6",
-        "yaw": 229,
         "actor_slot": 3,
-        "target_slot": 0
+        "target_slot": 0,
+        "camera_offset_y": 229
       },
       "before": "before/eye-beam.webp",
       "after": "after/eye-beam.webp",
@@ -354,8 +404,29 @@
       "metrics": {
         "vblank": 4346,
         "changed_px": 353906,
-        "contact_xy": "902, 507"
+        "beam_core_centroid_xy": "902, 507"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 28,
+        "area": 77,
+        "origin": [
+          46,
+          6
+        ],
+        "cameraOffsetY": 229
       }
     }
-  ]
+  ],
+  "share": {
+    "summary": "Neutral passive Chrysm on Plant and Dauna Mine, focused Myria Station laser barriers, and authentic Eye Beam impact at Gazer #28.",
+    "og": {
+      "src": "chrysm-lasers-fix/after/049-plant.webp"
+    }
+  },
+  "repro": {
+    "launcher": "bof3-enhanced",
+    "preset": "diorama"
+  }
 }

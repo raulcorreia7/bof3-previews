@@ -112,6 +112,11 @@
       "zoom": "zoom/battle-16x9-balanced.webp",
       "metrics": {
         "vulkan_vuids": 0
+      },
+      "repro": {
+        "launcher": "bof3-client",
+        "preset": "balanced",
+        "area": 24
       }
     },
     {
@@ -158,5 +163,9 @@
         "vulkan_vuids": 0
       }
     }
-  ]
+  ],
+  "repro": {
+    "launcher": "bof3-client",
+    "preset": "balanced"
+  }
 }

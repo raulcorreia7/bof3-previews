@@ -29,6 +29,17 @@
         "frames": 319,
         "still_changed_px": 5512,
         "vanilla_parity": "0 LSB (42/42)"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -154,6 +165,17 @@
       "metrics": {
         "changed_px": 18684,
         "vanilla_parity": "0 LSB (42/42)"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -175,6 +197,17 @@
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
         "changed_px": 5512
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 36,
+        "area": 75,
+        "origin": [
+          34,
+          26.5
+        ],
+        "cameraOffsetY": 45
       }
     },
     {
@@ -200,6 +233,12 @@
       "after_label": "Fixed Moving Rainbow",
       "metrics": {
         "changed_px": 21320
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 1,
+        "area": 24
       }
     },
     {
@@ -223,5 +262,9 @@
         "changed_px": 417
       }
     }
-  ]
+  ],
+  "repro": {
+    "launcher": "bof3-enhanced",
+    "preset": "diorama"
+  }
 }
