@@ -8,7 +8,7 @@ import {
   PROJECTS,
 } from "./model.ts";
 
-export const APP_VIEWS = ["compare", "matrix", "spells"] as const;
+export const APP_VIEWS = ["compare", "matrix", "spells", "studio"] as const;
 export type AppView = (typeof APP_VIEWS)[number];
 
 export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
@@ -51,6 +51,7 @@ export interface UrlState {
   split: number;
   t: number | null;
   pixel: boolean;
+  tab: string | null;
 }
 
 export const DEFAULT_URL_STATE: UrlState = {
@@ -77,6 +78,7 @@ export const DEFAULT_URL_STATE: UrlState = {
   split: 50,
   t: null,
   pixel: false,
+  tab: null,
 };
 
 export interface ItemRef {
@@ -177,6 +179,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
 
   const rawPixel = params.get("pixel");
   const pixel = rawPixel === "1" || rawPixel === "true";
+  const tab = params.get("tab")?.trim() || null;
 
   const rawPr = params.get("pr")?.trim().replace(/^#/, "") || null;
   const rawGroup = params.get("group")?.trim().toLowerCase();
@@ -242,6 +245,7 @@ export function parseUrlState(search: string, hash = ""): UrlState {
     split,
     t,
     pixel,
+    tab,
   };
 }
 
@@ -271,6 +275,8 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
     if (state.item) params.set("item", state.item);
     if (state.mode !== "slider") params.set("mode", state.mode);
     if (state.pixel) params.set("pixel", "1");
+  } else if (state.view === "studio") {
+    if (state.tab && state.tab !== "overview") params.set("tab", state.tab);
   } else {
     if (state.group && state.group !== "domain") params.set("group", state.group);
     if (state.pr) params.set("pr", state.pr.replace(/^#/, ""));

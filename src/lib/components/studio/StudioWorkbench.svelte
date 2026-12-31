@@ -99,6 +99,14 @@
   let inputs = $state<StudioInputsState>(loadPersistedInputs());
   let telemetry = $state<StreamTelemetry>({ ...EMPTY_TELEMETRY });
   let searchInputRef = $state<HTMLInputElement | null>(null);
+  let StudioWorkspaceComp = $state<typeof import("./authoring/StudioAuthoringWorkspace.svelte").default | null>(null);
+
+  $effect(() => {
+    if (urlState.view !== "studio" || StudioWorkspaceComp) return;
+    void import("./authoring/StudioAuthoringWorkspace.svelte").then((mod) => {
+      StudioWorkspaceComp = mod.default;
+    });
+  });
 
   // Sync URL state on browser popstate / hashchange
   $effect(() => {
@@ -456,6 +464,8 @@
         handleSwitchView("matrix");
       } else if (ev.key === "3" && hasSpells) {
         handleSwitchView("spells");
+      } else if (ev.key === "4") {
+        handleSwitchView("studio");
       } else if (ev.key === "Escape") {
         if (focusMode) {
           focusMode = false;
@@ -714,6 +724,19 @@
               {lightboxOpen}
               onLightboxOpenChange={(o) => (lightboxOpen = o)}
             />
+          {:else if urlState.view === "studio"}
+            {#if StudioWorkspaceComp}
+              <StudioWorkspaceComp
+                {inputs}
+                activeTab={urlState.tab}
+                onSelectTab={(tab) => updateUrl({ view: "studio", tab })}
+                onOpenInputs={() => (inputsOpen = true)}
+              />
+            {:else}
+              <div class="flex flex-1 items-center justify-center text-xs text-muted-foreground">
+                Loading Studio Workspace...
+              </div>
+            {/if}
           {:else}
             <CompareWorkspace
               {activeTrack}

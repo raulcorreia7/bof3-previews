@@ -14,6 +14,7 @@
   import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
   import SparklesIcon from "@lucide/svelte/icons/sparkles";
   import SunIcon from "@lucide/svelte/icons/sun";
+  import WrenchIcon from "@lucide/svelte/icons/wrench";
   import { setMode, userPrefersMode } from "mode-watcher";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import * as Breadcrumb from "$lib/components/ui/breadcrumb/index.js";
@@ -194,7 +195,7 @@
       type="single"
       value={view}
       onValueChange={(next) => {
-        if (next === "compare" || next === "matrix" || next === "spells") {
+        if (next === "compare" || next === "matrix" || next === "spells" || next === "studio") {
           onSwitchView(next);
         }
       }}
@@ -218,6 +219,13 @@
           <span>Spells</span>
         </ToggleGroup.Item>
       {/if}
+      <ToggleGroup.Item value="studio" class="h-6.5 gap-1 px-2.5 text-xs">
+        <WrenchIcon class="size-3.5" />
+        <span>Studio</span>
+        {#if studioConnected}
+          <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        {/if}
+      </ToggleGroup.Item>
     </ToggleGroup.Root>
   </div>
 
