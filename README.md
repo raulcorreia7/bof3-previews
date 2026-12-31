@@ -1,8 +1,12 @@
 # bof3-previews
 
+![BOF3 Previews before and after workbench](docs/assets/og-card.webp)
+
 Visual before/after review workbench for Breath of Fire III remaster assets, modern lighting and shadows, water and atmosphere, battle spells and VFX, boss widescreen, and UI.
 
-Live workbench: https://raulcorreia7.github.io/bof3-previews/
+## Previews
+
+The live workbench is https://raulcorreia7.github.io/bof3-previews/ and the [preview guide](docs/previews.md) lists every track with its discussion, reproduction steps, and engine settings. The hero image is a 1200x630 WebP compressed from `public/previews/og-card.png`.
 
 ## Studio workbench
 
@@ -47,13 +51,17 @@ docker compose up -d
 
 ## Local development
 
-```bash
-npm ci
-npm run lint
-npm test
-npm run build
-npm run dev
+From a fresh clone with Node 26 (`.node-version`) and `ffprobe` (from `ffmpeg`) on `PATH`:
+
+```sh
+git clone https://github.com/raulcorreia7/bof3-previews.git
+cd bof3-previews
+make setup   # npm ci from package-lock.json
+make check   # type-check, media tests, production build
 ```
+
+`make check` matches CI (`npm run lint`, `npm test`, and `npm run build`); `make dev` starts the Vite
+development server. The same npm scripts live in `package.json`.
 
 ## Legal
 
