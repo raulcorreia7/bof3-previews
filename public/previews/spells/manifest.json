@@ -7,7 +7,7 @@
     "catalogued_action_ids": 215,
     "dragon_breaths": 13,
     "four_tier_sets": 0,
-    "pending_audit_note": "215 named actions, 7 overlays and 19 status states. Status records the original audit. Review targeting for 130, 138 and 150 and refresh the learned form of Kyrie 207. The five PR #323 pairs use 1280x720 captures. All other pairs use 320x240 captures."
+    "pending_audit_note": "215 named actions, 7 overlays and 19 status states. Status records the original audit. Ten recaptured pairs (PR #323: 064, 105, 128, 139, 217; Wave 3E: 001, 130, 138, 150, 207) use 1280x720 lossless captures on authentic encounters; all other pairs use 320x240 captures."
   },
   "spells": [
     {
@@ -30,7 +30,7 @@
         "no_stray_pixels": true,
         "vanilla_parity": true
       },
-      "finding": "Recaptured on certified build 37643e6c in authentic encounter 2 (Mount Glaus, area 23, origin 30,26): Nue (actor slot 3) leaps and stomps Adult Ryu (target slot 0) at VBlank 4376 (cast VBlank 4070).",
+      "finding": "Recaptured on certified build 37643e6c in authentic kid-era encounter 2 (Mount Glaus, area 23, origin 30,26) using the adult sandbox party (Ryu, Rei, Momo): Nue (actor slot 3) leaps and stomps Adult Ryu (target slot 0) at VBlank 4376 (cast VBlank 4070, completed VBlank 4562).",
       "track_id": "spell-vfx",
       "entry_id": "001-nue-stomp",
       "setting": "spell_particles = \"strong\""
@@ -3021,7 +3021,7 @@
         "no_stray_pixels": true,
         "vanilla_parity": true
       },
-      "finding": "Recaptured on certified build 37643e6c in authentic encounter 55 (Myria, area 198, origin 23,18, yaw 230): Myria (actor slot 3) targets party_side (128), placing the skull cloud and six glowing rings directly over Ryu, Rei, and Momo at VBlank 4260 (cast VBlank 4064).",
+      "finding": "Recaptured on certified build 37643e6c in authentic encounter 55 (Myria, area 198, origin 23,18, camera offset Y 230): Myria (actor slot 3) targets party_side (128), placing the skull cloud and six glowing rings directly over Ryu, Rei, and Momo at VBlank 4260 (cast VBlank 4064, completed VBlank 4424).",
       "track_id": "spell-vfx",
       "entry_id": "130-venom",
       "setting": "spell_particles = \"strong\"",
@@ -3217,7 +3217,7 @@
         "no_stray_pixels": true,
         "vanilla_parity": true
       },
-      "finding": "Recaptured on certified build 37643e6c in authentic encounter 38 (Ammonite, area 134, origin 52.5,37.5, yaw 180): Ammonite (actor slot 3) targets self (slot 3, matching retail ABILITY_TYPE_HEAL and ABILITY_TARGET_USER), with shells launching upward into the blast over Ammonite at VBlank 4180 (cast VBlank 4062).",
+      "finding": "Recaptured on certified build 37643e6c in authentic encounter 38 (Ammonite, area 134, origin 52.5,37.5, camera offset Y 180): Ammonite (actor slot 3) targets self (slot 3, matching retail ABILITY_TYPE_HEAL and ABILITY_TARGET_USER), with shells launching upward into the blast over Ammonite at VBlank 4180 (cast VBlank 4062, completed VBlank 4372).",
       "track_id": "spell-vfx",
       "entry_id": "138-main-cannon",
       "setting": "spell_particles = \"strong\"",
@@ -3415,7 +3415,7 @@
         "no_stray_pixels": true,
         "vanilla_parity": true
       },
-      "finding": "Recaptured on certified build 37643e6c in authentic encounter 28 (Gazer, Lighthouse Inside area 77, origin 46,6, yaw 229): Gazer (actor slot 3) sweeps the crimson spiral beam onto Adult Ryu (target slot 0) with projected contact at (902, 507) at VBlank 4346 (cast VBlank 4068).",
+      "finding": "Recaptured on certified build 37643e6c in authentic kid-era encounter 28 (Gazer, Lighthouse Inside area 77, origin 46,6, camera offset Y 229) using the adult sandbox party (Ryu, Rei, Momo): Gazer (actor slot 3) sweeps the crimson spiral beam onto Adult Ryu (target slot 0) with measured beam red-core ROI centroid (902, 507) at VBlank 4346 (cast VBlank 4068, completed VBlank 4588).",
       "track_id": "spell-vfx",
       "entry_id": "150-eye-beam",
       "setting": "spell_particles = \"strong\"",
@@ -4799,7 +4799,7 @@
         "no_stray_pixels": true,
         "vanilla_parity": true
       },
-      "finding": "Recaptured on certified build 37643e6c with Hondara-trained Adult Nina (actor slot 0, character 8) casting learned Kyrie (207) against Dragon Zombie in encounter 32 (area 108, target enemy_side 64) at VBlank 4320 (cast VBlank 4060): seamless moving rainbow arc with zero stationary vertical shaft or sigil.",
+      "finding": "Recaptured on certified build 37643e6c: Adult Nina previews Hondara's Kyrie (207) (actor slot 0, character 8) against Dragon Zombie in encounter 32 (area 108, target enemy_side 64) at VBlank 4320 (cast VBlank 4060, completed VBlank 4554), showing a seamless moving rainbow arc with zero stationary vertical shaft or sigil.",
       "track_id": "spell-vfx",
       "entry_id": "207-kyrie",
       "setting": "spell_particles = \"balanced\""
