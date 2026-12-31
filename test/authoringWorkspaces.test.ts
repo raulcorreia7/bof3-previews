@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import { EditorWorkspaceClient } from "../src/lib/studio/workspaces/editorClient.ts";
 import {
   extractTierAndRelPath,
+  hasPipelineCapability,
   PipelineReviewClient,
 } from "../src/lib/studio/workspaces/pipelineClient.ts";
 import {
@@ -304,4 +306,17 @@ test("PipelineReviewClient gates availability, fetches detail/peaks, and handles
   if (!reverted.ok) assert.equal(reverted.status, 403);
 
   assert.ok(seen.some((r) => r.method === "POST" && r.url.endsWith("/api/v1/remaster/override/audio/bgm_01")));
+
+  assert.equal(hasPipelineCapability([]), false);
+  assert.equal(hasPipelineCapability(["overview", "catalog"]), false);
+  assert.equal(hasPipelineCapability(["overview", "pipeline"]), true);
+
+  const wsSrc = readFileSync(
+    new URL("../src/lib/components/studio/authoring/StudioAuthoringWorkspace.svelte", import.meta.url),
+    "utf8",
+  );
+  assert.ok(
+    wsSrc.includes("if (hasPipelineCapability(caps.workspaces))"),
+    "StudioAuthoringWorkspace must gate pipelineClient.probeIndex() behind capabilities.workspaces",
+  );
 });

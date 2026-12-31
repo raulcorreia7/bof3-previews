@@ -206,6 +206,10 @@ export class PipelineReviewClient {
   }
 }
 
+export function hasPipelineCapability(workspaces: readonly string[]): boolean {
+  return workspaces.includes("pipeline");
+}
+
 export function extractTierAndRelPath(fileUrl: string): { tier: string; relPath: string } | null {
   const match = /^\/api\/v1\/remaster\/(?:file|video)\/([^/]+)\/(.+)$/.exec(fileUrl);
   if (!match) return null;
