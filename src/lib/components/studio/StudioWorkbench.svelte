@@ -24,6 +24,7 @@
   import type { SharePayload } from "$lib/share.ts";
   import {
     autoWireStudioServer,
+    defaultStudioServerBase,
     discoverStudioServer,
     loadPersistedInputs,
     savePersistedInputs,
@@ -234,7 +235,7 @@
     };
   });
 
-  // Probe explicit query/persisted server OR silent same-origin /api/v1/* on non-github.io hosts
+  // Probe explicit query/persisted server OR automatic /api/v1/* on non-github.io hosts
   $effect(() => {
     let cancelled = false;
     const currentServer = untrack(() => inputs.studioServer);
@@ -253,7 +254,8 @@
 
     const host = window.location.hostname;
     if (host.endsWith(".github.io")) return;
-    void discoverStudioServer("", { autoDetected: true, origin: "auto" }).then((server) => {
+    const base = defaultStudioServerBase(window.isSecureContext, window.location.origin);
+    void discoverStudioServer(base, { autoDetected: true, origin: "auto" }).then((server) => {
       if (cancelled || server.kind !== "connected") return;
       inputs = autoWireStudioServer(inputs, server);
     });

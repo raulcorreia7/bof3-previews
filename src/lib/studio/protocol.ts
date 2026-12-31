@@ -91,11 +91,14 @@ export function buildLoadStatePayload(input: Bof3LoadStatePayload): Bof3LoadStat
   if (state) payload.state = state;
   if (input.preset !== undefined) payload.preset = input.preset;
   if (input.aspect !== undefined) payload.aspect = input.aspect;
-  if (input.settings !== undefined) payload.settings = input.settings;
-  if (input.videoSettings !== undefined) payload.videoSettings = input.videoSettings;
+  // Copy reactive metadata into plain records. Keep binary state intact.
+  if (input.settings !== undefined) payload.settings = { ...input.settings };
+  if (input.videoSettings !== undefined) payload.videoSettings = { ...input.videoSettings };
   if (input.area !== undefined) payload.area = input.area;
   if (input.encounter !== undefined) payload.encounter = input.encounter;
-  if (input.spell !== undefined) payload.spell = input.spell;
+  if (input.spell !== undefined) {
+    payload.spell = typeof input.spell === "number" ? input.spell : { ...input.spell };
+  }
   return payload;
 }
 
@@ -284,7 +287,7 @@ export function buildPlaySlicePayload(
         : undefined,
     preset: stage.preset,
     aspect: stage.aspect,
-    settings: stage.videoSettings,
+    settings: { ...stage.videoSettings },
     ...(stateUrl ? { stateUrl } : {}),
     cli: stage.cli,
     toml: stage.toml,
@@ -332,7 +335,7 @@ export function buildMountInputsMessage(
           name: state.disc.primaryName,
           totalBytes: state.disc.totalBytes,
           files: state.disc.files.map((f) => ({ name: f.name, size: f.size })),
-          ...(state.disc.opfsCache ? { opfsCache: state.disc.opfsCache } : {}),
+          ...(state.disc.opfsCache ? { opfsCache: { ...state.disc.opfsCache } } : {}),
         }
       : state.disc.kind === "url"
         ? {
@@ -352,7 +355,7 @@ export function buildMountInputsMessage(
     type: "bof3:mount-inputs",
     disc,
     mods: state.mods.map((m) => ({ id: m.id, name: m.name, size: m.size })),
-    ...(opts.modIds && opts.modIds.length > 0 ? { modIds: opts.modIds } : {}),
+    ...(opts.modIds && opts.modIds.length > 0 ? { modIds: [...opts.modIds] } : {}),
     saves: state.saves.map((s) => ({ id: s.id, name: s.name, size: s.size })),
     ...(includeServerUrl && state.studioServer.kind === "connected"
       ? { serverUrl: state.studioServer.url }
