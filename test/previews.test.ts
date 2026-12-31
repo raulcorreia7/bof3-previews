@@ -222,7 +222,8 @@ test("frozen schema 1 manifest supports string zoom, audio metadata, and gifs", 
   assert.equal(track.entries[1]?.hasAudio, true);
 });
 
-test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=3.5MB), honest audio flags, and zero bloated GIFs", async () => {
+test("shorts manifest contains ONLY true live engine-captured HD motion videos (>=1280x720, >=24fps, <=8.0MB), honest audio flags, and zero bloated GIFs", async () => {
+  const MAX_MP4_BYTES = 8 * 1024 * 1024;
   const shorts = parseShortsManifest(readJson("shorts/manifest.json"));
   assert.ok(shorts.length >= 9, `expected >= 9 live-motion shorts, got ${shorts.length}`);
 
@@ -250,7 +251,7 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
     assert.equal(item.gifSrc, undefined, `${item.id} must use MP4 only`);
     const videoFile = join(PREVIEWS_DIR, item.videoSrc.replace(/^\.\//, ""));
     const sizeBytes = statSync(videoFile).size;
-    assert.ok(sizeBytes > 0 && sizeBytes <= 3.5 * 1024 * 1024, `${item.id} exceeds 3.5MB: ${sizeBytes}`);
+    assert.ok(sizeBytes > 0 && sizeBytes <= MAX_MP4_BYTES, `${item.id} exceeds 8.0MB: ${sizeBytes}`);
 
     const mp4Files = [videoFile];
     if (item.beforeVideoSrc && item.afterVideoSrc) {
@@ -258,8 +259,8 @@ test("shorts manifest contains ONLY true live engine-captured HD motion videos (
       const beforeFile = join(PREVIEWS_DIR, item.beforeVideoSrc.replace(/^\.\//, ""));
       const afterFile = join(PREVIEWS_DIR, item.afterVideoSrc.replace(/^\.\//, ""));
       assert.ok(assetExists(item.beforeVideoSrc) && assetExists(item.afterVideoSrc), `missing paired mp4 for ${item.id}`);
-      assert.ok(statSync(beforeFile).size <= 3.5 * 1024 * 1024, `${item.id} before mp4 exceeds 3.5MB`);
-      assert.ok(statSync(afterFile).size <= 3.5 * 1024 * 1024, `${item.id} after mp4 exceeds 3.5MB`);
+      assert.ok(statSync(beforeFile).size <= MAX_MP4_BYTES, `${item.id} before mp4 exceeds 8.0MB`);
+      assert.ok(statSync(afterFile).size <= MAX_MP4_BYTES, `${item.id} after mp4 exceeds 8.0MB`);
       mp4Files.push(beforeFile, afterFile);
       const diff = Math.abs(probeMap.get(beforeFile)!.duration - probeMap.get(afterFile)!.duration);
       assert.ok(diff <= 0.15, `${item.id} before/after duration mismatch: ${diff.toFixed(3)}s`);

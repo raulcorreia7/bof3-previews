@@ -26,12 +26,17 @@ https://raulcorreia7.github.io/bof3-previews/
 
 - Validate every manifest against `schema: 1` (`zod/mini` in `src/lib/schema.ts`); enforce zero
   orphaned files under `public/previews/` and zero `.gif` exports.
-- Publish `>= 1280x720` (`>= 24fps`) `+faststart` H.264/AAC MP4 clips (`<= 3.5 MB`) and lossless
-  WebP stills/posters/2x crops via `npm run pack-media`; never generate synthetic still-image
-  crossfade or Ken-Burns slideshow videos.
+- Publish full-arc `>= 1280x720` (`>= 24fps`, ~6-12s: before lead-in, during full effect/impact,
+  and after with reactions, damage, recoil, and settle) `+faststart` H.264/AAC MP4 clips
+  (`<= 8.0 MB`, staying under Discord's 10 MB embed ceiling without CRF-28 degradation) and
+  lossless WebP stills/posters/2x crops via `npm run pack-media`; never generate synthetic
+  still-image crossfade or Ken-Burns slideshow videos.
 - Preserve real original engine `--audio-out` audio only (AAC 128k stereo, `hasAudio: true`,
   `audioNote: "Original engine playback audio"`). Encode genuinely silent captures with `-an`
   (`hasAudio: false`, omitting `audioNote`).
+- Visual proof fidelity: keep luminous crystals and Dragon Gene emissions hue-locked and subtle
+  with zero unintended color shift or over-brightening; validate UI previews as a 1:1 authentic
+  visual look delivered through a modern, flexible full game UI port.
 - Publish unobstructed full-frame matched-duration `*-before.mp4` / `*-after.mp4` pairs played in
   lockstep (`MediaCompareStage.svelte`) with persistent `<video>` elements, direct GitHub Pages MP4
   URLs for Discord playback, and per-spell VFX proofs in `public/previews/spells/manifest.json`.
