@@ -78,7 +78,12 @@
     if (!win || !targetOrigin) return;
 
     postToRuntime({ type: "bof3:stage-scene", payload: stageScene });
-    postToRuntime({ type: "bof3:apply-settings", settings: stageScene.videoSettings });
+    postToRuntime({
+      type: "bof3:apply-settings",
+      preset: stageScene.preset,
+      aspect: stageScene.aspect,
+      video: stageScene.videoSettings,
+    });
 
     const slice = buildPlaySlicePayload(stageScene, inputs.studioServer);
     postToRuntime({ type: "bof3:play-slice", payload: slice });
@@ -92,7 +97,7 @@
   }
 
   function unloadCurrentState() {
-    postToRuntime({ type: "bof3:unload-state" });
+    postToRuntime({ type: "bof3:unload-state", reason: "stop" });
   }
 
   // Strict origin-checked postMessage bridge for all bof3:* runtime events
