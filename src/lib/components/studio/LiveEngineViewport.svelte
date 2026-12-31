@@ -23,6 +23,7 @@
     reduceLiveRuntimeMessage,
     resolveLiveRuntimeUrl,
     resolveRuntimeOrigin,
+    resolveStudioEmbedUrl,
     type StreamTelemetry,
     type StudioInputsState,
   } from "$lib/studioInputs.ts";
@@ -48,6 +49,7 @@
   });
 
   const runtimeUrl = $derived(resolveLiveRuntimeUrl(inputs));
+  const iframeSrc = $derived(resolveStudioEmbedUrl(runtimeUrl));
   const targetOrigin = $derived(
     resolveRuntimeOrigin(
       runtimeUrl,
@@ -193,7 +195,7 @@
     </Alert.Root>
   {/if}
 
-  {#if !runtimeUrl || !targetOrigin}
+  {#if !iframeSrc || !targetOrigin}
     <Card.Root class="flex flex-1 flex-col items-center justify-center p-8 text-center">
       <Card.Header>
         <Card.Title class="text-sm">No Live Engine Runtime Configured</Card.Title>
@@ -213,7 +215,7 @@
     <div class="relative flex min-h-[360px] flex-1 overflow-hidden rounded-xl border bg-black">
       <iframe
         bind:this={iframeEl}
-        src={runtimeUrl}
+        src={iframeSrc}
         title="BOF3 Live Engine Viewport"
         class="size-full border-0"
         allow="gamepad; autoplay; fullscreen"
