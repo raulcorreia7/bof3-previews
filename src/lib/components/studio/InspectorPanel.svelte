@@ -87,8 +87,10 @@
   let copyTimer: number | undefined;
   let RunInGameComp = $state<typeof import("./RunInGamePopover.svelte").default | null>(null);
   let activeRepro = $state<ReproSnippet | null>(null);
+  let openRunInGameOnLoad = $state(false);
 
-  async function ensureRunInGameLoaded() {
+  async function ensureRunInGameLoaded(openOnLoad = false) {
+    if (openOnLoad) openRunInGameOnLoad = true;
     if (!RunInGameComp) {
       const mod = await import("./RunInGamePopover.svelte");
       RunInGameComp = mod.default;
@@ -390,13 +392,15 @@
     </div>
 
     {#if RunInGameComp && activeRepro}
-      <RunInGameComp repro={activeRepro} {onRenderLive} />
+      <RunInGameComp repro={activeRepro} {onRenderLive} initialOpen={openRunInGameOnLoad} />
     {:else if track || matrixScene || spell}
       <Button
         variant="outline"
         size="sm"
         class="h-7.5 w-full justify-center gap-1.5 text-xs"
-        onclick={() => void ensureRunInGameLoaded()}
+        onpointerenter={() => void ensureRunInGameLoaded(false)}
+        onfocus={() => void ensureRunInGameLoaded(false)}
+        onclick={() => void ensureRunInGameLoaded(true)}
       >
         <TerminalIcon class="size-3.5" />
         <span>Run in Game</span>

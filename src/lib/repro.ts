@@ -28,6 +28,7 @@ function resolveCliLauncher(project: ProjectId): CliLauncher {
 export interface ReproSnippet {
   title: string;
   subtitle?: string;
+  launcher?: string;
   cli: string;
   toml: string;
 }
@@ -113,6 +114,7 @@ export function buildMatrixRepro(
     return {
       title: `${scene.label} (${label})`,
       subtitle: dataset.title,
+      launcher: "studio",
       cli: "# Open in BOF3 Previews Studio (/studio/)",
       toml: buildTomlBlock([], comments),
     };
@@ -177,6 +179,7 @@ export function buildMatrixRepro(
   return {
     title: `${scene.label} (${label})`,
     subtitle: dataset.title,
+    launcher: launcher.binary,
     cli: cliParts.join(" "),
     toml: buildTomlBlock(tomlLines, comments),
   };
@@ -231,6 +234,7 @@ export function buildSpellRepro(spell: SpellItem): ReproSnippet {
   return {
     title: `${spell.name} (${spell.element})`,
     subtitle: spell.family,
+    launcher: "bof3-enhanced",
     cli,
     toml,
   };
@@ -247,6 +251,7 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
     return {
       title: target ? target.title : track.title,
       subtitle: track.title,
+      launcher: "studio",
       cli: "# Open in BOF3 Previews Studio (/studio/)",
       toml: buildTomlBlock([], comments),
     };
@@ -322,6 +327,7 @@ export function buildTrackRepro(track: PreviewTrack, entry?: PreviewEntry): Repr
   return {
     title: target ? target.title : track.title,
     subtitle: track.title,
+    launcher: launcher.binary,
     cli: cliParts.join(" "),
     toml: buildTomlBlock(tomlLines, comments),
   };

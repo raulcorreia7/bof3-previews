@@ -120,6 +120,10 @@ const OG_COVER_OVERRIDES: Readonly<Record<string, OgCoverSpec>> = {
   studio: { srcRel: "shorts/v0153-mine-lantern-stairwell-poster.webp" },
   play: { srcRel: "shorts/v0161-water-ws-boat-poster.webp" },
   // Corner-clean alternate entry picks within each track's manifest
+  "openbof3-stage2-modern-4plane": {
+    srcRel: "shorts/openbof3-stage2-garr-kyrie-steel-beach-poster.webp",
+    vf: "crop=1280:672:0:10,scale=1200:630:flags=lanczos",
+  },
   "openbof3-v141-production-hardening": {
     srcRel: "openbof3-v141-production-hardening/after/cedar-woods-widescreen.webp",
   },
@@ -147,7 +151,7 @@ const OG_COVER_OVERRIDES: Readonly<Record<string, OgCoverSpec>> = {
   },
   "rmlui-classic-skin": {
     srcRel: "rmlui-classic-skin/after/settings-rmlui.webp",
-    vf: "crop=970:642:154:76,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
+    vf: "crop=970:642:154:38,scale=1168:600:force_original_aspect_ratio=decrease:flags=lanczos,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=#131a26",
   },
   // Focal-crop scene picks removing matte/pillarbox/void corners without cutting subjects
   "cooperative-shaders-stage2": {
