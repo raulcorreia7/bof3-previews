@@ -24,10 +24,11 @@
     toOpfsCacheMeta,
   } from "$lib/studio/folderStore.ts";
   import {
-    buildLaunchSceneMessage,
-    buildMountInputsMessage,
+    canDispatchRuntimeScene,
+    canMountRuntimeInputs,
     isAllowedRuntimeOrigin,
-    postLoadStateMessage,
+    postLaunchSceneIfReady,
+    postMountInputsIfReady,
     reduceLiveRuntimeMessage,
     resolveLiveRuntimeUrl,
     resolveRuntimeOrigin,
@@ -87,10 +88,38 @@
   let readChannel: MessageChannel | null = null;
   let mountSeq = 0;
   let lastLaunchKey = "";
+  let lastMountedInputsKey = "";
+
+  const inputsMountKey = $derived.by(() => {
+    const discKey =
+      inputs.disc.kind === "local"
+        ? `local:${inputs.disc.primaryName}:${inputs.disc.totalBytes}:${inputs.disc.opfsCache?.entryPath ?? ""}`
+        : inputs.disc.kind === "url"
+          ? `url:${inputs.disc.url}:${inputs.disc.totalBytes}`
+          : "none";
+    const modsKey = inputs.mods.map((m) => `${m.name}:${m.size}`).join(",");
+    const savesKey = inputs.saves.map((s) => `${s.name}:${s.size}`).join(",");
+    const srvKey =
+      inputs.studioServer.kind === "connected"
+        ? `${inputs.studioServer.url}:${Boolean(inputs.studioServer.hasSlices)}`
+        : "none";
+    return `${discKey}|${modsKey}|${savesKey}|${srvKey}`;
+  });
 
   $effect(() => {
     streamHost.updateState(inputs);
     localTelemetry = streamHost.getTelemetry();
+  });
+
+  // Reset handshake state whenever the embedded iframe target changes so cached OPFS/IDB
+  // inputs are NEVER pushed into a booting iframe before its own bof3:ready signal.
+  $effect(() => {
+    void iframeSrc;
+    void targetOrigin;
+    closeReadChannel();
+    runtimeState = { ...INITIAL_LIVE_RUNTIME_STATE };
+    lastLaunchKey = "";
+    lastMountedInputsKey = "";
   });
 
   function postToRuntime(message: unknown, transfer?: Transferable[]) {
@@ -123,14 +152,14 @@
   }
 
   function mountCurrentInputs() {
+    if (!canMountRuntimeInputs(runtimeState)) return;
     closeReadChannel();
     mountSeq += 1;
     lastLaunchKey = "";
 
-    const msg = buildMountInputsMessage(inputs);
+    const win = iframeEl?.contentWindow;
     if (typeof MessageChannel !== "undefined") {
       const channel = new MessageChannel();
-      readChannel = channel;
       channel.port1.onmessage = (ev: MessageEvent) => {
         const data = ev.data as Partial<Bof3ReadRangeRequest> | null;
         if (!data || data.type !== "bof3:read-range") return;
@@ -139,10 +168,23 @@
         });
       };
       channel.port1.start();
-      postToRuntime(msg, [channel.port2]);
+      const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs, {
+        transfer: [channel.port2],
+      });
+      if (sent) {
+        readChannel = channel;
+        lastMountedInputsKey = inputsMountKey;
+      } else {
+        channel.port1.onmessage = null;
+        channel.port1.close();
+        channel.port2.close();
+      }
       return;
     }
-    postToRuntime(msg);
+    const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs);
+    if (sent) {
+      lastMountedInputsKey = inputsMountKey;
+    }
   }
 
   function computeLaunchKey(): string {
@@ -159,18 +201,21 @@
   }
 
   function dispatchCurrentScene(force = false) {
+    if (!canDispatchRuntimeScene(runtimeState)) return;
     const win = iframeEl?.contentWindow;
     if (!win || !targetOrigin) return;
 
     const launchKey = computeLaunchKey();
     if (!force && launchKey === lastLaunchKey) return;
-    lastLaunchKey = launchKey;
-
-    const launchMsg = buildLaunchSceneMessage(stageScene, inputs.studioServer);
-    if (launchMsg.type === "bof3:load-state") {
-      postLoadStateMessage(win, targetOrigin, launchMsg.payload);
-    } else {
-      postToRuntime(launchMsg);
+    const sent = postLaunchSceneIfReady(
+      win,
+      targetOrigin,
+      runtimeState,
+      stageScene,
+      inputs.studioServer,
+    );
+    if (sent) {
+      lastLaunchKey = launchKey;
     }
   }
 
@@ -279,6 +324,7 @@
   }
 
   function unloadCurrentState() {
+    if (!runtimeState.runtimeReady) return;
     lastLaunchKey = "";
     postToRuntime({ type: "bof3:unload-state", reason: "stop" });
   }
@@ -332,12 +378,20 @@
     };
   });
 
+  // Re-mount updated OPFS/local inputs ONLY after the embedded runtime signaled bof3:ready
+  $effect(() => {
+    const nextKey = inputsMountKey;
+    if (canMountRuntimeInputs(runtimeState) && nextKey !== lastMountedInputsKey) {
+      mountCurrentInputs();
+    }
+  });
+
   // Re-dispatch when active scene changes while runtime is mounted
   $effect(() => {
     void stageScene.id;
     void stageScene.preset;
     void stageScene.aspect;
-    if (runtimeState.inputsMounted) {
+    if (canDispatchRuntimeScene(runtimeState)) {
       dispatchCurrentScene(false);
     }
   });
@@ -379,11 +433,23 @@
           Forget
         </Button>
       {/if}
-      <Button variant="outline" size="xs" class="gap-1" onclick={() => dispatchCurrentScene(true)}>
+      <Button
+        variant="outline"
+        size="xs"
+        class="gap-1"
+        disabled={!canDispatchRuntimeScene(runtimeState)}
+        onclick={() => dispatchCurrentScene(true)}
+      >
         <PlayIcon class="size-3" />
         <span>Reload Scene</span>
       </Button>
-      <Button variant="outline" size="xs" class="gap-1" onclick={unloadCurrentState}>
+      <Button
+        variant="outline"
+        size="xs"
+        class="gap-1"
+        disabled={!runtimeState.runtimeReady}
+        onclick={unloadCurrentState}
+      >
         <SquareIcon class="size-3" />
         <span>Unload</span>
       </Button>

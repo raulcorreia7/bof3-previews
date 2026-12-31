@@ -49,6 +49,8 @@ import {
   buildPlaySlicePayload,
   ByteRangeStreamHost,
   type ByteSliceSource,
+  canDispatchRuntimeScene,
+  canMountRuntimeInputs,
   countActiveInputs,
   discoverStudioServer,
   EMPTY_INPUTS_STATE,
@@ -60,7 +62,9 @@ import {
   loadPersistedInputs,
   makeLocalInputFile,
   parseSourcesToml,
+  postLaunchSceneIfReady,
   postLoadStateMessage,
+  postMountInputsIfReady,
   probeStudioServer,
   reduceLiveRuntimeMessage,
   resolveRuntimeOrigin,
@@ -672,7 +676,8 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.match(viewportSrc, /isAllowedRuntimeOrigin\(event\.origin/);
   assert.match(viewportSrc, /new MessageChannel\(\)/);
   assert.match(viewportSrc, /\[channel\.port2\]/);
-  assert.match(viewportSrc, /buildLaunchSceneMessage/);
+  assert.match(viewportSrc, /postMountInputsIfReady/);
+  assert.match(viewportSrc, /postLaunchSceneIfReady/);
   assert.match(viewportSrc, /streamHost\.updateState\(inputs\)/);
   assert.doesNotMatch(viewportSrc, /bof3:stage-scene/, "must not send 4-message synchronous launch burst");
 });
@@ -946,4 +951,94 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
 
   await clearAllPersistedDiscCaches({ opfsRoot, idbFactory });
   assert.equal((await restorePersistedDiscCache({ opfsRoot, idbFactory })).source, "none");
+});
+
+test("OPFS cached disc and scene launch never push into embedded WASM iframe before bof3:ready -> bof3:mounted handshake", () => {
+  const cachedInputs: StudioInputsState = {
+    ...EMPTY_INPUTS_STATE,
+    disc: attachDiscFiles(
+      [
+        {
+          name: "bof3.bin",
+          size: 4096,
+          slice: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }),
+        },
+      ],
+      {
+        namespace: "bof3-disc-cache/v1",
+        name: "bof3.bin",
+        kind: "image",
+        entryPath: "bof3.bin",
+        totalBytes: 4096,
+        savedAt: 1700000000000,
+      },
+    ),
+  };
+  const stage: Bof3StageScenePayload = {
+    kind: "track",
+    project: "enhanced",
+    id: "boss-shadows-fix/gaist",
+    title: "Gaist",
+    area: "fight_035",
+    preset: "diorama",
+    renderer: "vulkan",
+    videoSettings: { soft_shadows: 2 },
+    cli: "bof3-enhanced --preset modern-hd",
+    toml: "[video]\nsoft_shadows = 2\n",
+  };
+
+  const sent: Array<{ message: unknown; targetOrigin: string }> = [];
+  const fakeWindow = {
+    postMessage(message: unknown, targetOrigin: string) {
+      sent.push({ message, targetOrigin });
+    },
+  };
+  const origin = "https://previews.bof3.example";
+
+  // 1. Before bof3:ready (Emscripten Module.onRuntimeInitialized not fired yet): 0 messages allowed
+  assert.equal(canMountRuntimeInputs(INITIAL_LIVE_RUNTIME_STATE), false);
+  assert.equal(canDispatchRuntimeScene(INITIAL_LIVE_RUNTIME_STATE), false);
+  assert.equal(postMountInputsIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, cachedInputs), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, stage), null);
+  assert.equal(sent.length, 0, "must never push cached OPFS disc or launch before bof3:ready");
+
+  // 2. After bof3:ready, before bof3:mounted: mount-inputs allowed, scene launch STILL blocked
+  const readyState = reduceLiveRuntimeMessage(INITIAL_LIVE_RUNTIME_STATE, { type: "bof3:ready", version: "1" });
+  assert.equal(canMountRuntimeInputs(readyState), true);
+  assert.equal(canDispatchRuntimeScene(readyState), false);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, readyState, stage), null);
+  assert.equal(sent.length, 0, "must never dispatch scene launch before bof3:mounted");
+
+  // Wildcard/null origins always rejected even when ready
+  assert.equal(postMountInputsIfReady(fakeWindow, "*", readyState, cachedInputs), null);
+  assert.equal(postMountInputsIfReady(fakeWindow, "null", readyState, cachedInputs), null);
+  assert.equal(sent.length, 0);
+
+  const mountedMsg = postMountInputsIfReady(fakeWindow, origin, readyState, cachedInputs);
+  assert.ok(mountedMsg);
+  assert.equal(mountedMsg.type, "bof3:mount-inputs");
+  assert.equal(mountedMsg.disc.kind, "local");
+  if (mountedMsg.disc.kind === "local") {
+    assert.equal(mountedMsg.disc.opfsCache?.namespace, "bof3-disc-cache/v1");
+  }
+  assert.equal(sent.length, 1);
+
+  // 3. After bof3:mounted: scene launch dispatches cleanly
+  const mountedState = reduceLiveRuntimeMessage(readyState, { type: "bof3:mounted" });
+  assert.equal(canDispatchRuntimeScene(mountedState), true);
+  const launched = postLaunchSceneIfReady(fakeWindow, origin, mountedState, stage);
+  assert.ok(launched);
+  assert.equal(launched.type, "bof3:play-slice");
+  assert.equal(sent.length, 2);
+
+  // 4. After engine switch resets state back to INITIAL_LIVE_RUNTIME_STATE: both gates re-lock
+  assert.equal(postMountInputsIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, cachedInputs), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, stage), null);
+  assert.equal(sent.length, 2);
+
+  // 5. LiveEngineViewport.svelte enforces the readiness gate and resets handshake on iframeSrc change
+  const viewportSrc = readFileSync(join(REPO_ROOT, "src/lib/components/studio/LiveEngineViewport.svelte"), "utf8");
+  assert.match(viewportSrc, /canMountRuntimeInputs\(runtimeState\)/);
+  assert.match(viewportSrc, /canDispatchRuntimeScene\(runtimeState\)/);
+  assert.match(viewportSrc, /void iframeSrc;[\s\S]*runtimeState\s*=\s*\{\s*\.\.\.INITIAL_LIVE_RUNTIME_STATE\s*\}/);
 });
