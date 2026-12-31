@@ -29,6 +29,16 @@ Live workbench: https://raulcorreia7.github.io/bof3-previews/
 - **UI**: Svelte 5 (runes), official `shadcn-svelte` (`bits-ui`, `paneforge`, `svelte-sonner`, `mode-watcher`), Tailwind CSS v4, `@lucide/svelte`, `@tanstack/svelte-virtual`, `@panzoom/panzoom`, `fuse.js`, `zod/mini`
 - **Build & QA**: Vite 8, TypeScript 7 (`svelte-check`), Node native test runner (`node --test`) with parallel `ffprobe` media gates and zero-orphan verification
 
+## Container and Komodo deployment
+
+Every push to `main` publishes a hardened scratch static-web-server image to `ghcr.io/raulcorreia7/bof3-previews:latest` exposing port `8080` and `GET /health`.
+
+Run it standalone with Docker Compose or deploy it as a GitOps stack in Komodo using the root `compose.yaml` (enable `auto_pull`, `poll_for_updates`, and `auto_update` in Komodo to roll out new builds automatically):
+
+```bash
+docker compose up -d
+```
+
 ## Local development
 
 ```bash

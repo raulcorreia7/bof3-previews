@@ -1,0 +1,14 @@
+name: bof3-previews
+services:
+  bof3-previews:
+    image: ghcr.io/raulcorreia7/bof3-previews:latest
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "${BOF3_PREVIEWS_PORT:-8080}:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 64m
