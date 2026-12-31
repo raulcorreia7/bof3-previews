@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | --- | --- | --- | --- | --- | --- |
+| [OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie](#track-openbof3-stage2-modern-4plane) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage2-modern-4plane) | [#73](https://github.com/raulcorreia7/bof3-previews/discussions/73) | None |
 | [OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi](#track-openbof3-v141-production-hardening) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v141-production-hardening) | [#57](https://github.com/raulcorreia7/bof3-previews/discussions/57) | [previews#6](https://github.com/raulcorreia7/bof3-previews/pull/6) |
 | [OpenBOF3 v1.4.0 Authentic Gameplay, Lighting, Shadows & Water](#track-openbof3-v140-full-refactor) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-v140-full-refactor) | [#8](https://github.com/raulcorreia7/bof3-previews/discussions/8) | None |
 | [Boss & Fighter Grounded Shadows](#track-boss-shadows-fix) | BOF3 Enhanced | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=enhanced&track=boss-shadows-fix) | [#9](https://github.com/raulcorreia7/bof3-previews/discussions/9) | [#323](https://github.com/raulcorreia7/bof3-enhanced/pull/323) |
@@ -1372,6 +1373,33 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-stage2-modern-4plane" id="track-openbof3-stage2-modern-4plane"></a>
+
+### OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie
+
+7 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.03-second 0.000s-drift real-audio battle motion pair covering Dauna Mine neutral amethyst Chrysm with 0-LSB vanilla black-floor parity, point-sampled Cedar Woods with native projected shadows, Wyndia courtyard 16:9 and 21:9 with zero clear haze, Boss 19 authentic Garr (0x0184) on Angel Tower, Boss 24 Angler on authentic Steel Beach (34, 26.5) with zero top-left black void, and Garr casting Kyrie (105) against Angler at 0 Vulkan 1.3 VUIDs.
+
+- **Project:** OpenBOF3
+- **Category:** Lighting & Shadows
+- **Release:** v1.5.0-stage2
+- **Preview:** [Open in workbench](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage2-modern-4plane)
+- **Discussion:** [#73](https://github.com/raulcorreia7/bof3-previews/discussions/73)
+- **Pull requests:** None
+- **Manifest:** [`public/previews/openbof3-stage2-modern-4plane/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/openbof3-stage2-modern-4plane/manifest.json)
+
+First comparison: `Garr Casting Kyrie (105) vs Angler on Authentic Steel Beach (Live Real-Audio 16:9)` (8 entries). Use **Run in Game** in the workbench for any entry.
+
+```sh
+bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset modern-hd --widescreen 16:9 --renderer vulkan
+```
+
+```toml
+# OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie
+# scene: battle/36
+[video]
+scene_preset = "diorama"
+```
 
 <a name="track-openbof3-v141-production-hardening" id="track-openbof3-v141-production-hardening"></a>
 

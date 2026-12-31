@@ -2,6 +2,18 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "openbof3-stage2-modern-4plane",
+      "project": "openbof3",
+      "title": "OpenBOF3 Stage 2: 4-Plane Modernization, 1.0x Neutral Palette, Authentic Boss 19/24 & Steel Beach Kyrie",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "release": "v1.5.0-stage2",
+      "updated_at": "2026-12-31T05:10:00Z",
+      "manifest": "openbof3-stage2-modern-4plane/manifest.json",
+      "summary": "7 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.03-second 0.000s-drift real-audio battle motion pair covering Dauna Mine neutral amethyst Chrysm with 0-LSB vanilla black-floor parity, point-sampled Cedar Woods with native projected shadows, Wyndia courtyard 16:9 and 21:9 with zero clear haze, Boss 19 authentic Garr (0x0184) on Angel Tower, Boss 24 Angler on authentic Steel Beach (34, 26.5) with zero top-left black void, and Garr casting Kyrie (105) against Angler at 0 Vulkan 1.3 VUIDs.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/73"
+    },
+    {
       "id": "openbof3-v141-production-hardening",
       "project": "openbof3",
       "title": "OpenBOF3 v1.4.1 Widescreen, Spell VFX, Lasers & Japanese RmlUi",
