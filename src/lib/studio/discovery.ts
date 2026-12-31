@@ -1,4 +1,5 @@
 import {
+  STUDIO_SERVER_PRESETS,
   type DiscInput,
   type EngineRuntimeInput,
   type InputOrigin,
@@ -9,6 +10,10 @@ import {
 } from "./types.ts";
 
 const INPUTS_STORAGE_KEY = "bof3-previews-inputs-v1";
+
+export function defaultStudioServerBase(secure: boolean, origin: string): string {
+  return secure && origin !== "null" ? "" : STUDIO_SERVER_PRESETS[0]!.url;
+}
 
 interface PersistedInputsMeta {
   studioServerUrl?: string;
@@ -752,7 +757,9 @@ export class StudioApiClient {
         this.cleanBase,
         `/api/v1/studio/engine/ws?w=${w}&h=${h}&hz=${hz}`,
       );
-      const base = pageHref ?? (typeof window !== "undefined" ? window.location.href : "http://127.0.0.1:8765/");
+      const base = pageHref ?? (typeof window === "undefined"
+        ? STUDIO_SERVER_PRESETS[0]!.url
+        : defaultStudioServerBase(window.isSecureContext, window.location.origin) || window.location.href);
       const parsed = new URL(httpUrl, base);
       parsed.protocol = parsed.protocol === "https:" ? "wss:" : "ws:";
       return parsed.toString();

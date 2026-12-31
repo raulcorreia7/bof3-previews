@@ -128,7 +128,7 @@
     if (transfer && transfer.length > 0) {
       win.postMessage(message, targetOrigin, transfer);
     } else {
-      win.postMessage(message, targetOrigin);
+      win.postMessage($state.snapshot(message), targetOrigin);
     }
   }
 
@@ -397,7 +397,25 @@
   });
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3">
+<!-- File drags must hit the viewport instead of entering the iframe document. -->
+<svelte:window
+  ondragenter={(ev) => {
+    if (ev.dataTransfer?.types.includes("Files")) dragOver = true;
+  }}
+  ondragleave={(ev) => {
+    if (!ev.relatedTarget) dragOver = false;
+  }}
+  ondragend={() => (dragOver = false)}
+  ondrop={() => (dragOver = false)}
+/>
+
+<div
+  role="region"
+  aria-label="Live engine"
+  class="flex min-h-0 flex-1 flex-col gap-2.5 p-2.5 sm:p-3"
+  ondragover={(ev) => ev.preventDefault()}
+  ondrop={(ev) => void handleViewportDrop(ev)}
+>
   <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/85 px-3 py-2 text-xs">
     <div class="flex flex-wrap items-center gap-2">
       <Button variant="outline" size="xs" class="gap-1" onclick={onExitLive}>
@@ -471,12 +489,6 @@
   {#if !iframeSrc || !targetOrigin}
     <Card.Root
       class={`flex flex-1 flex-col items-center justify-center p-8 text-center ${dragOver ? "border-primary bg-primary/5" : ""}`}
-      ondragover={(ev) => {
-        ev.preventDefault();
-        dragOver = true;
-      }}
-      ondragleave={() => (dragOver = false)}
-      ondrop={(ev) => void handleViewportDrop(ev)}
     >
       <Card.Header>
         <Card.Title class="text-sm">No Live Engine Runtime Configured</Card.Title>
@@ -506,8 +518,8 @@
         bind:this={iframeEl}
         src={iframeSrc}
         title="BOF3 Live Engine Viewport"
-        class="size-full border-0"
-        allow="gamepad; autoplay; fullscreen"
+        class={["size-full border-0", dragOver && "pointer-events-none"]}
+        allow="gamepad; fullscreen"
       ></iframe>
     </div>
   {/if}

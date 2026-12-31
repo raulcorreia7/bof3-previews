@@ -53,6 +53,7 @@ import {
   canDispatchRuntimeScene,
   canMountRuntimeInputs,
   countActiveInputs,
+  defaultStudioServerBase,
   discoverStudioServer,
   EMPTY_INPUTS_STATE,
   formatStreamTelemetry,
@@ -150,6 +151,9 @@ test("StudioApiClient probes capabilities, reads studio endpoints, builds WS URL
     httpsClient.buildEngineWsUrl(320, 180, 30),
     "wss://studio.example.test/api/v1/studio/engine/ws?w=320&h=180&hz=30",
   );
+  assert.equal(defaultStudioServerBase(true, "https://studio.example.test"), "");
+  assert.equal(defaultStudioServerBase(false, "http://studio.lan"), "http://127.0.0.1:8765");
+  assert.equal(defaultStudioServerBase(true, "null"), "http://127.0.0.1:8765");
   const localClient = new StudioApiClient({
     baseUrl: "",
     fetchImpl: async () => new Response("<html>404</html>", { status: 404 }),
@@ -628,13 +632,14 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
 
   assert.throws(() => buildLoadStateMessage({ preset: "modern-hd", sliceId: "   ", stateUrl: "" }), /requires state, stateUrl, or sliceId/);
   const sent: { message: unknown; targetOrigin: string }[] = [];
-  const fakeWindow = { postMessage(message: unknown, targetOrigin: string) { sent.push({ message, targetOrigin }); } };
+  const fakeWindow = { postMessage(message: unknown, targetOrigin: string) { sent.push({ message: structuredClone(message), targetOrigin }); } };
   for (const badOrigin of ["*", "null", null, "http://127.0.0.1:8765/runtime/", "javascript:alert(1)"]) {
     assert.equal(postLoadStateMessage(fakeWindow, badOrigin, { sliceId: "track:water" }), null);
   }
   assert.equal(sent.length, 0);
   const dispatched = postLoadStateMessage(fakeWindow, "http://127.0.0.1:8765", {
     sliceId: "track:water",
+    settings: new Proxy({ shadows: true }, {}),
     stateUrl: "http://127.0.0.1:8765/api/v1/slices/water/state",
   });
   assert.ok(dispatched);
@@ -1043,14 +1048,14 @@ test("OPFS cached disc and scene launch never push into embedded WASM iframe bef
           slice: () => ({ arrayBuffer: async () => new ArrayBuffer(0) }),
         },
       ],
-      {
+      new Proxy({
         namespace: "bof3-disc-cache/v1",
         name: "bof3.bin",
         kind: "image",
         entryPath: "bof3.bin",
         totalBytes: 4096,
         savedAt: 1700000000000,
-      },
+      } as const, {}),
     ),
   };
   const stage: Bof3StageScenePayload = {
@@ -1061,7 +1066,7 @@ test("OPFS cached disc and scene launch never push into embedded WASM iframe bef
     area: "fight_035",
     preset: "diorama",
     renderer: "vulkan",
-    videoSettings: { soft_shadows: 2 },
+    videoSettings: new Proxy({ soft_shadows: 2 }, {}),
     cli: "bof3-enhanced --preset modern-hd",
     toml: "[video]\nsoft_shadows = 2\n",
   };
@@ -1069,7 +1074,7 @@ test("OPFS cached disc and scene launch never push into embedded WASM iframe bef
   const sent: Array<{ message: unknown; targetOrigin: string }> = [];
   const fakeWindow = {
     postMessage(message: unknown, targetOrigin: string) {
-      sent.push({ message, targetOrigin });
+      sent.push({ message: structuredClone(message), targetOrigin });
     },
   };
   const origin = "https://previews.bof3.example";
