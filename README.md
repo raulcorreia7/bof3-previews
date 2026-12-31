@@ -11,6 +11,12 @@ Live workbench: https://raulcorreia7.github.io/bof3-previews/
 - **Fast static boot**: Vite bundles all Compare track manifests into a single `compare-index.json` request on boot and lazy-loads `matrix.json` and `spells/manifest.json` on demand.
 - **Zero-copy Live Engine bridge**: Connects to a local Studio Server (`/api/v1/*`) or mounts a local game folder via zero-copy `File.slice()` streaming over a strict origin-checked `bof3:*` `postMessage` bridge.
 
+## Discussions, reproduction, and docs
+
+Each preview track has a GitHub Discussion, linked from the Inspector's **Discuss this preview** action and from the [preview guide](docs/previews.md). The guide lists every track with its live URL, discussion thread, related public pull requests, and the first-entry CLI command and `bof3.toml` `[video]` settings from **Run in Game**; use **Run in Game** in the workbench for any other entry.
+
+Feedback, regressions, and requests for more comparisons belong in each track's discussion. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md) and must include the preview link, discussion link, reproduction steps, and how to contribute.
+
 ## Keyboard shortcuts
 
 - `Ctrl+K` / `Cmd+K`: Open Command Palette across projects, releases, PRs, tracks, scenes, matrices, and spells

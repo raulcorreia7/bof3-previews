@@ -344,6 +344,20 @@
       <RunInGamePopover {repro} {onRenderLive} />
     {/if}
 
+    {#if track?.discussion}
+      <Button
+        variant="outline"
+        size="sm"
+        class="h-7.5 w-full gap-1.5 text-xs"
+        href={track.discussion}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <MessageSquareIcon class="size-3.5" />
+        <span>Discuss this preview</span>
+      </Button>
+    {/if}
+
     {#if onRenderLive}
       <Button
         variant={liveMode ? "secondary" : "default"}
