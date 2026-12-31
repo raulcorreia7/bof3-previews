@@ -510,6 +510,9 @@ test("repro snippets emit real bof3-enhanced CLI flags and settings.toml overrid
     "utf8",
   );
   assert.match(inspectorSrc, /initialOpen=\{openRunInGameOnLoad\}/);
+  assert.match(inspectorSrc, /onfocus=\{preloadRunInGame\}/, "focus must only warm imports without unmounting button");
+  assert.match(inspectorSrc, /onclick=\{\(\) => void activateRunInGame\(\)\}/);
+  assert.doesNotMatch(inspectorSrc, /ensureRunInGameLoaded/);
 });
 
 test("og-card.png, Discord share helpers, and bug repro snippets are valid", () => {
