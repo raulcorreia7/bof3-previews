@@ -1574,9 +1574,9 @@ scene_preset = "diorama"
 
 <a name="track-enhanced-v352-craft" id="track-enhanced-v352-craft"></a>
 
-### BOF3 Enhanced #352: Hue-Locked Chrysm, Organic Auras, Dragon Forms & Ending Credits
+### BOF3 Enhanced #352: Violet Chrysm Glow, Organic Auras, Dragon Forms & Ending Fin
 
-Full A/B/C (Vanilla -> Before -> After) comparison ladder for `bof3-enhanced#352` (`d03ada04`): restored hue-locked violet Chrysm glow on Plant (#049) and Dauna Mine (#024, #002), organic character-wrapping Battle 1 status auras against pre-#352 flat ground ovals, Dragon Accession (151) and Restore Form (217) full-arc captures, and the `SCENARIO_ENDING` (Area 199) credits transition to `Fin` with original XA audio.
+Full A/B/C (Vanilla -> Before -> After) comparison ladder for `bof3-enhanced#352` (`d03ada04`): restored violet Chrysm glow on Plant (#049) and Dauna Mine (#024) with zero green washout plus Dauna Mine (#002) as an unchanged ore control, organic character-wrapping Battle 1 status auras on enemy slot 0 against pre-#352 flat ground ovals, Dragon Accession (151) and Restore Form (217) full-arc captures, and the `SCENARIO_ENDING` (Area 199) seed -> sprout -> `Fin` epilogue with original XA audio.
 
 - **Project:** BOF3 Enhanced
 - **Category:** Lighting & Shadows
@@ -1585,14 +1585,14 @@ Full A/B/C (Vanilla -> Before -> After) comparison ladder for `bof3-enhanced#352
 - **Discussion:** [#96](https://github.com/raulcorreia7/bof3-previews/discussions/96)
 - **Manifest:** [`public/previews/enhanced-v352-craft/manifest.json`](https://github.com/raulcorreia7/bof3-previews/blob/main/public/previews/enhanced-v352-craft/manifest.json)
 
-First comparison: `Plant (#049): Restored Hue-Locked Violet Chrysm Prism (A/B/C)` (13 entries). Use **Run in Game** in the workbench for any entry.
+First comparison: `Plant (#049): Restored Violet Chrysm Prism Glow (A/B/C)` (13 entries). Use **Run in Game** in the workbench for any entry.
 
 ```sh
 bof3-enhanced --disc "Breath of Fire III (USA).cue" --preset diorama --renderer vulkan
 ```
 
 ```toml
-# BOF3 Enhanced #352: Hue-Locked Chrysm, Organic Auras, Dragon Forms & Ending Credits
+# BOF3 Enhanced #352: Violet Chrysm Glow, Organic Auras, Dragon Forms & Ending Fin
 # scene: area_049
 [video]
 scene_preset = "diorama"
