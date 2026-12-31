@@ -2,7 +2,7 @@
   "schema": 1,
   "track": "openbof3-stage3-zero-limits",
   "title": "OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes",
-  "commit": "0fbd1e6",
+  "commit": "c72bad3",
   "entries": [
     {
       "id": "wyndia-courtyard-zero-haze",
@@ -260,12 +260,12 @@
         "area_id": 134,
         "encounter_id": 38,
         "tick": 4360,
-        "changed_px": 915971,
+        "changed_px": 915903,
         "vulkan_vuids": 0,
         "group": "Boss Camera & Staging",
-        "mean_luma_ratio_center": 1.0886,
+        "mean_luma_ratio_center": 1.1308,
         "center_p5_before": 33,
-        "center_p5_after": 32,
+        "center_p5_after": 33,
         "zoom_x": 380,
         "zoom_y": 80
       }
