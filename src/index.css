@@ -263,7 +263,7 @@
   }
 }
 
-@media (min-height: 700px) {
+@media (min-width: 768px) and (min-height: 700px) {
   .stage-viewport-fit {
     container-type: size;
     --stage-media-max-h: calc(100cqh - 4px);

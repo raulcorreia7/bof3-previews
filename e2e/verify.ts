@@ -987,6 +987,220 @@ async function main(): Promise<void> {
       }
       await rCtx.close();
     }
+
+    // 4. Small-width / touch 2-row Side (unmodified) & 3-row 3-Up containment + transport hit-tests
+    const mobileMultiRowViewports = [
+      { name: "mobile-390", width: 390, height: 844, hasTouch: true },
+      { name: "mobile-412", width: 412, height: 915, hasTouch: true },
+      { name: "mobile-320", width: 320, height: 568, hasTouch: true },
+      { name: "landscape-844", width: 844, height: 390, hasTouch: true },
+    ];
+
+    // Helper executed in browser to verify every visible video is strictly inside stage-viewport,
+    // every video center hit-tests cleanly, and the transport bar + all speed/loop/scrubber buttons
+    // sit strictly above the filmstrip and hit-test cleanly.
+    const auditMultiVideoLayout = (opts: { expectedCount: number; checkAudioMaster: boolean }) => {
+      const issues: string[] = [];
+      const vw = window.innerWidth;
+      if (document.documentElement.scrollWidth > vw + 1) {
+        issues.push(`horizontal overflow (${document.documentElement.scrollWidth} > ${vw})`);
+      }
+      const viewportEl = document.querySelector('[data-testid="stage-viewport"]') as HTMLElement | null;
+      const filmstripEl = document.querySelector('[role="listbox"][aria-label="Track media gallery"]') as HTMLElement | null;
+      const vids = viewportEl
+        ? Array.from(viewportEl.querySelectorAll("video")).filter((v) => {
+            const r = v.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+          })
+        : [];
+      if (!viewportEl || vids.length !== opts.expectedCount) {
+        issues.push(`expected ${opts.expectedCount} visible videos inside stage-viewport, got ${vids.length}`);
+      } else {
+        // First verify every video's bounds against stage-viewport at the same scroll position (no stale rects)
+        const vr = viewportEl.getBoundingClientRect();
+        vids.forEach((vid, i) => {
+          const r = vid.getBoundingClientRect();
+          if (r.top < vr.top - 1 || r.bottom > vr.bottom + 1) {
+            issues.push(
+              `video[${i}] clipped by stage-viewport (vid=${Math.round(r.top)}..${Math.round(r.bottom)}, vp=${Math.round(vr.top)}..${Math.round(vr.bottom)})`,
+            );
+          }
+        });
+        // Then scroll each video into view and verify its center hit-tests itself
+        vids.forEach((vid, i) => {
+          vid.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+          const rc = vid.getBoundingClientRect();
+          const hit = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
+          if (!hit || (hit !== vid && !vid.parentElement?.contains(hit))) {
+            issues.push(`video[${i}] center hit ${hit ? hit.tagName : "null"}`);
+          }
+        });
+        if (opts.checkAudioMaster && vids.length === 3) {
+          if (!vids[0]?.muted || !vids[1]?.muted) {
+            issues.push(`A/B must be muted (got [${vids[0]?.muted},${vids[1]?.muted}])`);
+          }
+          if ((vids[2]?.playbackRate ?? 0) !== 1) {
+            issues.push(`C audio master rate=${vids[2]?.playbackRate} (expected 1)`);
+          }
+          if ((vids[2]?.currentTime ?? 0) <= 0.08) {
+            issues.push(`C video did not advance (t=${vids[2]?.currentTime ?? 0})`);
+          }
+        }
+      }
+
+      const scrub = document.querySelector('[data-testid="video-scrubber"]') as HTMLElement | null;
+      const transportBar = scrub?.closest(".rounded-lg") as HTMLElement | null;
+      if (!transportBar) {
+        issues.push("missing transport bar");
+      } else {
+        if (filmstripEl) {
+          const tr = transportBar.getBoundingClientRect();
+          const fr = filmstripEl.getBoundingClientRect();
+          if (tr.bottom > fr.top + 1) {
+            issues.push(`transport bar overlaps filmstrip (transport.bottom=${Math.round(tr.bottom)} > filmstrip.top=${Math.round(fr.top)})`);
+          }
+        }
+        const targets: Array<{ label: string; el: HTMLElement | null }> = [
+          { label: "scrubber", el: scrub },
+          { label: "Toggle loop", el: transportBar.querySelector('button[aria-label="Toggle loop"]') },
+          ...Array.from(transportBar.querySelectorAll("button"))
+            .filter((b) => ["0.25x", "0.5x", "1x", "2x"].includes((b.textContent ?? "").trim()))
+            .map((b) => ({ label: (b.textContent ?? "").trim(), el: b as HTMLElement })),
+        ];
+        for (const t of targets) {
+          if (!t.el) {
+            issues.push(`missing transport control ${t.label}`);
+            continue;
+          }
+          t.el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+          const r = t.el.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          if (!hit || (hit !== t.el && !t.el.contains(hit))) {
+            issues.push(`control "${t.label}" center hit ${hit ? hit.tagName : "null"}`);
+          }
+        }
+      }
+
+      return { issues, afterTime: vids[vids.length - 1]?.currentTime ?? 0 };
+    };
+
+    for (const vp of mobileMultiRowViewports) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const mCtx: any = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        hasTouch: vp.hasTouch,
+        isMobile: vp.hasTouch,
+      });
+
+      // 4a. Unmodified 2-row Side mode on real /p/boss-shadows-fix/ (zero route interception)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const sPage: any = await mCtx.newPage();
+      const sErrors: string[] = [];
+      const s404: string[] = [];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sPage.on("pageerror", (err: any) => sErrors.push(String(err)));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sPage.on("console", (msg: any) => {
+        if (msg.type() !== "error") return;
+        const text = String(msg.text());
+        if (!SERVER_MODE && text.includes("status of 404")) return;
+        sErrors.push(text);
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      sPage.on("response", (res: any) => {
+        if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+          s404.push(String(res.url()));
+        }
+      });
+
+      await sPage.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+      await sPage.waitForSelector('[data-testid="video-scrubber"]', { timeout: 10000 });
+      await sPage.locator('button:has-text("Side"), [role="radio"]:has-text("Side")').first().click();
+      await sPage.waitForTimeout(250);
+      const sideAudit = await sPage.evaluate(auditMultiVideoLayout, {
+        expectedCount: 2,
+        checkAudioMaster: false,
+      });
+      if (sErrors.length > 0) sideAudit.issues.push(`console errors: ${sErrors.join(" | ")}`);
+      if (s404.length > 0) sideAudit.issues.push(`404s: ${s404.join(", ")}`);
+      record(
+        `responsive:${vp.name}:side-unmodified`,
+        sideAudit.issues.length === 0,
+        sideAudit.issues.length === 0
+          ? `${vp.width}x${vp.height} Side contained (2/2 vids unclipped & hittable, transport 0.25x..2x/Loop/scrubber clear of filmstrip)`
+          : sideAudit.issues.join("; "),
+      );
+      await sPage.close();
+
+      // 4b. Fixture-backed 3-row 3-Up A | B | C mode on /p/boss-shadows-fix/
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const tPage: any = await mCtx.newPage();
+      const tErrors: string[] = [];
+      const t404: string[] = [];
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tPage.on("pageerror", (err: any) => tErrors.push(String(err)));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tPage.on("console", (msg: any) => {
+        if (msg.type() !== "error") return;
+        const text = String(msg.text());
+        if (!SERVER_MODE && text.includes("status of 404")) return;
+        tErrors.push(text);
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      tPage.on("response", (res: any) => {
+        if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+          t404.push(String(res.url()));
+        }
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await tPage.route("**/compare-index.json", async (route: any) => {
+        const resp = await route.fetch();
+        const body = await resp.json();
+        const manifest = body.manifests?.["boss-shadows-fix"];
+        if (manifest?.entries) {
+          for (const entry of manifest.entries) {
+            if (entry.before_video && entry.after_video && !entry.vanilla_video) {
+              entry.vanilla_video = entry.before_video;
+              entry.vanilla_poster = entry.poster;
+              entry.vanilla_label = "Vanilla PS1";
+            }
+          }
+        }
+        if (body.shorts?.shorts) {
+          for (const sh of body.shorts.shorts) {
+            if (sh.related_track === "boss-shadows-fix" && sh.before_video && sh.after_video) {
+              sh.vanilla_video = sh.before_video;
+              sh.vanilla_poster = sh.poster;
+              sh.vanilla_label = "Vanilla PS1";
+            }
+          }
+        }
+        await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      });
+
+      await tPage.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+      await tPage.waitForSelector('[data-testid="ladder-triple"]', { timeout: 10000 });
+      await tPage.locator('[data-testid="ladder-triple"]').click();
+      await tPage.waitForSelector('[data-testid="triple-ladder-stage"]', { timeout: 10000 });
+      await tPage.locator('button[aria-label="Play (Space)"]').click();
+      await tPage.waitForTimeout(600);
+
+      const tripleAudit = await tPage.evaluate(auditMultiVideoLayout, {
+        expectedCount: 3,
+        checkAudioMaster: true,
+      });
+      if (tErrors.length > 0) tripleAudit.issues.push(`console errors: ${tErrors.join(" | ")}`);
+      if (t404.length > 0) tripleAudit.issues.push(`404s: ${t404.join(", ")}`);
+      record(
+        `responsive:${vp.name}:abc-ladder-3up`,
+        tripleAudit.issues.length === 0,
+        tripleAudit.issues.length === 0
+          ? `${vp.width}x${vp.height} 3-Up contained (3/3 vids unclipped & hittable, transport 0.25x..2x/Loop/scrubber clear of filmstrip, t=${tripleAudit.afterTime.toFixed(2)}s)`
+          : tripleAudit.issues.join("; "),
+      );
+      await tPage.close();
+      await mCtx.close();
+    }
   } finally {
     await browser.close();
   }
