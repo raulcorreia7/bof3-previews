@@ -743,7 +743,14 @@ test("Studio Workbench Explorer grouping (Domain/PR/Release/Assets), media filte
   assert.equal(matchesPrFilter("#307", "307"), true);
   assert.equal(matchesPrFilter("#289 / #323", "323"), true);
   assert.equal(matchesPrFilter("#310 / decomp#4126", "310"), true);
-  assert.equal(parsePrLink("bof3#571")?.url, "https://github.com/raulcorreia7/bof3/pull/571");
+  assert.equal(parsePrLink("bof3#571"), null);
+  assert.equal(parsePrLink("openbof3#571"), null);
+  assert.equal(parsePrLink("studio#571"), null);
+  assert.equal(parsePrLink("assets#571"), null);
+  assert.equal(
+    parsePrLink("enhanced#307")?.url,
+    "https://github.com/raulcorreia7/bof3-enhanced/pull/307",
+  );
 
   const byRelease = groupTracksForExplorer(enhancedTracks, enhancedShorts, "release");
   assert.ok(byRelease.length >= 2);
