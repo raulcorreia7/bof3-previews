@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "track": "spell-vfx",
-  "title": "Modern Spell & Battle VFX",
+  "title": "Flare, spell lighting and battle effects",
   "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
   "commit": "d673b3130f4882866d4a243c6fde3fe29ea8a403",
   "entries": [
     {
       "id": "layered-flare-motion",
-      "title": "Garr casts Flare on Sample 9 (motion)",
+      "title": "Flare on Sample 9 in motion",
       "category": "Spells & VFX",
       "scene": "encounter_047",
       "preset": "diorama",
@@ -22,8 +22,8 @@
         "preview_encounter": 47
       },
       "vanilla_label": "Vanilla",
-      "before_label": "Before · Diorama",
-      "after_label": "After · Diorama with layered packs",
+      "before_label": "Diorama",
+      "after_label": "Layered",
       "vanilla_video": "../enhanced-layered-effects/flare-vanilla.mp4",
       "before_video": "../enhanced-layered-effects/flare-before.mp4",
       "after_video": "../enhanced-layered-effects/flare-after.mp4",
@@ -55,7 +55,7 @@
     },
     {
       "id": "layered-flare-still",
-      "title": "Garr casts Flare on Sample 9",
+      "title": "Still at Flare impact",
       "category": "Spells & VFX",
       "scene": "encounter_047",
       "preset": "diorama",
@@ -70,8 +70,8 @@
         "preview_encounter": 47
       },
       "vanilla_label": "Vanilla",
-      "before_label": "Before · Diorama",
-      "after_label": "After · Diorama with layered packs",
+      "before_label": "Diorama",
+      "after_label": "Layered",
       "vanilla": "../enhanced-layered-effects/flare-vanilla.webp",
       "before": "../enhanced-layered-effects/flare-before.webp",
       "after": "../enhanced-layered-effects/flare-after.webp",
@@ -91,7 +91,7 @@
     },
     {
       "id": "layered-flare-detail",
-      "title": "Garr casts Flare on Sample 9 (2x detail)",
+      "title": "2x detail of Flare on the claw",
       "category": "Spells & VFX",
       "scene": "encounter_047",
       "preset": "diorama",
@@ -106,8 +106,8 @@
         "preview_encounter": 47
       },
       "vanilla_label": "Vanilla",
-      "before_label": "Before · Diorama",
-      "after_label": "After · Diorama with layered packs",
+      "before_label": "Diorama",
+      "after_label": "Layered",
       "vanilla": "../enhanced-layered-effects/flare-vanilla-2x.webp",
       "before": "../enhanced-layered-effects/flare-before-2x.webp",
       "after": "../enhanced-layered-effects/flare-after-2x.webp",
