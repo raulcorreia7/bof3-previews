@@ -1,23 +1,23 @@
 # Preview catalog, reproduction, and discussions
 
-This repository is the single home for real engine-rendered before/after previews for Breath of Fire III remastering. The live workbench is https://raulcorreia7.github.io/bof3-previews/.
-
-Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the track in the workbench and use **Discuss this preview** in the Inspector, or follow the links below. This page lists every track with its live preview, discussion, related public pull requests, manifest, and the first-entry command and settings that reproduce the comparison.
+Engine-rendered before/after previews for Breath of Fire III remastering live at
+https://raulcorreia7.github.io/bof3-previews/. Every track in `public/previews/catalog.json` has a
+GitHub Discussion, linked in the workbench under **Discuss this preview** and below.
 
 ## Prerequisites and reproduction
 
 1. Install BOF3 Enhanced from the [latest release](https://github.com/raulcorreia7/bof3-enhanced/releases/latest) and point it at your own US PlayStation disc image (`SLUS-00422`). No retail game data is bundled.
-2. Open the live preview and select the comparison you want. The **Run in Game** popover copies the exact CLI command and `[video]` snippet for that entry. The snippets below show the first entry of each track.
-3. Run `bof3-enhanced --disc "Breath of Fire III (USA).cue"` with the CLI flags shown, or paste the `[video]` keys into `bof3.toml`. The workbench labels the TOML tab `settings.toml`; the file is `bof3.toml`, documented in the [BOF3 Enhanced settings reference](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/settings.md).
+2. Open the live preview and choose the comparison. **Run in Game** copies the exact CLI command and `[video]` snippet for that entry. The snippets below show the first entry of each track.
+3. Run `bof3-enhanced --disc "Breath of Fire III (USA).cue"` with the CLI flags shown, or paste the `[video]` keys into `bof3.toml` (the workbench labels the tab `settings.toml`). See the [BOF3 Enhanced settings reference](https://github.com/raulcorreia7/bof3-enhanced/blob/main/docs/settings.md).
 4. For the Modern Assets track (`modern-assets`), enable the Wave 4 materials and sprites pack from `./mods` and pass `--mods-dir ./mods`.
-5. OpenBOF3 tracks are published visual proof captures; the workbench **Run in Game** popover still shows the CLI command and `[video]` snippet attached to each captured entry.
+5. OpenBOF3 tracks are published captures; **Run in Game** still shows the CLI command and `[video]` snippet attached to each entry.
 
 ## Discussions and contributions
 
-- Preview feedback, regressions, questions, and requests for more comparisons belong in the track's [GitHub Discussion](https://github.com/raulcorreia7/bof3-previews/discussions). Mod packs have their own discussions in [bof3-mods Discussions](https://github.com/raulcorreia7/bof3-mods/discussions), listed in the pack guide.
-- To add or change a preview, edit `public/previews/<track>/manifest.json` and `public/previews/catalog.json`. Keep `schema: 1` valid, use lossless WebP stills and compact `>= 1280x720` `+faststart` H.264/AAC MP4 clips (`<= 3.5 MB`), preserve original engine playback audio only, and leave no orphaned media. Create or reuse the track's discussion thread and store its URL in the catalog entry.
-- Pull requests include the preview link, discussion link, steps to reproduce, and how to contribute. Run `npm ci` and `make check` (`npm run lint`, `npm test`, `npm run build`). Read [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
-- Engine and feature changes go to [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced) or [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp); link the preview URL and discussion in that pull request.
+- Send feedback, regressions, and comparison requests to the track's [GitHub Discussion](https://github.com/raulcorreia7/bof3-previews/discussions). Mod packs use [bof3-mods Discussions](https://github.com/raulcorreia7/bof3-mods/discussions), listed in the pack guide.
+- To add or change a preview, edit `public/previews/<track>/manifest.json` and `public/previews/catalog.json`. Keep `schema: 1` valid, use lossless WebP stills and compact `>= 1280x720` `+faststart` H.264/AAC MP4 clips (`<= 3.5 MB`), keep original engine playback audio only, and leave no orphaned media. Create or reuse the track discussion and store its URL in the catalog.
+- Pull requests include the preview link, discussion link, reproduction steps, and contribution notes. Run `npm ci` and `make check` (`npm run lint`, `npm test`, `npm run build`). See [CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md).
+- Engine and feature changes go to [bof3-enhanced](https://github.com/raulcorreia7/bof3-enhanced) or [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp); link the preview and discussion in that pull request.
 
 ## Track index
 
