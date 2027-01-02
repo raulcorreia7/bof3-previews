@@ -1,10 +1,126 @@
 {
   "schema": 1,
   "track": "luminous-materials",
-  "title": "Luminous Materials (Chrysm, Angel Tower & Hall of Fire)",
+  "title": "Light on the Plant prism and Dauna ore",
   "base_commit": "232efaf8b478dc16f2bde55008ba14a9ab6d7237",
   "commit": "748122c8dea12f05074d46514bd62a82d477a6a2",
   "entries": [
+    {
+      "id": "layered-prism-motion",
+      "title": "Plant prism in motion",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_area": 49
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Diorama",
+      "after_label": "Layered",
+      "vanilla_video": "../enhanced-layered-effects/prism-vanilla.mp4",
+      "before_video": "../enhanced-layered-effects/prism-before.mp4",
+      "after_video": "../enhanced-layered-effects/prism-after.mp4",
+      "clip": "../enhanced-layered-effects/prism-after.mp4",
+      "poster": "../enhanced-layered-effects/prism-after.webp",
+      "vanilla_poster": "../enhanced-layered-effects/prism-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Watch the light on the stone pedestal. The second pack keeps the painted color, changes roughness and inherits the surface relief.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4230,
+        "first_vblank": 4150,
+        "last_vblank": 4628,
+        "vblank_step": 2,
+        "setup": "preview_area = 49",
+        "input": "Hold R1 and Left for 52 VBlanks from 4270, then R1 and Right for 88.",
+        "packs": "Use the material, lighting and Flare examples in packs.md and mod-api.md. Load t41-combined before t41-finish.",
+        "seed": "Start from the field at VBlank 3650 with the same packs enabled."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup prism.toml"
+      }
+    },
+    {
+      "id": "layered-prism-still",
+      "title": "Still at the Plant prism",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_area": 49
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Diorama",
+      "after_label": "Layered",
+      "vanilla": "../enhanced-layered-effects/prism-vanilla.webp",
+      "before": "../enhanced-layered-effects/prism-before.webp",
+      "after": "../enhanced-layered-effects/prism-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Watch the light on the stone pedestal. The second pack keeps the painted color, changes roughness and inherits the surface relief.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4230
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup prism.toml"
+      }
+    },
+    {
+      "id": "layered-prism-detail",
+      "title": "2x detail of the prism",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_area": 49
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Diorama",
+      "after_label": "Layered",
+      "vanilla": "../enhanced-layered-effects/prism-vanilla-2x.webp",
+      "before": "../enhanced-layered-effects/prism-before-2x.webp",
+      "after": "../enhanced-layered-effects/prism-after-2x.webp",
+      "resolution": "852x690",
+      "metrics": {
+        "route": "Watch the light on the stone pedestal. The second pack keeps the painted color, changes roughness and inherits the surface relief.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4230,
+        "source_crop": "122, 150, 426, 345",
+        "vanilla_crop": "0, 150, 426, 345"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup prism.toml"
+      }
+    },
     {
       "id": "terrain-plant-motion", "title": "The Plant prism with SMAA (motion)",
       "category": "Lighting & Shadows", "scene": "area_049", "preset": "normal",
