@@ -5,11 +5,9 @@
   import * as Card from "$lib/components/ui/card/index.js";
   import { EditorWorkspaceClient } from "$lib/studio/workspaces/editorClient.ts";
   import type { ModCatalogPack } from "$lib/studio/workspaces/schema.ts";
-  import {
-    formatBytesCompact,
-    type StudioApiClient,
-    type StudioInputsState,
-  } from "$lib/studioInputs.ts";
+  import { formatBytesCompact } from "$lib/studio/streamHost.ts";
+  import type { StudioApiClient } from "$lib/studio/discovery.ts";
+  import type { StudioInputsState } from "$lib/studio/types.ts";
 
   interface Props {
     client: StudioApiClient;

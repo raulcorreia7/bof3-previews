@@ -9,7 +9,7 @@
   import { Input } from "$lib/components/ui/input/index.js";
   import type { LocalFileInspectionResult } from "$lib/studio/discWorker.ts";
   import { downloadCookedOutput, WasmCookClient } from "$lib/studio/workspaces/wasmCookClient.ts";
-  import { formatBytesCompact } from "$lib/studioInputs.ts";
+  import { formatBytesCompact } from "$lib/studio/streamHost.ts";
 
   let results = $state<LocalFileInspectionResult[]>([]);
   let inspecting = $state(false);

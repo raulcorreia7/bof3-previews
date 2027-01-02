@@ -26,7 +26,7 @@
   import { copyToClipboard } from "$lib/clipboard.ts";
   import {
     autoWireStudioServer,
-    discoverStudioServer,
+    StudioApiClient,
     isValidDiscUrl,
     isValidRuntimeUrl,
     labelFromUrl,
@@ -455,7 +455,7 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
   async function handleProbeServer(targetUrl: string) {
     probing = true;
     try {
-      const result = await discoverStudioServer(targetUrl, {
+      const result = await new StudioApiClient({ baseUrl: targetUrl }).discover({
         autoDetected: false,
         origin: "user",
       });

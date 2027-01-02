@@ -97,9 +97,9 @@ Feedback, regressions, and requests for more comparisons belong in each track's 
 
 ## Container and Komodo deployment
 
-Every push to `main` publishes a hardened scratch static-web-server image to `ghcr.io/raulcorreia7/bof3-previews:latest` exposing port `8080` and `GET /health`.
-
-Run it standalone with Docker Compose or deploy it as a GitOps stack in Komodo using the root `compose.yaml` (enable `auto_pull`, `poll_for_updates`, and `auto_update` in Komodo to roll out new builds automatically):
+The Compose file pins a published gallery image by commit and digest. Update both values together
+after verifying the new image. The server exposes port `8080` and `GET /health`. Run the same
+Compose file locally or in Komodo.
 
 ```bash
 docker compose up -d
@@ -113,6 +113,7 @@ From a fresh clone with Node 26 (`.node-version`) and `ffprobe` (from `ffmpeg`) 
 git clone https://github.com/raulcorreia7/bof3-previews.git
 cd bof3-previews
 make setup   # npm ci from package-lock.json
+make format-check # verify Markdown with dprint
 make check   # type-check, media tests, production build
 make preview # build dist/ with OG covers and serve locally on port 4173
 ```

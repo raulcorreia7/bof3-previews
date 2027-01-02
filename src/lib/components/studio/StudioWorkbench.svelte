@@ -25,7 +25,7 @@
   import {
     autoWireStudioServer,
     defaultStudioServerBase,
-    discoverStudioServer,
+    StudioApiClient,
     loadPersistedInputs,
     savePersistedInputs,
   } from "$lib/studio/discovery.ts";
@@ -264,7 +264,7 @@
       const { hostname, origin } = window.location;
       let base = defaultStudioServerBase(window.isSecureContext, origin);
       if (initial.kind === "connected" && initial.url) {
-        const server = await discoverStudioServer(initial.url, { origin: initial.origin ?? "user" });
+        const server = await new StudioApiClient({ baseUrl: initial.url }).discover({ origin: initial.origin ?? "user" });
         if (superseded()) return;
         if (server.kind === "connected") {
           inputs = autoWireStudioServer(inputs, server);
@@ -278,7 +278,7 @@
         base = "";
       }
       if (hostname.endsWith(".github.io")) return;
-      const server = await discoverStudioServer(base, { autoDetected: true, origin: "auto" });
+      const server = await new StudioApiClient({ baseUrl: base }).discover({ autoDetected: true, origin: "auto" });
       if (!superseded() && server.kind === "connected") inputs = autoWireStudioServer(inputs, server);
     }
 

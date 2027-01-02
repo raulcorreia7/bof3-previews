@@ -1,8 +1,7 @@
 name: bof3-previews
 services:
   bof3-previews:
-    image: ghcr.io/raulcorreia7/bof3-previews:latest
-    pull_policy: always
+    image: ghcr.io/raulcorreia7/bof3-previews:sha-938542d@sha256:aa13b9af360ab03f4ffa11fcb32dcbbf3c8ef89cfd630b05b37392df6d70e916
     restart: unless-stopped
     ports:
       - "${BOF3_PREVIEWS_PORT:-8080}:8080"

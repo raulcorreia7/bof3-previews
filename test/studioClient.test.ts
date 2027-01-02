@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { mergeModInputs } from "../src/lib/studio/streamHost.ts";
 import { writeDeterministicZip } from "../src/lib/studio/workspaces/wasmCookClient.ts";
 import { decodeB3frPacket } from "../src/lib/studio/b3fr.ts";
 import {
@@ -43,47 +42,51 @@ import {
 import {
   applyLocalFolderScan,
   attachDiscFiles,
+  mergeModInputs,
+  ByteRangeStreamHost,
+  countActiveInputs,
+  formatStreamTelemetry,
+  hasLiveEngineReady,
+  makeLocalInputFile,
+  scanLocalFolderFiles,
+} from "../src/lib/studio/streamHost.ts";
+import {
   PREVIEW_EXAMPLES,
   describePreviewReply,
   parsePreviewScript,
   trustedRuntimeOrigin,
   validatePreviewSteps,
-  autoWireStudioServer,
-  BOF3_EMBED_PROTOCOL_MESSAGES,
-  type Bof3RuntimeMessage,
-  type Bof3StageScenePayload,
   buildLaunchSceneMessage,
   buildLoadStateMessage,
   buildMountInputsMessage,
   buildPlaySlicePayload,
-  ByteRangeStreamHost,
-  type ByteSliceSource,
   canDispatchRuntimeScene,
   canMountRuntimeInputs,
-  countActiveInputs,
-  defaultStudioServerBase,
-  discoverStudioServer,
-  EMPTY_INPUTS_STATE,
-  formatStreamTelemetry,
-  hasLiveEngineReady,
-  INITIAL_LIVE_RUNTIME_STATE,
   isAllowedRuntimeOrigin,
-  isValidRuntimeUrl,
-  loadPersistedInputs,
-  makeLocalInputFile,
-  parseSourcesToml,
   postLaunchSceneIfReady,
   postLoadStateMessage,
   postMountInputsIfReady,
-  probeStudioServer,
   reduceLiveRuntimeMessage,
   resolveRuntimeOrigin,
   resolveStudioEmbedUrl,
+} from "../src/lib/studio/protocol.ts";
+import {
+  autoWireStudioServer,
+  defaultStudioServerBase,
+  isValidRuntimeUrl,
+  loadPersistedInputs,
+  parseSourcesToml,
   savePersistedInputs,
-  scanLocalFolderFiles,
   StudioApiClient,
+} from "../src/lib/studio/discovery.ts";
+import {
+  type Bof3RuntimeMessage,
+  type Bof3StageScenePayload,
+  type ByteSliceSource,
+  EMPTY_INPUTS_STATE,
+  INITIAL_LIVE_RUNTIME_STATE,
   type StudioInputsState,
-} from "../src/lib/studioInputs.ts";
+} from "../src/lib/studio/types.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -379,13 +382,13 @@ test("ByteRangeStreamHost enforces zero-copy File.slice, HTTP 206 + If-Range ETa
   assert.equal(merged.cacheHitPct, 80);
 });
 
-test("discoverStudioServer and launch gating respect health.disc, health.mods, health.slices, and /engines/latest/", async () => {
+test("StudioApiClient discovery and launch gating respect health.disc, health.mods, health.slices, and /engines/latest/", async () => {
   // 1. Sliceless, discless server: zero /runtime/ fallback, not Ready, skips /disc/info and /mods/list
   const noDiscSeen: string[] = [];
-  const noDisc = await discoverStudioServer("http://127.0.0.1:8765", {
-    autoDetected: true,
+  const noDisc = await new StudioApiClient({
+    baseUrl: "http://127.0.0.1:8765",
     fetchImpl: makeStudioFetch({ ok: true, disc: false, slices: false, studio: false }, { seen: noDiscSeen }),
-  });
+  }).discover({ autoDetected: true });
   assert.equal(noDisc.kind, "connected");
   if (noDisc.kind === "connected") {
     assert.equal(noDisc.engineUrl, undefined, "must never invent phantom /runtime/ fallback");
@@ -399,20 +402,18 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
 
   // Explicit mods:false overrides studio:true; legacy studio:true probes /api/v1/mods/list
   const modsFalseSeen: string[] = [];
-  await discoverStudioServer("", {
-    autoDetected: true,
+  await new StudioApiClient({
     fetchImpl: makeStudioFetch({ ok: true, mods: false, studio: true }, { seen: modsFalseSeen }),
-  });
+  }).discover({ autoDetected: true });
   assert.equal(modsFalseSeen.some((u) => u.endsWith("/api/v1/mods/list")), false);
 
   const legacySeen: string[] = [];
-  const legacyServer = await discoverStudioServer("", {
-    autoDetected: true,
+  const legacyServer = await new StudioApiClient({
     fetchImpl: makeStudioFetch(
       { ok: true, studio: true },
       { mods: { packs: [{ id: "hd-ui", name: "hd-ui.pk4" }] }, seen: legacySeen },
     ),
-  });
+  }).discover({ autoDetected: true });
   assert.equal(legacySeen.some((u) => u.endsWith("/api/v1/mods/list")), true);
   if (legacyServer.kind === "connected") {
     assert.equal(legacyServer.hasMods, true);
@@ -421,8 +422,8 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
 
   // 2. Full 4-endpoint auto-discovery + autoWireStudioServer + bare dir & /engines/latest/ normalization
   const fullSeen: string[] = [];
-  const full = await discoverStudioServer("http://192.168.100.30:8765", {
-    autoDetected: true,
+  const full = await new StudioApiClient({
+    baseUrl: "http://192.168.100.30:8765",
     fetchImpl: makeStudioFetch(
       { ok: true, disc: true, mods: true, slices: false },
       {
@@ -432,7 +433,7 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
         seen: fullSeen,
       },
     ),
-  });
+  }).discover({ autoDetected: true });
   assert.equal(full.kind, "connected");
   assert.equal(fullSeen.length, 4);
   const autoWired = autoWireStudioServer(EMPTY_INPUTS_STATE, full);
@@ -457,10 +458,10 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
   assert.equal(directSlice.stateUrl, undefined, "sliceless server must omit stateUrl");
   assert.equal(buildLaunchSceneMessage(stage, full).type, "bof3:play-slice");
 
-  const sliceServer = await probeStudioServer("http://127.0.0.1:8765", {
-    autoDetected: false,
-    fetchImpl: async () => jsonResponse({ ok: true, disc: true, slices: true, engine_url: "/engines/latest/" }),
-  });
+  const sliceServer = await new StudioApiClient({
+    baseUrl: "http://127.0.0.1:8765",
+    fetchImpl: makeStudioFetch({ ok: true, disc: true, slices: true, engine_url: "/engines/latest/" }),
+  }).discover();
   const sliceMsg = buildLaunchSceneMessage(stage, sliceServer);
   assert.equal(sliceMsg.type, "bof3:load-state");
   assert.equal(sliceMsg.payload.sliceId, "track:boss-shadows-fix/gaist");
@@ -468,19 +469,18 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
 
   // 3. Static 404 stops at 1 request; bare engine IDs & /engines/latest/ resolve cleanly
   const offlineCalls: string[] = [];
-  const staticHost = await discoverStudioServer("", {
+  const staticHost = await new StudioApiClient({
     fetchImpl: (async (url) => {
       offlineCalls.push(String(url));
       return new Response("Not Found", { status: 404 });
     }) as typeof fetch,
-  });
+  }).discover();
   assert.equal(staticHost.kind, "none");
   assert.deepEqual(offlineCalls, ["/api/v1/health"]);
 
-  const bareEngine = await discoverStudioServer("", {
-    autoDetected: true,
+  const bareEngine = await new StudioApiClient({
     fetchImpl: makeStudioFetch({ ok: true, disc: false }, { engines: { engines: ["bof3-enhanced"] } }),
-  });
+  }).discover({ autoDetected: true });
   if (bareEngine.kind === "connected") {
     assert.equal(bareEngine.engineUrl, "/engines/bof3-enhanced/");
     assert.equal(resolveStudioEmbedUrl(bareEngine.engineUrl), "/engines/bof3-enhanced/?embed=studio");
@@ -488,13 +488,12 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
   assert.equal(resolveStudioEmbedUrl("/engines/bof3-enhanced/?foo=1#top"), "/engines/bof3-enhanced/?foo=1&embed=studio#top");
   assert.equal(resolveStudioEmbedUrl("blob:https://example.test/1234"), "blob:https://example.test/1234");
 
-  const latest = await discoverStudioServer("", {
-    autoDetected: true,
+  const latest = await new StudioApiClient({
     fetchImpl: makeStudioFetch(
       { ok: true, disc: false, default_engine: "bof3-enhanced", engine_url: "/engines/latest/" },
       { engines: { engines: ["alpha", "bof3-enhanced"], default: "bof3-enhanced", latest: "/engines/latest/" } },
     ),
-  });
+  }).discover({ autoDetected: true });
   const keepUser = autoWireStudioServer(
     {
       ...EMPTY_INPUTS_STATE,
@@ -503,6 +502,29 @@ test("discoverStudioServer and launch gating respect health.disc, health.mods, h
     latest,
   );
   if (keepUser.engine.kind === "url") assert.equal(keepUser.engine.url, "https://custom.example/wasm/");
+});
+
+test("Studio picks the same engine regardless of listing order", async () => {
+  const cases: [unknown[], string][] = [
+    [["v1.9.0", "v1.10.0-rc.2", "v1.10.0"], "v1.10.0"],
+    [["preview-2026-03-01", "preview-2026-12-01"], "preview-2026-12-01"],
+    [[{ id: "a", version: "2.0.0", timestamp: 1700000000 },
+      { id: "b", version: "2.0.0", timestamp: "2025-01-01T00:00:00Z" }], "b"],
+    [["beta", "alpha"], "alpha"],
+    [[{ id: "stable", latest: true }, "v99.0.0"], "stable"],
+  ];
+  for (const [entries, expected] of cases) {
+    for (const engines of [entries, entries.toReversed()]) {
+      const server = await new StudioApiClient({
+        fetchImpl: makeStudioFetch({ ok: true }, { engines: { engines } }),
+      }).discover();
+      assert.equal(server.kind, "connected");
+      assert.equal(server.engineUrl, `/engines/${expected}/`);
+      const { engine } = autoWireStudioServer(EMPTY_INPUTS_STATE, { ...server, engineUrl: undefined });
+      assert.equal(engine.kind, "url");
+      assert.equal(engine.url, server.engineUrl);
+    }
+  }
 });
 
 test("discovery.ts persists ONLY origin:'user' overrides and never lets query/auto poison localStorage", () => {
@@ -724,20 +746,6 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.equal(errored.phase, "error");
   assert.equal(recovered.errorMessage, null);
 
-  assert.deepEqual(BOF3_EMBED_PROTOCOL_MESSAGES, [
-    "bof3:ready",
-    "bof3:preview",
-    "bof3:live",
-    "bof3:live-state",
-    "bof3:mount-inputs",
-    "bof3:stage-scene",
-    "bof3:apply-settings",
-    "bof3:read-range",
-    "bof3:play-slice",
-    "bof3:load-state",
-    "bof3:unload-state",
-    "bof3:telemetry",
-  ]);
   const fullLoadState: Bof3RuntimeMessage = buildLoadStateMessage({
     sliceId: "track:openbof3-v141/garr-angler-kyrie",
     area: 75,
@@ -809,7 +817,7 @@ function createMockOpfsDir(name = "root"): OpfsDirectoryLike & {
     async getDirectoryHandle(child: string, opts?: { create?: boolean }) {
       const existing = dirs.get(child);
       if (existing) return existing;
-      if (!opts?.create) throw new Error(`Missing OPFS dir: ${child}`);
+      if (!opts?.create) throw new DOMException(`Missing OPFS dir: ${child}`, "NotFoundError");
       const next = createMockOpfsDir(child);
       dirs.set(child, next);
       return next;
@@ -1005,6 +1013,9 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
   const flatLoaded = await loadOpfsDiscCache({ opfsRoot: flatRoot });
   assert.ok(flatLoaded);
   assert.deepEqual(Array.from(new Uint8Array(await flatLoaded.files[0]!.arrayBuffer())), Array.from(enhancedPayload));
+
+  await flatV1.getDirectoryHandle(OPFS_CACHE_FILES_DIR, { create: true });
+  assert.equal(await loadOpfsDiscCache({ opfsRoot: flatRoot }), null);
 
   // Incomplete cache (manifest without payload) must return null (zero false-positive Cached badge)
   const brokenRoot = createMockOpfsDir();

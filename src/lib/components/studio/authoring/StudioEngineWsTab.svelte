@@ -32,7 +32,7 @@
     type EngineStatusResponse,
     type LuauTemplateKind,
   } from "$lib/studio/workspaces/schema.ts";
-  import type { StudioApiClient, StudioCapabilities } from "$lib/studioInputs.ts";
+  import type { StudioApiClient, StudioCapabilities } from "$lib/studio/discovery.ts";
 
   import StudioSceneTools from "./StudioSceneTools.svelte";
   import StudioField from "./StudioField.svelte";
