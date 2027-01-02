@@ -6,6 +6,128 @@
   "commit": "d673b3130f4882866d4a243c6fde3fe29ea8a403",
   "entries": [
     {
+      "id": "layered-flare-motion",
+      "title": "Garr casts Flare on Sample 9 (motion)",
+      "category": "Spells & VFX",
+      "scene": "encounter_047",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_ability": 91,
+        "preview_caster": "Garr",
+        "preview_encounter": 47
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before · Diorama",
+      "after_label": "After · Diorama with layered packs",
+      "vanilla_video": "../enhanced-layered-effects/flare-vanilla.mp4",
+      "before_video": "../enhanced-layered-effects/flare-before.mp4",
+      "after_video": "../enhanced-layered-effects/flare-after.mp4",
+      "clip": "../enhanced-layered-effects/flare-after.mp4",
+      "poster": "../enhanced-layered-effects/flare-after.webp",
+      "vanilla_poster": "../enhanced-layered-effects/flare-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Watch the claw at impact. Only Sample 9 holds its pose for 85 ms. The two embers fade as the normal battle animation continues.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4290,
+        "first_vblank": 3970,
+        "last_vblank": 4568,
+        "vblank_step": 2,
+        "setup": "preview_ability = 91\npreview_caster = \"Garr\"\npreview_encounter = 47",
+        "input": "Let Garr finish the cast and wait for the command menu to return.",
+        "packs": "Use the material, lighting and Flare examples in packs.md and mod-api.md. Load t41-combined before t41-finish.",
+        "seed": "Start from the field at VBlank 3650 with the same packs enabled."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 47,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup flare.toml"
+      }
+    },
+    {
+      "id": "layered-flare-still",
+      "title": "Garr casts Flare on Sample 9",
+      "category": "Spells & VFX",
+      "scene": "encounter_047",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_ability": 91,
+        "preview_caster": "Garr",
+        "preview_encounter": 47
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before · Diorama",
+      "after_label": "After · Diorama with layered packs",
+      "vanilla": "../enhanced-layered-effects/flare-vanilla.webp",
+      "before": "../enhanced-layered-effects/flare-before.webp",
+      "after": "../enhanced-layered-effects/flare-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Watch the claw at impact. Only Sample 9 holds its pose for 85 ms. The two embers fade as the normal battle animation continues.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4290
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 47,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup flare.toml"
+      }
+    },
+    {
+      "id": "layered-flare-detail",
+      "title": "Garr casts Flare on Sample 9 (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "encounter_047",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 3,
+        "texture_scale": "4x",
+        "texture_policy": "smart",
+        "preview_ability": 91,
+        "preview_caster": "Garr",
+        "preview_encounter": 47
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before · Diorama",
+      "after_label": "After · Diorama with layered packs",
+      "vanilla": "../enhanced-layered-effects/flare-vanilla-2x.webp",
+      "before": "../enhanced-layered-effects/flare-before-2x.webp",
+      "after": "../enhanced-layered-effects/flare-after-2x.webp",
+      "resolution": "1118x760",
+      "metrics": {
+        "route": "Watch the claw at impact. Only Sample 9 holds its pose for 85 ms. The two embers fade as the normal battle animation continues.",
+        "before_commit": "c58777d9",
+        "after_commit": "37a6ce7f",
+        "still_vblank": 4290,
+        "source_crop": "151, 73, 559, 380",
+        "vanilla_crop": "0, 73, 559, 380"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "encounter": 47,
+        "cli": "bof3-enhanced --disc game.cue --preset diorama --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.texture_scale=4x --set video.texture_policy=smart --mods-dir mods --mod t41-finish --fast-cd-load --load-snapshot field.b3s --sim-setup flare.toml"
+      }
+    },
+    {
       "id": "093-inferno",
       "title": "Inferno (integrated)",
       "category": "Lighting & Shadows",
