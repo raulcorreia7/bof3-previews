@@ -279,6 +279,193 @@
       "metrics": {
         "validation": "0 VUIDs"
       }
+    },
+    {
+      "id": "enhanced-sea-131-still",
+      "title": "Sea foam along the hull",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": "balanced",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "route": "Leave the party on deck in Area 131. Capture every second VBlank from 4200 through 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 131
+      },
+      "vanilla": "../enhanced-diorama-fidelity/sea-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/sea-before.webp",
+      "after": "../enhanced-diorama-fidelity/sea-after.webp"
+    },
+    {
+      "id": "enhanced-sea-131-detail",
+      "title": "Sea foam along the hull (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": "balanced",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "768x400",
+      "metrics": {
+        "group": "Water",
+        "route": "Leave the party on deck in Area 131. Capture every second VBlank from 4200 through 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 131
+      },
+      "vanilla": "../enhanced-diorama-fidelity/sea-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/sea-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/sea-after-crop.webp"
+    },
+    {
+      "id": "enhanced-sea-131-motion",
+      "title": "Sea foam along the hull (motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": "balanced",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "route": "Leave the party on deck in Area 131. Capture every second VBlank from 4200 through 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 131
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/sea-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/sea-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/sea-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/sea-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/sea-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/sea-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-105-still",
+      "title": "Water against the rocky shore",
+      "category": "Water & Atmosphere",
+      "scene": "area_105",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 105,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "route": "Keep the party still by the cliff. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 105
+      },
+      "vanilla": "../enhanced-diorama-fidelity/105-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/105-before.webp",
+      "after": "../enhanced-diorama-fidelity/105-after.webp"
+    },
+    {
+      "id": "diorama-105-detail",
+      "title": "Water against the rocky shore (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_105",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 105,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "824x532",
+      "metrics": {
+        "group": "Water",
+        "route": "Keep the party still by the cliff. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 105
+      },
+      "vanilla": "../enhanced-diorama-fidelity/105-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/105-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/105-after-crop.webp"
+    },
+    {
+      "id": "diorama-105-motion",
+      "title": "Water against the rocky shore (motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area_105",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 105,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "route": "Keep the party still by the cliff. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 105
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/105-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/105-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/105-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/105-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/105-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/105-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }

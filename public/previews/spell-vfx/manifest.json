@@ -172,6 +172,525 @@
         "changed_px": 51609,
         "validation": "0 VUIDs"
       }
+    },
+    {
+      "id": "enhanced-jolt-24-still",
+      "title": "Jolt lightning over the mine",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "encounter": 1,
+        "ability_id": 97,
+        "caster": "Ryu",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Integer projection",
+      "after_label": "Precise geometry",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Geometry precision",
+        "route": "Stage Jolt in encounter 1. Capture every second VBlank from 4025 to 4465. The cast starts at 4074 and ends at 4334.",
+        "still_vblank": 4165
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla": "../enhanced-diorama-fidelity/jolt-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/jolt-before.webp",
+      "after": "../enhanced-diorama-fidelity/jolt-after.webp"
+    },
+    {
+      "id": "enhanced-jolt-24-detail",
+      "title": "Jolt lightning over the mine (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "encounter": 1,
+        "ability_id": 97,
+        "caster": "Ryu",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Integer projection",
+      "after_label": "Precise geometry",
+      "resolution": "456x860",
+      "metrics": {
+        "group": "Geometry precision",
+        "route": "Stage Jolt in encounter 1. Capture every second VBlank from 4025 to 4465. The cast starts at 4074 and ends at 4334.",
+        "still_vblank": 4165
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla": "../enhanced-diorama-fidelity/jolt-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/jolt-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/jolt-after-crop.webp"
+    },
+    {
+      "id": "enhanced-jolt-24-motion",
+      "title": "Jolt lightning over the mine (motion)",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "encounter": 1,
+        "ability_id": 97,
+        "caster": "Ryu",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Integer projection",
+      "after_label": "Precise geometry",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Geometry precision",
+        "route": "Stage Jolt in encounter 1. Capture every second VBlank from 4025 to 4465. The cast starts at 4074 and ends at 4334.",
+        "still_vblank": 4165
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/jolt-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/jolt-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/jolt-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/jolt-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/jolt-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/jolt-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-angel-198-still",
+      "title": "Myria wing and face seams",
+      "category": "Spells & VFX",
+      "scene": "fight_55",
+      "preset": "smooth",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "encounter": 55,
+        "aa_mode": "msaa_2x",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Separate sprite tiles",
+      "after_label": "Joined sprite tiles",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle sprites",
+        "route": "Stage encounter 55. Press Cross every 18 VBlanks from 3950. Capture every second VBlank from 4100 to 4540.",
+        "still_vblank": 4100
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "smooth",
+        "area": 198,
+        "encounter": 55,
+        "args": [
+          "--set",
+          "video.aa_mode=msaa_2x"
+        ],
+        "cli": "bof3-enhanced --disc \"$DISC\" --preset smooth --scale 3x --renderer vulkan --set video.aa_mode=msaa_2x --sim-setup effect.toml"
+      },
+      "vanilla": "../enhanced-diorama-fidelity/angel-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/angel-before.webp",
+      "after": "../enhanced-diorama-fidelity/angel-after.webp"
+    },
+    {
+      "id": "enhanced-angel-198-detail",
+      "title": "Myria wing and face seams (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "fight_55",
+      "preset": "smooth",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "encounter": 55,
+        "aa_mode": "msaa_2x",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Separate sprite tiles",
+      "after_label": "Joined sprite tiles",
+      "resolution": "680x528",
+      "metrics": {
+        "group": "Battle sprites",
+        "route": "Stage encounter 55. Press Cross every 18 VBlanks from 3950. Capture every second VBlank from 4100 to 4540.",
+        "still_vblank": 4100
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "smooth",
+        "area": 198,
+        "encounter": 55,
+        "args": [
+          "--set",
+          "video.aa_mode=msaa_2x"
+        ],
+        "cli": "bof3-enhanced --disc \"$DISC\" --preset smooth --scale 3x --renderer vulkan --set video.aa_mode=msaa_2x --sim-setup effect.toml"
+      },
+      "vanilla": "../enhanced-diorama-fidelity/angel-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/angel-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/angel-after-crop.webp"
+    },
+    {
+      "id": "enhanced-angel-198-motion",
+      "title": "Myria wing and face seams (motion)",
+      "category": "Spells & VFX",
+      "scene": "fight_55",
+      "preset": "smooth",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "encounter": 55,
+        "aa_mode": "msaa_2x",
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Separate sprite tiles",
+      "after_label": "Joined sprite tiles",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle sprites",
+        "route": "Stage encounter 55. Press Cross every 18 VBlanks from 3950. Capture every second VBlank from 4100 to 4540.",
+        "still_vblank": 4100
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "smooth",
+        "area": 198,
+        "encounter": 55,
+        "args": [
+          "--set",
+          "video.aa_mode=msaa_2x"
+        ],
+        "cli": "bof3-enhanced --disc \"$DISC\" --preset smooth --scale 3x --renderer vulkan --set video.aa_mode=msaa_2x --sim-setup effect.toml"
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/angel-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/angel-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/angel-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/angel-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/angel-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/angel-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-91-still",
+      "title": "Firelight around Ryu",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "internal_res": 3,
+        "encounter": 1,
+        "ability_id": 91,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Spells",
+        "route": "Stage ability 91 in encounter 1. Capture every second VBlank from 4025 to 4465.",
+        "still_vblank": 4215
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla": "../enhanced-diorama-fidelity/91-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/91-before.webp",
+      "after": "../enhanced-diorama-fidelity/91-after.webp"
+    },
+    {
+      "id": "diorama-91-detail",
+      "title": "Firelight around Ryu (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "internal_res": 3,
+        "encounter": 1,
+        "ability_id": 91,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "732x616",
+      "metrics": {
+        "group": "Spells",
+        "route": "Stage ability 91 in encounter 1. Capture every second VBlank from 4025 to 4465.",
+        "still_vblank": 4215
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla": "../enhanced-diorama-fidelity/91-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/91-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/91-after-crop.webp"
+    },
+    {
+      "id": "diorama-91-motion",
+      "title": "Firelight around Ryu (motion)",
+      "category": "Spells & VFX",
+      "scene": "fight_1",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "internal_res": 3,
+        "encounter": 1,
+        "ability_id": 91,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Spells",
+        "route": "Stage ability 91 in encounter 1. Capture every second VBlank from 4025 to 4465.",
+        "still_vblank": 4215
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "encounter": 1
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/91-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/91-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/91-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/91-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/91-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/91-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-form-accession-still",
+      "title": "Accession at 42 of 42 HP",
+      "category": "Spells & VFX",
+      "scene": "fight_47",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "motion_interpolation": "fluid",
+        "encounter": 47,
+        "ability_id": 217,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous gauge",
+      "after_label": "Updated gauge",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle HUD",
+        "route": "Accession (151) and Restore Form (217) in encounter 47. A timed damage fixture sets 10 of 20 HP before Accession and 19 of 42 before Restore Form. Capture every second VBlank from 3950 through 4650.",
+        "still_vblank": 4126
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "enhanced",
+        "encounter": 47,
+        "args": [
+          "--set",
+          "video.motion_interpolation=fluid",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/form-4126-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/form-4126-before.webp",
+      "after": "../enhanced-diorama-fidelity/form-4126-after.webp"
+    },
+    {
+      "id": "enhanced-form-accession-detail",
+      "title": "Accession at 42 of 42 HP (2x)",
+      "category": "Spells & VFX",
+      "scene": "fight_47",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "motion_interpolation": "fluid",
+        "encounter": 47,
+        "ability_id": 217,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous gauge",
+      "after_label": "Updated gauge",
+      "resolution": "640x192",
+      "metrics": {
+        "group": "Battle HUD",
+        "route": "Accession (151) and Restore Form (217) in encounter 47. A timed damage fixture sets 10 of 20 HP before Accession and 19 of 42 before Restore Form. Capture every second VBlank from 3950 through 4650.",
+        "still_vblank": 4126
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "enhanced",
+        "encounter": 47,
+        "args": [
+          "--set",
+          "video.motion_interpolation=fluid",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/form-4126-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/form-4126-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/form-4126-after-crop.webp"
+    },
+    {
+      "id": "enhanced-form-restore-still",
+      "title": "Restore Form at 10 of 20 HP",
+      "category": "Spells & VFX",
+      "scene": "fight_47",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "motion_interpolation": "fluid",
+        "encounter": 47,
+        "ability_id": 217,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous gauge",
+      "after_label": "Updated gauge",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle HUD",
+        "route": "Accession (151) and Restore Form (217) in encounter 47. A timed damage fixture sets 10 of 20 HP before Accession and 19 of 42 before Restore Form. Capture every second VBlank from 3950 through 4650.",
+        "still_vblank": 4580
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "enhanced",
+        "encounter": 47,
+        "args": [
+          "--set",
+          "video.motion_interpolation=fluid",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/form-4580-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/form-4580-before.webp",
+      "after": "../enhanced-diorama-fidelity/form-4580-after.webp"
+    },
+    {
+      "id": "enhanced-form-restore-detail",
+      "title": "Restore Form at 10 of 20 HP (2x)",
+      "category": "Spells & VFX",
+      "scene": "fight_47",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "motion_interpolation": "fluid",
+        "encounter": 47,
+        "ability_id": 217,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous gauge",
+      "after_label": "Updated gauge",
+      "resolution": "640x192",
+      "metrics": {
+        "group": "Battle HUD",
+        "route": "Accession (151) and Restore Form (217) in encounter 47. A timed damage fixture sets 10 of 20 HP before Accession and 19 of 42 before Restore Form. Capture every second VBlank from 3950 through 4650.",
+        "still_vblank": 4580
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "enhanced",
+        "encounter": 47,
+        "args": [
+          "--set",
+          "video.motion_interpolation=fluid",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/form-4580-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/form-4580-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/form-4580-after-crop.webp"
+    },
+    {
+      "id": "enhanced-form-motion",
+      "title": "Ryu’s HP through Accession and Restore Form (motion)",
+      "category": "Spells & VFX",
+      "scene": "fight_47",
+      "preset": "enhanced",
+      "settings": {
+        "renderer": "Vulkan",
+        "internal_res": 3,
+        "motion_interpolation": "fluid",
+        "encounter": 47,
+        "ability_id": 217,
+        "caster": "Ryu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous gauge",
+      "after_label": "Updated gauge",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle HUD",
+        "route": "Accession (151) and Restore Form (217) in encounter 47. A timed damage fixture sets 10 of 20 HP before Accession and 19 of 42 before Restore Form. Capture every second VBlank from 3950 through 4650.",
+        "still_vblank": 4126
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "enhanced",
+        "encounter": 47,
+        "args": [
+          "--set",
+          "video.motion_interpolation=fluid",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/form-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/form-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/form-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/form-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/form-4126-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/form-4126-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }

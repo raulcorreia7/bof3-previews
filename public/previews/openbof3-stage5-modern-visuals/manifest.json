@@ -277,6 +277,190 @@
         "tick_end": 4600,
         "fps": 29.90865
       }
+    },
+    {
+      "id": "openbof3-myria-198-still",
+      "title": "Myria battle sprite edges",
+      "category": "Spells & VFX",
+      "scene": "area_198",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "post_aa_mode": "fxaa",
+        "cas_sharpness": 0
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Smoothing off",
+      "after_label": "FXAA enabled",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle sprites",
+        "camera": "Original campaign camera",
+        "route": "Run boss 34 after entering Dauna Mine. Wait for Area 198 and mode 5, then wait 50 ticks. Capture 270 frames at two-tick intervals."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 198
+      },
+      "vanilla": "../openbof3-battle-art/myria-vanilla.webp",
+      "before": "../openbof3-battle-art/myria-before.webp",
+      "after": "../openbof3-battle-art/myria-after.webp"
+    },
+    {
+      "id": "openbof3-myria-198-detail",
+      "title": "Myria battle sprite edges (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "area_198",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "post_aa_mode": "fxaa",
+        "cas_sharpness": 0
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Smoothing off",
+      "after_label": "FXAA enabled",
+      "resolution": "832x600",
+      "metrics": {
+        "group": "Battle sprites",
+        "camera": "Original campaign camera",
+        "route": "Run boss 34 after entering Dauna Mine. Wait for Area 198 and mode 5, then wait 50 ticks. Capture 270 frames at two-tick intervals."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 198
+      },
+      "vanilla": "../openbof3-battle-art/myria-vanilla-crop.webp",
+      "before": "../openbof3-battle-art/myria-before-crop.webp",
+      "after": "../openbof3-battle-art/myria-after-crop.webp"
+    },
+    {
+      "id": "openbof3-myria-198-motion",
+      "title": "Myria battle sprite edges (motion)",
+      "category": "Spells & VFX",
+      "scene": "area_198",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 198,
+        "post_aa_mode": "fxaa",
+        "cas_sharpness": 0
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Smoothing off",
+      "after_label": "FXAA enabled",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Battle sprites",
+        "camera": "Original campaign camera",
+        "route": "Run boss 34 after entering Dauna Mine. Wait for Area 198 and mode 5, then wait 50 ticks. Capture 270 frames at two-tick intervals."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 198
+      },
+      "vanilla_video": "../openbof3-battle-art/myria-vanilla.mp4",
+      "before_video": "../openbof3-battle-art/myria-before.mp4",
+      "after_video": "../openbof3-battle-art/myria-after.mp4",
+      "clip": "../openbof3-battle-art/myria-after.mp4",
+      "poster": "../openbof3-battle-art/myria-after.webp",
+      "vanilla_poster": "../openbof3-battle-art/myria-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-91-still",
+      "title": "Flare ground shading at the original radius",
+      "category": "Spells & VFX",
+      "scene": "spell_sandbox",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 75,
+        "ability_id": 91,
+        "caster": "Nina"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Run spell_sandbox nina 91 36 from Area 024. Wait 669 ticks and capture every two ticks through impact."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 75
+      },
+      "vanilla": "../openbof3-diorama-fidelity/91-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/91-before.webp",
+      "after": "../openbof3-diorama-fidelity/91-after.webp"
+    },
+    {
+      "id": "diorama-91-detail",
+      "title": "Flare ground shading at the original radius (2x detail)",
+      "category": "Spells & VFX",
+      "scene": "spell_sandbox",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 75,
+        "ability_id": 91,
+        "caster": "Nina"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "904x740",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Run spell_sandbox nina 91 36 from Area 024. Wait 669 ticks and capture every two ticks through impact."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 75
+      },
+      "vanilla": "../openbof3-diorama-fidelity/91-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/91-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/91-after-crop.webp"
+    },
+    {
+      "id": "diorama-91-motion",
+      "title": "Flare ground shading at the original radius (motion)",
+      "category": "Spells & VFX",
+      "scene": "spell_sandbox",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 75,
+        "ability_id": 91,
+        "caster": "Nina"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Run spell_sandbox nina 91 36 from Area 024. Wait 669 ticks and capture every two ticks through impact."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 75
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/91-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/91-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/91-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/91-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/91-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/91-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }
