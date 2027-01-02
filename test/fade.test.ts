@@ -53,7 +53,7 @@ test("dwell and quintic dissolve hold each endpoint, resume and loop", () => {
 
 test("Fade uploads two cross-origin stills and draws a linear-light midpoint in WebGL2", async (t) => {
   const chrome = process.env.CHROMIUM_BIN ?? [
-    "/usr/bin/chromium", "/usr/bin/google-chrome", "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
   ].find(path => existsSync(path));
   if (!chrome) return t.skip("Set CHROMIUM_BIN to run the browser check");
 
@@ -109,6 +109,7 @@ test("Fade uploads two cross-origin stills and draws a linear-light midpoint in 
   const profile = mkdtempSync(resolve(tmpdir(), "fade-"));
   t.after(() => rmSync(profile, { recursive: true, force: true }));
   const { stdout } = await promisify(execFile)(chrome, [
+    ...(process.env.GITHUB_ACTIONS ? ["--no-sandbox"] : []),
     "--headless=new", "--mute-audio", "--enable-unsafe-swiftshader", "--use-angle=swiftshader",
     "--user-data-dir=" + profile, "--dump-dom", "--virtual-time-budget=5000", app,
   ], { timeout: 30000 });

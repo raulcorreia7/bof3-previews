@@ -669,15 +669,15 @@ function versionJsonPlugin(): Plugin {
   };
 }
 
-function buildCompareIndexJson(previewsDir: string): string | null {
+function readCompareData(previewsDir: string) {
   const catalogPath = join(previewsDir, "catalog.json");
   const shortsPath = join(previewsDir, "shorts/manifest.json");
   if (!existsSync(catalogPath) || !existsSync(shortsPath)) return null;
 
   const catalog = JSON.parse(readFileSync(catalogPath, "utf8")) as {
-    tracks?: Array<{ id: string; manifest?: string }>;
+    tracks?: PagesTrack[];
   };
-  const shorts = JSON.parse(readFileSync(shortsPath, "utf8")) as unknown;
+  const shorts = JSON.parse(readFileSync(shortsPath, "utf8")) as { shorts?: ShortSeed[] };
   const manifests: Record<string, unknown> = {};
 
   for (const track of catalog.tracks ?? []) {
@@ -688,15 +688,19 @@ function buildCompareIndexJson(previewsDir: string): string | null {
     }
   }
 
+  return { catalog, shorts, manifests };
+}
+
+function buildCompareIndexJson(previewsDir: string): string | null {
+  const data = readCompareData(previewsDir);
+  if (!data) return null;
   const defaultProject = resolveDefaultProject(previewsDir);
   const matrixProjects = collectMatrixProjects(previewsDir, defaultProject);
   const { spellCount, spellProjects } = readSpellIndexSummary(previewsDir, defaultProject);
 
   return JSON.stringify({
     schema: 1,
-    catalog,
-    shorts,
-    manifests,
+    ...data,
     meta: {
       matrixProjects,
       spellProjects,
@@ -744,11 +748,88 @@ function pagesSize(dir: string): number {
   return total;
 }
 
-function archiveStill(dest: string, url: string): void {
-  // Old bookmarks navigate here. Gallery images and embeds use the image URL directly.
+const isMedia = (path: string) => /\.(webp|mp4)$/.test(path);
+const LOCAL_TRACKS = 5;
+const TARGET_PAGES_BYTES = 745_000_000; // Leave room for redirects and the generated comparison index.
+
+type PagesTrack = CatalogTrackSeed & { updated_at?: string; archived?: boolean; share?: ShareSpec };
+
+function collectMedia(order: Map<string, number>, rank: number, base: string, value: unknown): void {
+  if (typeof value === "string" && isMedia(value)) {
+    const path = posix.join(base, value);
+    // Shared shots inherit their most recent use, independent of catalog order.
+    order.set(path, Math.max(order.get(path) ?? 0, rank));
+  } else if (value && typeof value === "object") {
+    for (const child of Object.values(value)) collectMedia(order, rank, base, child);
+  }
+}
+
+function trackDate(track: PagesTrack) {
+  return Date.parse(track.updated_at ?? "") || 0;
+}
+
+function pagesMediaOrder(root: string) {
+  const data = readCompareData(root);
+  if (!data) throw new Error("Missing Pages gallery metadata");
+  const tracks = data.catalog.tracks ?? [];
+  const shorts = data.shorts.shorts ?? [];
+  const order = new Map<string, number>();
+  const site = join(root, "site.json");
+  if (existsSync(site)) {
+    const config = SiteConfigSchema.parse(JSON.parse(readFileSync(site, "utf8")));
+    collectMedia(order, Infinity, "", config.landingCovers);
+  }
+  const dated = tracks.filter(t => trackDate(t) && !t.archived).sort((a, b) => trackDate(b) - trackDate(a));
+  const recent = new Set(dated.slice(0, LOCAL_TRACKS));
+  for (const track of tracks) {
+    if (!track.manifest) continue;
+    const rank = recent.has(track) ? Infinity : trackDate(track);
+    const manifest = data.manifests[track.id] as { share?: ShareSpec } | undefined;
+    if (!manifest) continue;
+    collectMedia(order, rank, posix.dirname(track.manifest), manifest);
+    collectMedia(order, rank, "", shorts.filter(short => short.related_track === track.id));
+    collectMedia(order, Infinity, "", manifest.share?.og?.src ?? track.share?.og?.src);
+  }
+  return order;
+}
+
+function largeStill(src: string, bytes: number) {
+  return bytes >= ARCHIVE_STILL_BYTES && src.endsWith(".webp") && !src.endsWith("-crop.webp")
+    && !existsSync(src.replace(/\.webp$/, ".mp4"));
+}
+
+function planPagesArchive(root: string, total: number) {
+  const order = pagesMediaOrder(root);
+  const archive = new Set<string>();
+  const cold: { path: string; bytes: number; rank: number; video: boolean }[] = [];
+  if (total > MAX_PAGES_BYTES) throw new Error(`Pages build is ${total} bytes before media`);
+  for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!file.isFile()) continue;
+    const src = join(file.parentPath, file.name);
+    const path = relative(root, src).replaceAll("\\", "/");
+    const bytes = statSync(src).size;
+    const rank = order.get(path);
+    if (rank !== Infinity && largeStill(src, bytes)) {
+      archive.add(path);
+      continue;
+    }
+    total += bytes;
+    if (rank !== undefined && Number.isFinite(rank)) cold.push({ path, bytes, rank, video: path.endsWith(".mp4") });
+  }
+  cold.sort((a, b) => Number(a.video) - Number(b.video) || a.rank - b.rank || (a.path < b.path ? -1 : 1));
+  for (const file of cold) {
+    if (total <= TARGET_PAGES_BYTES) break;
+    archive.add(file.path);
+    total -= file.bytes;
+  }
+  return archive;
+}
+
+function archiveMedia(dest: string, url: string): void {
+  // Old bookmarks navigate here. Gallery assets and embeds use the pinned URL directly.
   mkdirSync(dest, { recursive: true });
   const html = `<!doctype html><meta http-equiv="refresh" content="0;url=${url}">` +
-    `<link rel="canonical" href="${url}"><a href="${url}">View image</a>`;
+    `<link rel="canonical" href="${url}"><a href="${url}">View media</a>`;
   writeFileSync(join(dest, "index.html"), html);
 }
 
@@ -756,7 +837,7 @@ function rewritePagesMetadata(dir: string, files: string[], archived: Map<string
   for (const file of files) {
     const path = join(dir, file);
     const data: unknown = JSON.parse(readFileSync(path, "utf8"), (_, value: unknown) => {
-      if (typeof value !== "string" || !value.endsWith(".webp")) return value;
+      if (typeof value !== "string" || !isMedia(value)) return value;
       // Track assets are manifest-relative. Shared covers and matrix assets are root-relative.
       return archived.get(posix.join(posix.dirname(file), value)) ?? archived.get(value) ?? value;
     });
@@ -771,6 +852,7 @@ function rewritePagesMetadata(dir: string, files: string[], archived: Map<string
 export function packagePages(root: string, dir: string, sha: string): void {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("BOF3_PAGES_SHA requires a full commit SHA");
   const raw = RAW_GITHUB_BASE_URL.replace("/main/", `/${sha}/`);
+  const plan = planPagesArchive(root, existsSync(dir) ? pagesSize(dir) : 0);
   const archived = new Map<string, string>();
   const metadata: string[] = [];
 
@@ -779,12 +861,11 @@ export function packagePages(root: string, dir: string, sha: string): void {
     filter(src, dest) {
       const file = relative(root, src).replaceAll("\\", "/");
       if (file.endsWith(".json")) metadata.push(file);
-      if (!file.endsWith(".webp") || file.endsWith("-crop.webp")) return true;
-      if (statSync(src).size < ARCHIVE_STILL_BYTES || existsSync(src.replace(/\.webp$/, ".mp4"))) return true;
+      if (!plan.has(file)) return true;
 
       const url = raw + file.split("/").map(encodeURIComponent).join("/");
       archived.set(file, url);
-      archiveStill(dest, url);
+      archiveMedia(dest, url);
       return false;
     },
   });
@@ -792,7 +873,7 @@ export function packagePages(root: string, dir: string, sha: string): void {
   rewritePagesMetadata(dir, metadata, archived);
   const bytes = pagesSize(dir);
   if (bytes > MAX_PAGES_BYTES) throw new Error(`Pages build is ${bytes} bytes, limit ${MAX_PAGES_BYTES}`);
-  console.log(`Pages build: ${bytes} bytes, ${archived.size} archived images`);
+  console.log(`Pages build: ${bytes} bytes, ${archived.size} archived media files`);
 }
 
 function pagesPlugin(sha: string): Plugin {

@@ -148,6 +148,47 @@ test("Pages pins large stills in both indexes, keeps video proofs local and coun
   assert.throws(() => packagePages(root, out, sha), /Pages build is/);
 });
 
+test("Pages moves cold stills before video, honors shared assets and preserves old bookmarks", (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "pages-cold-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, "previews");
+  const sha = "b".repeat(40);
+  const tracks = ["later", "oldest", "active"].map((id, i) => ({
+    id, manifest: id + "/manifest.json", archived: i < 2, updated_at: ["2026-02-01", "2026-01-01", "2026-03-01"][i],
+    share: { og: { src: "cover.webp" } },
+  }));
+  for (const { id, manifest } of tracks) {
+    mkdirSync(join(root, id), { recursive: true });
+    const entry = { clip: "movie.mp4", zoom: "detail-crop.webp", before: "../shared.webp", after: id === "oldest" ? "../cover.webp" : "detail-crop.webp" };
+    writeFileSync(join(root, manifest), JSON.stringify({ entries: [entry] }));
+    for (const name of [entry.clip, entry.zoom]) writeFileSync(join(root, id, name), Buffer.alloc(100_000));
+  }
+  mkdirSync(join(root, "shorts"));
+  writeFileSync(join(root, "shorts/manifest.json"), JSON.stringify({ shorts: [{ video: "oldest/movie.mp4" }] }));
+  writeFileSync(join(root, "catalog.json"), JSON.stringify({ tracks }));
+  for (const file of ["cover.webp", "shared.webp"]) writeFileSync(join(root, file), Buffer.alloc(600_000));
+
+  function withPadding(padding: number) {
+    const out = join(temp, String(padding));
+    mkdirSync(out);
+    writeFileSync(join(out, "other.dat"), "");
+    truncateSync(join(out, "other.dat"), padding);
+    packagePages(root, out, sha);
+    const index = JSON.parse(readFileSync(join(out, "compare-index.json"), "utf8"));
+    return { out, index, oldest: index.manifests.oldest.entries[0] };
+  }
+  const first = withPadding(743_350_000);
+  assert.match(first.oldest.zoom, /oldest\/detail-crop.webp$/);
+  assert.equal(first.oldest.clip, "movie.mp4");
+  const { out, index, oldest } = withPadding(743_450_000);
+  assert.ok(oldest.clip.includes("/" + sha + "/public/previews/oldest/movie.mp4"));
+  assert.equal(index.shorts.shorts[0].video, oldest.clip);
+  assert.equal(index.manifests.later.entries[0].clip, "movie.mp4");
+  assert.equal(index.manifests.active.entries[0].zoom, "detail-crop.webp");
+  assert.ok(readFileSync(join(out, "oldest/movie.mp4/index.html"), "utf8").includes(oldest.clip));
+  for (const file of ["cover.webp", "shared.webp"]) assert.equal(statSync(join(out, file)).size, 600_000);
+});
+
 interface ViteManifestEntry {
   file: string;
   src?: string;

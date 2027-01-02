@@ -1041,6 +1041,7 @@
               : "pointer-events-none invisible absolute"}
           >
             <video
+              crossorigin="anonymous"
               bind:this={vanillaVideoEl}
               src={vanillaVideoSrc}
               poster={vanillaPosterSrc ?? posterSrc}
@@ -1081,6 +1082,7 @@
               }`}
         >
           <video
+            crossorigin="anonymous"
             bind:this={beforeVideoEl}
             src={effectiveBeforeVideoSrc}
             poster={effectiveLeftPoster}
@@ -1122,6 +1124,7 @@
                 }`}
         >
           <video
+            crossorigin="anonymous"
             bind:this={afterVideoEl}
             style={view === "wipe" || view === "vwipe" ? `clip-path: ${wipeClipPath};` : ""}
             src={effectiveAfterVideoSrc}
@@ -1201,6 +1204,7 @@
     {:else if isSingleVideo}
       <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center bg-black">
         <video
+          crossorigin="anonymous"
           bind:this={singleVideoEl}
           src={clipSrc}
           poster={posterSrc}
