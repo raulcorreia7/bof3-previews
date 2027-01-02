@@ -1060,6 +1060,10 @@ async function checkFade(context: import("playwright-core").BrowserContext): Pro
   record("desktop:fade-webp", restored && lab.length > 10000 && !lab.equals(wipe)
     && page.url().includes("fadeAlgo=feathered"), `restored=${restored}, bytes=${lab.length},${wipe.length}`);
   await assertClean("desktop:fade-errors");
+  await page.goto(BASE_URL + "/p/shadow-sovereignty/?item=shadow-sovereignty/01-whelp&mode=fade");
+  const webp = page.locator('[data-testid="stage-viewport"] img[src$="/01-whelp.webp"]');
+  const width = await webp.evaluate(async (el: HTMLImageElement) => { await el.decode(); return el.naturalWidth; });
+  record("desktop:standalone-webp", width > 0, `decoded width=${width}`);
   await page.close();
 }
 

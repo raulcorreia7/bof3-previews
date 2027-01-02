@@ -726,9 +726,7 @@
       if (hasVanillaVideo) list.splice(2, 0, { id: "triple", label: "3-Up" });
       return list;
     }
-    if (isSingleVideo) {
-      return [{ id: "after", label: "Clip" }];
-    }
+    if (!hasStillPair) return [{ id: "after", label: isVideo ? "Clip" : "Image" }];
     const list: Array<{ id: CompareStageView; label: string }> = [
       { id: "wipe", label: "Wipe" },
       { id: "vwipe", label: "Split" },
@@ -820,7 +818,7 @@
         </ToggleGroup.Root>
       {/if}
 
-      {#if (view === "wipe" || view === "vwipe") && !isSingleVideo}
+      {#if (view === "wipe" || view === "vwipe") && (isPairedVideo || hasStillPair)}
         <Toggle
           size="sm"
           variant="outline"
@@ -1548,7 +1546,7 @@
           </div>
         {/if}
       </div>
-    {:else if !isPairedVideo && (afterSrc || beforeSrc)}
+    {:else if !isVideo && (afterSrc || beforeSrc || clipSrc)}
       <div
         role="button"
         tabindex="0"
@@ -1560,7 +1558,7 @@
       >
         <img
           crossorigin="anonymous"
-          src={afterSrc ?? beforeSrc}
+          src={afterSrc ?? beforeSrc ?? clipSrc}
           alt={title}
           onload={handleStillLoad}
           class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
