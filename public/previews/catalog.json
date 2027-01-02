@@ -419,26 +419,20 @@
     {
       "id": "dev-room-sandbox",
       "project": "enhanced",
-      "title": "Authentic Dev Room Sandbox",
+      "title": "Balio & Sunder: Reverse Story",
       "category": "Dev Room & Tools",
       "kind": "manifest",
-      "pr": "#317",
-      "release": "v0.15.2",
-      "updated_at": "2026-12-29T19:26:56Z",
+      "pr": "#357",
+      "release": "Core PRs",
+      "updated_at": "2027-01-02T03:09:43Z",
       "order": 1,
       "manifest": "dev-room-sandbox/manifest.json",
-      "summary": "Stages retail characters, dragon forms, scripted bosses, battle spells, and field rooms inside the in-game Dev Room with bookmark return, live Vanilla/HD compare, and deterministic capture. 31/31 Vanilla byte-identical (0 LSB), 0 VUIDs.",
+      "summary": "Ryu casts Flare on the Cedar Woods bridge. In Reverse Story, Balio and Sunder take damage and refill each round. Escape restores the party.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/24",
       "share": {
-        "summary": "Stages retail party members, dragon forms, scripted bosses, battle spells, and field rooms inside the Dev Room with live Vanilla/HD compare.",
+        "summary": "Ryu casts Flare on the Cedar Woods bridge. In Reverse Story, Balio and Sunder take damage and refill each round. Escape restores the party.",
         "og": {
-          "src": "shorts/v0153-devroom-gaist-compare-poster.webp",
-          "crop": {
-            "x": 90,
-            "y": 72,
-            "w": 1140,
-            "h": 598
-          }
+          "src": "dev-room-sandbox/revenge-after.webp", "crop": { "x": 0, "y": 24, "w": 1280, "h": 672 }
         }
       }
     },
@@ -897,16 +891,22 @@
     {
       "id": "dark-lab-dev-room",
       "project": "enhanced",
-      "title": "Dark Chrysm Lab Lighting",
+      "title": "Dev Room Sanctuary",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#279",
-      "release": "v0.14.0",
-      "updated_at": "2026-12-29T06:18:56Z",
-      "order": 1,
+      "pr": "#357",
+      "release": "Core PRs",
+      "updated_at": "2027-01-02T03:09:43Z",
+      "order": 0,
       "manifest": "dark-lab-dev-room/manifest.json",
-      "summary": "Compares Vanilla, HD-2D, and Diorama lighting in the Dark Chrysm Lab hub and observatory, with colored obelisk bounce and lit consoles.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/50"
+      "summary": "Follow Ryu to the crossed swords in the Dark Chrysm Lab. Watch the violet crystals pulse, the lamps flicker and the arena steward turn to greet him.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/50",
+      "share": {
+        "summary": "Follow Ryu to the crossed swords in the Dark Chrysm Lab. Watch the violet crystals pulse, the lamps flicker and the arena steward turn to greet him.",
+        "og": {
+          "src": "dark-lab-dev-room/sanctuary-after.webp", "crop": { "x": 0, "y": 24, "w": 1280, "h": 672 }
+        }
+      }
     },
     {
       "id": "radiance-bleed",
