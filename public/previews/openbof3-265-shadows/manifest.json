@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "track": "openbof3-265-shadows",
+  "title": "OpenBOF3 #265 field shadows, foot contact and guardian wings",
+  "base_commit": "207fcd2",
+  "commit": "8a936493",
+  "share": {
+    "summary": "Check foot shadows on slopes and stairs, then compare the wing outlines of Sample 9 and Gaist.",
+    "og": {
+      "src": "openbof3-265-shadows/after/dauna-mine.webp",
+      "crop": {
+        "x": 0,
+        "y": 30,
+        "w": 1600,
+        "h": 840
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "dauna-mine",
+      "title": "Dauna Mine by the crystal",
+      "category": "Lighting & Shadows",
+      "scene": "field/24",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 24,
+        "replay": "preview_area 24 / wait_frames 4 / capture_still"
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla": "vanilla/dauna-mine.webp",
+      "before": "before/dauna-mine.webp",
+      "after": "after/dauna-mine.webp",
+      "metrics": {
+        "changed_px": 268668,
+        "max_lsb_diff": 33
+      },
+      "vanilla_label": "Vanilla setting (4:3)",
+      "zoom": "zoom/dauna-mine.webp",
+      "vanilla_crop": "vanilla-crop/dauna-mine.webp"
+    },
+    {
+      "scene": "field/24",
+      "category": "Lighting & Shadows",
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla_label": "Vanilla setting (4:3)",
+      "vanilla_video": "motion/dauna-vanilla.mp4",
+      "before_video": "motion/dauna-before.mp4",
+      "after_video": "motion/dauna-after.mp4",
+      "vanilla_poster": "motion/dauna-vanilla-poster.webp",
+      "poster": "motion/dauna-poster.webp",
+      "id": "dauna-mine-walk",
+      "title": "Dauna Mine walking loop",
+      "clip": "motion/dauna-after.mp4",
+      "resolution": "1280x720",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "replay": "preview_area 24 / wait_frames 4 / 15 idle frames / right, down, left, up for 36 frames each / 21 idle frames at two ticks per frame"
+      },
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "duration_s": 6,
+        "fps": 30
+      }
+    },
+    {
+      "id": "cedar-woods",
+      "title": "Cedar Woods on the forest floor",
+      "category": "Lighting & Shadows",
+      "scene": "field/3",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 3,
+        "replay": "preview_area 3 / wait_frames 4 / capture_still / input right 12 / capture_still"
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla": "vanilla/cedar-woods.webp",
+      "before": "before/cedar-woods.webp",
+      "after": "after/cedar-woods.webp",
+      "metrics": {
+        "changed_px": 330352,
+        "max_lsb_diff": 20
+      },
+      "vanilla_label": "Vanilla setting (4:3)",
+      "zoom": "zoom/cedar-woods.webp",
+      "vanilla_crop": "vanilla-crop/cedar-woods.webp"
+    },
+    {
+      "scene": "field/3",
+      "category": "Lighting & Shadows",
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla_label": "Vanilla setting (4:3)",
+      "vanilla_video": "motion/cedar-vanilla.mp4",
+      "before_video": "motion/cedar-before.mp4",
+      "after_video": "motion/cedar-after.mp4",
+      "vanilla_poster": "motion/cedar-vanilla-poster.webp",
+      "poster": "motion/cedar-poster.webp",
+      "id": "cedar-woods-walk",
+      "title": "Cedar Woods walking loop",
+      "clip": "motion/cedar-after.mp4",
+      "resolution": "1280x720",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 3,
+        "replay": "preview_area 3 / wait_frames 4 / 15 idle frames / right, down, left, up for 36 frames each / 21 idle frames at two ticks per frame"
+      },
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "duration_s": 6,
+        "fps": 30
+      }
+    },
+    {
+      "id": "mt-glaus",
+      "title": "Mt. Glaus on the rocky slope",
+      "category": "Lighting & Shadows",
+      "scene": "field/23",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 23,
+        "replay": "preview_area 23 / wait_frames 4 / capture_still / input right 12 / capture_still"
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla": "vanilla/mt-glaus.webp",
+      "before": "before/mt-glaus.webp",
+      "after": "after/mt-glaus.webp",
+      "metrics": {
+        "changed_px": 112216,
+        "max_lsb_diff": 18
+      },
+      "vanilla_label": "Vanilla setting (4:3)",
+      "zoom": "zoom/mt-glaus.webp",
+      "vanilla_crop": "vanilla-crop/mt-glaus.webp"
+    },
+    {
+      "id": "angel-tower-wall",
+      "title": "Angel Tower behind the low wall",
+      "category": "Lighting & Shadows",
+      "scene": "field/82",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 82,
+        "replay": "preview_area 82 / wait_frames 4 / capture_still / input right 12 / capture_still"
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla": "vanilla/angel-tower-wall.webp",
+      "before": "before/angel-tower-wall.webp",
+      "after": "after/angel-tower-wall.webp",
+      "metrics": {
+        "changed_px": 69690,
+        "max_lsb_diff": 25
+      },
+      "vanilla_label": "Vanilla setting (4:3)",
+      "zoom": "zoom/angel-tower-wall.webp",
+      "vanilla_crop": "vanilla-crop/angel-tower-wall.webp"
+    },
+    {
+      "id": "angel-tower-stairs",
+      "title": "Angel Tower at the stairhead",
+      "category": "Lighting & Shadows",
+      "scene": "field/83",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 83,
+        "replay": "preview_area 83 / wait_frames 4 / capture_still / input right 12 / capture_still"
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "vanilla": "vanilla/angel-tower-stairs.webp",
+      "before": "before/angel-tower-stairs.webp",
+      "after": "after/angel-tower-stairs.webp",
+      "metrics": {
+        "changed_px": 54274,
+        "max_lsb_diff": 12
+      },
+      "vanilla_label": "Vanilla setting (4:3)",
+      "zoom": "zoom/angel-tower-stairs.webp",
+      "vanilla_crop": "vanilla-crop/angel-tower-stairs.webp"
+    },
+    {
+      "id": "sample-9",
+      "title": "Sample 9 upper wing and claw",
+      "category": "Boss & Widescreen",
+      "scene": "battle/47",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 165,
+        "replay": "preview_battle 165 403 2 86 777 / wait_frames 4 / capture_still",
+        "encounter_id": 47
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "before": "before/sample-9.webp",
+      "after": "after/sample-9.webp",
+      "metrics": {
+        "changed_px": 1118202,
+        "max_lsb_diff": 246
+      }
+    },
+    {
+      "id": "gaist",
+      "title": "Gaist upper wing and claw",
+      "category": "Boss & Widescreen",
+      "scene": "battle/35",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1600x900",
+        "area_id": 120,
+        "replay": "preview_battle 120 325 2 86 777 / wait_frames 4 / capture_still",
+        "encounter_id": 35
+      },
+      "before_label": "Before fixes (integration build)",
+      "after_label": "OpenBOF3 #265 (8a936493)",
+      "before": "before/gaist.webp",
+      "after": "after/gaist.webp",
+      "metrics": {
+        "changed_px": 1260230,
+        "max_lsb_diff": 239
+      }
+    }
+  ]
+}
