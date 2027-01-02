@@ -65,6 +65,7 @@
 
   interface Props {
     inputs: StudioInputsState;
+    poster?: string;
     stageScene: Bof3StageScenePayload;
     onTelemetry: (t: StreamTelemetry) => void;
     onChangeInputs?: (next: StudioInputsState) => void;
@@ -72,7 +73,7 @@
     onExitLive: () => void;
   }
 
-  let { inputs, stageScene, onTelemetry, onChangeInputs, onOpenInputs, onExitLive }: Props = $props();
+  let { inputs, poster, stageScene, onTelemetry, onChangeInputs, onOpenInputs, onExitLive }: Props = $props();
 
   let iframeEl = $state<HTMLIFrameElement | null>(null);
   let dragOver = $state(false);
@@ -702,9 +703,15 @@
 
   {#if !iframeSrc || !targetOrigin}
     <Card.Root
-      class={`flex flex-1 flex-col items-center justify-center p-8 text-center ${dragOver ? "border-primary bg-primary/5" : ""}`}
+      class={`flex flex-1 flex-col items-center justify-center gap-3 p-4 text-center ${dragOver ? "border-primary bg-primary/5" : ""}`}
     >
-      <Card.Header>
+      {#if poster}
+        <button class="relative min-h-0 overflow-hidden rounded-lg" onclick={onExitLive} aria-label="View captured media">
+          <img crossorigin="anonymous" src={poster} alt="" class="max-h-[28vh] max-w-full object-contain" />
+          <span class="absolute bottom-1 left-1 rounded bg-black/80 px-2 py-1 text-xs text-white">View captured media</span>
+        </button>
+      {/if}
+      <Card.Header class="w-full max-w-md">
         <Card.Title class="text-sm">
           {needsDisc ? "Select a game disc for BOF3 Enhanced" : "No Live Engine Runtime Configured"}
         </Card.Title>

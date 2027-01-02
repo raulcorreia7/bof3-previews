@@ -132,6 +132,11 @@ test("catalog, site.json, and all track manifests parse with valid assets, times
   const siteConfig = SiteConfigSchema.parse(readJson("site.json"));
   assert.equal(catalog.schema, 1);
   assert.equal(siteConfig.schema, 1);
+  const landing = catalog.tracks.find(track => track.id === siteConfig.defaultTrack);
+  assert.ok(landing && landing.project === siteConfig.defaultProject);
+  const first = parseTrackManifest(landing, readJson(landing.manifest)).entries[0];
+  assert.ok(first?.beforeVideoSrc && first.afterVideoSrc);
+  assert.equal(first.posterSrc, "./" + siteConfig.landingCovers.index.src);
   assert.ok(catalog.tracks.length >= 18);
   assert.ok(!catalog.tracks.some((t) => t.id === "ryu-adult-3d"), "ryu-adult-3d must stay retired");
   assert.ok(!existsSync(join(PREVIEWS_DIR, "ryu-adult-3d")), "ryu-adult-3d directory must stay deleted");

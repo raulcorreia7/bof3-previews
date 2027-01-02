@@ -11,10 +11,10 @@
     type CompareGalleryData,
   } from "$lib/loader.ts";
   import {
+    SITE_CONFIG,
     filterTracks,
     type MatrixDataset,
     type PreviewCategory,
-    type PreviewTrack,
     type ProjectId,
     PROJECTS,
     type ShortItem,
@@ -402,19 +402,6 @@
     if (dirty) updateUrl(patch, false);
   });
 
-  function simpleTrackFilter(tracks: PreviewTrack[], query: string): PreviewTrack[] {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return tracks;
-    return tracks.filter(
-      (t) =>
-        t.id.toLowerCase().includes(needle) ||
-        t.title.toLowerCase().includes(needle) ||
-        (t.pr ?? "").toLowerCase().includes(needle) ||
-        t.category.toLowerCase().includes(needle) ||
-        t.entries.some((e) => e.title.toLowerCase().includes(needle)),
-    );
-  }
-
   const trackSearcher = $derived(
     searchMod ? searchMod.createTrackSearcher(projectTracks) : null,
   );
@@ -426,10 +413,8 @@
     if (urlState.cat !== "All") list = filterTracks(list, urlState.cat);
     if (urlState.pr) list = list.filter((t) => matchesPrFilter(t.pr, urlState.pr));
     if (mediaFilter !== "all") list = filterTracksByMedia(list, projectShorts, mediaFilter);
-    if (urlState.q.trim()) {
-      const searched = trackSearcher
-        ? trackSearcher(urlState.q)
-        : simpleTrackFilter(list, urlState.q);
+    if (urlState.q.trim() && trackSearcher) {
+      const searched = trackSearcher(urlState.q);
       const allowed = new Set(list.map((t) => t.id));
       list = searched.filter((t) => allowed.has(t.id));
     }
@@ -459,6 +444,10 @@
         const byItem = projectTracksAll.find((t) => t.id === parsed.trackId);
         if (byItem) return byItem;
       }
+    }
+    if (urlState.group === "domain") {
+      const landing = filteredTracks.find(t => t.id === SITE_CONFIG.defaultTrack);
+      if (landing) return landing;
     }
     return explorerGroups[0]?.tracks[0]?.track ?? filteredTracks[0] ?? projectTracks[0] ?? null;
   });
@@ -943,6 +932,7 @@
             {#if LiveViewportComp && activeStageScene}
               <LiveViewportComp
                 {inputs}
+                poster={activeAsset?.thumbSrc}
                 stageScene={activeStageScene}
                 onTelemetry={(t) => (telemetry = t)}
                 onChangeInputs={(next) => (inputs = next)}

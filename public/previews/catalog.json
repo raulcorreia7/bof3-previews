@@ -366,7 +366,7 @@
     {
       "id": "luminous-materials",
       "project": "enhanced",
-      "title": "Light on the Plant prism and Dauna ore",
+      "title": "Dauna opening crystal and Plant prism",
       "category": "Lighting & Shadows",
       "kind": "manifest",
       "pr": "#363",
@@ -374,18 +374,12 @@
       "updated_at": "2027-01-02T05:41:21Z",
       "order": 3,
       "manifest": "luminous-materials/manifest.json",
-      "summary": "Watch the stone below the Plant prism as the camera turns. A light fixed in the world follows the violet crystal. Compare the facets with Dauna Mine.",
+      "summary": "See the intact crystal in the Dauna Mine opening, then compare the Plant prism and the empty bed after the fracture.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/20",
       "share": {
-        "summary": "Watch the stone below the Plant prism as the camera turns. A light fixed in the world follows the violet crystal. Compare the facets with Dauna Mine.",
+        "summary": "See the intact crystal in the Dauna Mine opening, then compare the Plant prism and the empty bed after the fracture.",
         "og": {
-          "src": "enhanced-layered-effects/prism-after.webp",
-          "crop": {
-            "x": 52,
-            "y": 78,
-            "w": 1104,
-            "h": 580
-          }
+          "src": "shorts/v0150-crystal-poster.webp"
         }
       }
     },

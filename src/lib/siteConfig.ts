@@ -1,62 +1,19 @@
 import siteConfigRaw from "../../public/previews/site.json" with { type: "json" };
 import { type ProjectId, SiteConfigSchema } from "./schema.ts";
 
-export interface OgCrop {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+import type { output } from "zod/mini";
+import type { OgCropSchema, OgSpecSchema, ProjectLauncherConfigSchema, RepoConfigSchema } from "./schema.ts";
 
-export interface OgSpec {
-  src?: string;
-  crop?: OgCrop;
-  mode?: "cover" | "card";
-  padColor?: string;
-}
-
-export interface RepoConfig {
-  repo: string;
-  short?: string;
-  aliases?: string[];
-  url?: string;
-  prUrlBase?: string;
-}
+export type OgCrop = output<typeof OgCropSchema>;
+export type OgSpec = output<typeof OgSpecSchema>;
+export type RepoConfig = output<typeof RepoConfigSchema>;
+export type ProjectLauncherConfig = output<typeof ProjectLauncherConfigSchema>;
+export type SiteConfig = output<typeof SiteConfigSchema>;
 
 export interface ResolvedRepoConfig {
   repo: string;
   short: string;
   prUrlBase?: string;
-}
-
-export interface ProjectLauncherConfig {
-  label?: string;
-  defaultRepo?: string;
-  defaultRelease?: string;
-  launcher: string;
-  binary?: string;
-  cli?: string;
-  spellCli?: string;
-  defaultPreset?: string;
-  includeModsDir?: boolean;
-  modsNote?: string;
-  useEnhancedPresets?: boolean;
-  trackPrefixes?: string[];
-  trackIds?: string[];
-  datasetIds?: string[];
-  exclusiveTracks?: boolean;
-}
-
-export interface SiteConfig {
-  schema: 1;
-  defaultProject?: ProjectId;
-  landingCovers: {
-    index: OgSpec;
-    studio: OgSpec;
-    play: OgSpec;
-  };
-  repos?: RepoConfig[];
-  projects: Record<ProjectId, ProjectLauncherConfig>;
 }
 
 export const SITE_CONFIG: SiteConfig = SiteConfigSchema.parse(siteConfigRaw);

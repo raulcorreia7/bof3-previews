@@ -89,6 +89,7 @@ export const ProjectLauncherConfigSchema = z.object({
 export const SiteConfigSchema = z.object({
   schema: z.literal(1),
   defaultProject: z.optional(ProjectIdSchema),
+  defaultTrack: z.optional(z.string()),
   landingCovers: z.object({
     index: OgSpecSchema,
     studio: OgSpecSchema,

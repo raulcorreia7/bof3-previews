@@ -1,3 +1,5 @@
+import type { output } from "zod/mini";
+import type { ShareSpecSchema, ReproSpecSchema } from "./schema.ts";
 import {
   CatalogSchema,
   CATEGORIES,
@@ -50,21 +52,8 @@ export {
   type SpellStatus,
 };
 
-export interface ShareSpec {
-  summary?: string;
-  og?: OgSpec;
-}
-
-export interface ReproSpec {
-  launcher?: string;
-  cli?: string;
-  args?: string[];
-  preset?: string;
-  encounter?: number;
-  area?: number;
-  origin?: [number, number];
-  cameraOffsetY?: number;
-}
+export type ShareSpec = output<typeof ShareSpecSchema>;
+export type ReproSpec = output<typeof ReproSpecSchema>;
 
 export type Scalar = string | number | boolean;
 
