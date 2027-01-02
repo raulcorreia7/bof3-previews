@@ -1,6 +1,19 @@
 import * as z from "zod/mini";
 import type { ProjectId } from "../model.ts";
 
+// Only readers accept the historical extension. Writers always emit ZIP.
+export const MOD_ARCHIVE_ACCEPT = ".zip,.pk4";
+const archiveSuffixes = MOD_ARCHIVE_ACCEPT.split(",");
+
+export function modArchiveStem(name: string): string | undefined {
+  const suffix = archiveSuffixes.find(ext => name.toLowerCase().endsWith(ext));
+  return suffix ? name.slice(0, -suffix.length) : undefined;
+}
+
+export function modArchiveName(id: string): string {
+  return `${id}.zip`;
+}
+
 export interface ByteSliceSource {
   readonly name: string;
   readonly size: number;

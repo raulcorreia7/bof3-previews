@@ -1,15 +1,14 @@
+import { modArchiveName } from "../types.ts";
 import { triggerBlobDownload } from "../../utils.ts";
 
-// Lazy-loaded browser modpack cooker bridging the pure-Rust WASM cook core (7 exports)
+// Lazy-loaded browser modpack cooker bridging the pure-Rust WASM cook core
 // with deterministic zero-dependency TypeScript PKZIP / Luau / BGR555 fallbacks so static
-// deployments can cook valid .pk4/.zip modpacks locally with zero Python server.
+// deployments can cook valid .zip modpacks locally with zero Python server.
 
 import type {
   CookCharacterPackRecipe,
   CookGameDataRecipe,
-  CookMixPk4Recipe,
   CookPaletteRecipe,
-  CookTextureRecipe,
   CookWorkspaceExportRecipe,
   CookWorkspaceProcessRecipe,
 } from "./schema.ts";
@@ -22,22 +21,18 @@ export interface StudioWasmCookExports {
   bof3_wasm_last_err_ptr: () => number;
   bof3_wasm_last_err_len: () => number;
   bof3_wasm_cook_game_data: (ptr: number, len: number) => number;
-  bof3_wasm_cook_texture_layer: (ptr: number, len: number) => number;
   bof3_wasm_workspace_process_png: (ptr: number, len: number) => number;
   bof3_wasm_workspace_export_zip: (ptr: number, len: number) => number;
   bof3_wasm_cook_palette_zip: (ptr: number, len: number) => number;
   bof3_wasm_cook_character_pack_zip: (ptr: number, len: number) => number;
-  bof3_wasm_mix_pk4: (ptr: number, len: number) => number;
 }
 
 export type WasmCookFnName =
   | "bof3_wasm_cook_game_data"
-  | "bof3_wasm_cook_texture_layer"
   | "bof3_wasm_workspace_process_png"
   | "bof3_wasm_workspace_export_zip"
   | "bof3_wasm_cook_palette_zip"
-  | "bof3_wasm_cook_character_pack_zip"
-  | "bof3_wasm_mix_pk4";
+  | "bof3_wasm_cook_character_pack_zip";
 
 export interface CookOutput {
   bytes: Uint8Array;
@@ -77,7 +72,7 @@ export function recolorBgr555(origWord: number, rgb: [number, number, number], a
   return (origWord & 0x8000) | color;
 }
 
-/** Writes a deterministic Stored PKZIP (`.pk4`/`.zip`) archive in pure TypeScript. */
+/** Writes a deterministic Stored PKZIP (`.zip`) archive in pure TypeScript. */
 export function writeDeterministicZip(entries: Record<string, Uint8Array>): Uint8Array {
   const sortedNames = Object.keys(entries).sort();
   const localParts: Uint8Array[] = [];
@@ -237,25 +232,6 @@ function fallbackCookPalette(recipe: CookPaletteRecipe): Uint8Array {
   });
 }
 
-function fallbackCookTexture(recipe: CookTextureRecipe): Uint8Array {
-  const entries: Record<string, Uint8Array> = {
-    "mod.toml": TEXT_ENCODER.encode(
-      `schema = 1\nid = "bof3.${recipe.edition}.${recipe.key}"\nname = "Texture Edit (${recipe.key})"\nversion = "1.0.0"\ncategory = "textures"\n`,
-    ),
-  };
-  const layer = recipe.layer ?? "render";
-  if (layer === "bundle" && recipe.bundle) {
-    for (const [name, b64] of Object.entries(recipe.bundle)) {
-      entries[`media/${name}/${recipe.key}.png`] = decodeBase64(b64);
-    }
-  } else if (recipe.png_base64) {
-    entries[`media/${layer}/${recipe.key}.png`] = decodeBase64(recipe.png_base64);
-  } else {
-    throw new Error("Provide png_base64 or bundle");
-  }
-  return writeDeterministicZip(entries);
-}
-
 function fallbackExportWorkspace(recipe: CookWorkspaceExportRecipe): Uint8Array {
   const entries: Record<string, Uint8Array> = {
     "mod.toml": TEXT_ENCODER.encode(
@@ -345,38 +321,17 @@ export class WasmCookClient {
     }
   }
 
-  cookGameDataPk4(recipe: CookGameDataRecipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_cook_game_data", recipe),
-        filename: "game-data.pk4",
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
+  private cookZip<T>(id: string, fn: WasmCookFnName, recipe: T, fallback: (input: T) => Uint8Array): CookOutput {
     return {
-      bytes: fallbackCookGameData(recipe),
-      filename: "game-data.pk4",
+      bytes: this.wasm ? this.invokeWasm(fn, recipe) : fallback(recipe),
+      filename: modArchiveName(id),
       mime: "application/zip",
-      backend: "ts-fallback",
+      backend: this.wasm ? "wasm" : "ts-fallback",
     };
   }
 
-  cookTextureLayerPk4(recipe: CookTextureRecipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_cook_texture_layer", recipe),
-        filename: `${recipe.edition}-${recipe.key}.pk4`,
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
-    return {
-      bytes: fallbackCookTexture(recipe),
-      filename: `${recipe.edition}-${recipe.key}.pk4`,
-      mime: "application/zip",
-      backend: "ts-fallback",
-    };
+  cookGameDataZip(recipe: CookGameDataRecipe): CookOutput {
+    return this.cookZip("game-data", "bof3_wasm_cook_game_data", recipe, fallbackCookGameData);
   }
 
   processWorkspacePng(recipe: CookWorkspaceProcessRecipe): CookOutput {
@@ -397,75 +352,15 @@ export class WasmCookClient {
   }
 
   exportWorkspaceZip(recipe: CookWorkspaceExportRecipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_workspace_export_zip", recipe),
-        filename: "studio-project.zip",
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
-    return {
-      bytes: fallbackExportWorkspace(recipe),
-      filename: "studio-project.zip",
-      mime: "application/zip",
-      backend: "ts-fallback",
-    };
+    return this.cookZip("studio-project", "bof3_wasm_workspace_export_zip", recipe, fallbackExportWorkspace);
   }
 
   cookPaletteClutZip(recipe: CookPaletteRecipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_cook_palette_zip", recipe),
-        filename: "palette.zip",
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
-    return {
-      bytes: fallbackCookPalette(recipe),
-      filename: "palette.zip",
-      mime: "application/zip",
-      backend: "ts-fallback",
-    };
+    return this.cookZip("palette", "bof3_wasm_cook_palette_zip", recipe, fallbackCookPalette);
   }
 
   cookCharacterPackZip(recipe: CookCharacterPackRecipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_cook_character_pack_zip", recipe),
-        filename: "character.zip",
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
-    return {
-      bytes: fallbackCharacterPack(recipe),
-      filename: "character.zip",
-      mime: "application/zip",
-      backend: "ts-fallback",
-    };
-  }
-
-  mixPk4Archives(recipe: CookMixPk4Recipe): CookOutput {
-    if (this.wasm) {
-      return {
-        bytes: this.invokeWasm("bof3_wasm_mix_pk4", recipe),
-        filename: "bof3-mix.zip",
-        mime: "application/zip",
-        backend: "wasm",
-      };
-    }
-    return {
-      bytes: writeDeterministicZip({
-        "mod.toml": TEXT_ENCODER.encode(
-          `schema = 1\nid = "${recipe.id}"\nname = ${JSON.stringify(recipe.name)}\nversion = "1.0.0"\ncategory = "mix"\n`,
-        ),
-      }),
-      filename: "bof3-mix.zip",
-      mime: "application/zip",
-      backend: "ts-fallback",
-    };
+    return this.cookZip("character", "bof3_wasm_cook_character_pack_zip", recipe, fallbackCharacterPack);
   }
 }
 

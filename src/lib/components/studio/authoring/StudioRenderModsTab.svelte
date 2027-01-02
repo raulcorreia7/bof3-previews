@@ -98,7 +98,7 @@
           Modern Substitutions ({substitutions.length})
         </Card.Title>
         <Card.Description class="text-[11px]">
-          Schema-1 / .pk4 v2 replacement registry.
+          Schema 1 replacement registry for ZIP packs.
         </Card.Description>
       </Card.Header>
       <Card.Content class="p-3 pt-0">
@@ -123,7 +123,7 @@
           Schema-1 Mod Store ({catalogPacks.length || serverMods.length + inputs.mods.length})
         </Card.Title>
         <Card.Description class="text-[11px]">
-          Managed via /api/v1/mods/catalog + mod_state.toml (.pk4 / .zip packs).
+          Manage ZIP packs and their load order in Studio.
         </Card.Description>
       </Card.Header>
       <Card.Content class="space-y-1.5 p-3 pt-0">

@@ -193,7 +193,7 @@ test("EditorWorkspaceClient exercises PIE, entities, undo/redo, Luau, asset relo
   assert.ok(seen.some((r) => r.method === "POST" && r.url.endsWith("/api/v1/mods/install")));
 });
 
-test("WasmCookClient cooks deterministic .pk4 and BGR555 CLUT .zip in fallback and WASM ABI modes", () => {
+test("WasmCookClient cooks deterministic game data and BGR555 CLUT ZIP archives in fallback and WASM ABI modes", () => {
   // Verify PS1 BGR555 STP bit-15 semantics
   assert.deepEqual(bgr555ToRgb(0x001f), [255, 0, 0]);
   assert.equal(recolorBgr555(0, [0, 0, 0]), 0);
@@ -201,7 +201,7 @@ test("WasmCookClient cooks deterministic .pk4 and BGR555 CLUT .zip in fallback a
   assert.equal(recolorBgr555(0x801f, [255, 0, 0], 0), 0);
 
   const fallback = new WasmCookClient();
-  const gd = fallback.cookGameDataPk4({
+  const gd = fallback.cookGameDataZip({
     id: "bof3.test",
     name: "Test Balance",
     changes: [
@@ -210,7 +210,7 @@ test("WasmCookClient cooks deterministic .pk4 and BGR555 CLUT .zip in fallback a
     ],
   });
   assert.equal(gd.backend, "ts-fallback");
-  assert.equal(gd.filename, "game-data.pk4");
+  assert.equal(gd.filename, "game-data.zip");
   assert.equal(gd.bytes[0], 0x50);
   assert.equal(gd.bytes[1], 0x4b);
   const gdText = new TextDecoder().decode(gd.bytes);
@@ -253,22 +253,37 @@ test("WasmCookClient cooks deterministic .pk4 and BGR555 CLUT .zip in fallback a
     bof3_wasm_last_err_ptr: () => 0,
     bof3_wasm_last_err_len: () => 0,
     bof3_wasm_cook_game_data: writeMock,
-    bof3_wasm_cook_texture_layer: writeMock,
     bof3_wasm_workspace_process_png: writeMock,
     bof3_wasm_workspace_export_zip: writeMock,
     bof3_wasm_cook_palette_zip: writeMock,
     bof3_wasm_cook_character_pack_zip: writeMock,
-    bof3_wasm_mix_pk4: writeMock,
   };
   const wasmClient = new WasmCookClient(mockWasm);
   assert.equal(wasmClient.hasWasm, true);
-  const out = wasmClient.cookGameDataPk4({
+  const out = wasmClient.cookGameDataZip({
     id: "bof3.wasm",
     name: "WASM Pack",
     changes: [{ table: "items", id: 0, fields: { price: 10 } }],
   });
   assert.equal(out.backend, "wasm");
   assert.deepEqual(out.bytes, mockPayload);
+});
+
+test("Studio tier summaries expose confined packs and standalone exports", async () => {
+  const pack = { name: "font.pk4", bytes: 42, url: "/api/v1/remaster/file/t4/font.pk4" };
+  const client = new PipelineReviewClient({
+    fetchImpl: async url => String(url).endsWith("/index") ? jsonResponse({
+      summary: { tiers: { t4: true }, t1: { catalog_entries: null }, t4: { packs: [
+        pack, { ...pack, name: "escape.pk4", url: "/api/v1/remaster/file/t4/../escape.pk4" },
+        { ...pack, name: "remote.pk4", url: "https://example.org/remote.pk4" },
+      ] } },
+      assets: [],
+    }) : jsonResponse([{ name: "new.zip", bytes: 100 }, { name: "folder", dir: true }]),
+  });
+  assert.equal((await client.probeIndex())?.summary.t4.packs, 1);
+  assert.deepEqual(await client.previewPacks(), [
+    pack, { name: "new.zip", bytes: 100, url: "/api/v1/remaster/file/t4/new.zip" },
+  ]);
 });
 
 test("PipelineReviewClient gates availability, fetches detail/peaks, and handles overrides", async () => {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { MOD_ARCHIVE_ACCEPT, modArchiveName } from "$lib/studio/types.ts";
+  import { getAppBaseUrl } from "$lib/loader.ts";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import DiscIcon from "@lucide/svelte/icons/disc";
@@ -58,11 +60,12 @@
     loadLocalModState,
     type ModCatalogEntry,
     type ModStateDoc,
-    parseModCatalogToml,
+    fetchModCatalog,
+    packFile,
     parseModStateToml,
     saveLocalModState,
     serializeModStateToml,
-    verifySha256,
+    fetchPack,
   } from "$lib/studio/modCatalog.ts";
   import {
     applyLocalFolderScan,
@@ -70,7 +73,7 @@
     formatBytesCompact,
     formatStreamTelemetry,
     hasLiveEngineReady,
-    makeLocalInputFile,
+    mergeModInputs,
     scanLocalFolderFiles,
   } from "$lib/studio/streamHost.ts";
   import {
@@ -117,7 +120,8 @@
   let reconnectingFolder = $state(false);
 
   // Mod catalog & mod_state.toml state
-  let catalogUrl = $state(DEFAULT_MOD_CATALOG_URL);
+  const defaultCatalog = new URL(getAppBaseUrl() + DEFAULT_MOD_CATALOG_URL, document.baseURI).href;
+  let catalogUrl = $state(defaultCatalog);
   let catalogPacks = $state<ModCatalogEntry[]>([]);
   let loadingCatalog = $state(false);
   let installingPackId = $state<string | null>(null);
@@ -635,9 +639,9 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
   function handleModsUpload(ev: Event) {
     const files = (ev.currentTarget as HTMLInputElement).files;
     if (!files || files.length === 0) return;
-    const added = Array.from(files).map((f) => makeLocalInputFile(f, f.type));
-    onChangeInputs({ ...inputs, mods: [...inputs.mods, ...added] });
-    toast.success(`Attached ${added.length} mod pack(s)`);
+    const mods = mergeModInputs(inputs.mods, Array.from(files));
+    onChangeInputs({ ...inputs, mods });
+    toast.success(`${mods.length} mod pack(s) attached`);
   }
 
   async function handleRefreshCatalog() {
@@ -648,9 +652,7 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
     }
     loadingCatalog = true;
     try {
-      const res = await fetch(trimmed);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const parsed = parseModCatalogToml(await res.text(), trimmed);
+      const parsed = await fetchModCatalog(trimmed);
       catalogPacks = parsed.packs;
       toast.success(`Loaded ${parsed.packs.length} pack(s) from catalog.toml`);
     } catch (err: unknown) {
@@ -664,26 +666,13 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
   async function handleInstallOrUpdatePack(pack: ModCatalogEntry) {
     installingPackId = pack.id;
     try {
-      const res = await fetch(pack.url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const bytes = new Uint8Array(await res.arrayBuffer());
-      const valid = await verifySha256(bytes, pack.sha256);
-      if (!valid) throw new Error("SHA-256 verification failed");
-
-      const filename = `${pack.id}.pk4`;
+      const { filename, bytes } = await fetchPack(pack);
       if (activeDirHandle && dirWritable) {
         await writeFileToDirectory(activeDirHandle, `mods/${filename}`, bytes);
       }
 
-      const blob = new Blob([bytes], { type: "application/zip" });
-      const fileSource = {
-        name: filename,
-        size: bytes.byteLength,
-        slice: (s?: number, e?: number) => blob.slice(s, e),
-      };
-      const localEntry = makeLocalInputFile(fileSource, "application/zip");
-      const filteredMods = inputs.mods.filter((m) => m.name !== filename);
-      onChangeInputs({ ...inputs, mods: [...filteredMods, localEntry] });
+      const mods = mergeModInputs(inputs.mods, [packFile({ filename, bytes })]);
+      onChangeInputs({ ...inputs, mods });
 
       const nextDoc: ModStateDoc = {
         schema: 1,
@@ -1022,11 +1011,11 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
             <span>Mod Catalog (schema-1)</span>
           </Label>
           <label class="cursor-pointer text-[11px] text-primary hover:underline">
-            + Add local .pk4
+            + Add local ZIP
             <input
               type="file"
               multiple
-              accept=".pk4,.zip"
+              accept={MOD_ARCHIVE_ACCEPT}
               class="hidden"
               onchange={handleModsUpload}
             />
@@ -1072,6 +1061,10 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
                 </div>
 
                 <div class="flex shrink-0 items-center gap-1.5">
+                  {#if catalogUrl === defaultCatalog && row.pack.category !== "movie"}
+                    <a class="underline" href={row.pack.url} download={modArchiveName(row.pack.id)}
+                      aria-label={`Download ${row.pack.name} ZIP`}>ZIP</a>
+                  {/if}
                   {#if row.installed}
                     <Switch
                       checked={row.installed.enabled}
@@ -1079,7 +1072,9 @@ bof3-edit serve --port 8765 --data-dir ./bof3-data`;
                       aria-label={`Toggle ${row.pack.name}`}
                     />
                   {/if}
-                  {#if row.status !== "up-to-date"}
+                  {#if row.pack.category === "movie" && catalogUrl === defaultCatalog}
+                    <a class="underline" href={row.pack.url}>Download to attach</a>
+                  {:else if row.status !== "up-to-date"}
                     <Button
                       variant={row.status === "update-available" ? "default" : "outline"}
                       size="xs"

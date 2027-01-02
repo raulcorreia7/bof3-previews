@@ -1,7 +1,9 @@
+import { modArchiveName, modArchiveStem, type ByteSliceSource, type LocalInputFile } from "./types.ts";
+import { studioPackSources } from "./workspaces/pipelineClient.ts";
+import { makeLocalInputFile } from "./streamHost.ts";
 import { isValidRuntimeUrl } from "./discovery.ts";
 
-export const DEFAULT_MOD_CATALOG_URL =
-  "https://github.com/raulcorreia7/bof3-mods/releases/latest/download/catalog.toml";
+export const DEFAULT_MOD_CATALOG_URL = "packs/catalog.toml";
 
 const MOD_STATE_STORAGE_KEY = "bof3-previews-mod-state-v1";
 const PACK_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -262,6 +264,27 @@ export async function verifySha256(bytes: Uint8Array, expectedHex: string): Prom
   return actual === expected;
 }
 
+export async function fetchModCatalog(url: string) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error(`Pack catalog HTTP ${response.status}`);
+  const source = await response.text();
+  return { source, ...parseModCatalogToml(source, url) };
+}
+
+export async function fetchPack(pack: ModCatalogEntry) {
+  const response = await fetch(pack.url, { signal: AbortSignal.timeout(30000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length !== pack.bytes || !await verifySha256(bytes, pack.sha256)) {
+    throw new Error("Pack size or SHA-256 verification failed");
+  }
+  return { filename: modArchiveName(pack.id), bytes };
+}
+
+export function packFile({ filename, bytes }: Awaited<ReturnType<typeof fetchPack>>) {
+  return new File([bytes], filename, { type: "application/zip" });
+}
+
 export function loadLocalModState(): ModStateDoc {
   try {
     const raw =
@@ -275,11 +298,103 @@ export function loadLocalModState(): ModStateDoc {
   }
 }
 
+export const MOD_STATE_CHANGED = "bof3-mod-state-changed";
+
 export function saveLocalModState(doc: ModStateDoc): void {
   try {
     if (typeof globalThis.localStorage === "undefined") return;
     globalThis.localStorage.setItem(MOD_STATE_STORAGE_KEY, serializeModStateToml(doc));
+    globalThis.dispatchEvent?.(new Event(MOD_STATE_CHANGED));
   } catch {
     /* ignore storage limits */
   }
+}
+
+async function archiveModId(source: ByteSliceSource): Promise<string> {
+  const { Reader, TextWriter, ZipReader } = await import("@zip.js/zip.js");
+  const reader = new Reader(source);
+  reader.size = source.size;
+  reader.readUint8Array = async (start, length) =>
+    new Uint8Array(await source.slice(start, start + length).arrayBuffer());
+  const zip = new ZipReader(reader, { useWebWorkers: false });
+  try {
+    for await (const entry of zip.getEntriesGenerator()) {
+      if (entry.filename !== "mod.toml" || entry.directory) continue;
+      if (entry.uncompressedSize > 65536) throw new Error("Oversized mod.toml");
+      const manifest = await entry.getData(new TextWriter(), { checkSignature: true });
+      const id = /^\s*id\s*=\s*["']([a-z0-9][a-z0-9._-]*)["']/im.exec(manifest)?.[1];
+      if (id) return id;
+      break;
+    }
+    throw new Error("Missing mod.toml ID");
+  } finally {
+    await zip.close();
+  }
+}
+
+export interface PreviewPack {
+  file: LocalInputFile;
+  id: string;
+  label: string;
+  enabled: boolean;
+}
+
+async function catalogPreviews(url: string, localNames: string[], errors: string[]) {
+  const localIds = new Set(localNames.map(modArchiveStem));
+  const catalog = await fetchModCatalog(url);
+  const packs = catalog.packs.filter(pack => !localIds.has(pack.id));
+  const movie = packs.find(pack => pack.category === "movie");
+  const data = packs.filter(pack => pack.category !== "movie");
+  const releases = await Promise.all(data.map(async pack => {
+    try {
+      const file = makeLocalInputFile(packFile(await fetchPack(pack)));
+      return { file, label: pack.name, enabled: pack.defaultEnabled, id: pack.id };
+    } catch {
+      errors.push(`${pack.name} unavailable`);
+      return null;
+    }
+  }));
+  return { movie, releases: releases.filter(pack => pack !== null) };
+}
+
+// Later entries replace earlier ones by manifest ID, matching Enhanced discovery.
+function zipLast(a: { name: string }, b: { name: string }) {
+  return Number(/\.zip$/i.test(a.name)) - Number(/\.zip$/i.test(b.name));
+}
+
+export async function previewPacks(
+  catalogUrl: string,
+  local: LocalInputFile[],
+  studio: boolean,
+  state: ModStateDoc,
+) {
+  const errors: string[] = [];
+  const files = new Map(local.map(file => [file.name, file]));
+  const [{ movie, releases }, remote] = await Promise.all([
+    catalogPreviews(catalogUrl, [...files.keys()], errors).catch(() => {
+      errors.push("Public catalog unavailable");
+      return { movie: undefined, releases: [] };
+    }),
+    studio ? studioPackSources().catch(() => {
+      errors.push("Studio packs unavailable");
+      return [];
+    }) : [],
+  ]);
+  const packs = new Map<string, PreviewPack>(releases.map(pack => [pack.id, pack]));
+  const candidates = [
+    ...remote.filter(pack => !files.has(pack.name)).sort(zipLast)
+      .map(pack => ({ file: makeLocalInputFile(pack), origin: "Studio" })),
+    ...[...files.values()].sort(zipLast).map(file => ({ file, origin: "Local" })),
+  ];
+  for (const { file, origin } of candidates) {
+    try {
+      const id = await archiveModId(file.source);
+      const enabled = origin === "Local" || packs.get(id)?.enabled === true;
+      packs.set(id, { file, label: `${file.name} · ${origin}`, id, enabled });
+    } catch (error) {
+      errors.push(`${file.name}: ${error instanceof Error ? error.message : "Invalid archive"}`);
+    }
+  }
+  for (const pack of packs.values()) pack.enabled = state.mods[pack.id]?.enabled ?? pack.enabled;
+  return { packs: [...packs.values()], movie, errors };
 }

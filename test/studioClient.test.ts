@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import { mergeModInputs } from "../src/lib/studio/streamHost.ts";
+import { writeDeterministicZip } from "../src/lib/studio/workspaces/wasmCookClient.ts";
 import { decodeB3frPacket } from "../src/lib/studio/b3fr.ts";
 import {
   clearAllPersistedDiscCaches,
@@ -32,6 +34,7 @@ import {
 } from "../src/lib/studio/folderStore.ts";
 import {
   computeModInstallStatus,
+  previewPacks,
   parseModCatalogToml,
   parseModStateToml,
   serializeModStateToml,
@@ -555,6 +558,50 @@ test("discovery.ts persists ONLY origin:'user' overrides and never lets query/au
   }
 });
 
+test("preview mounts verified defaults, honors disabled IDs and gives local archives priority", async t => {
+  const blob = new File([new Uint8Array(writeDeterministicZip({
+    "mod.toml": new TextEncoder().encode('id = "language-test"'),
+  }))], "renamed.pk4");
+  const bytes = await blob.arrayBuffer();
+  const sha = createHash("sha256").update(new Uint8Array(bytes)).digest("hex");
+  const catalog = ["brightmaps", "language-test", "broken"].map(id => `
+[[packs]]
+id = "${id}"
+name = "${id}"
+url = "${id}.pk4"
+default_enabled = true
+bytes = ${blob.size}
+sha256 = "${id === "broken" ? "0".repeat(64) : sha}"`).join("\n");
+  const calls: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    calls.push(url);
+    return new Response(url.endsWith(".toml") ? "schema = 1\n" + catalog : bytes);
+  });
+  const preferred = new File([blob], "renamed.zip");
+  const result = await previewPacks("https://example.org/catalog.toml",
+    [makeLocalInputFile(preferred), makeLocalInputFile(blob)], false,
+    parseModStateToml('[mods."language-test"]\nenabled = false'));
+  assert.deepEqual(result.packs.map(p => [p.id, p.file.name, p.enabled]), [
+    ["brightmaps", "brightmaps.zip", true], ["language-test", "renamed.zip", false],
+  ]);
+  assert.deepEqual(result.errors, ["broken unavailable"]);
+  assert.ok(calls.every(url => url.startsWith("https://example.org/")));
+});
+
+test("replacing or disabling a pack invalidates reads even when its size stays the same", async () => {
+  const pack = (value: string) => new File([value], "font.zip");
+  const original = mergeModInputs([], [pack("a")]);
+  const host = new ByteRangeStreamHost({ ...EMPTY_INPUTS_STATE, mods: original });
+  const read = () => host.handleReadRange({
+    type: "bof3:read-range", resource: "mod", requestId: "font", name: "font.zip", offset: 0, length: 1,
+  });
+  assert.equal(new TextDecoder().decode((await read()).buffer), "a");
+  host.updateState({ ...EMPTY_INPUTS_STATE, mods: mergeModInputs(original, [pack("b")]) });
+  assert.equal(new TextDecoder().decode((await read()).buffer), "b");
+  host.updateState(EMPTY_INPUTS_STATE);
+  assert.equal((await read()).ok, false);
+});
+
 test("modCatalog parses schema-1 catalog.toml, round-trips mod_state.toml, computes update status, and verifies SHA-256", async () => {
   const payload = new TextEncoder().encode("bof3-pack-bytes");
   const digest = createHash("sha256").update(payload).digest("hex");
@@ -708,7 +755,7 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.match(viewportSrc, /\[channel\.port2\]/);
   assert.match(viewportSrc, /postMountInputsIfReady/);
   assert.match(viewportSrc, /postLaunchSceneIfReady/);
-  assert.match(viewportSrc, /streamHost\.updateState\(inputs\)/);
+  assert.match(viewportSrc, /streamHost\.updateState\(mountedInputs\)/);
   assert.doesNotMatch(viewportSrc, /bof3:stage-scene/, "must not send 4-message synchronous launch burst");
 });
 
