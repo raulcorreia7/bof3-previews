@@ -502,7 +502,11 @@
   // Ensure stageView is valid for active asset media type
   $effect(() => {
     if (!activeAsset) return;
-    if (stageView === "triple" && !activeAsset.hasVanilla) {
+    if (urlState.mode === "fade" && (activeAsset.isPairedMotion || (!activeAsset.isMotion && activeAsset.isStillPair))) {
+      stageView = "fade";
+      return;
+    }
+    if (stageView === "fade" || (stageView === "triple" && !activeAsset.hasVanilla)) {
       stageView = "wipe";
       return;
     }
@@ -1124,7 +1128,12 @@
                 }
               }}
               {stageView}
-              onStageViewChange={(v) => (stageView = v)}
+              onStageViewChange={(v) => {
+                stageView = v;
+                if (v === "fade" || urlState.mode === "fade") {
+                  updateUrl({ mode: v === "fade" ? "fade" : "slider" });
+                }
+              }}
               onMediaInfo={(info) => (mediaInfo = info)}
               {contactGrid}
               onToggleContactGrid={() => (contactGrid = !contactGrid)}

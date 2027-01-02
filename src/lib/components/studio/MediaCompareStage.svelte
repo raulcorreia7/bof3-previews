@@ -1,5 +1,6 @@
 <script lang="ts" module>
   export type CompareStageView =
+    | "fade"
     | "wipe"
     | "vwipe"
     | "side"
@@ -58,7 +59,7 @@
   import { copyToClipboard } from "$lib/clipboard.ts";
   import { registerActiveStageExporter } from "$lib/exportComposite.ts";
   import type { ZoomSpec } from "$lib/model.ts";
-  import { clampSplit, formatTimestamp } from "$lib/urlState.ts";
+  import { type FadeAlgorithm, clampSplit, formatTimestamp } from "$lib/urlState.ts";
   import { isVideoUrl } from "$lib/workbench.ts";
 
   interface Props {
@@ -85,6 +86,9 @@
     duration?: number;
     view: CompareStageView;
     onViewChange: (v: CompareStageView) => void;
+    fadeAlgo?: FadeAlgorithm;
+    fadePos?: number;
+    onFadeChange?: (patch: { fadeAlgo?: FadeAlgorithm; fadePos?: number }) => void;
     split?: number;
     onSplitChange?: (pct: number) => void;
     pixel?: boolean;
@@ -121,6 +125,9 @@
     duration: propDuration,
     view,
     onViewChange,
+    fadeAlgo = "optical",
+    fadePos = 0,
+    onFadeChange,
     split = 50,
     onSplitChange,
     pixel = false,
@@ -141,6 +148,7 @@
   const hasVanillaVideo = $derived(isPairedVideo && Boolean(vanillaVideoSrc));
   const hasVanillaLadder = $derived(hasVanillaStill || hasVanillaVideo);
 
+  const fullLadder = $derived(view === "triple" || view === "fade");
   let ladderPair = $state<"bc" | "ac" | "ab">("bc");
 
   const effectiveBeforeSrc = $derived(
@@ -150,21 +158,21 @@
     hasVanillaStill && ladderPair === "ab" ? beforeSrc : afterSrc,
   );
   const effectiveBeforeVideoSrc = $derived(
-    hasVanillaVideo && view !== "triple" && ladderPair !== "bc" ? vanillaVideoSrc : beforeVideoSrc,
+    hasVanillaVideo && !fullLadder && ladderPair !== "bc" ? vanillaVideoSrc : beforeVideoSrc,
   );
   const effectiveAfterVideoSrc = $derived(
-    hasVanillaVideo && view !== "triple" && ladderPair === "ab" ? beforeVideoSrc : afterVideoSrc,
+    hasVanillaVideo && !fullLadder && ladderPair === "ab" ? beforeVideoSrc : afterVideoSrc,
   );
   const effectiveLeftPoster = $derived(
-    hasVanillaVideo && view !== "triple" && ladderPair !== "bc"
+    hasVanillaVideo && !fullLadder && ladderPair !== "bc"
       ? (vanillaPosterSrc ?? posterSrc)
       : posterSrc,
   );
   const effectiveBeforeLabel = $derived(
-    hasVanillaLadder && view !== "triple" && ladderPair !== "bc" ? vanillaLabel : beforeLabel,
+    hasVanillaLadder && !fullLadder && ladderPair !== "bc" ? vanillaLabel : beforeLabel,
   );
   const effectiveAfterLabel = $derived(
-    hasVanillaLadder && view !== "triple" && ladderPair === "ab" ? beforeLabel : afterLabel,
+    hasVanillaLadder && !fullLadder && ladderPair === "ab" ? beforeLabel : afterLabel,
   );
 
   let localSplit = $state(untrack(() => clampSplit(split)));
@@ -220,7 +228,7 @@
   let activeSyncMode = $state<ActiveSyncMode>("dual");
 
   function computePairedSyncMode(): ActiveSyncMode {
-    if (view === "triple" && hasVanillaVideo) return "triple";
+    if (fullLadder && hasVanillaVideo) return "triple";
     if (view === "before") return "before";
     if (view === "after") return "after";
     if (view === "blink") return blinkShowBefore || altPeek ? "before" : "after";
@@ -651,6 +659,7 @@
         altPeek = true;
         return;
       }
+      if (view === "fade" && ev.key === " " && target?.closest("button")) return;
       if (ev.key === " " && isVideo) {
         ev.preventDefault();
         togglePlay();
@@ -722,6 +731,7 @@
         { id: "before", label: "Before" },
         { id: "after", label: "After" },
       ];
+      if (onFadeChange) list.splice(1, 0, { id: "fade", label: "Fade" });
       if (hasVanillaVideo) list.splice(2, 0, { id: "triple", label: "3-Up" });
       return list;
     }
@@ -736,6 +746,7 @@
       { id: "onion", label: "Onion" },
       { id: "diff", label: "Diff" },
     ];
+    if (onFadeChange && hasStillPair) list.splice(1, 0, { id: "fade", label: "Fade" });
     if (hasVanillaStill) list.splice(3, 0, { id: "triple", label: "3-Up" });
     if (zoom || vanillaCrop) list.push({ id: "zoom", label: "2x Crop" });
     if (loopImageSrc) list.push({ id: "loop", label: "Loop" });
@@ -859,7 +870,7 @@
   </div>
 
   <!-- Full A/B/C Ladder Bar (Vanilla -> Before -> After) when vanilla media is present -->
-  {#if hasVanillaLadder}
+  {#if hasVanillaLadder && view !== "fade"}
     <div
       data-testid="ladder-controls"
       class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-2.5 py-1 text-xs"
@@ -869,7 +880,7 @@
       </span>
       <div class="flex flex-wrap items-center gap-1">
         <Button
-          variant={view !== "triple" && ladderPair === "ac" ? "secondary" : "outline"}
+          variant={!fullLadder && ladderPair === "ac" ? "secondary" : "outline"}
           size="xs"
           data-testid="ladder-ac"
           class="h-6 px-2 font-mono text-[11px]"
@@ -882,7 +893,7 @@
           A &lt;-&gt; C
         </Button>
         <Button
-          variant={view !== "triple" && ladderPair === "bc" ? "secondary" : "outline"}
+          variant={!fullLadder && ladderPair === "bc" ? "secondary" : "outline"}
           size="xs"
           data-testid="ladder-bc"
           class="h-6 px-2 font-mono text-[11px]"
@@ -895,7 +906,7 @@
           B &lt;-&gt; C
         </Button>
         <Button
-          variant={view !== "triple" && ladderPair === "ab" ? "secondary" : "outline"}
+          variant={!fullLadder && ladderPair === "ab" ? "secondary" : "outline"}
           size="xs"
           data-testid="ladder-ab"
           class="h-6 px-2 font-mono text-[11px]"
@@ -1022,7 +1033,7 @@
         onpointermove={onStagePointerMove}
         onpointerup={onStagePointerUp}
         onpointercancel={onStagePointerUp}
-        class={view === "triple" && hasVanillaVideo
+        class={view === "fade" ? "invisible absolute inset-0 pointer-events-none" : view === "triple" && hasVanillaVideo
           ? "grid w-full grid-cols-1 gap-2 md:grid-cols-3"
           : view === "side"
             ? "grid w-full grid-cols-1 gap-2 md:grid-cols-2"
@@ -1042,7 +1053,7 @@
               src={vanillaVideoSrc}
               poster={vanillaPosterSrc ?? posterSrc}
               playsinline
-              preload={view === "triple" ? "auto" : "metadata"}
+              preload={fullLadder ? "auto" : "metadata"}
               onloadedmetadata={handleVideoMeta}
               ondurationchange={handleVideoDurationChange}
               onseeked={(e) => handleVideoSeeked(e, "vanilla")}
@@ -1102,7 +1113,7 @@
           <span
             data-testid="stage-label-before"
             title={view === "triple" ? beforeLabel : effectiveBeforeLabel}
-            class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
+            class="pointer-events-none absolute top-2.5 left-2.5 z-20 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
           >
             {view === "triple" ? `B · ${beforeLabel}` : effectiveBeforeLabel}
           </span>
@@ -1117,10 +1128,10 @@
               : `absolute inset-0 flex items-center justify-center ${
                   showAfterVideo ? "" : "pointer-events-none invisible"
                 }`}
-          style={view === "wipe" || view === "vwipe" ? `clip-path: ${wipeClipPath};` : ""}
         >
           <video
             bind:this={afterVideoEl}
+            style={view === "wipe" || view === "vwipe" ? `clip-path: ${wipeClipPath};` : ""}
             src={effectiveAfterVideoSrc}
             poster={posterSrc}
             playsinline
@@ -1144,7 +1155,7 @@
           <span
             data-testid="stage-label-after"
             title={view === "triple" ? afterLabel : effectiveAfterLabel}
-            class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
+            class="pointer-events-none absolute top-2.5 right-2.5 z-20 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
           >
             {view === "triple" ? `C · ${afterLabel}` : effectiveAfterLabel}
           </span>
@@ -1178,6 +1189,23 @@
           Syncing A/B stream...
         </div>
       {/if}
+    {/if}
+    {#if view === "fade" && onFadeChange && (isPairedVideo || hasStillPair)}
+      {#key [vanillaSrc, beforeSrc, afterSrc, vanillaVideoSrc, beforeVideoSrc, afterVideoSrc].join("|")}
+        {#await import("./FadeStage.svelte") then module}
+          <module.default
+            videos={isPairedVideo ? [vanillaVideoEl, beforeVideoEl, afterVideoEl] : undefined}
+            stills={[vanillaSrc, beforeSrc, afterSrc]}
+            labels={[vanillaLabel, beforeLabel, afterLabel]}
+            {title}
+            {fadeAlgo}
+            {fadePos}
+            {onFadeChange}
+            {crispActive}
+            onload={handleStillLoad}
+          />
+        {/await}
+      {/key}
     {:else if isSingleVideo}
       <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center bg-black">
         <video
@@ -1478,14 +1506,14 @@
         <span
           data-testid="stage-label-before"
           title={effectiveBeforeLabel}
-          class="pointer-events-none absolute top-2.5 left-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
+          class="pointer-events-none absolute top-2.5 left-2.5 z-20 max-w-[calc(50%-1rem)] truncate rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] text-white backdrop-blur-sm sm:px-2 sm:text-[11px]"
         >
           {effectiveBeforeLabel}
         </span>
         <span
           data-testid="stage-label-after"
           title={effectiveAfterLabel}
-          class="pointer-events-none absolute top-2.5 right-2.5 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
+          class="pointer-events-none absolute top-2.5 right-2.5 z-20 max-w-[calc(50%-1rem)] truncate rounded bg-primary/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary-foreground backdrop-blur-sm sm:px-2 sm:text-[11px]"
         >
           {effectiveAfterLabel}
         </span>
@@ -1509,7 +1537,7 @@
           </div>
         {/if}
       </div>
-    {:else if afterSrc || beforeSrc}
+    {:else if !isPairedVideo && (afterSrc || beforeSrc)}
       <div
         role="button"
         tabindex="0"

@@ -465,6 +465,9 @@
         duration={activeAsset.duration}
         view={stageView}
         onViewChange={onStageViewChange}
+        fadeAlgo={urlState.fadeAlgo}
+        fadePos={urlState.fadePos}
+        onFadeChange={onUpdateUrl}
         split={urlState.split}
         onSplitChange={(s) => onUpdateUrl({ split: s })}
         pixel={urlState.pixel}
@@ -581,6 +584,9 @@
         hasAudio={activeAsset.hasAudio}
         audioNote={activeAsset.audioNote}
         initialView={stageView}
+        fadeAlgo={urlState.fadeAlgo}
+        fadePos={urlState.fadePos}
+        onFadeChange={onUpdateUrl}
         initialSplit={urlState.split}
         pixel={urlState.pixel}
         onPixelChange={(px) => onUpdateUrl({ pixel: px })}

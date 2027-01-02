@@ -8,6 +8,7 @@
   import * as Dialog from "$lib/components/ui/dialog/index.js";
   import { Toggle } from "$lib/components/ui/toggle/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
+  import type { FadeAlgorithm } from "$lib/urlState.ts";
   import type { ZoomSpec } from "$lib/model.ts";
   import { isVideoUrl } from "$lib/workbench.ts";
   import MediaCompareStage, { type CompareStageView } from "./MediaCompareStage.svelte";
@@ -35,6 +36,9 @@
     hasAudio?: boolean;
     audioNote?: string;
     initialView?: CompareStageView;
+    fadeAlgo?: FadeAlgorithm;
+    fadePos?: number;
+    onFadeChange?: (patch: { fadeAlgo?: FadeAlgorithm; fadePos?: number }) => void;
     initialSplit?: number;
     pixel?: boolean;
     onPixelChange?: (px: boolean) => void;
@@ -64,6 +68,9 @@
     hasAudio = false,
     audioNote,
     initialView = "wipe",
+    fadeAlgo,
+    fadePos,
+    onFadeChange,
     initialSplit = 50,
     pixel = false,
     onPixelChange,
@@ -278,6 +285,9 @@
           {hasAudio}
           {audioNote}
           view={stageView}
+          {fadeAlgo}
+          {fadePos}
+          {onFadeChange}
           onViewChange={(v) => (stageView = v)}
           {split}
           onSplitChange={(s) => (split = s)}
