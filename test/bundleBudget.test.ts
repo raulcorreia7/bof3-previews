@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, truncateSync, writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build, type Rollup } from "vite";
-import { cleanProse, compileOgFilter } from "../vite.config.ts";
+import { cleanProse, compileOgFilter, packagePages } from "../vite.config.ts";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MAX_INITIAL_BOOT_JS_GZIP_BYTES = 140 * 1024; // 140 KiB gzip ceiling
@@ -109,6 +112,40 @@ test("src/ and vite.config.ts are 100% data-driven with zero hardcoded track slu
   );
   assert.throws(() => compileOgFilter({ crop: { x: -1, y: 0, w: 100, h: 100 } }));
   assert.throws(() => compileOgFilter({ mode: "card", padColor: "red;rm -rf /" }));
+});
+
+test("Pages pins large stills in both indexes, keeps video proofs local and counts the whole site", (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "pages-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true }));
+  const root = join(temp, "previews");
+  const out = join(temp, "dist");
+  const sha = "a".repeat(40);
+  mkdirSync(join(root, "shorts"), { recursive: true });
+  mkdirSync(join(root, "scene"));
+  writeFileSync(join(root, "catalog.json"), JSON.stringify({ tracks: [{ id: "scene", manifest: "scene/manifest.json" }] }));
+  writeFileSync(join(root, "shorts/manifest.json"), "{}");
+  const entry = { before: "old frame.webp", after: "../shot.webp", clip: "../shot.mp4", zoom: "../shot-crop.webp" };
+  writeFileSync(join(root, "scene/manifest.json"), JSON.stringify({ entries: [entry] }));
+  for (const path of ["scene/old frame.webp", "shot.webp", "shot-crop.webp", "shot.mp4"]) {
+    writeFileSync(join(root, path), Buffer.alloc(550_000));
+  }
+
+  assert.throws(() => packagePages(root, out, "main"), /full commit SHA/);
+  packagePages(root, out, sha);
+  const before = `https://raw.githubusercontent.com/raulcorreia7/bof3-previews/${sha}/public/previews/scene/old%20frame.webp`;
+  const manifest = JSON.parse(readFileSync(join(out, "scene/manifest.json"), "utf8"));
+  const index = JSON.parse(readFileSync(join(out, "compare-index.json"), "utf8"));
+  assert.deepEqual(manifest.entries, [{ ...entry, before }]);
+  assert.deepEqual(index.manifests.scene, manifest);
+  assert.ok(readFileSync(join(out, "scene/old frame.webp/index.html"), "utf8").includes(before));
+  for (const path of ["shot.webp", "shot-crop.webp", "shot.mp4"]) {
+    assert.equal(statSync(join(out, path)).size, 550_000);
+  }
+
+  const large = join(out, "other.dat");
+  writeFileSync(large, "");
+  truncateSync(large, 900_000_000);
+  assert.throws(() => packagePages(root, out, sha), /Pages build is/);
 });
 
 interface ViteManifestEntry {

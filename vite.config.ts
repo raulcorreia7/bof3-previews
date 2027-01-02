@@ -1,12 +1,13 @@
 import { execFile, execFileSync, execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { dirname, join, posix } from "node:path";
+import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import { RAW_GITHUB_BASE_URL } from "./src/lib/share.ts";
 import type { OgSpec, ShareSpec, SiteConfig } from "./src/lib/model.ts";
 import { CatalogSchema, SiteConfigSchema } from "./src/lib/schema.ts";
 
@@ -730,10 +731,90 @@ function compareIndexPlugin(): Plugin {
   };
 }
 
+const PAGES_SHA = process.env.BOF3_PAGES_SHA;
+const MAX_PAGES_BYTES = 900_000_000;
+const ARCHIVE_STILL_BYTES = 500_000;
+
+function pagesSize(dir: string): number {
+  let total = 0;
+  for (const file of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (file.isFile()) total += statSync(join(file.parentPath, file.name)).size;
+  }
+  return total;
+}
+
+function archiveStill(dest: string, url: string): void {
+  // Old bookmarks navigate here. Gallery images and embeds use the image URL directly.
+  mkdirSync(dest, { recursive: true });
+  const html = `<!doctype html><meta http-equiv="refresh" content="0;url=${url}">` +
+    `<link rel="canonical" href="${url}"><a href="${url}">View image</a>`;
+  writeFileSync(join(dest, "index.html"), html);
+}
+
+function rewritePagesMetadata(dir: string, files: string[], archived: Map<string, string>): void {
+  for (const file of files) {
+    const path = join(dir, file);
+    const data: unknown = JSON.parse(readFileSync(path, "utf8"), (_, value: unknown) => {
+      if (typeof value !== "string" || !value.endsWith(".webp")) return value;
+      // Track assets are manifest-relative. Shared covers and matrix assets are root-relative.
+      return archived.get(posix.join(posix.dirname(file), value)) ?? archived.get(value) ?? value;
+    });
+    writeFileSync(path, JSON.stringify(data));
+  }
+
+  const index = buildCompareIndexJson(dir);
+  if (!index) throw new Error("Missing Pages gallery metadata");
+  writeFileSync(join(dir, "compare-index.json"), index);
+}
+
+export function packagePages(root: string, dir: string, sha: string): void {
+  if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("BOF3_PAGES_SHA requires a full commit SHA");
+  const raw = RAW_GITHUB_BASE_URL.replace("/main/", `/${sha}/`);
+  const archived = new Map<string, string>();
+  const metadata: string[] = [];
+
+  cpSync(root, dir, {
+    recursive: true,
+    filter(src, dest) {
+      const file = relative(root, src).replaceAll("\\", "/");
+      if (file.endsWith(".json")) metadata.push(file);
+      if (!file.endsWith(".webp") || file.endsWith("-crop.webp")) return true;
+      if (statSync(src).size < ARCHIVE_STILL_BYTES || existsSync(src.replace(/\.webp$/, ".mp4"))) return true;
+
+      const url = raw + file.split("/").map(encodeURIComponent).join("/");
+      archived.set(file, url);
+      archiveStill(dest, url);
+      return false;
+    },
+  });
+
+  rewritePagesMetadata(dir, metadata, archived);
+  const bytes = pagesSize(dir);
+  if (bytes > MAX_PAGES_BYTES) throw new Error(`Pages build is ${bytes} bytes, limit ${MAX_PAGES_BYTES}`);
+  console.log(`Pages build: ${bytes} bytes, ${archived.size} archived images`);
+}
+
+function pagesPlugin(sha: string): Plugin {
+  return {
+    name: "bof3-pages",
+    apply: "build",
+    writeBundle({ dir }) {
+      if (!dir) throw new Error("Missing Pages output directory");
+      packagePages(PREVIEWS_ROOT, dir, sha);
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
-  publicDir: process.env.VITE_SKIP_PUBLIC_COPY === "1" ? false : "public/previews",
-  plugins: [svelte(), tailwindcss(), compareIndexPlugin(), versionJsonPlugin(), sharePagesPlugin()],
+  publicDir: PAGES_SHA || process.env.VITE_SKIP_PUBLIC_COPY === "1" ? false : "public/previews",
+  plugins: [
+    svelte(),
+    tailwindcss(),
+    PAGES_SHA ? pagesPlugin(PAGES_SHA) : compareIndexPlugin(),
+    versionJsonPlugin(),
+    sharePagesPlugin(),
+  ],
   define: {
     __APP_BUILD_SHA__: JSON.stringify(BUILD_SHA),
     __APP_BUILT_AT__: JSON.stringify(BUILT_AT),
