@@ -17,7 +17,8 @@ export type AppView = (typeof APP_VIEWS)[number];
 export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
 export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
 
-export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom"] as const;
+export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom", "fade"] as const;
+export type FadeAlgorithm = "optical" | "oklab" | "feathered";
 export type ViewMode = (typeof VIEW_MODES)[number];
 
 export const EXPLORER_GROUPS = ["domain", "pr", "release", "assets"] as const;
@@ -49,6 +50,8 @@ export interface UrlState {
   focus: boolean;
   item: string | null;
   mode: ViewMode;
+  fadeAlgo: FadeAlgorithm;
+  fadePos: number;
   pair: string | null;
   split: number;
   t: number | null;
@@ -77,6 +80,8 @@ export const DEFAULT_URL_STATE: UrlState = {
   focus: false,
   item: null,
   mode: "slider",
+  fadeAlgo: "optical",
+  fadePos: 0,
   pair: null,
   split: 50,
   t: null,
@@ -221,6 +226,18 @@ export function stripCanonicalRouteFromPathname(pathname: string): string {
   return stripped.endsWith("/") ? stripped : `${stripped}/`;
 }
 
+function parseComparisonMode(params: URLSearchParams) {
+  const algorithm = params.get("fadeAlgo");
+  const rawMode = params.get("mode");
+  const mode: ViewMode = rawMode && VIEW_MODE_SET.has(rawMode) ? (rawMode as ViewMode) : "slider";
+
+  return {
+    mode,
+    fadeAlgo: mode === "fade" && (algorithm === "oklab" || algorithm === "feathered") ? algorithm : "optical",
+    fadePos: mode === "fade" ? clampFade(Number(params.get("fadePos"))) : 0,
+  } as const;
+}
+
 export function parseUrlState(search: string, hash = "", pathname = ""): UrlState {
   const params = new URLSearchParams(search);
   const pathRoute = parseCleanPathRoute(pathname);
@@ -246,9 +263,6 @@ export function parseUrlState(search: string, hash = "", pathname = ""): UrlStat
 
   const rawItem = params.get("item")?.trim() || null;
   let item = parseItemRef(rawItem) ? rawItem : null;
-
-  const rawMode = params.get("mode");
-  const mode: ViewMode = rawMode && VIEW_MODE_SET.has(rawMode) ? (rawMode as ViewMode) : "slider";
 
   const pair = params.get("pair")?.trim() || null;
 
@@ -352,7 +366,7 @@ export function parseUrlState(search: string, hash = "", pathname = ""): UrlStat
     spell,
     focus,
     item,
-    mode,
+    ...parseComparisonMode(params),
     pair,
     split,
     t,
@@ -368,56 +382,83 @@ function setStudioSelection(params: URLSearchParams, state: UrlState) {
   if (state.item) params.set("item", state.item);
 }
 
-export function serializeUrlState(partial: Partial<UrlState>): string {
-  const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
+function clampFade(value: number): number {
+  return Number.isFinite(value) ? Math.min(2, Math.max(0, value)) : 0;
+}
+
+function setComparison(params: URLSearchParams, state: UrlState) {
+  if (state.short) params.set("short", state.short);
+  if (state.focus && state.track) params.set("focus", "1");
+  if (state.item) params.set("item", state.item);
+  if (state.mode !== "slider") params.set("mode", state.mode);
+  if (state.mode === "fade") {
+    params.set("fadeAlgo", state.fadeAlgo);
+    params.set("fadePos", String(clampFade(state.fadePos)));
+  }
+  if (state.pair) params.set("pair", state.pair);
+  const split = clampSplit(state.split);
+  if (split !== 50) params.set("split", String(split));
+  if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
+    params.set("t", String(Math.round(state.t * 10) / 10));
+  }
+  if (state.pixel) params.set("pixel", "1");
+}
+
+function setMatrixSelection(params: URLSearchParams, state: UrlState) {
+  if (state.ds) params.set("ds", state.ds);
+  if (state.scene) params.set("scene", state.scene);
+  if (state.layout !== "slider") params.set("layout", state.layout);
+  if (state.layout === "grid") {
+    if (state.multi.length > 0) params.set("multi", state.multi.join(","));
+  } else {
+    if (state.a) params.set("a", state.a);
+    if (state.b) params.set("b", state.b);
+    const split = clampSplit(state.split);
+    if (split !== 50) params.set("split", String(split));
+  }
+  if (state.scale && state.scale !== "1x") params.set("scale", state.scale);
+  if (state.pixel) params.set("pixel", "1");
+}
+
+function setSpellsSelection(params: URLSearchParams, state: UrlState) {
+  if (state.spell) params.set("spell", state.spell);
+  if (state.item) params.set("item", state.item);
+  if (state.mode !== "slider") params.set("mode", state.mode);
+  if (state.pixel) params.set("pixel", "1");
+}
+
+function setCompareSelection(params: URLSearchParams, state: UrlState) {
+  if (state.group && state.group !== "domain") params.set("group", state.group);
+  if (state.pr) params.set("pr", state.pr.replace(/^#/, ""));
+  if (state.cat !== "All") params.set("cat", state.cat);
+  if (state.q.trim() !== "") params.set("q", state.q.trim());
+  if (state.track) params.set("track", state.track);
+  setComparison(params, state);
+  if (state.play) params.set("play", "1");
+}
+
+function selectionParams(state: UrlState): URLSearchParams {
   const params = new URLSearchParams();
 
   if (state.project !== DEFAULT_PROJECT) params.set("project", state.project);
   if (state.view !== "compare") params.set("view", state.view);
 
   if (state.view === "matrix") {
-    if (state.ds) params.set("ds", state.ds);
-    if (state.scene) params.set("scene", state.scene);
-    if (state.layout !== "slider") params.set("layout", state.layout);
-    if (state.layout === "grid") {
-      if (state.multi.length > 0) params.set("multi", state.multi.join(","));
-    } else {
-      if (state.a) params.set("a", state.a);
-      if (state.b) params.set("b", state.b);
-      const split = clampSplit(state.split);
-      if (split !== 50) params.set("split", String(split));
-    }
-    if (state.scale && state.scale !== "1x") params.set("scale", state.scale);
-    if (state.pixel) params.set("pixel", "1");
+    setMatrixSelection(params, state);
   } else if (state.view === "spells") {
-    if (state.spell) params.set("spell", state.spell);
-    if (state.item) params.set("item", state.item);
-    if (state.mode !== "slider") params.set("mode", state.mode);
-    if (state.pixel) params.set("pixel", "1");
+    setSpellsSelection(params, state);
   } else if (state.view === "studio") {
     setStudioSelection(params, state);
     if (state.tab && state.tab !== "overview") params.set("tab", state.tab);
   } else {
-    if (state.group && state.group !== "domain") params.set("group", state.group);
-    if (state.pr) params.set("pr", state.pr.replace(/^#/, ""));
-    if (state.cat !== "All") params.set("cat", state.cat);
-    if (state.q.trim() !== "") params.set("q", state.q.trim());
-    if (state.track) params.set("track", state.track);
-    if (state.short) params.set("short", state.short);
-    if (state.focus && state.track) params.set("focus", "1");
-    if (state.item) params.set("item", state.item);
-    if (state.mode !== "slider") params.set("mode", state.mode);
-    if (state.pair) params.set("pair", state.pair);
-    const split = clampSplit(state.split);
-    if (split !== 50) params.set("split", String(split));
-    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
-      params.set("t", String(Math.round(state.t * 10) / 10));
-    }
-    if (state.pixel) params.set("pixel", "1");
-    if (state.play) params.set("play", "1");
+    setCompareSelection(params, state);
   }
 
-  const qs = params.toString();
+  return params;
+}
+
+export function serializeUrlState(partial: Partial<UrlState>): string {
+  const qs = selectionParams({ ...DEFAULT_URL_STATE, ...partial }).toString();
   return qs ? `?${qs}` : "";
 }
 
@@ -462,17 +503,7 @@ export function buildCanonicalShareUrl(baseHref: string, partial: Partial<UrlSta
   ) {
     url.pathname = `${rootPath}p/${encodeURIComponent(state.track)}/`;
     const params = new URLSearchParams();
-    if (state.short) params.set("short", state.short);
-    if (state.item) params.set("item", state.item);
-    if (state.pair) params.set("pair", state.pair);
-    if (state.mode !== "slider") params.set("mode", state.mode);
-    const split = clampSplit(state.split);
-    if (split !== 50) params.set("split", String(split));
-    if (state.t !== null && Number.isFinite(state.t) && state.t > 0) {
-      params.set("t", String(Math.round(state.t * 10) / 10));
-    }
-    if (state.pixel) params.set("pixel", "1");
-    if (state.focus) params.set("focus", "1");
+    setComparison(params, state);
     url.search = params.toString();
     return url.toString();
   }

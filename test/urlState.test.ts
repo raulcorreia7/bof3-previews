@@ -317,3 +317,15 @@ test("parseUrlState and buildCanonicalShareUrl support clean /p/<slug>/, /studio
     "https://raulcorreia7.github.io/bof3-previews/play/",
   );
 });
+
+test("fade survives query and canonical track links with bounded progress", () => {
+  const state = parseUrlState("?track=mount-lighting&mode=fade&fadeAlgo=oklab&fadePos=1.375");
+  assert.equal(state.fadeAlgo, "oklab");
+  assert.equal(state.fadePos, 1.375);
+  assert.deepEqual(parseUrlState(serializeUrlState(state)), state);
+  const url = new URL(buildCanonicalShareUrl("https://example.org/", state));
+  assert.equal(url.search, "?mode=fade&fadeAlgo=oklab&fadePos=1.375");
+  assert.equal(parseUrlState("?mode=fade&fadeAlgo=unknown").fadeAlgo, "optical");
+  assert.equal(parseUrlState("?mode=fade&fadePos=3").fadePos, 2);
+  assert.equal(parseUrlState("?mode=fade&fadePos=NaN").fadePos, 0);
+});

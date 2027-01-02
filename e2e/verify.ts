@@ -823,6 +823,66 @@ async function checkSpells(desktopCtx: import("playwright-core").BrowserContext)
   await spellsPage.close();
 }
 
+async function checkFade(context: import("playwright-core").BrowserContext): Promise<void> {
+  const page = await context.newPage();
+  const { assertClean } = observePage(page);
+  const clip = "/p/luminous-materials/?item=luminous-materials/diorama-49-motion";
+  await page.goto(BASE_URL + clip + "&split=5", { waitUntil: "networkidle" });
+  const labels = await page.locator(".bof3-wipe-stage [data-testid^=stage-label]:visible").evaluateAll(
+    (nodes) => nodes.map((node) => {
+      const parent = node.parentElement!;
+      const divider = node.closest(".bof3-wipe-stage")!.querySelector(".bof3-handle")!.parentElement!;
+      return node.scrollWidth <= node.clientWidth && getComputedStyle(parent).clipPath === "none"
+        && Number(getComputedStyle(node).zIndex) > Number(getComputedStyle(divider).zIndex)
+        && divider.style.left === "5%";
+    }),
+  );
+  record("desktop:narrow-wipe", labels.length === 2 && labels.every(Boolean), "both labels above 5% divider");
+
+  await page.getByText("Fade", { exact: true }).click();
+  const canvas = page.locator('[data-testid="stage-viewport"] canvas');
+  const slider = page.getByLabel("Fade position");
+  const frames: Buffer[] = [];
+  for (const stage of ["A", "B", "C"]) {
+    await page.getByRole("button", { name: new RegExp("^" + stage + " ·") }).click();
+    await page.waitForFunction(() => document.querySelector("canvas")!.width >= 1280);
+    frames.push(await canvas.screenshot());
+  }
+  const gpu = await canvas.evaluate((el: HTMLCanvasElement) => {
+    const gl = el.getContext("webgl2");
+    return gl && !gl.isContextLost() && gl.getError() === gl.NO_ERROR;
+  });
+  const distinct = frames.every((frame, i) => frame.length > 10000 &&
+    frames.slice(0, i).every((prev) => !prev.equals(frame)));
+  record("desktop:fade-abc", Boolean(gpu && distinct), `WebGL2=${gpu}, PNG bytes=${frames.map(f => f.length)}`);
+
+  await slider.press("Home");
+  await page.getByRole("button", { name: "Play cycle" }).click();
+  await page.getByLabel("Play (Space)", { exact: true }).click();
+  await page.waitForFunction(() => {
+    const range = document.querySelector<HTMLInputElement>('[aria-label="Fade position"]');
+    return range && range.valueAsNumber > 1 && range.valueAsNumber < 2;
+  }, undefined, { timeout: 8000 });
+  await page.getByRole("button", { name: "Pause cycle" }).click();
+  const times = await page.locator('[data-testid="stage-viewport"] video').evaluateAll(
+    nodes => nodes.map(v => (v as HTMLVideoElement).currentTime));
+  record("desktop:fade-sync", times.length === 3 && Math.min(...times) > 0 &&
+    Math.max(...times) - Math.min(...times) < 0.1, times.join(", "));
+
+  await page.goto(BASE_URL + "/p/mount-lighting/?item=mount-lighting/area-039-90-67-mount-lighting&mode=fade&fadeAlgo=oklab&fadePos=0.5",
+    { waitUntil: "networkidle" });
+  const algorithm = page.getByLabel("Fade algorithm");
+  const restored = await slider.getAttribute("max") === "1" && await slider.inputValue() === "0.5"
+    && await algorithm.inputValue() === "oklab";
+  const lab = await canvas.screenshot();
+  await algorithm.selectOption("feathered");
+  const wipe = await canvas.screenshot();
+  record("desktop:fade-webp", restored && lab.length > 10000 && !lab.equals(wipe)
+    && page.url().includes("fadeAlgo=feathered"), `restored=${restored}, bytes=${lab.length},${wipe.length}`);
+  await assertClean("desktop:fade-errors");
+  await page.close();
+}
+
 async function checkLadder(desktopCtx: import("playwright-core").BrowserContext): Promise<void> {
   // Full A/B/C Comparison Ladder (Vanilla -> Before -> After): test instant A<->C, B<->C, A<->B & 3-Up video + still views
   const ladderPage = await desktopCtx.newPage();
@@ -1247,7 +1307,7 @@ await checkSharePages();
 const { chromium } = await loadPlaywright();
 const launchOpts: Record<string, unknown> = {
   headless: true,
-  args: ["--no-sandbox", "--headless=new", "--mute-audio"],
+  args: ["--no-sandbox", "--headless=new", "--mute-audio", "--enable-gpu", "--use-angle=gl"],
 };
 if (fs.existsSync(CHROMIUM_BIN)) launchOpts.executablePath = CHROMIUM_BIN;
 const browser = await chromium.launch(launchOpts) as import("playwright-core").Browser;
@@ -1258,6 +1318,7 @@ try {
   await checkDiscPersistence(desktop);
   await checkSpells(desktop);
   await checkLadder(desktop);
+  await checkFade(desktop);
   await desktop.close();
   await checkMobileRoutes(browser);
   await checkResponsiveLayout(browser);
