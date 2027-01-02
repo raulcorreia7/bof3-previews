@@ -2,6 +2,31 @@
   "schema": 1,
   "tracks": [
     {
+      "id": "openbof3-265-shadows",
+      "project": "openbof3",
+      "title": "OpenBOF3 #265 field shadows, foot contact and guardian wings",
+      "category": "Lighting & Shadows",
+      "kind": "manifest",
+      "pr": "#265",
+      "repo": "raulcorreia7/openbof3",
+      "updated_at": "2027-01-02T05:25:06Z",
+      "manifest": "openbof3-265-shadows/manifest.json",
+      "summary": "Check foot shadows on slopes and stairs, then compare the wing outlines of Sample 9 and Gaist.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/111",
+      "share": {
+        "summary": "Check foot shadows on slopes and stairs, then compare the wing outlines of Sample 9 and Gaist.",
+        "og": {
+          "src": "openbof3-265-shadows/after/dauna-mine.webp",
+          "crop": {
+            "x": 0,
+            "y": 30,
+            "w": 1600,
+            "h": 840
+          }
+        }
+      }
+    },
+    {
       "id": "enhanced-v352-craft",
       "project": "enhanced",
       "title": "BOF3 Enhanced #352: Violet Chrysm Glow, Organic Auras, Dragon Forms & Ending Fin",

@@ -23,6 +23,7 @@ Every track in `public/previews/catalog.json` has a GitHub Discussion. Open the 
 
 | Track | Project | Category | Preview | Discussion | Pull requests |
 | - | - | - | - | - | - |
+| [OpenBOF3 #265 field shadows, foot contact and guardian wings](#track-openbof3-265-shadows) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-265-shadows&group=timeline) | [#111](https://github.com/raulcorreia7/bof3-previews/discussions/111) | None |
 | [OpenBOF3 Stage 5: Grounded CSM, HDR Spell Lights, Reactive Shadows & Click-Free Audio](#track-openbof3-stage5-modern-visuals) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage5-modern-visuals) | [#94](https://github.com/raulcorreia7/bof3-previews/discussions/94) | None |
 | [OpenBOF3 Stage 4: Real 3D Field CSM Shadows, Hue-Locked Amethyst Crystal Glow & Organic Character Auras](#track-openbof3-stage4-real-3d-csm) | OpenBOF3 | Lighting & Shadows | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage4-real-3d-csm) | [#89](https://github.com/raulcorreia7/bof3-previews/discussions/89) | None |
 | [OpenBOF3 Stage 3: Zero-Limits Live Edit, Calibrated Sun Cascades & 35-Boss Camera Fixes](#track-openbof3-stage3-zero-limits) | OpenBOF3 | Boss & Widescreen | [Open](https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-stage3-zero-limits) | [#81](https://github.com/raulcorreia7/bof3-previews/discussions/81) | None |
@@ -1378,6 +1379,16 @@ internal_res = 2
 ```
 
 ## OpenBOF3 previews
+
+<a name="track-openbof3-265-shadows" id="track-openbof3-265-shadows"></a>
+
+### OpenBOF3 #265 field shadows, foot contact and guardian wings
+
+Follow the shadow under the character through four turns in Dauna Mine and Cedar Woods. Check the same contact point on Mt. Glaus and at Angel Tower using the 2x crops. The five field stills and two six-second walks compare the 4:3 vanilla setting, an integration build based on `207fcd2` before the fixes, and [OpenBOF3 #265](https://github.com/raulcorreia7/openbof3/pull/265) at `8a936493`. Sample 9 and Gaist show the upper wing outline before and after the fix. The vanilla setting produced blank battle frames, so these two comparisons omit it.
+
+- **Preview:** https://raulcorreia7.github.io/bof3-previews/?project=openbof3&track=openbof3-265-shadows&group=timeline
+- **Discussion:** https://github.com/raulcorreia7/bof3-previews/discussions/111
+- **Manifest:** `public/previews/openbof3-265-shadows/manifest.json`
 
 <a name="track-openbof3-stage5-modern-visuals" id="track-openbof3-stage5-modern-visuals"></a>
 
