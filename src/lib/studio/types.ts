@@ -78,6 +78,9 @@ export type DiscInput =
     };
 
 export interface StudioServerEngineInfo {
+  version?: string;
+  timestamp?: string | number;
+  latest?: boolean;
   id: string;
   label: string;
   url: string;

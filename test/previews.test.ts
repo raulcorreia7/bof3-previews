@@ -37,7 +37,7 @@ import {
   buildStageSceneFromMatrix,
   buildStageSceneFromSpell,
   buildStageSceneFromTrack,
-} from "../src/lib/studioInputs.ts";
+} from "../src/lib/studio/protocol.ts";
 import {
   buildCommandPaletteItems,
   cleanDisplayTitle,

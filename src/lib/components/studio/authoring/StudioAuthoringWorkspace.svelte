@@ -1,10 +1,7 @@
 <script lang="ts">
   import { Button } from "$lib/components/ui/button/index.js";
-  import {
-    StudioApiClient,
-    type StudioCapabilities,
-    type StudioInputsState,
-  } from "$lib/studioInputs.ts";
+  import { StudioApiClient, type StudioCapabilities } from "$lib/studio/discovery.ts";
+  import type { StudioInputsState } from "$lib/studio/types.ts";
   import {
     hasPipelineCapability,
     PipelineReviewClient,

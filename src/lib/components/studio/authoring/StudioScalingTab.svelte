@@ -5,7 +5,7 @@
   import * as Card from "$lib/components/ui/card/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { Label } from "$lib/components/ui/label/index.js";
-  import type { StudioApiClient } from "$lib/studioInputs.ts";
+  import type { StudioApiClient } from "$lib/studio/discovery.ts";
 
   interface Props {
     client: StudioApiClient;

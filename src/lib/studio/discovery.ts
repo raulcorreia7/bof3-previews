@@ -1,3 +1,4 @@
+import { compareVersions, validateStrict } from "compare-versions";
 import {
   STUDIO_SERVER_PRESETS,
   type DiscInput,
@@ -61,6 +62,9 @@ type RawServerEngineEntry =
       path?: string;
       shell?: string;
       entry?: string;
+      version?: string;
+      timestamp?: string | number;
+      latest?: boolean;
     };
 
 interface StudioEnginesResponse {
@@ -245,7 +249,6 @@ function normalizeEnginePath(pathOrUrl: string): string {
 function normalizeEngineEntry(
   cleanBase: string,
   raw: RawServerEngineEntry,
-  index: number,
 ): StudioServerEngineInfo | null {
   if (typeof raw === "string") {
     const trimmed = raw.trim();
@@ -267,9 +270,39 @@ function normalizeEngineEntry(
     (raw.entry ? `/engines/${raw.entry.replace(/^\/+/, "")}` : undefined) ??
     (raw.id ? `/engines/${raw.id.replace(/^\/+/, "")}` : undefined);
   if (!target) return null;
-  const id = raw.id ?? raw.name ?? raw.shell ?? `engine-${index}`;
+  const id = raw.id ?? raw.name ?? raw.shell ?? target;
   const label = raw.label ?? raw.name ?? raw.id ?? labelFromUrl(target);
-  return { id, label, url: normalizeEnginePath(resolveServerPath(cleanBase, target)) };
+  return {
+    id, label, url: normalizeEnginePath(resolveServerPath(cleanBase, target)),
+    version: raw.version, timestamp: raw.timestamp, latest: raw.latest,
+  };
+}
+
+function engineVersion(engine: StudioServerEngineInfo): string | undefined {
+  const version = engine.version?.replace(/^v/, "") ??
+    engine.id.match(/(?:^|[-_/])v?(\d+\.\d+\.\d+(?:[-+][\w.+-]+)?)(?=\/|$)/)?.[1];
+  return version && validateStrict(version) ? version : undefined;
+}
+
+function engineTime(engine: StudioServerEngineInfo): number {
+  const time = engine.timestamp ?? engine.id.match(/\d{4}-\d{2}-\d{2}(?:T[\d:]+Z)?/)?.[0];
+  if (typeof time === "number") return time < 1e12 ? time * 1000 : time;
+  return time ? Date.parse(time) || 0 : 0;
+}
+
+function preferredEngine(engines: StudioServerEngineInfo[] = []): StudioServerEngineInfo | undefined {
+  return engines.toSorted((a, b) => {
+    if (Boolean(a.latest) !== Boolean(b.latest)) return a.latest ? -1 : 1;
+    const av = engineVersion(a);
+    const bv = engineVersion(b);
+    const version = av && bv ? compareVersions(bv, av) : Number(!!bv) - Number(!!av);
+    if (version) return version;
+    const time = engineTime(b) - engineTime(a);
+    if (time) return time;
+    const keyA = [a.id, a.url, a.label].join("\0");
+    const keyB = [b.id, b.url, b.label].join("\0");
+    return keyA < keyB ? -1 : keyA > keyB ? 1 : 0;
+  })[0];
 }
 
 function normalizeModEntry(raw: RawServerModEntry, index: number): StudioServerModInfo | null {
@@ -311,31 +344,7 @@ async function fetchJsonOptional<T>(
   }
 }
 
-/**
- * Probes a Studio Server instance at `<base>/api/v1/health` (same-origin when baseUrl is "").
- * Fails silently when running on static GitHub Pages so local File.slice() fallback is seamless.
- */
-export async function probeStudioServer(
-  baseUrl = "",
-  opts: {
-    fetchImpl?: typeof fetch;
-    timeoutMs?: number;
-    autoDetected?: boolean;
-    origin?: InputOrigin;
-  } = {},
-): Promise<StudioServerInput> {
-  const cleanBase = normalizeServerBase(baseUrl);
-  if (cleanBase && !isValidRuntimeUrl(cleanBase)) return { kind: "none" };
-  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
-  if (typeof fetchFn !== "function") return { kind: "none" };
-
-  const data = await fetchJsonOptional<StudioServerHealthResponse>(
-    `${cleanBase}/api/v1/health`,
-    fetchFn,
-    opts.timeoutMs ?? 1600,
-  );
-  if (!data || data.ok === false) return { kind: "none" };
-
+function resolveHealth(data: StudioServerHealthResponse) {
   const rawEngine = (data.engineUrl ?? data.engine_url)?.trim() || undefined;
   const discBytes = data.discBytes ?? data.disc_bytes ?? 0;
   const hasDisc = Boolean(
@@ -345,70 +354,38 @@ export async function probeStudioServer(
     data.slices || data.slicesAvailable || data.slices_available,
   );
   const hasMods = Boolean(data.mods ?? data.studio);
-  const origin: InputOrigin = opts.origin ?? (opts.autoDetected ? "auto" : "user");
+  return { rawEngine, discBytes, hasDisc, hasSlices, hasMods };
+}
+
+function discoverDisc(
+  cleanBase: string,
+  discInfo: StudioDiscInfoResponse | null,
+  health: ReturnType<typeof resolveHealth>,
+) {
+  const discBytes = discInfo?.total_bytes ?? discInfo?.totalBytes ?? health.discBytes;
+  const discSerial = discInfo?.serial?.trim() || undefined;
+  const hasDisc = Boolean(health.hasDisc || discInfo || (discBytes && discBytes > 0));
 
   return {
-    kind: "connected",
-    url: cleanBase,
-    engineUrl: rawEngine ? normalizeEnginePath(resolveServerPath(cleanBase, rawEngine)) : undefined,
     discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/range") : undefined,
-    discBytes: Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
+    discSerial,
+    discBytes: discBytes && Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
     hasDisc,
-    hasSlices,
-    hasMods,
-    nativeEditor: data.native_editor === true,
-    version: data.version,
-    autoDetected: Boolean(opts.autoDetected),
-    origin,
-    label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
   };
 }
 
-/**
- * Full zero-config Studio Server discovery: probes `/api/v1/health` first and, when healthy,
- * queries `/api/v1/disc/info`, `/api/v1/engines`, and `/api/v1/mods/list` in parallel.
- */
-export async function discoverStudioServer(
-  baseUrl = "",
-  opts: {
-    fetchImpl?: typeof fetch;
-    timeoutMs?: number;
-    autoDetected?: boolean;
-    origin?: InputOrigin;
-  } = {},
-): Promise<StudioServerInput> {
-  const base = await probeStudioServer(baseUrl, opts);
-  if (base.kind !== "connected") return base;
-
-  const cleanBase = normalizeServerBase(baseUrl);
-  const fetchFn = opts.fetchImpl ?? globalThis.fetch;
-  const timeoutMs = opts.timeoutMs ?? 1800;
-
-  const [discInfo, enginesRes, modsRes] = await Promise.all([
-    base.hasDisc
-      ? fetchJsonOptional<StudioDiscInfoResponse>(`${cleanBase}/api/v1/disc/info`, fetchFn, timeoutMs)
-      : Promise.resolve(null),
-    fetchJsonOptional<StudioEnginesResponse>(`${cleanBase}/api/v1/engines`, fetchFn, timeoutMs),
-    base.hasMods
-      ? fetchJsonOptional<StudioModsListResponse>(`${cleanBase}/api/v1/mods/list`, fetchFn, timeoutMs)
-      : Promise.resolve(null),
-  ]);
-
+function discoverEngines(
+  cleanBase: string,
+  enginesRes: StudioEnginesResponse | null,
+  health: ReturnType<typeof resolveHealth>,
+) {
   const rawEntries =
     Array.isArray(enginesRes?.entries) && enginesRes.entries.length > 0
       ? enginesRes.entries
       : (enginesRes?.engines ?? []);
   const engines = rawEntries
-    .map((entry, idx) => normalizeEngineEntry(cleanBase, entry, idx))
+    .map((entry) => normalizeEngineEntry(cleanBase, entry))
     .filter((entry): entry is StudioServerEngineInfo => entry !== null);
-
-  const serverMods = (modsRes?.packs ?? modsRes?.mods ?? [])
-    .map((entry, idx) => normalizeModEntry(entry, idx))
-    .filter((entry): entry is StudioServerModInfo => entry !== null);
-
-  const discBytes = discInfo?.total_bytes ?? discInfo?.totalBytes ?? base.discBytes;
-  const discSerial = discInfo?.serial?.trim() || base.discSerial;
-  const hasDisc = Boolean(base.hasDisc || discInfo || (discBytes && discBytes > 0));
 
   const latestRaw = enginesRes?.latest?.trim();
   const preferredFromLatest = latestRaw
@@ -419,16 +396,18 @@ export async function discoverStudioServer(
     ? engines.find((e) => e.id === defaultId || e.label === defaultId)?.url
     : undefined;
 
-  return {
-    ...base,
-    engineUrl: preferredFromLatest ?? preferredFromDefault ?? engines[0]?.url ?? base.engineUrl,
-    discUrl: hasDisc ? resolveServerPath(cleanBase, "/api/v1/disc/range") : undefined,
-    discSerial,
-    discBytes: discBytes && Number.isFinite(discBytes) && discBytes > 0 ? discBytes : undefined,
-    hasDisc,
-    engines,
-    serverMods,
-  };
+  const healthUrl = health.rawEngine
+    ? normalizeEnginePath(resolveServerPath(cleanBase, health.rawEngine))
+    : undefined;
+  const engineUrl = preferredFromLatest ?? preferredFromDefault ?? healthUrl ?? preferredEngine(engines)?.url;
+  return { engines, engineUrl };
+}
+
+function engineLabel(url: string, engines: StudioServerEngineInfo[] = []): string {
+  const match = engines.find((engine) => engine.url === url);
+  if (match) return match.label;
+  const latest = url.endsWith("/engines/latest/") && engines.find((engine) => engine.latest);
+  return latest ? `${latest.label} (latest)` : labelFromUrl(url);
 }
 
 export function autoWireStudioServer(
@@ -458,17 +437,13 @@ export function autoWireStudioServer(
   let nextEngine = prev.engine;
   const canAutoWireEngine =
     nextEngine.kind === "none" || (nextEngine.kind === "url" && nextEngine.origin === "auto");
-  const preferredUrl = server.engineUrl ?? server.engines?.[0]?.url;
-  const matchedEngine = server.engines?.find((e) => e.url === preferredUrl) ?? server.engines?.[0];
+  const preferredUrl = server.engineUrl ?? preferredEngine(server.engines)?.url;
   if (canAutoWireEngine && preferredUrl) {
     nextEngine = {
       kind: "url",
       url: preferredUrl,
       origin: "auto",
-      label:
-        preferredUrl.endsWith("/engines/latest/") && matchedEngine
-          ? `${matchedEngine.label} (latest)`
-          : (matchedEngine?.label ?? labelFromUrl(preferredUrl)),
+      label: engineLabel(preferredUrl, server.engines),
     };
   }
 
@@ -616,22 +591,22 @@ const UNAVAILABLE_CAPABILITIES: StudioCapabilities = {
 export class StudioApiClient {
   private readonly cleanBase: string;
   private readonly fetchImpl: typeof fetch;
-  private readonly timeoutMs: number;
+  private readonly timeoutMs?: number;
   private readonly validBase: boolean;
 
   constructor(opts: StudioApiClientOptions = {}) {
     this.cleanBase = normalizeServerBase(opts.baseUrl ?? "");
     this.validBase = this.cleanBase === "" || isValidRuntimeUrl(this.cleanBase);
     this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
-    this.timeoutMs = opts.timeoutMs ?? 2400;
+    this.timeoutMs = opts.timeoutMs;
   }
 
-  private get<T>(path: string): Promise<T | null> {
+  private get<T>(path: string, timeoutMs = this.timeoutMs ?? 2400): Promise<T | null> {
     if (!this.validBase || typeof this.fetchImpl !== "function") return Promise.resolve(null);
     return fetchJsonOptional<T>(
       resolveServerPath(this.cleanBase, path),
       this.fetchImpl,
-      this.timeoutMs,
+      timeoutMs,
     );
   }
 
@@ -640,13 +615,53 @@ export class StudioApiClient {
     return fetchJsonOptional<T>(
       resolveServerPath(this.cleanBase, path),
       this.fetchImpl,
-      this.timeoutMs,
+      this.timeoutMs ?? 2400,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       },
     );
+  }
+
+  async discover(opts: { autoDetected?: boolean; origin?: InputOrigin } = {}): Promise<StudioServerInput> {
+    const cleanBase = this.cleanBase;
+    const data = await this.get<StudioServerHealthResponse>("/api/v1/health", this.timeoutMs ?? 1600);
+    if (!data || data.ok === false) return { kind: "none" };
+
+    const health = resolveHealth(data);
+    const origin: InputOrigin = opts.origin ?? (opts.autoDetected ? "auto" : "user");
+
+    const timeoutMs = this.timeoutMs ?? 1800;
+
+    const [discInfo, enginesRes, modsRes] = await Promise.all([
+      health.hasDisc
+        ? this.get<StudioDiscInfoResponse>("/api/v1/disc/info", timeoutMs)
+        : Promise.resolve(null),
+      this.get<StudioEnginesResponse>("/api/v1/engines", timeoutMs),
+      health.hasMods
+        ? this.get<StudioModsListResponse>("/api/v1/mods/list", timeoutMs)
+        : Promise.resolve(null),
+    ]);
+
+    const serverMods = (modsRes?.packs ?? modsRes?.mods ?? [])
+      .map((entry, idx) => normalizeModEntry(entry, idx))
+      .filter((entry): entry is StudioServerModInfo => entry !== null);
+
+    return {
+      kind: "connected",
+      url: cleanBase,
+      ...discoverEngines(cleanBase, enginesRes, health),
+      ...discoverDisc(cleanBase, discInfo, health),
+      hasSlices: health.hasSlices,
+      hasMods: health.hasMods,
+      nativeEditor: data.native_editor === true,
+      version: data.version,
+      autoDetected: Boolean(opts.autoDetected),
+      origin,
+      label: cleanBase ? labelFromUrl(cleanBase) : "Same-origin Studio Server",
+      serverMods,
+    };
   }
 
   async probeCapabilities(): Promise<StudioCapabilities> {

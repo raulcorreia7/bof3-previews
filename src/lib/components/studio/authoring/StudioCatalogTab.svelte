@@ -4,11 +4,8 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Card from "$lib/components/ui/card/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
-  import {
-    formatBytesCompact,
-    type StudioApiClient,
-    type StudioAssetSummary,
-  } from "$lib/studioInputs.ts";
+  import { formatBytesCompact } from "$lib/studio/streamHost.ts";
+  import type { StudioApiClient, StudioAssetSummary } from "$lib/studio/discovery.ts";
 
   interface Props {
     client: StudioApiClient;

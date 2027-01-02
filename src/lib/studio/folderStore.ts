@@ -622,17 +622,17 @@ export async function loadOpfsDiscCache(
   const manifest = await readOpfsDiscManifest({ opfsRoot: root });
   if (!manifest) return null;
 
-  const filesDir = await v1Dir
+  // Early v1 writers used a flat layout. Never mix payloads from different caches.
+  const payloadDir = await v1Dir
     .getDirectoryHandle(OPFS_CACHE_FILES_DIR, { create: false })
-    .catch(() => null);
+    .catch((error: unknown) =>
+      error instanceof DOMException && error.name === "NotFoundError" ? v1Dir : null,
+    );
+  if (!payloadDir) return null;
 
   const files: File[] = [];
   for (const entry of manifest.files) {
-    // Prefer canonical v1/files/<path> (shared with /engines/latest/ & /engines/openbof3/),
-    // falling back to legacy flat v1/<path> layout for backward compatibility.
-    const fh =
-      (filesDir ? await getFileHandleAtRelativePath(filesDir, entry.path, false) : null) ??
-      (await getFileHandleAtRelativePath(v1Dir, entry.path, false));
+    const fh = await getFileHandleAtRelativePath(payloadDir, entry.path, false);
     if (!fh) return null;
     try {
       const file = await fh.getFile();
