@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import SearchIcon from "@lucide/svelte/icons/search";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -10,11 +11,12 @@
   interface Props {
     client: StudioApiClient;
     connected: boolean;
+    filter?: string;
   }
 
-  let { client, connected }: Props = $props();
+  let { client, connected, filter = "" }: Props = $props();
 
-  let query = $state("");
+  let query = $state(untrack(() => filter));
   let assets = $state<StudioAssetSummary[]>([]);
   let hexPreview = $state<{ path: string; magic?: string; hex_dump?: string } | null>(null);
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shortcuts } from "$lib/studio/shortcuts.ts";
   import Grid3x3Icon from "@lucide/svelte/icons/grid-3x3";
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import Maximize2Icon from "@lucide/svelte/icons/maximize-2";
@@ -244,11 +245,11 @@
       class="h-7 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
       onclick={onOpenPalette}
       aria-label="Open Command Palette"
-      title="Jump to track, PR, matrix, or spell (Ctrl+K)"
+      title={`Jump to track, PR, matrix, or spell (${shortcuts.palette.keys[0]})`}
     >
       <SearchIcon class="size-3.5" />
       <span class="hidden xl:inline">Jump...</span>
-      <Kbd class="hidden lg:inline-flex">Ctrl K</Kbd>
+      <Kbd class="hidden lg:inline-flex">{shortcuts.palette.keys[0]}</Kbd>
     </Button>
 
     {#if liveEngineReady}
@@ -309,7 +310,7 @@
       onclick={onToggleFocus}
       aria-pressed={focusMode}
       aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
-      title={`${focusMode ? "Exit Focus Mode" : "Focus Mode"} (F)`}
+      title={`${focusMode ? "Exit Focus Mode" : "Focus Mode"} (${shortcuts.focus.keys[0]})`}
     >
       {#if focusMode}
         <Minimize2Icon class="size-4" />

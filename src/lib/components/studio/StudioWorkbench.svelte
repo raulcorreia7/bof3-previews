@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { studioShortcut, presets, runEdit } from "$lib/studio/shortcuts.ts";
   import { ModeWatcher } from "mode-watcher";
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { toast } from "svelte-sonner";
   import * as Resizable from "$lib/components/ui/resizable/index.js";
   import { Toaster } from "$lib/components/ui/sonner/index.js";
@@ -44,10 +45,9 @@
     type UrlState,
     writeWindowUrlState,
   } from "$lib/urlState.ts";
+  import type { CommandPaletteItem } from "$lib/search.ts";
   import {
-    buildCommandPaletteItems,
     cleanDisplayTitle,
-    type CommandPaletteItem,
     countTracksByMedia,
     filterTracksByMedia,
     getTrackAssets,
@@ -633,19 +633,6 @@
     };
   });
 
-  // Command Palette items (computed only when palette is open)
-  const paletteItems = $derived(
-    paletteOpen
-      ? buildCommandPaletteItems({
-          projects: availableProjects,
-          tracks: initialData.tracks,
-          shorts: initialData.shorts,
-          datasets,
-          spells: spellsManifest ?? undefined,
-        })
-      : [],
-  );
-
   function handleSelectPaletteItem(item: CommandPaletteItem) {
     liveMode = false;
     if (item.kind === "project") {
@@ -735,54 +722,37 @@
     updateUrl({ cat: "All", pr: null, q: "" });
   }
 
-  // Centralized studio keyboard shortcuts
+  function toggleFocus() {
+    focusMode = !focusMode;
+    updateUrl({ focus: focusMode });
+  }
+
   $effect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
-      if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
-        ev.preventDefault();
+      const action = studioShortcut(ev);
+      if (!action) return;
+      if (action in presets) {
+        liveMode = false;
+        if (action === "engine") editorPanel = "Field";
+        updateUrl({ view: "studio", tab: action, play: false }, true);
+      } else if (action === "save" || action === "undo" || action === "redo") {
+        if (urlState.view !== "studio") return;
+        if (!runEdit(action)) toast.info("No active edit for this command");
+      } else if (action === "palette") {
         paletteOpen = !paletteOpen;
-        return;
-      }
-
-      const target = ev.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-
-      if (ev.key === "/") {
-        ev.preventDefault();
-        if (!leftOpen) leftOpen = true;
-        searchInputRef?.focus();
-      } else if (ev.key === "[") {
+      } else if (action === "search") {
         focusMode = false;
-        leftOpen = !leftOpen;
-      } else if (ev.key === "]") {
-        focusMode = false;
-        rightOpen = !rightOpen;
-      } else if (ev.key === "f" || ev.key === "F") {
-        focusMode = !focusMode;
-        updateUrl({ focus: focusMode });
-      } else if (ev.key === "1") {
-        handleSwitchView("compare");
-      } else if (ev.key === "2" && hasMatrix) {
-        handleSwitchView("matrix");
-      } else if (ev.key === "3" && hasSpells) {
-        handleSwitchView("spells");
-      } else if (ev.key === "4") {
-        handleSwitchView("studio");
-      } else if (ev.key === "Escape") {
-        if (focusMode) {
-          focusMode = false;
-          updateUrl({ focus: false });
-        }
-      }
+        leftOpen = true;
+        if (window.innerWidth < 1024) mobileLeftOpen = true;
+        void tick().then(() => searchInputRef?.focus());
+      } else if (action === "explorer") toggleLeft();
+      else if (action === "inspector") toggleRight();
+      else if (action === "focus" || (action === "escape" && focusMode)) toggleFocus();
+      else if (action === "compare" || action === "studio" ||
+               (action === "matrix" && hasMatrix) || (action === "spells" && hasSpells)) {
+        handleSwitchView(action);
+      } else return;
+      ev.preventDefault();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -923,10 +893,7 @@
     {sharePayload}
     onToggleLeft={toggleLeft}
     onToggleRight={toggleRight}
-    onToggleFocus={() => {
-      focusMode = !focusMode;
-      updateUrl({ focus: focusMode });
-    }}
+    onToggleFocus={toggleFocus}
     onToggleLive={() => {
       if (!liveMode && !liveEngineReady) {
         inputsOpen = true;
@@ -1288,7 +1255,8 @@
   {#if paletteOpen && CommandMenuComp}
     <CommandMenuComp
       open={paletteOpen}
-      items={paletteItems}
+      sources={{ projects: availableProjects, tracks: initialData.tracks, shorts: initialData.shorts,
+        datasets, spells: spellsManifest ?? undefined }}
       onOpenChange={(o) => (paletteOpen = o)}
       onEdit={nativeEditor ? (panel) => {
         editorPanel = panel;

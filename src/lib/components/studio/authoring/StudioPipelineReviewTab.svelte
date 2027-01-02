@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { editKeys } from "$lib/studio/shortcuts.ts";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
   import SaveIcon from "@lucide/svelte/icons/save";
@@ -341,7 +342,7 @@
           <div class="flex items-center justify-between gap-2">
             <span class="font-medium">Override JSON</span>
             <div class="flex items-center gap-1.5">
-              <Button variant="default" size="xs" class="gap-1" disabled={busy} onclick={handleSaveOverride}>
+              <Button variant="default" size="xs" class="gap-1" disabled={busy} aria-keyshortcuts={editKeys("save")} onclick={handleSaveOverride}>
                 <SaveIcon class="size-3" />
                 <span>Save Override</span>
               </Button>

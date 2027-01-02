@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { presets } from "$lib/studio/shortcuts.ts";
   import { Button } from "$lib/components/ui/button/index.js";
   import { StudioApiClient, type StudioCapabilities } from "$lib/studio/discovery.ts";
   import type { StudioInputsState } from "$lib/studio/types.ts";
@@ -18,9 +19,12 @@
   const tools = {
     engine: "Field & scripts",
     catalog: "Asset catalog",
+    sprites: presets.sprites.label,
+    data: presets.data.label,
+    audio: presets.audio.label,
     mods: "Rendering & mods",
     scaling: "Encounter scaling",
-    pipeline: "Pipeline review",
+    pipeline: presets.pipeline.label,
     "local-disc": "Local disc",
     overview: "Overview & layers",
   };
@@ -51,7 +55,7 @@
   let pipelineIndex = $state<PipelineIndex | null>(null);
 
   const availableTools = $derived((Object.keys(tools) as StudioAuthoringTab[])
-    .filter(tab => tab !== "pipeline" || pipelineIndex !== null));
+    .filter(tab => tab !== "pipeline" || pipelineIndex !== null || activeTab === "pipeline"));
 
   const serverBaseUrl = $derived(
     inputs.studioServer.kind === "connected" ? inputs.studioServer.url : "",
@@ -104,6 +108,10 @@
   <div class="studio-scroll min-h-0 flex-1 overflow-y-auto p-3">
     {#if currentTab === "overview"}
       <StudioOverviewTab {client} connected={capabilities.available} {onOpenInputs} />
+    {:else if currentTab === "sprites" || currentTab === "audio" || currentTab === "data"}
+      {#key currentTab}
+        <StudioCatalogTab {client} connected={capabilities.available} filter={presets[currentTab].filter} />
+      {/key}
     {:else if currentTab === "catalog"}
       <StudioCatalogTab {client} connected={capabilities.available} />
     {:else if currentTab === "engine"}
@@ -114,6 +122,8 @@
       <StudioRenderModsTab {client} {serverBaseUrl} {inputs} connected={capabilities.available} />
     {:else if currentTab === "pipeline" && pipelineIndex !== null}
       <StudioPipelineReviewTab {serverBaseUrl} initialIndex={pipelineIndex} />
+    {:else if currentTab === "pipeline"}
+      <p>Pipeline review requires a Studio server with a pipeline index.</p>
     {:else}
       <StudioLocalDiscTab />
     {/if}

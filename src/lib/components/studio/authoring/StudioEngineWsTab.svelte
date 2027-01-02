@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { editKeys } from "$lib/studio/shortcuts.ts";
   import { DEFAULT_REPLAY_FRAMES, EDITOR_PANELS, type EditorPanel } from "$lib/studio/types.ts";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import PauseIcon from "@lucide/svelte/icons/pause";
@@ -455,11 +456,11 @@
         </Button>
       {/each}
       <div class="mx-1 h-4 w-px bg-border"></div>
-      <Button variant="outline" size="xs" disabled={undoCount === 0} onclick={() => void handleUndo()}>
+      <Button variant="outline" size="xs" aria-keyshortcuts={editKeys("undo")} disabled={undoCount === 0} onclick={() => void handleUndo()}>
         <Undo2Icon class="size-3" />
         <span>{undoCount}</span>
       </Button>
-      <Button variant="outline" size="xs" disabled={redoCount === 0} onclick={() => void handleRedo()}>
+      <Button variant="outline" size="xs" aria-keyshortcuts={editKeys("redo")} disabled={redoCount === 0} onclick={() => void handleRedo()}>
         <Redo2Icon class="size-3" />
         <span>{redoCount}</span>
       </Button>
@@ -645,7 +646,7 @@
               }
             }} />
             <Button variant="outline" size="sm" onclick={() => scriptInput?.click()}>Open script</Button>
-            <a download="scene.luau" onclick={() => setScript(luauSource, true)} class="inline-block py-1 underline" href={`data:text/plain;charset=utf-8,${encodeURIComponent(luauSource)}`}>Save script</a>
+            <a aria-keyshortcuts={editKeys("save")} download="scene.luau" onclick={() => setScript(luauSource, true)} class="inline-block py-1 underline" href={`data:text/plain;charset=utf-8,${encodeURIComponent(luauSource)}`}>Save script</a>
             {#if luauStatus}
               <p role="status" class="break-words text-muted-foreground">{luauStatus}</p>
             {/if}
@@ -729,7 +730,7 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-[11px] font-medium">Entity #{selectedEntityId} JSON</span>
-                <Button variant="secondary" size="xs" onclick={() => void saveEntityJson()}>Save Entity</Button>
+                <Button variant="secondary" size="xs" aria-keyshortcuts={editKeys("save")} onclick={() => void saveEntityJson()}>Save Entity</Button>
               </div>
               <textarea
                 bind:value={entityJsonDraft}

@@ -32,14 +32,13 @@ import {
   buildDiscordSnippet,
   buildRawAssetUrl,
 } from "../src/lib/share.ts";
-import { searchCommandPalette } from "../src/lib/search.ts";
+import { buildCommandPaletteItems, searchCommandPalette } from "../src/lib/search.ts";
 import {
   buildStageSceneFromMatrix,
   buildStageSceneFromSpell,
   buildStageSceneFromTrack,
 } from "../src/lib/studio/protocol.ts";
 import {
-  buildCommandPaletteItems,
   cleanDisplayTitle,
   countTracksByMedia,
   deriveTrackRelease,

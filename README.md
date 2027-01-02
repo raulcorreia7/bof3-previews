@@ -79,16 +79,18 @@ Feedback, regressions, and requests for more comparisons belong in each track's 
 
 ## Keyboard shortcuts
 
-- `Ctrl+K` / `Cmd+K`: Open Command Palette across connected editing tools, projects, releases, PRs, tracks, scenes, matrices, and spells
-- `/`: Focus Explorer search
-- `[` / `]`: Toggle Explorer / Inspector panels
-- `F`: Toggle Focus Mode (full-bleed viewport)
-- `1` / `2` / `3`: Switch between Compare, Matrix, and Spells views
-- `Space`: Play / pause video clips
-- `,` / `.`: Step back / forward one frame
-- `T`: Toggle Blink A/B (or hold `Alt` to peek Before)
-- `P`: Toggle 1:1 nearest-neighbor crisp pixels
-- `S`: Copy link at the current video timestamp
+Open the Inspector with `]` for the full shortcut list. Use Cmd in place of Ctrl on Mac.
+Press `Ctrl+K` to search commands, `/` to search the Explorer or `F` to focus the stage.
+Escape closes the active dialog or leaves focus mode. Typing and live engine input take
+priority over stage shortcuts.
+
+Use `Alt+1` through `Alt+6` for Overview, Sprite & Anim, Area & Lighting, Data & L10n,
+Audio and Pipeline & Export. Sprite, data and audio presets open filtered asset catalogs.
+The area preset opens the field editor. Pipeline review needs a connected pipeline index.
+
+Use `Ctrl+Z` to undo, `Ctrl+Shift+Z` or `Ctrl+Y` to redo and `Ctrl+S` to save the active
+edit. Save follows the visible editor action, including script and field patch downloads.
+Text fields keep their native undo and redo history.
 
 ## Stack
 

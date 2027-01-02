@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { studioShortcut } from "$lib/studio/shortcuts.ts";
   import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
   import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
   import FilmIcon from "@lucide/svelte/icons/film";
@@ -215,19 +216,20 @@
 
   function onFilmstripKeyDown(ev: KeyboardEvent) {
     if (trackAssets.length <= 1) return;
-    if (ev.key === "ArrowLeft") {
+    const action = studioShortcut(ev);
+    if (action === "left") {
       ev.preventDefault();
       ev.stopPropagation();
       stepAsset(-1);
-    } else if (ev.key === "ArrowRight") {
+    } else if (action === "right") {
       ev.preventDefault();
       ev.stopPropagation();
       stepAsset(1);
-    } else if (ev.key === "Home") {
+    } else if (action === "first") {
       ev.preventDefault();
       ev.stopPropagation();
       if (trackAssets[0]) onSelectAssetKey(trackAssets[0].key);
-    } else if (ev.key === "End") {
+    } else if (action === "last") {
       ev.preventDefault();
       ev.stopPropagation();
       const last = trackAssets[trackAssets.length - 1];
@@ -235,30 +237,15 @@
     }
   }
 
-  // Gallery keyboard navigation: j/k, PageUp/PageDown, and ArrowLeft/Right when not in wipe mode
   $effect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
       if (trackAssets.length <= 1) return;
-      const target = ev.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
-
+      const action = studioShortcut(ev);
       const inWipe = !contactGrid && (stageView === "wipe" || stageView === "vwipe");
-      if (ev.key === "PageUp" || ev.key === "k" || ev.key === "K" || (!inWipe && ev.key === "ArrowLeft")) {
-        ev.preventDefault();
-        stepAsset(-1);
-      } else if (ev.key === "PageDown" || ev.key === "j" || ev.key === "J" || (!inWipe && ev.key === "ArrowRight")) {
-        ev.preventDefault();
-        stepAsset(1);
-      }
+      if (action === "previous" || (!inWipe && action === "left")) stepAsset(-1);
+      else if (action === "next" || (!inWipe && action === "right")) stepAsset(1);
+      else return;
+      ev.preventDefault();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
