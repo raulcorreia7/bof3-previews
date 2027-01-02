@@ -105,7 +105,7 @@
       "release": "v1.4.1",
       "updated_at": "2026-12-31T01:45:00Z",
       "manifest": "openbof3-v141-production-hardening/manifest.json",
-      "summary": "6 lossless 1280x720 before/after comparisons with 2x nearest split crops and a 7.02-second 0.000s-drift real-audio battle motion pair covering edge-to-edge 16:9 Cedar Woods with zero sawtooth and extra wing trees, 21:9 ultrawide Wyndia with full wing trees and pillars, Garr casting Kyrie (105) against Angler, Ryu casting Dragon Accession (151), focused Myria Station (#168) security lasers, and classic royal-blue Japanese (--lang ja) RmlUi with ModWidgets and zero double UI at 0 Vulkan VUIDs.",
+      "summary": "Campaign dialogue, touch controls and settings with game textures. The archived battle and Japanese menu shots use a +45 Y camera offset. The archive also includes Cedar Woods, Wyndia and Myria Station.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/57",
       "share": {
         "summary": "Edge-to-edge 16:9 and 21:9 widescreen fields, battle magic captures, focused security lasers, and classic royal-blue Japanese RmlUi overlays.",

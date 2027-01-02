@@ -295,6 +295,214 @@
         "lighting": "Outdoor sunlight",
         "vanilla_parity": "0 LSB (96/96)"
       }
+    },
+    {
+      "id": "enhanced-shadows-2-still",
+      "title": "Party shadows crossing the mine floor",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Updated shadows",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Walk diagonally across the platform and back. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4298
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla": "../enhanced-shadows/2-vanilla.webp",
+      "before": "../enhanced-shadows/2-before.webp",
+      "after": "../enhanced-shadows/2-after.webp"
+    },
+    {
+      "id": "enhanced-shadows-2-detail",
+      "title": "Party shadows crossing the mine floor (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Updated shadows",
+      "resolution": "748x440",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Walk diagonally across the platform and back. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4298
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla": "../enhanced-shadows/2-vanilla-crop.webp",
+      "before": "../enhanced-shadows/2-before-crop.webp",
+      "after": "../enhanced-shadows/2-after-crop.webp"
+    },
+    {
+      "id": "enhanced-shadows-2-motion",
+      "title": "Party shadows crossing the mine floor (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Updated shadows",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Walk diagonally across the platform and back. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4298
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla_video": "../enhanced-shadows/2-vanilla.mp4",
+      "before_video": "../enhanced-shadows/2-before.mp4",
+      "after_video": "../enhanced-shadows/2-after.mp4",
+      "clip": "../enhanced-shadows/2-after.mp4",
+      "poster": "../enhanced-shadows/2-after.webp",
+      "vanilla_poster": "../enhanced-shadows/2-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-lamp-2-still",
+      "title": "Close pass under the mine lamp",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "day_night_cycle": "night",
+        "hide_painted_shadows": true
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Projected shadows",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Approach the fixture at night and follow the moving shadow. Capture every second VBlank from 4480 to 4930.",
+        "still_vblank": 4600
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--set",
+          "video.day_night_cycle=night",
+          "--set",
+          "video.hide_painted_shadows=true"
+        ]
+      },
+      "vanilla": "../enhanced-shadows/lamp-vanilla.webp",
+      "before": "../enhanced-shadows/lamp-before.webp",
+      "after": "../enhanced-shadows/lamp-after.webp"
+    },
+    {
+      "id": "enhanced-lamp-2-detail",
+      "title": "Close pass under the mine lamp (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "day_night_cycle": "night",
+        "hide_painted_shadows": true
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Projected shadows",
+      "resolution": "880x640",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Approach the fixture at night and follow the moving shadow. Capture every second VBlank from 4480 to 4930.",
+        "still_vblank": 4600
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--set",
+          "video.day_night_cycle=night",
+          "--set",
+          "video.hide_painted_shadows=true"
+        ]
+      },
+      "vanilla": "../enhanced-shadows/lamp-vanilla-crop.webp",
+      "before": "../enhanced-shadows/lamp-before-crop.webp",
+      "after": "../enhanced-shadows/lamp-after-crop.webp"
+    },
+    {
+      "id": "enhanced-lamp-2-motion",
+      "title": "Close pass under the mine lamp (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "day_night_cycle": "night",
+        "hide_painted_shadows": true
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous shadows",
+      "after_label": "Projected shadows",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Shadows",
+        "route": "Approach the fixture at night and follow the moving shadow. Capture every second VBlank from 4480 to 4930.",
+        "still_vblank": 4600
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--set",
+          "video.day_night_cycle=night",
+          "--set",
+          "video.hide_painted_shadows=true"
+        ]
+      },
+      "vanilla_video": "../enhanced-shadows/lamp-vanilla.mp4",
+      "before_video": "../enhanced-shadows/lamp-before.mp4",
+      "after_video": "../enhanced-shadows/lamp-after.mp4",
+      "clip": "../enhanced-shadows/lamp-after.mp4",
+      "poster": "../enhanced-shadows/lamp-after.webp",
+      "vanilla_poster": "../enhanced-shadows/lamp-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }

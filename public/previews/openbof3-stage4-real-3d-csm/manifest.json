@@ -239,6 +239,862 @@
         "zoom_x": 455,
         "zoom_y": 160
       }
+    },
+    {
+      "id": "openbof3-ocean-131-still",
+      "title": "Ocean color and foam at the hull",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 131 at (40, 45). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 131
+      },
+      "vanilla": "../openbof3-diorama-fidelity/ocean-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/ocean-before.webp",
+      "after": "../openbof3-diorama-fidelity/ocean-after.webp"
+    },
+    {
+      "id": "openbof3-ocean-131-detail",
+      "title": "Ocean color and foam at the hull (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "768x400",
+      "metrics": {
+        "group": "Water",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 131 at (40, 45). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 131
+      },
+      "vanilla": "../openbof3-diorama-fidelity/ocean-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/ocean-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/ocean-after-crop.webp"
+    },
+    {
+      "id": "openbof3-ocean-131-motion",
+      "title": "Ocean color and foam at the hull (motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 131 at (40, 45). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 131
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/ocean-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/ocean-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/ocean-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/ocean-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/ocean-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/ocean-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-precision-24-still",
+      "title": "Subpixel projection beside the crystal",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "precise_geometry": true
+      },
+      "vanilla_label": "In-game Vanilla mode",
+      "before_label": "Integer projection",
+      "after_label": "Subpixel projection",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Geometry precision",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. Wait 15 ticks after field mode begins. Capture 270 frames at two-tick intervals. Watch the deck joints beside the crystal as the camera moves. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/precision-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/precision-before.webp",
+      "after": "../openbof3-diorama-fidelity/precision-after.webp"
+    },
+    {
+      "id": "openbof3-precision-24-detail",
+      "title": "Subpixel projection beside the crystal (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "precise_geometry": true
+      },
+      "vanilla_label": "In-game Vanilla mode",
+      "before_label": "Integer projection",
+      "after_label": "Subpixel projection",
+      "resolution": "784x448",
+      "metrics": {
+        "group": "Geometry precision",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. Wait 15 ticks after field mode begins. Capture 270 frames at two-tick intervals. Watch the deck joints beside the crystal as the camera moves. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/precision-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/precision-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/precision-after-crop.webp"
+    },
+    {
+      "id": "openbof3-precision-24-motion",
+      "title": "Subpixel projection beside the crystal (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "precise_geometry": true
+      },
+      "vanilla_label": "In-game Vanilla mode",
+      "before_label": "Integer projection",
+      "after_label": "Subpixel projection",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Geometry precision",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. Wait 15 ticks after field mode begins. Capture 270 frames at two-tick intervals. Watch the deck joints beside the crystal as the camera moves. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/precision-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/precision-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/precision-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/precision-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/precision-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/precision-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-hd2d-2-still",
+      "title": "HD2D contrast on the lantern deck",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "preset": "hd2d"
+      },
+      "vanilla_label": "Classic with Vanilla mode",
+      "before_label": "Previous HD2D",
+      "after_label": "Updated HD2D",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Mine lighting",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 002 at (44, 35) after tick 3341. Wait 337 ticks. Idle 20 ticks, hold up for 50, left for 100 and R1 for 20, then idle for 170. Capture every two ticks.",
+        "comparison": "The first frame shows the same 397 by 216 floor region at (192, 144). Mean RGB code values are 43.54 in Classic, 12.88 before and 40.58 after."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "hd2d",
+        "area": 2
+      },
+      "vanilla": "../openbof3-diorama-fidelity/hd2d-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/hd2d-before.webp",
+      "after": "../openbof3-diorama-fidelity/hd2d-after.webp"
+    },
+    {
+      "id": "openbof3-hd2d-2-detail",
+      "title": "HD2D contrast on the lantern deck (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "preset": "hd2d"
+      },
+      "vanilla_label": "Classic with Vanilla mode",
+      "before_label": "Previous HD2D",
+      "after_label": "Updated HD2D",
+      "resolution": "794x432",
+      "metrics": {
+        "group": "Mine lighting",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 002 at (44, 35) after tick 3341. Wait 337 ticks. Idle 20 ticks, hold up for 50, left for 100 and R1 for 20, then idle for 170. Capture every two ticks.",
+        "comparison": "The first frame shows the same 397 by 216 floor region at (192, 144). Mean RGB code values are 43.54 in Classic, 12.88 before and 40.58 after."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "hd2d",
+        "area": 2
+      },
+      "vanilla": "../openbof3-diorama-fidelity/hd2d-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/hd2d-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/hd2d-after-crop.webp"
+    },
+    {
+      "id": "openbof3-hd2d-2-motion",
+      "title": "HD2D contrast on the lantern deck (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "hd2d",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "preset": "hd2d"
+      },
+      "vanilla_label": "Classic with Vanilla mode",
+      "before_label": "Previous HD2D",
+      "after_label": "Updated HD2D",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Mine lighting",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 002 at (44, 35) after tick 3341. Wait 337 ticks. Idle 20 ticks, hold up for 50, left for 100 and R1 for 20, then idle for 170. Capture every two ticks.",
+        "comparison": "The first frame shows the same 397 by 216 floor region at (192, 144). Mean RGB code values are 43.54 in Classic, 12.88 before and 40.58 after."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "hd2d",
+        "area": 2
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/hd2d-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/hd2d-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/hd2d-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/hd2d-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/hd2d-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/hd2d-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "openbof3-gap-60-still",
+      "title": "Water beneath the island bridge",
+      "category": "Water & Atmosphere",
+      "scene": "area_060",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 60,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water coverage",
+      "after_label": "Continuous water coverage",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water coverage",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 060 at (46, 50). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent. The still is frame 8.",
+        "comparison": "The 440 by 200 region at (840, 520) contains a black strip in 83 of 180 frames before the fix and none after. At frame 8 the count of pixels with all three RGB channels below 3 falls from 16478 to 0."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 60
+      },
+      "vanilla": "../openbof3-diorama-fidelity/gap-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/gap-before.webp",
+      "after": "../openbof3-diorama-fidelity/gap-after.webp"
+    },
+    {
+      "id": "openbof3-gap-60-detail",
+      "title": "Water beneath the island bridge (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_060",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 60,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water coverage",
+      "after_label": "Continuous water coverage",
+      "resolution": "880x400",
+      "metrics": {
+        "group": "Water coverage",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 060 at (46, 50). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent. The still is frame 8.",
+        "comparison": "The 440 by 200 region at (840, 520) contains a black strip in 83 of 180 frames before the fix and none after. At frame 8 the count of pixels with all three RGB channels below 3 falls from 16478 to 0."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 60
+      },
+      "vanilla": "../openbof3-diorama-fidelity/gap-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/gap-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/gap-after-crop.webp"
+    },
+    {
+      "id": "openbof3-gap-60-motion",
+      "title": "Water beneath the island bridge (motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area_060",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 60,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water coverage",
+      "after_label": "Continuous water coverage",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water coverage",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 060 at (46, 50). Wait 330 ticks, then capture 180 frames at two-tick intervals. This section is silent. The still is frame 8.",
+        "comparison": "The 440 by 200 region at (840, 520) contains a black strip in 83 of 180 frames before the fix and none after. At frame 8 the count of pixels with all three RGB channels below 3 falls from 16478 to 0."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 60
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/gap-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/gap-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/gap-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/gap-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/gap-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/gap-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-mark-24-still",
+      "title": "Reaction marks above the miners",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "preset": "diorama"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Light spill from marks",
+      "after_label": "White marks without spill",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Reaction icons",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. From tick 3370, repeat 160 idle ticks and 8 ticks of Confirm 18 times. Wait 620 ticks. Capture on even ticks from 7016 to 7374. The still is tick 7234.",
+        "comparison": "The two builds differ on 27 of 180 frames. The original audio is identical."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/mark-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/mark-before.webp",
+      "after": "../openbof3-diorama-fidelity/mark-after.webp"
+    },
+    {
+      "id": "openbof3-mark-24-detail",
+      "title": "Reaction marks above the miners (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "preset": "diorama"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Light spill from marks",
+      "after_label": "White marks without spill",
+      "resolution": "700x528",
+      "metrics": {
+        "group": "Reaction icons",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. From tick 3370, repeat 160 idle ticks and 8 ticks of Confirm 18 times. Wait 620 ticks. Capture on even ticks from 7016 to 7374. The still is tick 7234.",
+        "comparison": "The two builds differ on 27 of 180 frames. The original audio is identical."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/mark-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/mark-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/mark-after-crop.webp"
+    },
+    {
+      "id": "openbof3-mark-24-motion",
+      "title": "Reaction marks above the miners (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "preset": "diorama"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Light spill from marks",
+      "after_label": "White marks without spill",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Reaction icons",
+        "camera": "Original campaign camera",
+        "route": "Start a new game and enter Area 024. From tick 3370, repeat 160 idle ticks and 8 ticks of Confirm 18 times. Wait 620 ticks. Capture on even ticks from 7016 to 7374. The still is tick 7234.",
+        "comparison": "The two builds differ on 27 of 180 frames. The original audio is identical."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/mark-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/mark-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/mark-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/mark-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/mark-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/mark-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-24-still",
+      "title": "Dauna Mine crystal",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 with the original opening camera. Start at tick 3341 and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/24-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/24-before.webp",
+      "after": "../openbof3-diorama-fidelity/24-after.webp"
+    },
+    {
+      "id": "diorama-24-detail",
+      "title": "Dauna Mine crystal (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "820x560",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 with the original opening camera. Start at tick 3341 and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla": "../openbof3-diorama-fidelity/24-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/24-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/24-after-crop.webp"
+    },
+    {
+      "id": "diorama-24-motion",
+      "title": "Dauna Mine crystal (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 with the original opening camera. Start at tick 3341 and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 24
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/24-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/24-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/24-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/24-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/24-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/24-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "diorama-57-still",
+      "title": "Harbor water beside the crates",
+      "category": "Water & Atmosphere",
+      "scene": "area_057",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 57
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 057. Wait 350 ticks and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 57
+      },
+      "vanilla": "../openbof3-diorama-fidelity/57-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/57-before.webp",
+      "after": "../openbof3-diorama-fidelity/57-after.webp"
+    },
+    {
+      "id": "diorama-57-detail",
+      "title": "Harbor water beside the crates (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_057",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 57
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "840x540",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 057. Wait 350 ticks and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 57
+      },
+      "vanilla": "../openbof3-diorama-fidelity/57-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/57-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/57-after-crop.webp"
+    },
+    {
+      "id": "diorama-57-motion",
+      "title": "Harbor water beside the crates (motion)",
+      "category": "Water & Atmosphere",
+      "scene": "area_057",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 57
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 057. Wait 350 ticks and capture 180 frames at two-tick intervals. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 57
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/57-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/57-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/57-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/57-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/57-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/57-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-diorama-fidelity-51-still",
+      "title": "Shadows along the ridge",
+      "category": "Lighting & Shadows",
+      "scene": "area_051",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 51
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 051. Idle 15 frames, left 45, right 45, down 25, up 25, idle 25. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 51
+      },
+      "vanilla": "../openbof3-diorama-fidelity/51-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/51-before.webp",
+      "after": "../openbof3-diorama-fidelity/51-after.webp"
+    },
+    {
+      "id": "openbof3-diorama-fidelity-51-detail",
+      "title": "Shadows along the ridge (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_051",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 51
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "644x496",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 051. Idle 15 frames, left 45, right 45, down 25, up 25, idle 25. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 51
+      },
+      "vanilla": "../openbof3-diorama-fidelity/51-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/51-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/51-after-crop.webp"
+    },
+    {
+      "id": "openbof3-diorama-fidelity-51-motion",
+      "title": "Shadows along the ridge (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_051",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 51
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 051. Idle 15 frames, left 45, right 45, down 25, up 25, idle 25. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 51
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/51-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/51-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/51-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/51-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/51-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/51-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "openbof3-diorama-fidelity-6-still",
+      "title": "Party shadows on uneven woodland terrain",
+      "category": "Lighting & Shadows",
+      "scene": "area_006",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 6
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 006. Idle 15 frames, down 35, left 40, up 35, right 40, idle 15. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 6
+      },
+      "vanilla": "../openbof3-diorama-fidelity/6-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/6-before.webp",
+      "after": "../openbof3-diorama-fidelity/6-after.webp"
+    },
+    {
+      "id": "openbof3-diorama-fidelity-6-detail",
+      "title": "Party shadows on uneven woodland terrain (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_006",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 6
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "644x496",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 006. Idle 15 frames, down 35, left 40, up 35, right 40, idle 15. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 6
+      },
+      "vanilla": "../openbof3-diorama-fidelity/6-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/6-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/6-after-crop.webp"
+    },
+    {
+      "id": "openbof3-diorama-fidelity-6-motion",
+      "title": "Party shadows on uneven woodland terrain (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_006",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 6
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Diorama before",
+      "after_label": "Diorama after",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Diorama follow-up",
+        "camera": "Original campaign camera",
+        "route": "After the first fight, warp to Area 006. Idle 15 frames, down 35, left 40, up 35, right 40, idle 15. Each frame spans two ticks."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "preset": "diorama",
+        "area": 6
+      },
+      "vanilla_video": "../openbof3-diorama-fidelity/6-vanilla.mp4",
+      "before_video": "../openbof3-diorama-fidelity/6-before.mp4",
+      "after_video": "../openbof3-diorama-fidelity/6-after.mp4",
+      "clip": "../openbof3-diorama-fidelity/6-after.mp4",
+      "poster": "../openbof3-diorama-fidelity/6-after.webp",
+      "vanilla_poster": "../openbof3-diorama-fidelity/6-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-131-still",
+      "title": "Deck at the waterline",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Water",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 131 at (40, 45). Wait 330 ticks, then take frame 148 of the two-tick sequence."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 131
+      },
+      "vanilla": "../openbof3-diorama-fidelity/131-vanilla.webp",
+      "before": "../openbof3-diorama-fidelity/131-before.webp",
+      "after": "../openbof3-diorama-fidelity/131-after.webp"
+    },
+    {
+      "id": "diorama-131-detail",
+      "title": "Deck at the waterline (2x detail)",
+      "category": "Water & Atmosphere",
+      "scene": "area_131",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 131,
+        "water_effects": 2
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous water",
+      "after_label": "Updated water",
+      "resolution": "772x468",
+      "metrics": {
+        "group": "Water",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 131 at (40, 45). Wait 330 ticks, then take frame 148 of the two-tick sequence."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 131
+      },
+      "vanilla": "../openbof3-diorama-fidelity/131-vanilla-crop.webp",
+      "before": "../openbof3-diorama-fidelity/131-before-crop.webp",
+      "after": "../openbof3-diorama-fidelity/131-after-crop.webp"
     }
   ]
 }

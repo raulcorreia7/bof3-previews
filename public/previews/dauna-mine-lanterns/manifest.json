@@ -208,6 +208,98 @@
         "changed_px": 0,
         "peak_channel_delta": 0
       }
+    },
+    {
+      "id": "diorama-2-still",
+      "title": "Passing the bridge lamp in Dauna Mine",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Lanterns",
+        "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla": "../enhanced-diorama-fidelity/2-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/2-before.webp",
+      "after": "../enhanced-diorama-fidelity/2-after.webp"
+    },
+    {
+      "id": "diorama-2-detail",
+      "title": "Passing the bridge lamp in Dauna Mine (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "808x632",
+      "metrics": {
+        "group": "Lanterns",
+        "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla": "../enhanced-diorama-fidelity/2-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/2-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/2-after-crop.webp"
+    },
+    {
+      "id": "diorama-2-motion",
+      "title": "Passing the bridge lamp in Dauna Mine (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous lighting",
+      "after_label": "Updated lighting",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Lanterns",
+        "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/2-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/2-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/2-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/2-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/2-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/2-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }

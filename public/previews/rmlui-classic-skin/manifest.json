@@ -48,6 +48,590 @@
         "vanilla_bypass": "0-pixel strict invariant",
         "validation": "0 VUIDs"
       }
+    },
+    {
+      "id": "enhanced-overlay-2-still",
+      "title": "Play settings in the mine",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "menu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open menu in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "menu",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/2-vanilla.webp",
+      "before": "../enhanced-overlay/2-before.webp",
+      "after": "../enhanced-overlay/2-after.webp"
+    },
+    {
+      "id": "enhanced-overlay-2-detail",
+      "title": "Play settings in the mine (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "menu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1000x600",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open menu in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "menu",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/2-vanilla-crop.webp",
+      "before": "../enhanced-overlay/2-before-crop.webp",
+      "after": "../enhanced-overlay/2-after-crop.webp"
+    },
+    {
+      "id": "enhanced-overlay-2-motion",
+      "title": "Play settings in the mine (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "menu"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open menu in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "menu",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla_video": "../enhanced-overlay/2-vanilla.mp4",
+      "before_video": "../enhanced-overlay/2-before.mp4",
+      "after_video": "../enhanced-overlay/2-after.mp4",
+      "clip": "../enhanced-overlay/2-after.mp4",
+      "poster": "../enhanced-overlay/2-after.webp",
+      "vanilla_poster": "../enhanced-overlay/2-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "display-navigation-still",
+      "title": "Display settings and navigation",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "display"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open display in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "display",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/display-vanilla.webp",
+      "before": "../enhanced-overlay/display-before.webp",
+      "after": "../enhanced-overlay/display-after.webp"
+    },
+    {
+      "id": "display-navigation-detail",
+      "title": "Display settings and navigation (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "display"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1096x624",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open display in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "display",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/display-vanilla-crop.webp",
+      "before": "../enhanced-overlay/display-before-crop.webp",
+      "after": "../enhanced-overlay/display-after-crop.webp"
+    },
+    {
+      "id": "display-navigation-motion",
+      "title": "Display settings and navigation (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "display"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open display in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "display",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla_video": "../enhanced-overlay/display-vanilla.mp4",
+      "before_video": "../enhanced-overlay/display-before.mp4",
+      "after_video": "../enhanced-overlay/display-after.mp4",
+      "clip": "../enhanced-overlay/display-after.mp4",
+      "poster": "../enhanced-overlay/display-after.webp",
+      "vanilla_poster": "../enhanced-overlay/display-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-touch-pad-still",
+      "title": "Touch controls over the mine bridge",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "touch_hud"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Walk and turn on the bridge with the touch pad visible. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "touch_hud",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/pad-vanilla.webp",
+      "before": "../enhanced-overlay/pad-before.webp",
+      "after": "../enhanced-overlay/pad-after.webp"
+    },
+    {
+      "id": "enhanced-touch-pad-detail",
+      "title": "Touch controls over the mine bridge (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "touch_hud"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "848x588",
+      "metrics": {
+        "group": "Controls",
+        "route": "Walk and turn on the bridge with the touch pad visible. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "touch_hud",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/pad-vanilla-crop.webp",
+      "before": "../enhanced-overlay/pad-before-crop.webp",
+      "after": "../enhanced-overlay/pad-after-crop.webp"
+    },
+    {
+      "id": "enhanced-touch-pad-motion",
+      "title": "Touch controls over the mine bridge (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "touch_hud"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Walk and turn on the bridge with the touch pad visible. Capture every second VBlank from 4170 to 4558.",
+        "still_vblank": 4350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "touch_hud",
+          "--shot-present",
+          "1280x720"
+        ]
+      },
+      "vanilla_video": "../enhanced-overlay/pad-vanilla.mp4",
+      "before_video": "../enhanced-overlay/pad-before.mp4",
+      "after_video": "../enhanced-overlay/pad-after.mp4",
+      "clip": "../enhanced-overlay/pad-after.mp4",
+      "poster": "../enhanced-overlay/pad-after.webp",
+      "vanilla_poster": "../enhanced-overlay/pad-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-touch-settings-still",
+      "title": "Landscape touch settings",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "controls.touch"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1560x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open controls.touch in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "controls.touch",
+          "--shot-present",
+          "1560x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/touch-menu-vanilla.webp",
+      "before": "../enhanced-overlay/touch-menu-before.webp",
+      "after": "../enhanced-overlay/touch-menu-after.webp"
+    },
+    {
+      "id": "enhanced-touch-settings-detail",
+      "title": "Landscape touch settings (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "controls.touch"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1188x536",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open controls.touch in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "controls.touch",
+          "--shot-present",
+          "1560x720"
+        ]
+      },
+      "vanilla": "../enhanced-overlay/touch-menu-vanilla-crop.webp",
+      "before": "../enhanced-overlay/touch-menu-before-crop.webp",
+      "after": "../enhanced-overlay/touch-menu-after-crop.webp"
+    },
+    {
+      "id": "enhanced-touch-settings-motion",
+      "title": "Landscape touch settings (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_002",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 2,
+        "internal_res": 3,
+        "ui_open": "controls.touch"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous layout",
+      "after_label": "Neutral layout",
+      "resolution": "1560x720",
+      "metrics": {
+        "group": "Controls",
+        "route": "Open controls.touch in Area 2. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 2,
+        "args": [
+          "--ui-open",
+          "controls.touch",
+          "--shot-present",
+          "1560x720"
+        ]
+      },
+      "vanilla_video": "../enhanced-overlay/touch-menu-vanilla.mp4",
+      "before_video": "../enhanced-overlay/touch-menu-before.mp4",
+      "after_video": "../enhanced-overlay/touch-menu-after.mp4",
+      "clip": "../enhanced-overlay/touch-menu-after.mp4",
+      "poster": "../enhanced-overlay/touch-menu-after.webp",
+      "vanilla_poster": "../enhanced-overlay/touch-menu-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-touch-browser-still",
+      "title": "Landscape controls during startup",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "1792x828",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla": "../enhanced-overlay/browser-vanilla.webp",
+      "before": "../enhanced-overlay/browser-before.webp",
+      "after": "../enhanced-overlay/browser-after.webp"
+    },
+    {
+      "id": "enhanced-touch-browser-detail",
+      "title": "Landscape controls during startup (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "884x628",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla": "../enhanced-overlay/browser-vanilla-crop.webp",
+      "before": "../enhanced-overlay/browser-before-crop.webp",
+      "after": "../enhanced-overlay/browser-after-crop.webp"
+    },
+    {
+      "id": "enhanced-touch-browser-motion",
+      "title": "Landscape controls during startup (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Previous touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "1792x828",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla_video": "../enhanced-overlay/browser-vanilla.mp4",
+      "before_video": "../enhanced-overlay/browser-before.mp4",
+      "after_video": "../enhanced-overlay/browser-after.mp4",
+      "clip": "../enhanced-overlay/browser-after.mp4",
+      "poster": "../enhanced-overlay/browser-after.webp",
+      "vanilla_poster": "../enhanced-overlay/browser-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "enhanced-launcher-0-still",
+      "title": "Android disc setup in portrait",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Android launcher",
+      "settings": {
+        "platform": "Android",
+        "orientation": "portrait"
+      },
+      "vanilla_label": "Original setup",
+      "before_label": "Previous setup",
+      "after_label": "Neutral setup",
+      "resolution": "720x1280",
+      "metrics": {
+        "group": "Mobile setup",
+        "route": "Open the Android launcher before selecting a disc. These static views show the same setup state.",
+        "reference": "Compare Android setup at revisions 9d90fa13 and 6470702c with the updated layout. The emulator uses a separate package name for each build."
+      },
+      "repro": {
+        "launcher": "Android",
+        "cli": "# Open the Android app before selecting a disc."
+      },
+      "vanilla": "../enhanced-overlay/launcher-vanilla.webp",
+      "before": "../enhanced-overlay/launcher-before.webp",
+      "after": "../enhanced-overlay/launcher-after.webp"
+    },
+    {
+      "id": "enhanced-launcher-0-detail",
+      "title": "Android disc setup in portrait (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Android launcher",
+      "settings": {
+        "platform": "Android",
+        "orientation": "portrait"
+      },
+      "vanilla_label": "Original setup",
+      "before_label": "Previous setup",
+      "after_label": "Neutral setup",
+      "resolution": "1280x632",
+      "metrics": {
+        "group": "Mobile setup",
+        "route": "Open the Android launcher before selecting a disc. These static views show the same setup state.",
+        "reference": "Compare Android setup at revisions 9d90fa13 and 6470702c with the updated layout. The emulator uses a separate package name for each build."
+      },
+      "repro": {
+        "launcher": "Android",
+        "cli": "# Open the Android app before selecting a disc."
+      },
+      "vanilla": "../enhanced-overlay/launcher-vanilla-crop.webp",
+      "before": "../enhanced-overlay/launcher-before-crop.webp",
+      "after": "../enhanced-overlay/launcher-after-crop.webp"
     }
   ]
 }

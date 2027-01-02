@@ -5,8 +5,279 @@
   "commit": "6b100d78",
   "entries": [
     {
+      "id": "openbof3-prompt-104-still",
+      "title": "Dialogue wait arrow and page advance",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_104",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 104,
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Overlay UI",
+      "after_label": "Document UI",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 104 at (43, 40). Wait 350 ticks. Capture 300 frames at two-tick intervals. Hold Confirm for four ticks after frame 132. The still is frame 114. This section is silent.",
+        "comparison": "The overlay and document views match pixel for pixel on all 300 frames, including the blinking arrow and page advance."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 104,
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla": "../openbof3-overlay/prompt-vanilla.webp",
+      "before": "../openbof3-overlay/prompt-before.webp",
+      "after": "../openbof3-overlay/prompt-after.webp"
+    },
+    {
+      "id": "openbof3-prompt-104-detail",
+      "title": "Dialogue wait arrow and page advance (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_104",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 104,
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Overlay UI",
+      "after_label": "Document UI",
+      "resolution": "1300x368",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 104 at (43, 40). Wait 350 ticks. Capture 300 frames at two-tick intervals. Hold Confirm for four ticks after frame 132. The still is frame 114. This section is silent.",
+        "comparison": "The overlay and document views match pixel for pixel on all 300 frames, including the blinking arrow and page advance."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 104,
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla": "../openbof3-overlay/prompt-vanilla-crop.webp",
+      "before": "../openbof3-overlay/prompt-before-crop.webp",
+      "after": "../openbof3-overlay/prompt-after-crop.webp"
+    },
+    {
+      "id": "openbof3-prompt-104-motion",
+      "title": "Dialogue wait arrow and page advance (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_104",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 104,
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Overlay UI",
+      "after_label": "Document UI",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Warp to Area 104 at (43, 40). Wait 350 ticks. Capture 300 frames at two-tick intervals. Hold Confirm for four ticks after frame 132. The still is frame 114. This section is silent.",
+        "comparison": "The overlay and document views match pixel for pixel on all 300 frames, including the blinking arrow and page advance."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 104,
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla_video": "../openbof3-overlay/prompt-vanilla.mp4",
+      "before_video": "../openbof3-overlay/prompt-before.mp4",
+      "after_video": "../openbof3-overlay/prompt-after.mp4",
+      "clip": "../openbof3-overlay/prompt-after.mp4",
+      "poster": "../openbof3-overlay/prompt-after.webp",
+      "vanilla_poster": "../openbof3-overlay/prompt-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-dialog-24-still",
+      "title": "Mogu and Gary in Dauna Mine",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous dialogue",
+      "after_label": "Campaign dialogue",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 and wait 385 ticks from field mode. Follow both lines of dialogue for 540 ticks. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla": "../openbof3-overlay/dialog-vanilla.webp",
+      "before": "../openbof3-overlay/dialog-before.webp",
+      "after": "../openbof3-overlay/dialog-after.webp"
+    },
+    {
+      "id": "openbof3-dialog-24-detail",
+      "title": "Mogu and Gary in Dauna Mine (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous dialogue",
+      "after_label": "Campaign dialogue",
+      "resolution": "1280x396",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 and wait 385 ticks from field mode. Follow both lines of dialogue for 540 ticks. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla": "../openbof3-overlay/dialog-vanilla-crop.webp",
+      "before": "../openbof3-overlay/dialog-before-crop.webp",
+      "after": "../openbof3-overlay/dialog-after-crop.webp"
+    },
+    {
+      "id": "openbof3-dialog-24-motion",
+      "title": "Mogu and Gary in Dauna Mine (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "area_024",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24
+      },
+      "vanilla_label": "Campaign Vanilla",
+      "before_label": "Previous dialogue",
+      "after_label": "Campaign dialogue",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Dialogue",
+        "camera": "Original campaign camera",
+        "route": "Enter Area 024 and wait 385 ticks from field mode. Follow both lines of dialogue for 540 ticks. This section is silent."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "area": 24
+      },
+      "vanilla_video": "../openbof3-overlay/dialog-vanilla.mp4",
+      "before_video": "../openbof3-overlay/dialog-before.mp4",
+      "after_video": "../openbof3-overlay/dialog-after.mp4",
+      "clip": "../openbof3-overlay/dialog-after.mp4",
+      "poster": "../openbof3-overlay/dialog-after.webp",
+      "vanilla_poster": "../openbof3-overlay/dialog-vanilla.webp",
+      "hasAudio": false
+    },
+    {
+      "id": "openbof3-settings-still",
+      "title": "Settings with game textures and live values",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Title",
+      "settings": {
+        "renderer": "Vulkan",
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Vanilla opening",
+      "before_label": "Previous settings",
+      "after_label": "Settings with game textures",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Settings",
+        "route": "Start the opening sequence. Open Settings with F10 at tick 118. Capture every two ticks from 120 through 478. The previous build opens the settings document directly."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla": "../openbof3-overlay/0-vanilla.webp",
+      "before": "../openbof3-overlay/0-before.webp",
+      "after": "../openbof3-overlay/0-after.webp"
+    },
+    {
+      "id": "openbof3-settings-detail",
+      "title": "Settings with game textures and live values (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Title",
+      "settings": {
+        "renderer": "Vulkan",
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Vanilla opening",
+      "before_label": "Previous settings",
+      "after_label": "Settings with game textures",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Settings",
+        "route": "Start the opening sequence. Open Settings with F10 at tick 118. Capture every two ticks from 120 through 478. The previous build opens the settings document directly."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla": "../openbof3-overlay/0-vanilla-crop.webp",
+      "before": "../openbof3-overlay/0-before-crop.webp",
+      "after": "../openbof3-overlay/0-after-crop.webp"
+    },
+    {
+      "id": "openbof3-settings-motion",
+      "title": "Settings with game textures and live values (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Title",
+      "settings": {
+        "renderer": "Vulkan",
+        "ui_backend": "document"
+      },
+      "vanilla_label": "Vanilla opening",
+      "before_label": "Previous settings",
+      "after_label": "Settings with game textures",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Settings",
+        "route": "Start the opening sequence. Open Settings with F10 at tick 118. Capture every two ticks from 120 through 478. The previous build opens the settings document directly."
+      },
+      "repro": {
+        "launcher": "openbof",
+        "args": [
+          "--ui-backend",
+          "document"
+        ]
+      },
+      "vanilla_video": "../openbof3-overlay/0-vanilla.mp4",
+      "before_video": "../openbof3-overlay/0-before.mp4",
+      "after_video": "../openbof3-overlay/0-after.mp4",
+      "clip": "../openbof3-overlay/0-after.mp4",
+      "poster": "../openbof3-overlay/0-after.webp",
+      "vanilla_poster": "../openbof3-overlay/0-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
       "id": "openbof3-v141-garr-kyrie-battle",
-      "title": "Garr Casting Kyrie (105) vs Angler on Authentic Steel Beach (Live Real-Audio 16:9)",
+      "title": "Archive (+45 Y camera offset) / Garr Casting Kyrie (105) vs Angler on Authentic Steel Beach (Live Real-Audio 16:9)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -97,7 +368,7 @@
     },
     {
       "id": "garr-angler-kyrie",
-      "title": "Garr Casting Kyrie (105) Rainbow VFX vs Angler (Steel Beach)",
+      "title": "Archive (+45 Y camera offset) / Garr Casting Kyrie (105) Rainbow VFX vs Angler (Steel Beach)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -138,7 +409,7 @@
     },
     {
       "id": "dragon-accession-151",
-      "title": "Ryu Dragon Accession (151) Lightning Beam & Shockwave (Steel Beach)",
+      "title": "Archive (+45 Y camera offset) / Ryu Dragon Accession (151) Lightning Beam & Shockwave (Steel Beach)",
       "category": "Spells & VFX",
       "scene": "battle/36",
       "preset": "balanced",
@@ -202,7 +473,7 @@
     },
     {
       "id": "rmlui-classic-ja-mod",
-      "title": "Modernized Classic BOF3 RmlUi (--lang ja, Retail Portrait, Zero Double UI)",
+      "title": "Archive (+45 Y camera offset) / Modernized Classic BOF3 RmlUi (--lang ja, Retail Portrait, Zero Double UI)",
       "category": "UI, Fonts & Native Layouts",
       "scene": "battle/36",
       "preset": "balanced",
@@ -248,10 +519,90 @@
           "ja"
         ]
       }
+    },
+    {
+      "id": "openbof3-touch-browser-still",
+      "title": "Landscape controls during startup",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Manual touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "1792x828",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla": "../openbof3-overlay/browser-vanilla.webp",
+      "before": "../openbof3-overlay/browser-before.webp",
+      "after": "../openbof3-overlay/browser-after.webp"
+    },
+    {
+      "id": "openbof3-touch-browser-detail",
+      "title": "Landscape controls during startup (2x detail)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Manual touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "884x628",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla": "../openbof3-overlay/browser-vanilla-crop.webp",
+      "before": "../openbof3-overlay/browser-before-crop.webp",
+      "after": "../openbof3-overlay/browser-after-crop.webp"
+    },
+    {
+      "id": "openbof3-touch-browser-motion",
+      "title": "Landscape controls during startup (motion)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "Opening",
+      "settings": {
+        "viewport": "896x414",
+        "device_scale": 2,
+        "input": "touch"
+      },
+      "vanilla_label": "Pad hidden",
+      "before_label": "Manual touch pad",
+      "after_label": "Automatic touch pad",
+      "resolution": "1792x828",
+      "metrics": {
+        "group": "Mobile web",
+        "route": "Start the game on a landscape phone. Hold L1, right, R1 and left during the opening. The reference uses keyboard input with controls hidden."
+      },
+      "repro": {
+        "cli": "# Launch the web player in landscape orientation. Select your game files and hold L1, right, R1 and left during startup."
+      },
+      "vanilla_video": "../openbof3-overlay/browser-vanilla.mp4",
+      "before_video": "../openbof3-overlay/browser-before.mp4",
+      "after_video": "../openbof3-overlay/browser-after.mp4",
+      "clip": "../openbof3-overlay/browser-after.mp4",
+      "poster": "../openbof3-overlay/browser-after.webp",
+      "vanilla_poster": "../openbof3-overlay/browser-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ],
   "share": {
-    "summary": "16:9 and 21:9 widescreen fields, void-free Steel Beach Angler battle magic, focused lasers, and modernized Japanese BOF3 RmlUi.",
+    "summary": "Campaign dialogue, touch controls and settings with game textures. The archived battle and Japanese menu shots use a +45 Y camera offset.",
     "og": {
       "src": "openbof3-v141-production-hardening/after/garr-angler-kyrie.webp"
     }

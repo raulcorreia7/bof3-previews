@@ -775,6 +775,226 @@
         "changed_above_six": 0,
         "mean_abs_delta": 0
       }
+    },
+    {
+      "id": "enhanced-reaction-24-still",
+      "title": "White reaction marks in Dauna Mine",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "radiance_all_lighting": true,
+        "seed": 7
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Glow around marks",
+      "after_label": "Original white marks",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Reaction marks",
+        "route": "Start a new game with seed 7 at original CD speed. Capture every second VBlank from 5120 to 5570.",
+        "still_vblank": 5400,
+        "core": "Mean RGB inside four pixels stays at 254.97.",
+        "surround": "Mean RGB between radii 18 and 36 falls from 75.16 to 58.19.",
+        "control": "Before uses the same engine with only the reaction rule removed."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "args": [
+          "--seed",
+          "7",
+          "--widescreen",
+          "16:9",
+          "--set",
+          "video.radiance_all_lighting=true"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/reaction-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/reaction-before.webp",
+      "after": "../enhanced-diorama-fidelity/reaction-after.webp"
+    },
+    {
+      "id": "enhanced-reaction-24-detail",
+      "title": "White reaction marks in Dauna Mine (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "radiance_all_lighting": true,
+        "seed": 7
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Glow around marks",
+      "after_label": "Original white marks",
+      "resolution": "684x528",
+      "metrics": {
+        "group": "Reaction marks",
+        "route": "Start a new game with seed 7 at original CD speed. Capture every second VBlank from 5120 to 5570.",
+        "still_vblank": 5400,
+        "core": "Mean RGB inside four pixels stays at 254.97.",
+        "surround": "Mean RGB between radii 18 and 36 falls from 75.16 to 58.19.",
+        "control": "Before uses the same engine with only the reaction rule removed."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "args": [
+          "--seed",
+          "7",
+          "--widescreen",
+          "16:9",
+          "--set",
+          "video.radiance_all_lighting=true"
+        ]
+      },
+      "vanilla": "../enhanced-diorama-fidelity/reaction-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/reaction-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/reaction-after-crop.webp"
+    },
+    {
+      "id": "enhanced-reaction-24-motion",
+      "title": "White reaction marks in Dauna Mine (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_024",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 24,
+        "radiance_all_lighting": true,
+        "seed": 7
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Glow around marks",
+      "after_label": "Original white marks",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Reaction marks",
+        "route": "Start a new game with seed 7 at original CD speed. Capture every second VBlank from 5120 to 5570.",
+        "still_vblank": 5400,
+        "core": "Mean RGB inside four pixels stays at 254.97.",
+        "surround": "Mean RGB between radii 18 and 36 falls from 75.16 to 58.19.",
+        "control": "Before uses the same engine with only the reaction rule removed."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 24,
+        "args": [
+          "--seed",
+          "7",
+          "--widescreen",
+          "16:9",
+          "--set",
+          "video.radiance_all_lighting=true"
+        ]
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/reaction-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/reaction-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/reaction-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/reaction-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/reaction-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/reaction-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
+    },
+    {
+      "id": "diorama-49-still",
+      "title": "Plant prism and stone pedestal",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 49,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous prism",
+      "after_label": "Updated prism",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Crystals",
+        "route": "Stage the party alongside the prism. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
+      },
+      "vanilla": "../enhanced-diorama-fidelity/49-vanilla.webp",
+      "before": "../enhanced-diorama-fidelity/49-before.webp",
+      "after": "../enhanced-diorama-fidelity/49-after.webp"
+    },
+    {
+      "id": "diorama-49-detail",
+      "title": "Plant prism and stone pedestal (2x detail)",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 49,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous prism",
+      "after_label": "Updated prism",
+      "resolution": "792x544",
+      "metrics": {
+        "group": "Crystals",
+        "route": "Stage the party alongside the prism. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
+      },
+      "vanilla": "../enhanced-diorama-fidelity/49-vanilla-crop.webp",
+      "before": "../enhanced-diorama-fidelity/49-before-crop.webp",
+      "after": "../enhanced-diorama-fidelity/49-after-crop.webp"
+    },
+    {
+      "id": "diorama-49-motion",
+      "title": "Plant prism and stone pedestal (motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area_049",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "area_id": 49,
+        "internal_res": 3
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Previous prism",
+      "after_label": "Updated prism",
+      "resolution": "1280x720",
+      "metrics": {
+        "group": "Crystals",
+        "route": "Stage the party alongside the prism. Capture every second VBlank from 4200 to 4558.",
+        "still_vblank": 4250
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "preset": "diorama",
+        "area": 49
+      },
+      "vanilla_video": "../enhanced-diorama-fidelity/49-vanilla.mp4",
+      "before_video": "../enhanced-diorama-fidelity/49-before.mp4",
+      "after_video": "../enhanced-diorama-fidelity/49-after.mp4",
+      "clip": "../enhanced-diorama-fidelity/49-after.mp4",
+      "poster": "../enhanced-diorama-fidelity/49-after.webp",
+      "vanilla_poster": "../enhanced-diorama-fidelity/49-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio"
     }
   ]
 }
