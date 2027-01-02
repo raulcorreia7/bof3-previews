@@ -70,6 +70,17 @@ development server. The same npm scripts live in `package.json`.
 - **PR previews**: Every pull request uploads its built `dist/` bundle as `pr-preview-pr<N>` (retained 7 days) and posts a preview summary table. Inspect any PR locally in one command with `make preview-pr PR=<num>`.
 - **Data-driven tracks**: Adding a new preview track requires only manifest/media assets plus an entry in `public/previews/catalog.json` (with optional `share` and `repro` fields); `public/previews/site.json` holds landing covers and project launcher defaults.
 
+## GitHub Pages packaging
+
+Local, PR and container builds keep the full gallery. The Pages workflow sets
+`BOF3_PAGES_SHA` to the deployed commit and checks the finished site against a 900 MB budget.
+It serves WebP files of 500,000 bytes or more from that commit on GitHub, except for
+`-crop.webp` files and stills with a matching MP4. All videos and generated share covers stay on Pages.
+Use the gallery's image link for embeds. Older image bookmarks open a redirect page.
+
+To check the Pages build for an existing public commit, run
+`BOF3_PAGES_SHA=$(git rev-parse HEAD) BOF3_REQUIRE_OG_COVERS=1 npm run build`.
+
 ## Legal
 
 A fan project, not affiliated with or endorsed by Capcom. Breath of Fire is a Capcom trademark. No retail game data or private asset packs are included.
