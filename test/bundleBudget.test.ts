@@ -127,9 +127,10 @@ test("Pages pins large stills in both indexes, keeps video proofs local and coun
   const entry = { before: "old frame.webp", after: "../shot.webp", clip: "../shot.mp4", zoom: "../shot-crop.webp" };
   writeFileSync(join(root, "scene/manifest.json"), JSON.stringify({ entries: [entry] }));
   for (const path of ["scene/old frame.webp", "shot.webp", "shot-crop.webp", "shot.mp4"]) {
-    writeFileSync(join(root, path), Buffer.alloc(550_000));
+    writeFileSync(join(root, path), Buffer.alloc(550_000, path));
   }
 
+  writeFileSync(join(root, "z-repeat.mp4"), readFileSync(join(root, "shot.mp4")));
   assert.throws(() => packagePages(root, out, "main"), /full commit SHA/);
   packagePages(root, out, sha);
   const before = `https://raw.githubusercontent.com/raulcorreia7/bof3-previews/${sha}/public/previews/scene/old%20frame.webp`;
@@ -142,6 +143,7 @@ test("Pages pins large stills in both indexes, keeps video proofs local and coun
     assert.equal(statSync(join(out, path)).size, 550_000);
   }
 
+  assert.match(readFileSync(join(out, "z-repeat.mp4/index.html"), "utf8"), /shot\.mp4/);
   const large = join(out, "other.dat");
   writeFileSync(large, "");
   truncateSync(large, 900_000_000);
@@ -161,12 +163,12 @@ test("Pages moves cold stills before video, honors shared assets and preserves o
     mkdirSync(join(root, id), { recursive: true });
     const entry = { clip: "movie.mp4", zoom: "detail-crop.webp", before: "../shared.webp", after: id === "oldest" ? "../cover.webp" : "detail-crop.webp" };
     writeFileSync(join(root, manifest), JSON.stringify({ entries: [entry] }));
-    for (const name of [entry.clip, entry.zoom]) writeFileSync(join(root, id, name), Buffer.alloc(100_000));
+    for (const name of [entry.clip, entry.zoom]) writeFileSync(join(root, id, name), Buffer.alloc(100_000, id + name));
   }
   mkdirSync(join(root, "shorts"));
   writeFileSync(join(root, "shorts/manifest.json"), JSON.stringify({ shorts: [{ video: "oldest/movie.mp4" }] }));
   writeFileSync(join(root, "catalog.json"), JSON.stringify({ tracks }));
-  for (const file of ["cover.webp", "shared.webp"]) writeFileSync(join(root, file), Buffer.alloc(600_000));
+  for (const file of ["cover.webp", "shared.webp"]) writeFileSync(join(root, file), Buffer.alloc(600_000, file));
 
   function withPadding(padding: number) {
     const out = join(temp, String(padding));

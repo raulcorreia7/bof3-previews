@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { execFile, execFileSync, execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -798,18 +799,45 @@ function largeStill(src: string, bytes: number) {
     && !existsSync(src.replace(/\.webp$/, ".mp4"));
 }
 
-function planPagesArchive(root: string, total: number) {
-  const order = pagesMediaOrder(root);
-  const archive = new Set<string>();
-  const cold: { path: string; bytes: number; rank: number; video: boolean }[] = [];
-  if (total > MAX_PAGES_BYTES) throw new Error(`Pages build is ${total} bytes before media`);
+// Keep each published filename navigable, but ship shared posters and control clips once.
+function mediaAliases(root: string, files: Map<string, number>, order: Map<string, number>) {
+  const aliases = new Map<string, string>();
+  const bySize = Map.groupBy([...files.keys()].filter(isMedia), file => file.slice(-4) + files.get(file));
+  for (const group of bySize.values()) {
+    if (group.length < 2) continue;
+    const sources = new Map<string, string>();
+    const rank = (path: string) => order.get(path) ?? 0;
+    for (const file of group.sort().sort((a, b) => rank(b) - rank(a))) {
+      const digest = createHash("sha256").update(readFileSync(join(root, file))).digest("hex");
+      const source = sources.get(digest);
+      if (source) aliases.set(file, source);
+      else sources.set(digest, file);
+    }
+  }
+  return aliases;
+}
+
+function pagesInventory(root: string) {
+  const files = new Map<string, number>();
   for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (!file.isFile()) continue;
     const src = join(file.parentPath, file.name);
-    const path = relative(root, src).replaceAll("\\", "/");
-    const bytes = statSync(src).size;
+    files.set(relative(root, src).replaceAll("\\", "/"), statSync(src).size);
+  }
+  return files;
+}
+
+function planPagesArchive(root: string, total: number) {
+  const order = pagesMediaOrder(root);
+  const files = pagesInventory(root);
+  const aliases = mediaAliases(root, files, order);
+  const archive = new Set<string>();
+  const cold: { path: string; bytes: number; rank: number; video: boolean }[] = [];
+  if (total > MAX_PAGES_BYTES) throw new Error(`Pages build is ${total} bytes before media`);
+  for (const [path, bytes] of files) {
+    if (aliases.has(path)) continue;
     const rank = order.get(path);
-    if (rank !== Infinity && largeStill(src, bytes)) {
+    if (rank !== Infinity && largeStill(join(root, path), bytes)) {
       archive.add(path);
       continue;
     }
@@ -822,7 +850,7 @@ function planPagesArchive(root: string, total: number) {
     archive.add(file.path);
     total -= file.bytes;
   }
-  return archive;
+  return { archive, aliases, files };
 }
 
 function archiveMedia(dest: string, url: string): void {
@@ -849,31 +877,37 @@ function rewritePagesMetadata(dir: string, files: string[], archived: Map<string
   writeFileSync(join(dir, "compare-index.json"), index);
 }
 
+function writePagesMedia(root: string, dir: string, raw: string, plan: ReturnType<typeof planPagesArchive>) {
+  const { archive, aliases, files } = plan;
+  const archived = new Map<string, string>();
+  const metadata: string[] = [];
+
+  for (const file of files.keys()) {
+    const dest = join(dir, file);
+    const source = aliases.get(file) ?? file;
+    if (archive.has(source) || source !== file) {
+      const url = (archive.has(source) ? raw : SITE_ORIGIN) + source.split("/").map(encodeURIComponent).join("/");
+      archived.set(file, url);
+      archiveMedia(dest, url);
+    } else {
+      mkdirSync(dirname(dest), { recursive: true });
+      copyFileSync(join(root, file), dest);
+      if (file.endsWith(".json")) metadata.push(file);
+    }
+  }
+
+  return { metadata, archived };
+}
+
 export function packagePages(root: string, dir: string, sha: string): void {
   if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error("BOF3_PAGES_SHA requires a full commit SHA");
   const raw = RAW_GITHUB_BASE_URL.replace("/main/", `/${sha}/`);
   const plan = planPagesArchive(root, existsSync(dir) ? pagesSize(dir) : 0);
-  const archived = new Map<string, string>();
-  const metadata: string[] = [];
-
-  cpSync(root, dir, {
-    recursive: true,
-    filter(src, dest) {
-      const file = relative(root, src).replaceAll("\\", "/");
-      if (file.endsWith(".json")) metadata.push(file);
-      if (!plan.has(file)) return true;
-
-      const url = raw + file.split("/").map(encodeURIComponent).join("/");
-      archived.set(file, url);
-      archiveMedia(dest, url);
-      return false;
-    },
-  });
-
+  const { metadata, archived } = writePagesMedia(root, dir, raw, plan);
   rewritePagesMetadata(dir, metadata, archived);
   const bytes = pagesSize(dir);
   if (bytes > MAX_PAGES_BYTES) throw new Error(`Pages build is ${bytes} bytes, limit ${MAX_PAGES_BYTES}`);
-  console.log(`Pages build: ${bytes} bytes, ${archived.size} archived media files`);
+  console.log(`Pages build: ${bytes} bytes, ${archived.size} redirects, ${plan.aliases.size} duplicate media files`);
 }
 
 function pagesPlugin(sha: string): Plugin {

@@ -90,26 +90,22 @@ export function cleanDisplayTitle(raw: string): string {
     .trim();
 }
 
-export function isMotionUrl(src?: string): boolean {
-  return Boolean(src && /\.(mp4|webm|ogg)$/i.test(src));
-}
-
 export function isVideoUrl(src?: string): boolean {
   return Boolean(src && /\.(mp4|webm|ogg)$/i.test(src));
 }
 
 export function entryHasMotion(entry: PreviewEntry): boolean {
   return (
-    isMotionUrl(entry.clipSrc) ||
-    isMotionUrl(entry.beforeVideoSrc) ||
-    isMotionUrl(entry.afterVideoSrc) ||
+    isVideoUrl(entry.clipSrc) ||
+    isVideoUrl(entry.beforeVideoSrc) ||
+    isVideoUrl(entry.afterVideoSrc) ||
     Boolean(entry.gifSrc)
   );
 }
 
 export function entryHasStills(entry: PreviewEntry): boolean {
   if (entry.pairs.length > 0) return true;
-  if (entry.clipSrc && !isMotionUrl(entry.clipSrc)) return true;
+  if (entry.clipSrc && !isVideoUrl(entry.clipSrc)) return true;
   return false;
 }
 

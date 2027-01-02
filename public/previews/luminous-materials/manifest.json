@@ -1,10 +1,38 @@
 {
   "schema": 1,
   "track": "luminous-materials",
-  "title": "Light on the Plant prism and Dauna ore",
+  "title": "Dauna opening crystal and Plant prism",
   "base_commit": "232efaf8b478dc16f2bde55008ba14a9ab6d7237",
   "commit": "748122c8dea12f05074d46514bd62a82d477a6a2",
   "entries": [
+    {
+      "id": "v0150-crystal-live",
+      "title": "Dauna Mine Opening Crystal (v0.15.0 Live Motion)",
+      "category": "Lighting & Shadows",
+      "scene": "area/24",
+      "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan",
+        "resolution": "1280x720",
+        "fps": 30,
+        "vblank_range": "4530-4780",
+        "validation": "0 VUIDs"
+      },
+      "clip": "../shorts/v0150-crystal-after.mp4",
+      "before_video": "../shorts/v0150-crystal-before.mp4",
+      "after_video": "../shorts/v0150-crystal-after.mp4",
+      "before_label": "Vanilla (Shadows Off)",
+      "after_label": "Diorama (v0.15.0)",
+      "poster": "../shorts/v0150-crystal-poster.webp",
+      "resolution": "1280x720",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "metrics": {
+        "duration_s": 4,
+        "frames": 120,
+        "vuid_count": 0
+      }
+    },
     {
       "id": "layered-prism-motion",
       "title": "Plant prism in motion",
@@ -177,7 +205,7 @@
       }
     },
     {
-      "id": "terrain-chrysm-motion", "title": "Dauna Mine crystal pool (motion)",
+      "id": "terrain-chrysm-motion", "title": "Dauna Mine after the fracture (motion)",
       "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
       "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
       "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
@@ -189,7 +217,7 @@
       "vanilla_poster": "../enhanced-terrain-coverage/chrysm-vanilla.webp",
       "resolution": "1280x720", "hasAudio": false,
       "metrics": {
-        "route": "Turn across the crystal beside the wooden walkway. Compare the bright center with the violet rock around it.",
+        "route": "Turn across the empty crystal bed beside the walkway. Compare the light on the rock after the crystal breaks.",
         "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4250, "first_vblank": 4150,
         "last_vblank": 4628, "vblank_step": 2
       },
@@ -198,7 +226,7 @@
       }
     },
     {
-      "id": "terrain-chrysm-still", "title": "Dauna Mine crystal pool",
+      "id": "terrain-chrysm-still", "title": "Dauna Mine after the fracture",
       "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
       "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
       "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
@@ -212,7 +240,7 @@
       }
     },
     {
-      "id": "terrain-chrysm-detail", "title": "Dauna Mine crystal pool (2x detail)",
+      "id": "terrain-chrysm-detail", "title": "Dauna Mine after the fracture (2x detail)",
       "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
       "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
       "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
@@ -226,34 +254,6 @@
       },
       "repro": {
         "launcher": "bof3-enhanced", "preset": "diorama", "area": 24, "args": ["--set", "video.scene_preset=diorama"]
-      }
-    },
-    {
-      "id": "v0150-crystal-live",
-      "title": "Dauna Mine Opening Crystal (v0.15.0 Live Motion)",
-      "category": "Lighting & Shadows",
-      "scene": "area/24",
-      "preset": "diorama",
-      "settings": {
-        "renderer": "Vulkan",
-        "resolution": "1280x720",
-        "fps": 30,
-        "vblank_range": "4530-4780",
-        "validation": "0 VUIDs"
-      },
-      "clip": "../shorts/v0150-crystal-after.mp4",
-      "before_video": "../shorts/v0150-crystal-before.mp4",
-      "after_video": "../shorts/v0150-crystal-after.mp4",
-      "before_label": "Vanilla (Shadows Off)",
-      "after_label": "Diorama (v0.15.0)",
-      "poster": "../shorts/v0150-crystal-poster.webp",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "duration_s": 4,
-        "frames": 120,
-        "vuid_count": 0
       }
     },
     {

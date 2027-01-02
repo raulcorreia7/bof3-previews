@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "defaultProject": "enhanced",
+  "defaultTrack": "luminous-materials",
   "landingCovers": {
     "index": {
-      "src": "enhanced-terrain-coverage/plant-after.webp"
+      "src": "shorts/v0150-crystal-poster.webp"
     },
     "studio": {
       "src": "shorts/v0153-mine-lantern-stairwell-poster.webp"
