@@ -221,6 +221,7 @@
   >
     {#if fallbackImg}
       <img
+        crossorigin="anonymous"
         {src}
         {alt}
         onload={(e) => {

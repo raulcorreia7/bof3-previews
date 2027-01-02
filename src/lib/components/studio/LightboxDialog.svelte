@@ -238,6 +238,7 @@
           <div class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-lg border bg-canvas">
             <div bind:this={panAEl} class="cursor-grab active:cursor-grabbing">
               <img
+                crossorigin="anonymous"
                 src={beforeSrc}
                 alt={`${title} ${beforeLabel}`}
                 draggable="false"
@@ -252,6 +253,7 @@
           <div class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-lg border bg-canvas">
             <div bind:this={panBEl} class="cursor-grab active:cursor-grabbing">
               <img
+                crossorigin="anonymous"
                 src={afterSrc}
                 alt={`${title} ${afterLabel}`}
                 draggable="false"
