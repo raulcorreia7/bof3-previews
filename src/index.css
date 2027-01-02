@@ -87,52 +87,52 @@
 
 /* Precision Daylight Studio (light mode, WCAG AA >= 4.5:1 verified) */
 :root {
-  --canvas: #eaedf2;
-  --background: #f4f6f9;
-  --foreground: #111827;
+  --canvas: #ededed;
+  --background: #fafafa;
+  --foreground: #171717;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #171717;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #0962c9;
+  --popover-foreground: #171717;
+  --primary: #262626;
   --primary-foreground: #ffffff;
-  --secondary: #edf1f7;
-  --secondary-foreground: #111827;
-  --muted: #e6ebf2;
-  --muted-foreground: #4b5563;
-  --accent: #e6edf7;
-  --accent-foreground: #0b4da2;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #171717;
+  --muted: #ebebeb;
+  --muted-foreground: #525252;
+  --accent: #e5e5e5;
+  --accent-foreground: #171717;
   --destructive: #c81e3a;
   --destructive-foreground: #ffffff;
-  --border: #d4dce6;
-  --input: #cbd5e1;
-  --ring: #0962c9;
+  --border: #d4d4d4;
+  --input: #bdbdbd;
+  --ring: #262626;
   --radius: 0.5rem;
   --stage-media-max-h: 66vh;
 }
 
 /* Neutral Charcoal Grading Studio (dark mode, zero color-cast bias, WCAG AA >= 4.5:1) */
 .dark {
-  --canvas: #080a0e;
-  --background: #0c0f14;
-  --foreground: #eef2f6;
-  --card: #11141b;
-  --card-foreground: #eef2f6;
-  --popover: #131720;
-  --popover-foreground: #eef2f6;
-  --primary: #58a6ff;
-  --primary-foreground: #071423;
-  --secondary: #171c26;
-  --secondary-foreground: #eef2f6;
-  --muted: #181e29;
-  --muted-foreground: #93a1b5;
-  --accent: #1d2433;
-  --accent-foreground: #eef2f6;
+  --canvas: #090909;
+  --background: #101010;
+  --foreground: #f5f5f5;
+  --card: #171717;
+  --card-foreground: #f5f5f5;
+  --popover: #1c1c1c;
+  --popover-foreground: #f5f5f5;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #f5f5f5;
+  --muted: #232323;
+  --muted-foreground: #a3a3a3;
+  --accent: #303030;
+  --accent-foreground: #f5f5f5;
   --destructive: #e5484d;
   --destructive-foreground: #ffffff;
-  --border: #242c3a;
-  --input: #2b3546;
-  --ring: #58a6ff;
+  --border: #303030;
+  --input: #454545;
+  --ring: #e5e5e5;
 }
 
 @theme inline {

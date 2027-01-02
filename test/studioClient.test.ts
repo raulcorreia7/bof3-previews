@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { decodeB3frPacket } from "../src/lib/studio/b3fr.ts";
 import {
@@ -40,6 +40,11 @@ import {
 import {
   applyLocalFolderScan,
   attachDiscFiles,
+  PREVIEW_EXAMPLES,
+  describePreviewReply,
+  parsePreviewScript,
+  trustedRuntimeOrigin,
+  validatePreviewSteps,
   autoWireStudioServer,
   BOF3_EMBED_PROTOCOL_MESSAGES,
   type Bof3RuntimeMessage,
@@ -117,6 +122,7 @@ test("StudioApiClient probes capabilities, reads studio endpoints, builds WS URL
         studio: true,
         workspaces: ["engine", "catalog", "tables"],
         engine_backend: "mock",
+        binary_ws: false,
         disc_attached: true,
         static_ui: true,
       });
@@ -135,6 +141,7 @@ test("StudioApiClient probes capabilities, reads studio endpoints, builds WS URL
   assert.equal(caps.available, true);
   assert.equal(caps.studio, true);
   assert.deepEqual(caps.workspaces, ["engine", "catalog", "tables"]);
+  assert.equal(caps.binaryWs, false);
   assert.equal(caps.discAttached, true);
   assert.equal(caps.staticUi, true);
   assert.equal((await client.getStats())?.logical_assets, 128);
@@ -201,6 +208,7 @@ test("decodeB3frPacket parses valid 16-byte B3FR RGBA8 frames and rejects corrup
   assert.equal(pkt.format, "rgba8");
   assert.equal(pkt.mode, "playing");
   assert.equal(pkt.payload.byteLength, 32);
+  assert.equal(pkt.payload.buffer, buf);
   assert.equal(pkt.payload[0], 0xab);
 
   assert.equal(decodeB3frPacket(buf.slice(0, 10)), null);
@@ -572,7 +580,20 @@ test("modCatalog parses schema-1 catalog.toml, round-trips mod_state.toml, compu
   assert.equal(roundTripped.mods["widescreen-hud"]?.sha256, digest);
 });
 
-test("URL validation, sources.toml, local folder scan, and Studio embed protocol enforce strict origin and lifecycle contracts", () => {
+function localStudio(t: TestContext, origin = "http://127.0.0.1:8765") {
+  for (const [key, value] of Object.entries({ location: new URL(origin), isSecureContext: true })) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, key, previous);
+      else Reflect.deleteProperty(globalThis, key);
+    });
+  }
+  return origin;
+}
+
+test("URL validation, sources.toml, local folder scan, and Studio embed protocol enforce strict origin and lifecycle contracts", (t) => {
+  localStudio(t);
   // 1. Runtime URL allowlist & sources.toml
   for (const ok of [
     "https://example.com/bof3-shell/",
@@ -620,7 +641,7 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
   assert.equal(wiredTwice.mods.length, 2);
   assert.equal(wiredTwice.saves.length, 2);
 
-  // 3. Origin resolution, postLoadStateMessage strictness, reducer lifecycle, and 9/9 embed protocol
+  // 3. Origin resolution, postLoadStateMessage strictness, reducer lifecycle, and embed protocol
   assert.equal(resolveRuntimeOrigin("http://127.0.0.1:8765/runtime/index.html", "https://previews.example.com/"), "http://127.0.0.1:8765");
   assert.equal(resolveRuntimeOrigin("/runtime/index.html", "https://previews.example.com/app/"), "https://previews.example.com");
   assert.equal(resolveRuntimeOrigin("blob:https://previews.example.com/550e8400"), "https://previews.example.com");
@@ -658,6 +679,9 @@ test("URL validation, sources.toml, local folder scan, and Studio embed protocol
 
   assert.deepEqual(BOF3_EMBED_PROTOCOL_MESSAGES, [
     "bof3:ready",
+    "bof3:preview",
+    "bof3:live",
+    "bof3:live-state",
     "bof3:mount-inputs",
     "bof3:stage-scene",
     "bof3:apply-settings",
@@ -1037,7 +1061,80 @@ test("shared OPFS bof3-disc-cache/v1/manifest.json and IndexedDB bof3-web-handle
   assert.equal((await restorePersistedDiscCache({ opfsRoot, idbFactory })).source, "none");
 });
 
-test("OPFS cached disc and scene launch never push into embedded WASM iframe before bof3:ready -> bof3:mounted handshake", () => {
+test("Studio authorizes explicit same-origin runtime selection and rejects untrusted links", (t) => {
+  const origin = localStudio(t, "https://studio.example.com");
+  const remote = "https://external.example.com";
+  const engine = { kind: "url", url: "/runtime", label: "OpenBOF" } as const;
+  assert.equal(trustedRuntimeOrigin({ ...EMPTY_INPUTS_STATE, engine: { ...engine, origin: "query" } }), null);
+  assert.equal(trustedRuntimeOrigin({ ...EMPTY_INPUTS_STATE, engine: { ...engine, origin: "user" } }), origin);
+  assert.equal(trustedRuntimeOrigin({ ...EMPTY_INPUTS_STATE, engine: { ...engine, url: remote, origin: "user" } }), null);
+
+  const hosted = {
+    ...EMPTY_INPUTS_STATE,
+    engine: { ...engine, origin: "query" },
+    studioServer: { kind: "connected", url: origin, engineUrl: "/runtime", hasDisc: true, autoDetected: true, label: "Studio" },
+  } as const;
+  assert.equal(trustedRuntimeOrigin(hosted), origin);
+  assert.equal(trustedRuntimeOrigin({ ...hosted, engine: { ...hosted.engine, url: "/other" } }), null);
+  assert.equal(trustedRuntimeOrigin({ ...hosted, studioServer: { ...hosted.studioServer, url: remote } }), null);
+});
+
+test("direct image mounting requires a same-origin opt-in and one local BIN or ISO Blob", async (t) => {
+  const origin = localStudio(t);
+  const remote = "http://localhost:8765";
+  const image = new File(["data"], "disc.BIN");
+  const cue = new File(["cue"], "disc.cue");
+  const iso = new File(["disc"], "disc.iso");
+  const inputs = (...files: File[]) => ({ ...EMPTY_INPUTS_STATE, disc: attachDiscFiles(files) });
+  const ready = reduceLiveRuntimeMessage(INITIAL_LIVE_RUNTIME_STATE, {
+    type: "bof3:ready", discImage: true, preview: true, live: true,
+  });
+  const sent: unknown[] = [];
+  const target = { postMessage(message: unknown) { sent.push(structuredClone(message)); } };
+  assert.equal(postMountInputsIfReady(target, remote, ready, inputs(image)), null);
+  assert.equal(postMountInputsIfReady(target, origin, ready, inputs(cue)), null);
+  assert.equal(postMountInputsIfReady(target, origin, ready, inputs(image, iso)), null);
+  assert.equal(postMountInputsIfReady(target, origin, ready, inputs(image), { live: true }), null);
+  assert.equal(sent.length, 0);
+  assert.equal(postMountInputsIfReady(target, origin, ready, inputs(image, cue))?.discImage, image);
+  assert.equal(await (sent[0] as { discImage: Blob }).discImage.text(), "data");
+  assert.equal(postMountInputsIfReady(target, origin, ready, inputs(iso))?.discImage, iso);
+  const legacy = reduceLiveRuntimeMessage(INITIAL_LIVE_RUNTIME_STATE, { type: "bof3:ready" });
+  assert.equal(postMountInputsIfReady(target, origin, legacy, inputs(image))?.discImage, undefined);
+
+  const receipt = { type: "bof3:mounted", mounted: 1, discImage: true } as const;
+  assert.equal(reduceLiveRuntimeMessage(ready, receipt).inputsMounted, false);
+  assert.equal(reduceLiveRuntimeMessage(ready, { ...receipt, fallback: true }).inputsMounted, false);
+  const mounted = reduceLiveRuntimeMessage(ready, { ...receipt, fallback: false });
+  assert.equal(mounted.inputsMounted, true);
+  assert.equal(mounted.discImageMounted, true);
+  assert.equal(postMountInputsIfReady(target, origin, { ...mounted, liveSupported: false }, inputs(image), { live: true }), null);
+  assert.equal(postMountInputsIfReady(target, origin, mounted, inputs(image), { live: true })?.live, true);
+  const live = reduceLiveRuntimeMessage(mounted, { ...receipt, fallback: false, live: true });
+  const status = { type: "bof3:live-state", ok: true, phase: "Field", backend: "gpu", running: true, ticks: 25 } as const;
+  assert.equal(reduceLiveRuntimeMessage(mounted, status).player, undefined);
+  const playing = reduceLiveRuntimeMessage(live, status);
+  assert.equal(playing.player?.ticks, 25);
+  const stopped = reduceLiveRuntimeMessage(playing, { type: "bof3:live-state", ok: false, terminated: true, error: "Stopped" });
+  assert.equal(stopped.inputsMounted, false);
+  assert.equal(stopped.player, undefined);
+});
+
+test("preview examples fit the runtime budget and invalid commands never reach the player", () => {
+  for (const example of Object.values(PREVIEW_EXAMPLES)) {
+    assert.deepEqual(parsePreviewScript(JSON.stringify(example)).steps, example);
+  }
+  assert.ok(parsePreviewScript("[").error);
+  assert.ok(parsePreviewScript(" ".repeat(131073)).error);
+  assert.equal(validatePreviewSteps([{ ticks: 7200, input: 0xffffffff }]).ticks, 7200);
+  for (const steps of [
+    [], [{ ticks: 0 }], [{ ticks: 1.5 }], [{ ticks: 10, input: -1 }], [{ ticks: 1, input: 2 ** 32 }],
+    [{ ticks: 7200 }, { ticks: 1 }], [{ command: "shutdown" }], Array(65).fill({ command: "status" }),
+    [{ ticks: 1, command: "status" }], [{ command: "status; warp 1" }], Array(513).fill({ ticks: 1 }),
+  ]) assert.ok(validatePreviewSteps(steps).error);
+});
+
+test("OPFS cached disc and scene launch never push into embedded WASM iframe before bof3:ready -> bof3:mounted handshake", (t) => {
   const cachedInputs: StudioInputsState = {
     ...EMPTY_INPUTS_STATE,
     disc: attachDiscFiles(
@@ -1077,7 +1174,7 @@ test("OPFS cached disc and scene launch never push into embedded WASM iframe bef
       sent.push({ message: structuredClone(message), targetOrigin });
     },
   };
-  const origin = "https://previews.bof3.example";
+  const origin = localStudio(t);
 
   // 1. Before bof3:ready (Emscripten Module.onRuntimeInitialized not fired yet): 0 messages allowed
   assert.equal(canMountRuntimeInputs(INITIAL_LIVE_RUNTIME_STATE), false);
@@ -1119,6 +1216,41 @@ test("OPFS cached disc and scene launch never push into embedded WASM iframe bef
   assert.equal(postMountInputsIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, cachedInputs), null);
   assert.equal(postLaunchSceneIfReady(fakeWindow, origin, INITIAL_LIVE_RUNTIME_STATE, stage), null);
   assert.equal(sent.length, 2);
+
+  const replay = { steps: [{ ticks: 15 }, { command: "status" }], requestId: "test" };
+  const supported = { ...mountedState, previewSupported: true, discImageMounted: true };
+  for (const state of [mountedState, { ...supported, liveMounted: true }]) {
+    assert.equal(postLaunchSceneIfReady(fakeWindow, origin, state, stage, undefined, replay), null);
+  }
+  assert.equal(postLaunchSceneIfReady(fakeWindow, "*", supported, stage, undefined, replay), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, origin, supported, stage), null);
+  assert.equal(postLaunchSceneIfReady(fakeWindow, "http://localhost:8765", supported, stage, undefined, replay), null);
+  for (const ticks of [0, 1.5, 7201]) {
+    assert.equal(postLaunchSceneIfReady(fakeWindow, origin, supported, stage, undefined, { ...replay, steps: [{ ticks }] }), null);
+  }
+  assert.equal(sent.length, 2);
+  const preview = postLaunchSceneIfReady(fakeWindow, origin, supported, { ...stage, aspect: "off" }, undefined, replay);
+  assert.ok(preview?.type === "bof3:preview");
+  assert.deepEqual(preview.payload, { ...replay, paused: true, preset: stage.preset, aspect: "4:3" });
+  const result = {
+    type: "bof3:preview", ok: true, requestId: "test", paused: true, ticks: 15, digest: "a".repeat(64),
+    phase: "Field", fallback: false, preset: stage.preset, aspect: "4:3", settingsApplied: true,
+    viewportWidth: 640, viewportHeight: 480, results: [{ command: "status", message: "area=24" }],
+  } as const;
+  assert.equal(describePreviewReply(preview, { ...result, requestId: "old" }), null);
+  assert.match(describePreviewReply(preview, result)!, /area=24.*tick 15.*640×480/);
+  const rendered = {
+    ...result, presetApplied: true, aspectApplied: true, renderMode: "modern", backend: "webgl2",
+    contentWidth: 480, contentHeight: 360, local_lighting: "mesh_diffuse", local_lighting_revision: "v2",
+    local_shadow_maps: false, local_light_limit: 8, local_lights_active: 3, local_lights_submitted: 5,
+  } as const;
+  assert.match(describePreviewReply(preview, rendered)!, /480×360 content.*webgl2.*3\/8 active lights.*No local shadow maps/);
+  assert.match(describePreviewReply(preview, { ...rendered, aspectApplied: false, aspect: "16:9" })!, /4:3 unsupported.*16:9/);
+  assert.match(describePreviewReply(preview, { ...result, ticks: 16 })!, /failed/);
+  assert.match(describePreviewReply(preview, { ...result, digest: "invalid" })!, /failed/);
+  assert.match(describePreviewReply(preview, {
+    type: "bof3:preview", requestId: "test", ok: false, failedStep: 1, error: "invalid command",
+  })!, /step 2/);
 
   // 5. LiveEngineViewport.svelte enforces the readiness gate and resets handshake on iframeSrc change
   const viewportSrc = readFileSync(join(REPO_ROOT, "src/lib/components/studio/LiveEngineViewport.svelte"), "utf8");

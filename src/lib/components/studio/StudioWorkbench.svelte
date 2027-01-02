@@ -73,11 +73,28 @@
   let matrixLoaded = $state(false);
   let spellsLoaded = $state(false);
 
-  let leftOpen = $state(true);
-  let rightOpen = $state(true);
+  const editing = $derived(urlState.view === "studio" && urlState.tab === "engine");
+  let leftOpen = $derived(!editing);
+  let rightOpen = $derived(!editing);
   let focusMode = $state(untrack(() => urlState.focus));
   let mobileLeftOpen = $state(false);
   let mobileRightOpen = $state(false);
+  const starterScript = "--!strict\nreturn 1 + 1\n";
+  let draft = $state.raw<import("$lib/studio/workspaces/editorClient.ts").StudioDraft>({
+    script: starterScript, savedScript: starterScript, changes: [], cursor: 0, saved: 0,
+  });
+
+  $effect(() => {
+    if (draft.script === draft.savedScript && draft.cursor === draft.saved) return;
+    function protect(ev: BeforeUnloadEvent) {
+      ev.preventDefault();
+      ev.returnValue = true;
+    }
+    window.addEventListener("beforeunload", protect);
+    return () => window.removeEventListener("beforeunload", protect);
+  });
+
+  let editorPanel = $state<import("$lib/studio/types.ts").EditorPanel>("Field");
   let paletteOpen = $state(false);
   let inputsOpen = $state(false);
   let liveMode = $state(untrack(() => urlState.play));
@@ -195,14 +212,16 @@
   // via dynamic import so initial Compare boot keeps 0 bytes of folderStore.ts/streamHost.ts.
   $effect(() => {
     let cancelled = false;
-    if (untrack(() => inputs.disc.kind) !== "none") return;
+    // Discovery and local restore run concurrently. Only an explicit choice outranks a saved local disc.
+    const canRestore = () => inputs.disc.kind === "none" || (inputs.disc.kind === "url" && inputs.disc.origin === "auto");
+    if (!untrack(canRestore)) return;
     void Promise.all([
       import("$lib/studio/folderStore.ts"),
       import("$lib/studio/streamHost.ts"),
     ]).then(async ([folderMod, streamMod]) => {
-      if (cancelled || inputs.disc.kind !== "none") return;
+      if (cancelled || !canRestore()) return;
       const restored = await folderMod.restorePersistedDiscCache();
-      if (cancelled || inputs.disc.kind !== "none") return;
+      if (cancelled || !canRestore()) return;
       if (restored.source === "opfs") {
         const meta = folderMod.toOpfsCacheMeta(restored.manifest);
         if (restored.manifest.kind === "folder") {
@@ -235,34 +254,45 @@
     };
   });
 
-  // Probe explicit query/persisted server OR automatic /api/v1/* on non-github.io hosts
+  // A URL override owns this session. A stale saved server can fall back to this host.
   $effect(() => {
     let cancelled = false;
-    const currentServer = untrack(() => inputs.studioServer);
-    if (currentServer.kind === "connected" && currentServer.url) {
-      void discoverStudioServer(currentServer.url, {
-        autoDetected: false,
-        origin: currentServer.origin ?? "user",
-      }).then((server) => {
-        if (cancelled || server.kind !== "connected") return;
-        inputs = autoWireStudioServer(inputs, server);
-      });
-      return () => {
-        cancelled = true;
-      };
+    let initial = untrack(() => inputs.studioServer);
+    const superseded = () => cancelled || inputs.studioServer !== initial;
+
+    async function connect() {
+      const { hostname, origin } = window.location;
+      let base = defaultStudioServerBase(window.isSecureContext, origin);
+      if (initial.kind === "connected" && initial.url) {
+        const server = await discoverStudioServer(initial.url, { origin: initial.origin ?? "user" });
+        if (superseded()) return;
+        if (server.kind === "connected") {
+          inputs = autoWireStudioServer(inputs, server);
+          return;
+        }
+        if (initial.origin === "query") return;
+
+        inputs.studioServer = { kind: "none" };
+        initial = inputs.studioServer;
+        if (origin === "null") return;
+        base = "";
+      }
+      if (hostname.endsWith(".github.io")) return;
+      const server = await discoverStudioServer(base, { autoDetected: true, origin: "auto" });
+      if (!superseded() && server.kind === "connected") inputs = autoWireStudioServer(inputs, server);
     }
 
-    const host = window.location.hostname;
-    if (host.endsWith(".github.io")) return;
-    const base = defaultStudioServerBase(window.isSecureContext, window.location.origin);
-    void discoverStudioServer(base, { autoDetected: true, origin: "auto" }).then((server) => {
-      if (cancelled || server.kind !== "connected") return;
-      inputs = autoWireStudioServer(inputs, server);
-    });
+    void connect();
     return () => {
       cancelled = true;
     };
   });
+
+  function preventFileNavigation(event: DragEvent) {
+    if (!event.defaultPrevented && event.dataTransfer?.types.includes("Files")) {
+      event.preventDefault();
+    }
+  }
 
   async function ensureMatrixLoaded() {
     if (matrixLoaded) return;
@@ -553,6 +583,14 @@
     return null;
   });
 
+  const nativeEditor = $derived(inputs.studioServer.kind === "connected" && inputs.studioServer.nativeEditor);
+  const selectedArea = $derived.by(() => {
+    if (activeAsset?.entry?.repro?.area !== undefined) return activeAsset.entry.repro.area;
+    const scene = activeAsset?.entry?.scene;
+    const match = scene && /^area[_/](\d+)$/i.exec(scene);
+    return match ? Number(match[1]) : undefined;
+  });
+
   // Share payload for Header ShareMenu
   const sharePayload = $derived.by<SharePayload>(() => {
     if (urlState.view === "spells" && activeSpell) {
@@ -576,7 +614,7 @@
       };
     }
     return {
-      title: activeAsset?.title ?? (activeTrack ? cleanDisplayTitle(activeTrack.title) : "BOF3 Previews"),
+      title: activeAsset?.title ?? (activeTrack ? cleanDisplayTitle(activeTrack.title) : "BOF3 Studio"),
       subtitle: activeTrack ? cleanDisplayTitle(activeTrack.title) : undefined,
       pr: activeTrack?.pr,
       domain: activeTrack?.category,
@@ -678,7 +716,7 @@
 
   function handleSwitchView(v: AppView) {
     liveMode = false;
-    updateUrl({ view: v, play: false }, true);
+    updateUrl({ view: v, play: false, ...(v === "studio" && nativeEditor ? { tab: "engine" } : {}) }, true);
   }
 
   function handleSelectProject(p: ProjectId) {
@@ -747,18 +785,9 @@
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const STUDIO_TAB_LABELS: Record<string, string> = {
-    overview: "Overview & Layers",
-    catalog: "Catalog",
-    engine: "Live Engine WS",
-    scaling: "Scaling Sim",
-    mods: "Render & Mods",
-    "local-disc": "Local Disc",
-  };
-
   const breadcrumbDomain = $derived(
     urlState.view === "studio"
-      ? "Studio"
+      ? ""
       : urlState.view === "spells"
         ? "Spells & VFX"
         : urlState.view === "matrix"
@@ -778,7 +807,7 @@
 
   const breadcrumbAsset = $derived(
     urlState.view === "studio"
-      ? (STUDIO_TAB_LABELS[urlState.tab ?? "overview"] ?? "Overview & Layers")
+      ? ""
       : urlState.view === "spells"
         ? (activeSpell?.name ?? "")
         : urlState.view === "matrix"
@@ -864,6 +893,8 @@
     return () => window.removeEventListener("focus", checkVersion);
   });
 </script>
+
+<svelte:window ondragover={preventFileNavigation} ondrop={preventFileNavigation} />
 
 <ModeWatcher defaultMode="dark" disableHeadScriptInjection={true} />
 <Toaster position="bottom-right" />
@@ -1066,7 +1097,11 @@
           {:else if urlState.view === "studio"}
             {#if StudioWorkspaceComp}
               <StudioWorkspaceComp
+                tracks={initialData.tracks}
+                bind:draft
+                bind:editorPanel
                 {inputs}
+                suggestedArea={urlState.track || urlState.item ? selectedArea : undefined}
                 activeTab={urlState.tab}
                 onSelectTab={(tab) => updateUrl({ view: "studio", tab })}
                 onOpenInputs={() => (inputsOpen = true)}
@@ -1078,6 +1113,8 @@
             {/if}
           {:else}
             <CompareWorkspace
+              onEdit={() => { editorPanel = "Field"; }}
+              suggestedArea={nativeEditor ? selectedArea : undefined}
               {activeTrack}
               shorts={projectShorts}
               {activeAssetKey}
@@ -1244,6 +1281,10 @@
       open={paletteOpen}
       items={paletteItems}
       onOpenChange={(o) => (paletteOpen = o)}
+      onEdit={nativeEditor ? (panel) => {
+        editorPanel = panel;
+        handleSwitchView("studio");
+      } : undefined}
       onSelect={handleSelectPaletteItem}
     />
   {/if}

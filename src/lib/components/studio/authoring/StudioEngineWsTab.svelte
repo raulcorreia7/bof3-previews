@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { DEFAULT_REPLAY_FRAMES, EDITOR_PANELS, type EditorPanel } from "$lib/studio/types.ts";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import PauseIcon from "@lucide/svelte/icons/pause";
   import PlayIcon from "@lucide/svelte/icons/play";
   import PlusIcon from "@lucide/svelte/icons/plus";
   import Redo2Icon from "@lucide/svelte/icons/redo-2";
+  import SettingsIcon from "@lucide/svelte/icons/settings";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import SkipForwardIcon from "@lucide/svelte/icons/skip-forward";
   import SquareIcon from "@lucide/svelte/icons/square";
@@ -15,7 +17,13 @@
   import * as Card from "$lib/components/ui/card/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { decodeB3frPacket } from "$lib/studio/b3fr.ts";
-  import { EditorWorkspaceClient } from "$lib/studio/workspaces/editorClient.ts";
+  import {
+    EDITOR_BUTTONS,
+    EditorWorkspaceClient,
+    toggleEditorButton,
+    type EditorButton, type StudioDraft, type FieldProjection, type Geometry,
+    type EditorRenderer,
+  } from "$lib/studio/workspaces/editorClient.ts";
   import {
     ENGINE_EDITOR_ABI_VERSION,
     ENGINE_EDITOR_SYMBOLS,
@@ -24,24 +32,60 @@
     type EngineStatusResponse,
     type LuauTemplateKind,
   } from "$lib/studio/workspaces/schema.ts";
-  import type { StudioApiClient } from "$lib/studioInputs.ts";
+  import type { StudioApiClient, StudioCapabilities } from "$lib/studioInputs.ts";
+
+  import StudioSceneTools from "./StudioSceneTools.svelte";
+  import StudioField from "./StudioField.svelte";
 
   interface Props {
+    workspaces: import("svelte").Snippet;
+    tracks: import("$lib/model.ts").PreviewTrack[];
+    panel: EditorPanel;
+    draft: StudioDraft;
+    suggestedArea?: number;
     client: StudioApiClient;
     serverBaseUrl: string;
-    connected: boolean;
+    capabilities: StudioCapabilities;
   }
 
-  let { client, serverBaseUrl, connected }: Props = $props();
+  let { client, serverBaseUrl, capabilities, workspaces, tracks, draft = $bindable(), panel = $bindable(), suggestedArea }: Props = $props();
 
+  const connected = $derived(capabilities.available);
+  const native = $derived(capabilities.engineBackend === "dynamic_ffi");
+  const readOnly = $derived(native && capabilities.binaryWs === false);
   const editor = $derived(new EditorWorkspaceClient({ baseUrl: serverBaseUrl }));
 
+  let reference = $state("");
+  let split = $state(50);
+
+  let handles = $state(false);
+  let projection = $state.raw<FieldProjection | null>(null);
+  let mesh = $state.raw<Geometry | null>(null);
+  let sceneEditor = $state<ReturnType<typeof StudioField>>();
   let canvasEl = $state<HTMLCanvasElement | null>(null);
   let wsStatus = $state<"disconnected" | "connecting" | "live" | "fallback">("disconnected");
   let frameIndex = $state(0);
   let playMode = $state("stopped");
   let lastBytes = $state(0);
   let ws: WebSocket | null = null;
+  const directions = ["Up", "Left", "Right", "Down"] as const;
+  const actions = ["Confirm", "Cancel", "Menu"] as const;
+  const rendererModes = ["software", "gpu"] as const;
+  const renderers = { software: "Grid", gpu: "GPU" } as const;
+  let padOpen = $state(false);
+  let held = $state(0);
+  let padBusy = $state(false);
+  let padOwner: EditorWorkspaceClient | null = null;
+  let padRevision = 0;
+  let padError = $state("");
+  let renderer = $state<EditorRenderer | null>(null);
+  const editing = $derived(panel === "Field" && renderer === "gpu" && playMode !== "playing" && !reference);
+  const showHandles = $derived(handles && editing);
+  let rendererBusy = $state(false);
+  let rendererError = $state("");
+  const busy = $derived(padBusy || rendererBusy);
+  const heldLabel = $derived(Object.entries(EDITOR_BUTTONS)
+    .filter(([, bit]) => held & bit).map(([name]) => name).join(" + ") || "Neutral");
 
   let status = $state<EngineStatusResponse | null>(null);
   let timeScale = $state(1.0);
@@ -57,25 +101,80 @@
 
   let assetReloadPath = $state("media/materials/render.toml");
   let luauKind = $state<LuauTemplateKind>("render_lighting");
-  let luauSource = $state("--!strict\nreturn 1 + 1\n");
+  const luauSource = $derived(draft.script);
+  function setScript(source: string, saved = false) {
+    draft = { ...draft, script: source, savedScript: saved ? source : draft.savedScript };
+  }
+  function canReplaceScript() {
+    return draft.script === draft.savedScript || window.confirm("Replace your unsaved script?");
+  }
+  let scriptInput = $state<HTMLInputElement>();
   let luauStatus = $state("");
   let consoleCmd = $state("help");
   let consoleReply = $state("");
   let logs = $state<EngineLogEntry[]>([]);
 
+  async function setHeld(mask: number, owner = editor) {
+    const revision = ++padRevision;
+    padBusy = true;
+    padOwner = mask ? owner : null;
+    const result = await owner.execCommand(`editor.input ${mask}`);
+    if (revision !== padRevision) return;
+    const accepted = result?.ok && result.reply === "ok";
+    const reset = !accepted && mask ? await owner.execCommand("editor.input 0") : null;
+    if (revision !== padRevision) return;
+    padBusy = false;
+    if (owner !== editor) return;
+    if (accepted) {
+      held = mask;
+      padError = "";
+      return;
+    }
+    if (reset?.ok && reset.reply === "ok") {
+      held = 0;
+      padOwner = null;
+      padError = "Input rejected. The pad is neutral.";
+    } else {
+      padOwner = owner;
+      padError = "Input unconfirmed. Clear the pad or stop playback.";
+    }
+  }
+
+  function releasePad() {
+    if (padOwner) void setHeld(0, padOwner);
+  }
+
+  async function switchRenderer(mode: EditorRenderer) {
+    const owner = editor;
+    rendererBusy = true;
+    const result = await owner.execCommand(`editor.renderer ${mode}`);
+    if (owner !== editor) return;
+    rendererBusy = false;
+    if (result?.ok && result.reply === "ok") {
+      renderer = mode;
+      rendererError = "";
+    } else {
+      rendererError = `${renderers[mode]} preview unavailable. ${result?.reply || "Check the editor connection."}`;
+    }
+  }
+
   async function refreshEditorState() {
     if (!connected) return;
+    const owner = editor;
     const [st, ents, hist, drained] = await Promise.all([
       editor.getEngineStatus(),
       editor.listEntities(),
       editor.getHistory(),
       editor.drainLogs(),
     ]);
+    if (owner !== editor) return;
     if (st) {
       status = st;
-      playMode = st.mode;
       timeScale = st.time_scale;
-      frameIndex = st.metrics?.frame_index ?? frameIndex;
+      if (wsStatus !== "live") {
+        playMode = st.mode;
+        frameIndex = st.metrics?.frame_index ?? frameIndex;
+      }
     }
     entities = ents;
     if (hist) {
@@ -163,8 +262,8 @@
 
   async function loadLuauTemplate() {
     const tpl = await editor.getLuauTemplate(luauKind, "studio.live");
-    if (tpl) {
-      luauSource = tpl.source;
+    if (tpl && canReplaceScript()) {
+      setScript(tpl.source);
       luauStatus = `Loaded ${tpl.filename}`;
     }
   }
@@ -184,7 +283,7 @@
 
   async function handleEvalLuau() {
     const res = await editor.execScript(luauSource);
-    luauStatus = res?.ok ? `Executed: ${JSON.stringify(res.result ?? "ok")}` : "Script execution failed";
+    luauStatus = res?.ok ? "Script ran in the live preview." : res?.error ?? "Script execution failed";
     if (res?.logs && res.logs.length > 0) {
       logs = [...res.logs, ...logs].slice(0, 40);
     }
@@ -194,12 +293,25 @@
   async function handleConsoleExec() {
     const cmd = consoleCmd.trim();
     if (!cmd) return;
+    if (padOwner && /^editor\.input\b/.test(cmd)) {
+      consoleReply = "Clear held input before sending a manual mask.";
+      return;
+    }
     const res = await editor.execCommand(cmd);
     consoleReply = res?.reply ?? "Command failed";
+    if (res?.ok && /^editor\.renderer\b/.test(cmd)) {
+      const current = res.reply === "ok" ? cmd.split(/\s+/)[1] : res.reply;
+      if (current === "software" || current === "gpu") {
+        renderer = current;
+        rendererError = "";
+      }
+    }
     await refreshEditorState();
   }
 
   function sendCommand(op: string, extra: Record<string, unknown> = {}) {
+    if (readOnly) return;
+    if (extra.action === "stop") releasePad();
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ op, ...extra }));
       if (op === "mode") void refreshEditorState();
@@ -219,11 +331,12 @@
   });
 
   $effect(() => {
-    if (!connected || typeof WebSocket === "undefined") {
+    if (!connected || readOnly || typeof WebSocket === "undefined") {
       wsStatus = "disconnected";
       return;
     }
-    const url = client.buildEngineWsUrl(320, 180, 30);
+    const url = client.buildEngineWsUrl(native ? 640 : 320, native ? 360 : 180, 30);
+    if (native) void switchRenderer("gpu");
     if (!url) return;
 
     wsStatus = "connecting";
@@ -232,10 +345,11 @@
     ws = socket;
 
     socket.onopen = () => {
+      if (ws !== socket) return;
       wsStatus = "live";
     };
     socket.onmessage = (ev) => {
-      if (!(ev.data instanceof ArrayBuffer)) return;
+      if (ws !== socket || !(ev.data instanceof ArrayBuffer)) return;
       const packet = decodeB3frPacket(ev.data);
       if (!packet || packet.format !== "rgba8" || !canvasEl) return;
       if (canvasEl.width !== packet.width || canvasEl.height !== packet.height) {
@@ -244,62 +358,93 @@
       }
       const ctx = canvasEl.getContext("2d");
       if (!ctx) return;
-      const pixels = new Uint8ClampedArray(packet.payload.byteLength);
-      pixels.set(packet.payload);
-      ctx.putImageData(new ImageData(pixels, packet.width, packet.height), 0, 0);
+      ctx.putImageData(new ImageData(packet.payload, packet.width, packet.height), 0, 0);
       frameIndex = packet.frameIndex;
       playMode = packet.mode;
       lastBytes = ev.data.byteLength;
     };
     socket.onerror = () => {
+      if (ws !== socket) return;
+      releasePad();
       wsStatus = "fallback";
     };
     socket.onclose = () => {
-      if (ws === socket) ws = null;
+      if (ws !== socket) return;
+      releasePad();
+      ws = null;
       if (wsStatus === "live") wsStatus = "disconnected";
     };
 
     return () => {
+      releasePad();
+      held = 0;
+      reference = "";
+      renderer = null;
+      rendererBusy = false;
+      rendererError = "";
+      padError = "";
       socket.close();
       if (ws === socket) ws = null;
     };
   });
 </script>
 
-<div class="mx-auto max-w-6xl space-y-3 text-xs">
-  <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-card/70 px-3 py-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <Badge variant={wsStatus === "live" ? "default" : "outline"} class="font-mono text-[10px]">
-        WS: {wsStatus}
-      </Badge>
-      <Badge variant="secondary" class="font-mono text-[10px]">
-        ABI v{ENGINE_EDITOR_ABI_VERSION} ({ENGINE_EDITOR_SYMBOLS.length} symbols)
-      </Badge>
-      <span class="font-mono text-[11px] text-muted-foreground">
-        mode={playMode} frame=#{frameIndex} entities={status?.metrics.entity_count ?? entities.length} reloads={status?.metrics.hot_reload_count ?? 0} pkt={lastBytes} B
-      </span>
-    </div>
+<svelte:window onblur={releasePad} onpagehide={releasePad} />
+<svelte:document onvisibilitychange={() => { if (document.hidden) releasePad(); }} />
 
-    <div class="flex flex-wrap items-center gap-1">
-      <Button variant="outline" size="xs" title="Play PIE" onclick={() => sendCommand("mode", { action: "play" })}>
-        <PlayIcon class="size-3" />
-      </Button>
-      <Button variant="outline" size="xs" title="Pause PIE" onclick={() => sendCommand("mode", { action: "pause" })}>
-        <PauseIcon class="size-3" />
-      </Button>
-      <Button variant="outline" size="xs" title="Step 1 Frame" onclick={() => sendCommand("mode", { action: "step" })}>
-        <SkipForwardIcon class="size-3" />
-      </Button>
-      <Button variant="outline" size="xs" title="Reset / Stop PIE" onclick={() => sendCommand("mode", { action: "stop" })}>
+{#snippet lifecycle()}
+      <Button variant="outline" size="xs" title="Stop" onclick={() => sendCommand("mode", { action: "stop" })}>
         <SquareIcon class="size-3" />
       </Button>
       <Button variant="outline" size="xs" title="Hot Reload" onclick={() => sendCommand("mode", { action: "hot_reload" })}>
         <RefreshCwIcon class="size-3" />
       </Button>
-      <Button variant="outline" size="xs" title="Replay 15 frames over WS" onclick={() => sendCommand("replay", { frames: 15 })}>
-        <span>15f</span>
+{/snippet}
+
+{#snippet padButton(name: EditorButton)}
+  <Button
+    size="sm"
+    variant={held & EDITOR_BUTTONS[name] ? "default" : "outline"}
+    class="min-h-11 min-w-11 sm:min-h-8"
+    aria-pressed={Boolean(held & EDITOR_BUTTONS[name])}
+    disabled={busy || wsStatus !== "live"}
+    onclick={() => void setHeld(toggleEditorButton(held, name))}
+  >
+    {name}
+  </Button>
+{/snippet}
+
+<div class="mx-auto max-w-[1500px] space-y-1.5 text-xs sm:space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      {@render workspaces()}
+      <Badge class={wsStatus === "live" ? "max-sm:sr-only" : ""} variant={wsStatus === "live" ? "default" : "outline"}>
+        {readOnly ? "Read-only" : wsStatus === "live" ? "Live preview" : wsStatus}
+      </Badge>
+      {#if playMode === "playing"}<span class="max-sm:sr-only">Playing</span>{/if}
+      {#if playMode === "paused"}<span class="max-sm:sr-only">Paused · Frame {frameIndex}</span>{/if}
+      {#if draft.saved !== draft.cursor}<span class="max-sm:sr-only">Unexported edits</span>{/if}
+      {#if draft.savedScript !== draft.script}<span class="max-sm:sr-only">Unsaved script</span>{/if}
+    </div>
+
+    <fieldset disabled={readOnly || busy} aria-label="Playback" class="flex min-w-0 flex-wrap items-center gap-0.5 disabled:opacity-50 sm:gap-1 max-sm:[&_button]:min-h-11 max-sm:[&_button]:min-w-11">
+      {#if playMode === "playing"}
+        <Button variant="outline" size="xs" title="Pause" onclick={() => sendCommand("mode", { action: "pause" })}>
+          <PauseIcon class="size-3" />
+        </Button>
+      {:else}
+        <Button variant="outline" size="xs" title="Play" onclick={() => sendCommand("mode", { action: "play" })}>
+          <PlayIcon class="size-3" />
+        </Button>
+      {/if}
+      <Button variant="outline" size="xs" title="Step 1 Frame" onclick={() => sendCommand("mode", { action: "step" })}>
+        <SkipForwardIcon class="size-3" />
       </Button>
-      <div class="mx-1 h-4 w-px bg-border"></div>
+      <div class={["flex gap-1", native && "max-sm:hidden"]}>{@render lifecycle()}</div>
+      <Button variant="outline" size="xs" title={`Replay ${DEFAULT_REPLAY_FRAMES} frames over WS`} onclick={() => sendCommand("replay", { frames: DEFAULT_REPLAY_FRAMES })}>
+        <span>{DEFAULT_REPLAY_FRAMES}f</span>
+      </Button>
+      {#if !native || status?.capabilities.runtime_control.set_time_scale}
       {#each [0.5, 1, 2] as scale (scale)}
         <Button
           variant={Math.abs(timeScale - scale) < 0.01 ? "secondary" : "ghost"}
@@ -318,24 +463,220 @@
         <Redo2Icon class="size-3" />
         <span>{redoCount}</span>
       </Button>
-    </div>
+      {/if}
+    </fieldset>
   </div>
 
-  <div class="flex aspect-video max-h-[340px] w-full items-center justify-center overflow-hidden rounded-lg border bg-black">
-    {#if connected}
+  <div class={["grid min-w-0 items-start gap-3", { editing: native && !readOnly }]}>
+    <div class="min-w-0 space-y-2 lg:sticky lg:top-0">
+  <div class="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border bg-black">
+    {#if readOnly}
+      <img src={client.buildEngineFrameUrl()} alt="Read-only engine frame" class="h-full w-full object-contain [image-rendering:pixelated]" />
+    {:else if connected}
       <canvas
         bind:this={canvasEl}
         width="320"
         height="180"
         class="h-full w-full object-contain [image-rendering:pixelated]"
       ></canvas>
+      {#if native && renderer === "gpu" && sceneEditor}
+        <button type="button" class="absolute inset-0 w-full cursor-crosshair"
+          aria-label="Select a model or tile in the live view"
+          onclick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = event.detail ? (event.clientX - rect.left) / rect.width : 0.5;
+            const y = event.detail ? (event.clientY - rect.top) / rect.height : 0.5;
+            panel = "Field";
+            void sceneEditor?.selectVisible(x, y, rect.width);
+          }}></button>
+      {/if}
+      {#if editing && (mesh || projection)}
+        <StudioSceneTools {mesh} {projection} {handles} nudge={(axis, delta) => sceneEditor?.nudge(axis, delta)} />
+      {/if}
+      {#if rendererBusy}
+        <div class="absolute inset-0 grid place-items-center bg-background">Loading game view…</div>
+      {/if}
+      {#if reference}
+        <img src={reference} alt="Before editing"
+          class="absolute inset-0 size-full object-contain [image-rendering:pixelated]"
+          style:clip-path={`inset(0 ${100 - split}% 0 0)`} />
+        <span class="absolute inset-y-0 w-px bg-white" style:left={`${split}%`}></span>
+      {/if}
     {:else}
       <span class="text-muted-foreground">Connect a Rust Studio Server for live B3FR binary WebSocket frames and Engine Editor live-edit controls.</span>
     {/if}
   </div>
 
-  {#if connected}
-    <div class="grid gap-3 lg:grid-cols-2">
+  {#if connected && !readOnly}
+    <div class="flex flex-wrap items-center gap-2 max-sm:[&_button]:min-h-11">
+      <Button size="sm" variant="outline" disabled={!canvasEl || wsStatus !== "live"}
+        onclick={() => { reference = canvasEl?.toDataURL() ?? ""; split = 50; }}>
+        {reference ? "Replace reference" : "Pin before"}
+      </Button>
+      {#if native && !reference}
+        <Button size="sm" class="max-sm:capitalize" aria-label={handles ? "Hide handles" : "Show handles"} variant={handles ? "secondary" : "outline"} aria-pressed={handles}
+          disabled={renderer !== "gpu" || playMode === "playing"} onclick={() => { panel = "Field"; handles = !handles; }}>
+          <span class="max-sm:sr-only">{handles ? "Hide" : "Show"} </span>handles
+        </Button>
+      {/if}
+      {#if native}
+        <Button size="sm" variant="outline" aria-expanded={padOpen} class="max-sm:min-h-11"
+          onclick={() => { padOpen = !padOpen; if (!padOpen) releasePad(); }}>
+          Pad {padOpen ? "−" : "+"}
+        </Button>
+        {#if padOpen || held}
+        <output class="font-medium">{padBusy ? "Sending…" : heldLabel}</output>
+        <Button variant="ghost" size="sm" class="max-sm:min-h-11" disabled={!held && !padError && !padBusy} onclick={() => void setHeld(0)}>Clear</Button>
+        {/if}
+        <details class="ml-auto">
+          <summary class="flex min-h-8 min-w-11 cursor-pointer items-center justify-center gap-1 rounded border px-2 max-sm:min-h-11">
+            <SettingsIcon class="size-4" /><span class="max-sm:sr-only">Preview settings</span>
+          </summary>
+      <fieldset aria-label="Renderer" disabled={busy || wsStatus !== "live"} class="flex flex-wrap items-center gap-1 disabled:opacity-50 max-sm:order-last">
+        <div class="flex gap-1 sm:hidden">{@render lifecycle()}</div>
+        <span>View</span>
+        {#each rendererModes as mode}
+          <Button size="sm" class="max-sm:min-h-11" variant={renderer === mode ? "default" : "outline"}
+            aria-pressed={renderer === mode} onclick={() => void switchRenderer(mode)}>
+            {renderers[mode]}
+          </Button>
+        {/each}
+      </fieldset>
+        </details>
+      {/if}
+      {#if reference}
+        <label class="flex min-w-32 flex-1 items-center gap-1">
+          Before
+          <input type="range" min="0" max="100" bind:value={split} aria-label="Before and live comparison"
+            class="min-w-0 flex-1 accent-neutral-500" />
+          Live
+        </label>
+        <Button size="sm" variant="ghost" onclick={() => reference = ""}>Clear reference</Button>
+      {/if}
+    </div>
+  {/if}
+  {#if native && !readOnly}
+    <div class="space-y-2">
+      {#if showHandles && projection && !mesh}
+        <div role="group" class="flex flex-wrap gap-x-3 text-muted-foreground" aria-label="Outline key">
+          {#if projection.bounds}<span class="border-l-4 pl-1">Selection</span>{/if}
+          {#if projection.actors?.some(actor => actor.party)}<span class="border-l-4 border-dashed pl-1">Party</span>{/if}
+          {#if projection.actors?.some(actor => !actor.party)}<span class="border-l-4 border-dotted pl-1">Other sprites</span>{/if}
+        </div>
+      {/if}
+      {#if padOpen}
+        <div class="grid min-w-0 grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 sm:col-span-2 sm:grid-cols-[auto_auto_1fr]">
+          <fieldset aria-label="Direction" class="grid grid-cols-3 gap-1 [&>button:first-child]:col-start-2 [&>button:nth-child(2)]:col-start-1 [&>button:nth-child(3)]:col-start-3 [&>button:last-child]:col-start-2">
+            {#each directions as name}{@render padButton(name)}{/each}
+          </fieldset>
+          <fieldset aria-label="Actions" class="flex flex-col gap-1 sm:flex-row">
+            {#each actions as name}{@render padButton(name)}{/each}
+          </fieldset>
+          <p class="col-span-2 text-muted-foreground sm:col-span-1">Select buttons to hold during Play, Step or Replay. Clear releases them.</p>
+        </div>
+      {/if}
+      {#if padError}<p role="alert" class="sm:col-span-2">{padError}</p>{/if}
+      {#if rendererError}<p role="alert" class="sm:col-span-2">{rendererError}</p>{/if}
+    </div>
+  {/if}
+
+    </div>
+    {#if connected && !readOnly}
+      <div class="min-w-0 space-y-2">
+        {#if native}
+          <div class="flex flex-wrap gap-1">
+            {#each EDITOR_PANELS as name}
+              <Button size="sm" class="max-sm:min-h-11" variant={panel === name ? "secondary" : "ghost"}
+                aria-pressed={panel === name} onclick={() => panel = name}>{name}</Button>
+            {/each}
+          </div>
+          <div hidden={panel !== "Field"}>
+            {#key editor}
+              <StudioField bind:this={sceneEditor} {tracks} bind:handles {editing} bind:mesh bind:projection bind:draft {serverBaseUrl} {editor} {suggestedArea} onPreview={() => void refreshEditorState()} />
+            {/key}
+          </div>
+        {/if}
+        <div hidden={native && panel !== "Scripts"}>
+      <Card.Root>
+        <Card.Header class="p-3 pb-2">
+          <Card.Title class="text-xs font-semibold">Live scripts</Card.Title>
+          <Card.Description class="text-[11px]">
+            Validate Luau before running it in the current game.
+          </Card.Description>
+        </Card.Header>
+        <Card.Content class="space-y-2.5 p-3 pt-0">
+          <div class="flex gap-1.5">
+            <Input bind:value={assetReloadPath} placeholder="Asset or shader path" class="h-7 flex-1 font-mono text-[11px]" />
+            <Button variant="secondary" size="xs" onclick={() => void handleReloadAsset()}>Reload Asset</Button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <div class="flex items-center gap-1">
+                <select
+                  bind:value={luauKind}
+                  class="h-7 rounded border bg-background px-2 font-mono text-[11px]"
+                >
+                  <option value="render_lighting">render_lighting</option>
+                  <option value="hook_override">hook_override</option>
+                  <option value="enemy_scaling">enemy_scaling</option>
+                  <option value="dev_station">dev_station</option>
+                </select>
+                <Button variant="outline" size="xs" onclick={() => void loadLuauTemplate()}>Template</Button>
+              </div>
+              <div class="flex items-center gap-1">
+                <Button variant="outline" size="xs" onclick={() => void handleValidateLuau()}>Validate</Button>
+                <Button variant="secondary" size="xs" onclick={() => void handleEvalLuau()}>Run live</Button>
+              </div>
+            </div>
+            <textarea
+              aria-label="Luau script" spellcheck="false"
+              value={luauSource}
+              oninput={(e) => { setScript(e.currentTarget.value); luauStatus = ""; }}
+              rows="10"
+              class="w-full rounded border bg-background p-2 font-mono text-xs"
+            ></textarea>
+            <input bind:this={scriptInput} type="file" accept=".luau,.lua" class="hidden" onchange={async (e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = "";
+              if (file && canReplaceScript()) {
+                setScript(await file.text(), true);
+                luauStatus = "Script loaded. Review it before running.";
+              }
+            }} />
+            <Button variant="outline" size="sm" onclick={() => scriptInput?.click()}>Open script</Button>
+            <a download="scene.luau" onclick={() => setScript(luauSource, true)} class="inline-block py-1 underline" href={`data:text/plain;charset=utf-8,${encodeURIComponent(luauSource)}`}>Save script</a>
+            {#if luauStatus}
+              <p role="status" class="break-words text-muted-foreground">{luauStatus}</p>
+            {/if}
+          </div>
+
+          <div class="space-y-1.5 border-t pt-2">
+            <div class="flex gap-1.5">
+              <Input bind:value={consoleCmd} placeholder="DevConsole command (e.g. help, reload)" class="h-7 flex-1 font-mono text-[11px]" />
+              <Button variant="outline" size="xs" class="gap-1" onclick={() => void handleConsoleExec()}>
+                <TerminalIcon class="size-3" />
+                <span>Run</span>
+              </Button>
+            </div>
+            {#if consoleReply}
+              <pre class="max-h-20 overflow-auto rounded bg-muted/60 p-1.5 font-mono text-[10px]">{consoleReply}</pre>
+            {/if}
+            {#if logs.length > 0}
+              <div class="max-h-24 overflow-auto rounded border bg-muted/30 p-1.5 font-mono text-[10px]">
+                {#each logs.slice(0, 12) as entry, idx (idx)}
+                  <div class="truncate">[{entry.level}] {entry.message}</div>
+                {/each}
+              </div>
+            {/if}
+          </div>
+        </Card.Content>
+      </Card.Root>
+        </div>
+        <div hidden={native && panel !== "Inspect"}>
+          <p class="mb-2 font-mono text-[11px] text-muted-foreground">
+            ABI v{ENGINE_EDITOR_ABI_VERSION} · {ENGINE_EDITOR_SYMBOLS.length} symbols · {lastBytes} bytes per frame
+          </p>
       <Card.Root>
         <Card.Header class="flex flex-row items-center justify-between p-3 pb-2">
           <div>
@@ -345,7 +686,7 @@
             </Card.Description>
           </div>
           <div class="flex items-center gap-1">
-            <Button variant="secondary" size="xs" class="gap-1" onclick={() => void handleSpawn()}>
+            <Button variant="secondary" size="xs" disabled={!status?.capabilities.runtime_control.spawn_entity} class="gap-1" onclick={() => void handleSpawn()}>
               <PlusIcon class="size-3" />
               <span>Spawn</span>
             </Button>
@@ -408,69 +749,21 @@
         </Card.Content>
       </Card.Root>
 
-      <Card.Root>
-        <Card.Header class="p-3 pb-2">
-          <Card.Title class="text-xs font-semibold">Shader, Luau & DevConsole Live Reload</Card.Title>
-          <Card.Description class="text-[11px]">
-            Hot-reload assets/shaders, validate --!strict Luau AST, evaluate scripts, and run DevConsole commands.
-          </Card.Description>
-        </Card.Header>
-        <Card.Content class="space-y-2.5 p-3 pt-0">
-          <div class="flex gap-1.5">
-            <Input bind:value={assetReloadPath} placeholder="Asset or shader path" class="h-7 flex-1 font-mono text-[11px]" />
-            <Button variant="secondary" size="xs" onclick={() => void handleReloadAsset()}>Reload Asset</Button>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1">
-              <div class="flex items-center gap-1">
-                <select
-                  bind:value={luauKind}
-                  class="h-7 rounded border bg-background px-2 font-mono text-[11px]"
-                >
-                  <option value="render_lighting">render_lighting</option>
-                  <option value="hook_override">hook_override</option>
-                  <option value="enemy_scaling">enemy_scaling</option>
-                  <option value="dev_station">dev_station</option>
-                </select>
-                <Button variant="outline" size="xs" onclick={() => void loadLuauTemplate()}>Template</Button>
-              </div>
-              <div class="flex items-center gap-1">
-                <Button variant="outline" size="xs" onclick={() => void handleValidateLuau()}>Validate</Button>
-                <Button variant="secondary" size="xs" onclick={() => void handleEvalLuau()}>Eval Live</Button>
-              </div>
-            </div>
-            <textarea
-              bind:value={luauSource}
-              rows="5"
-              class="w-full rounded border bg-background p-2 font-mono text-[10px]"
-            ></textarea>
-            {#if luauStatus}
-              <p class="font-mono text-[10px] text-muted-foreground">{luauStatus}</p>
-            {/if}
-          </div>
-
-          <div class="space-y-1.5 border-t pt-2">
-            <div class="flex gap-1.5">
-              <Input bind:value={consoleCmd} placeholder="DevConsole command (e.g. help, reload)" class="h-7 flex-1 font-mono text-[11px]" />
-              <Button variant="outline" size="xs" class="gap-1" onclick={() => void handleConsoleExec()}>
-                <TerminalIcon class="size-3" />
-                <span>Run</span>
-              </Button>
-            </div>
-            {#if consoleReply}
-              <pre class="max-h-20 overflow-auto rounded bg-muted/60 p-1.5 font-mono text-[10px]">{consoleReply}</pre>
-            {/if}
-            {#if logs.length > 0}
-              <div class="max-h-24 overflow-auto rounded border bg-muted/30 p-1.5 font-mono text-[10px]">
-                {#each logs.slice(0, 12) as entry, idx (idx)}
-                  <div class="truncate">[{entry.level}] {entry.message}</div>
-                {/each}
-              </div>
-            {/if}
-          </div>
-        </Card.Content>
-      </Card.Root>
-    </div>
-  {/if}
+        </div>
+      </div>
+    {/if}
+  </div>
 </div>
+
+<style>
+  .editing {
+    --axis-x: #ff7777;
+    --axis-y: #73df98;
+    --axis-z: #79b4ff;
+  }
+  @media (min-width: 960px) {
+    .editing {
+      grid-template-columns: minmax(0, 1fr) clamp(17rem, 34%, 23rem);
+    }
+  }
+</style>

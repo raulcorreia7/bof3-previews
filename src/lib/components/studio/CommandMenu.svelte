@@ -6,6 +6,7 @@
   import LayersIcon from "@lucide/svelte/icons/layers";
   import SparklesIcon from "@lucide/svelte/icons/sparkles";
   import TagIcon from "@lucide/svelte/icons/tag";
+  import { EDITOR_PANELS, type EditorPanel } from "$lib/studio/types.ts";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import * as Command from "$lib/components/ui/command/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
@@ -13,19 +14,25 @@
   import type { CommandPaletteItem, PaletteItemKind } from "$lib/workbench.ts";
 
   interface Props {
+    onEdit?: (panel: EditorPanel) => void;
     open: boolean;
     items: CommandPaletteItem[];
     onOpenChange: (open: boolean) => void;
     onSelect: (item: CommandPaletteItem) => void;
   }
 
-  let { open, items, onOpenChange, onSelect }: Props = $props();
+  let { open, onEdit, items, onOpenChange, onSelect }: Props = $props();
 
   let query = $state("");
 
   $effect(() => {
     if (!open) query = "";
   });
+
+  const commands = { Field: "Edit field map and 3D models", Scripts: "Write and run Luau scripts", Inspect: "Inspect game entities" };
+  const editorResults = $derived(onEdit
+    ? EDITOR_PANELS.filter(panel => commands[panel].toLowerCase().includes(query.trim().toLowerCase()))
+    : []);
 
   const searcher = $derived(createPaletteSearcher(items));
   const results = $derived(searcher(query, 36));
@@ -84,10 +91,19 @@
 >
   <Command.Input
     bind:value={query}
-    placeholder="Jump to track, #PR, release, matrix, or spell..."
+    placeholder="Find a tool, scene, release, or spell…"
   />
   <Command.List class="max-h-[min(65vh,460px)]">
     <Command.Empty>No matching tracks, PRs, scenes, or spells.</Command.Empty>
+    {#if editorResults.length}
+      <Command.Group heading="Editor">
+        {#each editorResults as panel}
+          <Command.Item value={panel} onSelect={() => { onEdit?.(panel); onOpenChange(false); }}>
+            {commands[panel]}
+          </Command.Item>
+        {/each}
+      </Command.Group>
+    {/if}
     {#each grouped as group (group.kind)}
       <Command.Group heading={group.heading}>
         {#each group.items as item (item.id)}
@@ -100,11 +116,11 @@
               {#if item.kind === "pr"}
                 <GitPullRequestIcon class="size-3.5 shrink-0 text-primary" />
               {:else if item.kind === "release"}
-                <TagIcon class="size-3.5 shrink-0 text-amber-400" />
+                <TagIcon class="size-3.5 shrink-0 text-muted-foreground" />
               {:else if item.kind === "matrix"}
-                <Grid3x3Icon class="size-3.5 shrink-0 text-sky-400" />
+                <Grid3x3Icon class="size-3.5 shrink-0 text-muted-foreground" />
               {:else if item.kind === "spell"}
-                <SparklesIcon class="size-3.5 shrink-0 text-amber-400" />
+                <SparklesIcon class="size-3.5 shrink-0 text-muted-foreground" />
               {:else if item.kind === "project"}
                 <LayersIcon class="size-3.5 shrink-0 text-primary" />
               {:else if item.kind === "scene"}
@@ -132,6 +148,6 @@
       <Kbd>Esc</Kbd>
       <span>Close</span>
     </span>
-    <span class="font-mono">{results.length} matches</span>
+    <span class="font-mono">{results.length + editorResults.length} matches</span>
   </div>
 </Command.Dialog>

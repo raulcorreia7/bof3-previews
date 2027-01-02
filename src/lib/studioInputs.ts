@@ -1,6 +1,9 @@
 // Shallow compatibility facade over the modular Studio core under `src/lib/studio/`.
 export const BOF3_EMBED_PROTOCOL_MESSAGES = [
   "bof3:ready",
+  "bof3:preview",
+  "bof3:live",
+  "bof3:live-state",
   "bof3:mount-inputs",
   "bof3:stage-scene",
   "bof3:apply-settings",

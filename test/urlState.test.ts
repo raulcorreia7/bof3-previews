@@ -305,6 +305,11 @@ test("parseUrlState and buildCanonicalShareUrl support clean /p/<slug>/, /studio
     }),
     "https://raulcorreia7.github.io/bof3-previews/studio/engine/",
   );
+  const selected = { ...studioRoute, track: "source-track", item: "source-track/scene-2" };
+  const shared = new URL(buildCanonicalShareUrl("https://example.com/", selected));
+  assert.equal(parseUrlState(shared.search, "", shared.pathname).item, selected.item);
+  assert.equal(parseUrlState(serializeUrlState(selected)).track, selected.track);
+
   assert.equal(
     buildCanonicalShareUrl("https://raulcorreia7.github.io/bof3-previews/p/old-track/", {
       play: true,

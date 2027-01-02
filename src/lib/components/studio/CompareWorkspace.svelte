@@ -40,6 +40,8 @@
       updater: Partial<UrlState> | ((prev: UrlState) => UrlState),
       push?: boolean,
     ) => void;
+    suggestedArea?: number;
+    onEdit: () => void;
     lightboxOpen?: boolean;
     onLightboxOpenChange?: (open: boolean) => void;
   }
@@ -57,6 +59,8 @@
     onResetFilters,
     urlState,
     onUpdateUrl,
+    suggestedArea,
+    onEdit,
     lightboxOpen = false,
     onLightboxOpenChange,
   }: Props = $props();
@@ -288,6 +292,15 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5">
+        {#if suggestedArea !== undefined}
+          <Button size="sm" variant="outline" class="max-sm:min-h-11"
+            onclick={() => {
+              onEdit();
+              onUpdateUrl({ view: "studio", tab: "engine", track: activeTrack?.id ?? null, play: false }, true);
+            }}>
+            Edit area {suggestedArea}
+          </Button>
+        {/if}
         {#if activeAsset.entry && activeAsset.entry.pairs.length > 1 && !contactGrid}
           <ToggleGroup.Root
             type="single"

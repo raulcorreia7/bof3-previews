@@ -33,6 +33,7 @@ export interface StudioServerHealthResponse {
   slices_available?: boolean;
   mods?: boolean;
   studio?: boolean;
+  native_editor?: boolean;
   default_engine?: string | null;
   defaultEngine?: string | null;
   engineUrl?: string;
@@ -90,6 +91,7 @@ export interface StudioCapabilities {
   studio: boolean;
   workspaces: string[];
   engineBackend?: string;
+  binaryWs?: boolean;
   discAttached: boolean;
   staticUi: boolean;
 }
@@ -354,6 +356,7 @@ export async function probeStudioServer(
     hasDisc,
     hasSlices,
     hasMods,
+    nativeEditor: data.native_editor === true,
     version: data.version,
     autoDetected: Boolean(opts.autoDetected),
     origin,
@@ -652,6 +655,7 @@ export class StudioApiClient {
       studio?: boolean;
       workspaces?: string[];
       engine_backend?: string;
+      binary_ws?: boolean;
       disc_attached?: boolean;
       static_ui?: boolean;
     }>("/api/v1/capabilities");
@@ -662,6 +666,7 @@ export class StudioApiClient {
       studio: true,
       workspaces: Array.isArray(raw.workspaces) ? raw.workspaces : [],
       engineBackend: raw.engine_backend,
+      binaryWs: raw.binary_ws,
       discAttached: Boolean(raw.disc_attached),
       staticUi: Boolean(raw.static_ui),
     };

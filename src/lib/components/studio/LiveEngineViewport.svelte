@@ -31,7 +31,11 @@
     postMountInputsIfReady,
     reduceLiveRuntimeMessage,
     resolveLiveRuntimeUrl,
-    resolveRuntimeOrigin,
+    trustedRuntimeOrigin,
+    isTrustedStudioOrigin,
+    describePreviewReply,
+    parsePreviewScript,
+    PREVIEW_EXAMPLES,
     resolveStudioEmbedUrl,
   } from "$lib/studio/protocol.ts";
   import {
@@ -44,6 +48,11 @@
   } from "$lib/studio/streamHost.ts";
   import {
     type Bof3InboundRuntimeMessage,
+    type Bof3LiveMessage,
+    type Bof3PreviewStep,
+    type Bof3PreviewMessage,
+    type Bof3PreviewReply,
+    DEFAULT_REPLAY_FRAMES,
     type Bof3ReadRangeRequest,
     type Bof3StageScenePayload,
     INITIAL_LIVE_RUNTIME_STATE,
@@ -76,12 +85,51 @@
 
   const runtimeUrl = $derived(resolveLiveRuntimeUrl(inputs));
   const iframeSrc = $derived(resolveStudioEmbedUrl(runtimeUrl));
-  const targetOrigin = $derived(
-    resolveRuntimeOrigin(
-      runtimeUrl,
-      typeof window !== "undefined" ? window.location.href : undefined,
-    ),
-  );
+  const targetOrigin = $derived(trustedRuntimeOrigin(inputs));
+  const replayFrames = $derived(stageScene.vblank ?? DEFAULT_REPLAY_FRAMES);
+  const player = $derived(runtimeState.player);
+  let replaySeq = 0;
+  let controlSeq = 0;
+  let pendingPreview = $state.raw<Bof3PreviewMessage | null>(null);
+  let previewStatus = $state("");
+  let pendingControl = $state("");
+  let expectedMount: "standard" | "image" | "live" | "blocked" = "standard";
+  let scriptOpen = $state(false);
+  let scriptPreset = $state("scene");
+  let scriptAspect = $state("scene");
+  const examples = Object.entries(PREVIEW_EXAMPLES).map(([name, steps]) => ({ name, text: JSON.stringify(steps, null, 2) }));
+  let scriptText = $state(JSON.stringify(PREVIEW_EXAMPLES.Field, null, 2));
+  const selectedExample = $derived(examples.find(example => example.text === scriptText)?.name ?? "");
+  const script = $derived(parsePreviewScript(scriptText));
+
+  function clearPreview() {
+    pendingPreview = null;
+    previewStatus = "";
+  }
+
+  $effect(() => {
+    if (!pendingPreview) return;
+    const timeout = setTimeout(() => {
+      pendingPreview = null;
+      previewStatus = "Preview timed out. Reload the runtime to try again.";
+    }, 60_000);
+    return () => clearTimeout(timeout);
+  });
+
+  function controlPlayer(action: Bof3LiveMessage["action"]) {
+    if (!runtimeState.liveMounted || pendingControl) return;
+    pendingControl = `control-${++controlSeq}`;
+    postToRuntime({ type: "bof3:live", action, requestId: pendingControl });
+  }
+
+  $effect(() => {
+    if (!pendingControl) return;
+    const timeout = setTimeout(() => {
+      pendingControl = "";
+      toast.error("Player did not respond.");
+    }, 30_000);
+    return () => clearTimeout(timeout);
+  });
 
   // Single persistent ByteRangeStreamHost preserves the 32 MiB LRU cache across inputs updates.
   const streamHost = new ByteRangeStreamHost(untrack(() => inputs));
@@ -115,6 +163,9 @@
   // inputs are NEVER pushed into a booting iframe before its own bof3:ready signal.
   $effect(() => {
     void iframeSrc;
+    clearPreview();
+    pendingControl = "";
+    expectedMount = "standard";
     void targetOrigin;
     closeReadChannel();
     runtimeState = { ...INITIAL_LIVE_RUNTIME_STATE };
@@ -151,15 +202,29 @@
     }
   }
 
-  function mountCurrentInputs() {
+  function mountCurrentInputs(live = false) {
     if (!canMountRuntimeInputs(runtimeState)) return;
     closeReadChannel();
     mountSeq += 1;
     lastLaunchKey = "";
-
+    clearPreview();
     const win = iframeEl?.contentWindow;
-    if (typeof MessageChannel !== "undefined") {
-      const channel = new MessageChannel();
+    const channel = typeof MessageChannel !== "undefined" ? new MessageChannel() : null;
+    const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs, {
+      transfer: channel ? [channel.port2] : undefined, live,
+    });
+    expectedMount = !sent ? "blocked" : sent.live ? "live" : sent.discImage ? "image" : "standard";
+    lastMountedInputsKey = inputsMountKey;
+    pendingControl = sent?.live ? "mount" : "";
+    runtimeState = { ...runtimeState, inputsMounted: false, liveMounted: false, player: undefined };
+    if (!sent) {
+      channel?.port1.close();
+      channel?.port2.close();
+      previewStatus = "Choose one BIN or ISO image to mount.";
+      return;
+    }
+    if (channel) {
+      readChannel = channel;
       channel.port1.onmessage = (ev: MessageEvent) => {
         const data = ev.data as Partial<Bof3ReadRangeRequest> | null;
         if (!data || data.type !== "bof3:read-range") return;
@@ -168,22 +233,6 @@
         });
       };
       channel.port1.start();
-      const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs, {
-        transfer: [channel.port2],
-      });
-      if (sent) {
-        readChannel = channel;
-        lastMountedInputsKey = inputsMountKey;
-      } else {
-        channel.port1.onmessage = null;
-        channel.port1.close();
-        channel.port2.close();
-      }
-      return;
-    }
-    const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs);
-    if (sent) {
-      lastMountedInputsKey = inputsMountKey;
     }
   }
 
@@ -195,26 +244,46 @@
       stageScene.id,
       stageScene.preset,
       stageScene.aspect ?? "",
+      replayFrames,
       JSON.stringify(stageScene.videoSettings),
       hasSlices ? "slices" : "direct",
     ].join("|");
   }
 
-  function dispatchCurrentScene(force = false) {
+  function dispatchCurrentScene(mode: "auto" | "reload" | "preview" = "auto", steps?: Bof3PreviewStep[]) {
     if (!canDispatchRuntimeScene(runtimeState)) return;
     const win = iframeEl?.contentWindow;
-    if (!win || !targetOrigin) return;
+    if (!win || !isTrustedStudioOrigin(targetOrigin)) return;
 
     const launchKey = computeLaunchKey();
-    if (!force && launchKey === lastLaunchKey) return;
+    if (mode === "auto" && launchKey === lastLaunchKey) return;
+    if (mode !== "preview" && runtimeState.discImageMounted) {
+      clearPreview();
+      lastLaunchKey = launchKey;
+      return;
+    }
+    clearPreview();
     const sent = postLaunchSceneIfReady(
       win,
       targetOrigin,
       runtimeState,
-      stageScene,
+      steps ? {
+        ...stageScene,
+        preset: scriptPreset === "scene" ? stageScene.preset : scriptPreset,
+        aspect: scriptAspect === "scene" ? stageScene.aspect : scriptAspect,
+      } : stageScene,
       inputs.studioServer,
+      mode === "preview" ? {
+        requestId: `replay-${++replaySeq}`,
+        steps: steps ?? [{ ticks: replayFrames }, { command: "status" }],
+      } : undefined,
     );
-    if (sent) {
+    if (sent?.type === "bof3:preview") {
+      pendingPreview = sent;
+      previewStatus = "Running preview...";
+    } else if (mode === "preview") {
+      previewStatus = "Preview unavailable. Choose a capture between 1 and 7200 ticks.";
+    } else if (sent) {
       lastLaunchKey = launchKey;
     }
   }
@@ -325,7 +394,11 @@
 
   function unloadCurrentState() {
     if (!runtimeState.runtimeReady) return;
-    lastLaunchKey = "";
+    clearPreview();
+    if (runtimeState.discImageSupported && inputs.disc.kind === "local") {
+      onChangeInputs?.({ ...inputs, disc: { kind: "none" } });
+      return;
+    }
     postToRuntime({ type: "bof3:unload-state", reason: "stop" });
   }
 
@@ -337,6 +410,25 @@
 
       const data = event.data as Partial<Bof3InboundRuntimeMessage> | null;
       if (!data || typeof data !== "object" || typeof data.type !== "string") return;
+
+      if (data.type === "bof3:preview") {
+        if (!pendingPreview) return;
+        const result = describePreviewReply(pendingPreview, data as Bof3PreviewReply);
+        if (result !== null) {
+          pendingPreview = null;
+          previewStatus = result;
+        }
+        return;
+      }
+      if (data.type === "bof3:live-state") {
+        if (data.requestId === pendingControl || (pendingControl === "mount" && data.ok)) pendingControl = "";
+        runtimeState = reduceLiveRuntimeMessage(runtimeState, data as Bof3InboundRuntimeMessage);
+        return;
+      }
+      if (data.type === "bof3:mounted") {
+        const kind = data.live ? "live" : data.discImage ? "image" : "standard";
+        if (kind !== expectedMount) return;
+      }
 
       if (data.type === "bof3:read-range") {
         await handleReadRangeMessage(data as Bof3ReadRangeRequest, postToRuntime);
@@ -363,10 +455,15 @@
           runtimeState,
           data as Bof3InboundRuntimeMessage,
         );
+        if (data.type === "bof3:error" && pendingControl === "mount") {
+          toast.error(runtimeState.errorMessage ?? "Live play unavailable.");
+          mountCurrentInputs();
+          return;
+        }
         if (data.type === "bof3:ready") {
           mountCurrentInputs();
         } else if (data.type === "bof3:mounted") {
-          dispatchCurrentScene(true);
+          dispatchCurrentScene("reload");
         }
       }
     };
@@ -392,7 +489,7 @@
     void stageScene.preset;
     void stageScene.aspect;
     if (canDispatchRuntimeScene(runtimeState)) {
-      dispatchCurrentScene(false);
+      dispatchCurrentScene();
     }
   });
 </script>
@@ -451,16 +548,27 @@
           Forget
         </Button>
       {/if}
-      <Button
-        variant="outline"
-        size="xs"
-        class="gap-1"
-        disabled={!canDispatchRuntimeScene(runtimeState)}
-        onclick={() => dispatchCurrentScene(true)}
-      >
-        <PlayIcon class="size-3" />
-        <span>Reload Scene</span>
-      </Button>
+      {#if runtimeState.liveMounted}
+        <Button size="xs" disabled={!!pendingControl} onclick={() => controlPlayer(player?.running ? "pause" : "play")}>
+          {player?.running ? "Pause" : "Play"}
+        </Button>
+        <Button size="xs" variant="outline" disabled={!!pendingControl || player?.running} onclick={() => controlPlayer("step")}>Step</Button>
+        <Button size="xs" variant="outline" disabled={!!pendingControl} onclick={() => controlPlayer("reset")}>Reset</Button>
+        <Button size="xs" variant="outline" onclick={() => mountCurrentInputs()}>Exit live</Button>
+      {:else}
+        {#if runtimeState.liveSupported && runtimeState.discImageMounted}
+          <Button size="xs" disabled={!runtimeState.inputsMounted || !!pendingPreview} onclick={() => mountCurrentInputs(true)}>Play live</Button>
+        {/if}
+        {#if runtimeState.previewSupported}
+          <Button size="xs" variant="outline" disabled={!runtimeState.inputsMounted || !!pendingPreview} onclick={() => dispatchCurrentScene("preview")}>
+            <PlayIcon class="size-3" />Replay {replayFrames} ticks
+          </Button>
+          <Button size="xs" variant="outline" aria-expanded={scriptOpen} onclick={() => scriptOpen = !scriptOpen}>Preview script</Button>
+        {/if}
+        {#if !runtimeState.discImageMounted}
+          <Button size="xs" variant="outline" disabled={!canDispatchRuntimeScene(runtimeState)} onclick={() => dispatchCurrentScene("reload")}>Reload Scene</Button>
+        {/if}
+      {/if}
       <Button
         variant="outline"
         size="xs"
@@ -478,6 +586,30 @@
     </div>
   </div>
 
+  {#if previewStatus}<output class="break-words text-xs">{previewStatus}</output>{/if}
+  {#if scriptOpen && runtimeState.previewSupported && !runtimeState.liveMounted}
+    <div class="space-y-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <select aria-label="Example" value={selectedExample} class="rounded border bg-background p-2"
+          onchange={e => scriptText = examples.find(item => item.name === e.currentTarget.value)?.text ?? scriptText}>
+          <option value="">Custom</option>
+          {#each examples as example}<option value={example.name}>{example.name}</option>{/each}
+        </select>
+        <select aria-label="Preview preset" bind:value={scriptPreset} class="rounded border bg-background p-2">
+          <option value="scene">Scene preset</option>
+          {#each ["vanilla", "modern-hd", "diorama"] as preset}<option>{preset}</option>{/each}
+        </select>
+        <select aria-label="Preview aspect" bind:value={scriptAspect} class="rounded border bg-background p-2">
+          <option value="scene">Scene aspect</option>
+          {#each ["4:3", "16:9", "16:10", "21:9", "32:9"] as aspect}<option>{aspect}</option>{/each}
+        </select>
+        <Button size="xs" disabled={!script.steps || !!pendingPreview || !runtimeState.inputsMounted}
+          onclick={() => dispatchCurrentScene("preview", script.steps)}>Run preview</Button>
+        <span>{script.error ?? `${script.ticks} ticks · ${script.commands} commands`}</span>
+      </div>
+      <textarea class="w-full rounded border bg-background p-2 font-mono" rows="6" aria-label="Preview steps" bind:value={scriptText}></textarea>
+    </div>
+  {/if}
   {#if runtimeState.errorMessage}
     <Alert.Root variant="destructive">
       <AlertCircleIcon class="size-4" />
