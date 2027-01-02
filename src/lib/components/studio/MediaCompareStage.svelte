@@ -26,6 +26,7 @@
 </script>
 
 <script lang="ts">
+  import { studioShortcut, shortcuts } from "$lib/studio/shortcuts.ts";
   import Columns2Icon from "@lucide/svelte/icons/columns-2";
   import DiffIcon from "@lucide/svelte/icons/diff";
   import EyeIcon from "@lucide/svelte/icons/eye";
@@ -640,55 +641,45 @@
     onExpand?.();
   }
 
-  // Stage keyboard shortcuts (Space, ArrowLeft/Right, T, P, ,/., 0, Alt peek, S)
   $effect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
-      const target = ev.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (ev.metaKey || ev.ctrlKey) return;
-
-      if (ev.key === "Alt") {
+      const action = studioShortcut(ev);
+      if (!action) return;
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (action === "peek") {
         altPeek = true;
         return;
       }
-      if (view === "fade" && ev.key === " " && target?.closest("button")) return;
-      if (ev.key === " " && isVideo) {
+      if (view === "fade" && action === "play" && target?.closest("button")) return;
+      if (action === "play" && isVideo) {
         ev.preventDefault();
         togglePlay();
-      } else if (ev.key === "," && isVideo) {
+      } else if (action === "back" && isVideo) {
         ev.preventDefault();
         stepFrame(-1);
-      } else if (ev.key === "." && isVideo) {
+      } else if (action === "forward" && isVideo) {
         ev.preventDefault();
         stepFrame(1);
-      } else if (ev.key === "ArrowLeft" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
+      } else if (action === "left" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
         ev.preventDefault();
         setSplit(localSplit - (ev.shiftKey ? 10 : 2));
-      } else if (ev.key === "ArrowRight" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
+      } else if (action === "right" && (view === "wipe" || view === "vwipe") && !target?.closest('[role="listbox"]')) {
         ev.preventDefault();
         setSplit(localSplit + (ev.shiftKey ? 10 : 2));
-      } else if (ev.key === "0" && (view === "wipe" || view === "vwipe")) {
+      } else if (action === "center" && (view === "wipe" || view === "vwipe")) {
         setSplit(50);
-      } else if ((ev.key === "t" || ev.key === "T") && (hasStillPair || isPairedVideo)) {
+      } else if (action === "blink" && (hasStillPair || isPairedVideo)) {
         if (view !== "blink") onViewChange("blink");
         else blinkShowBefore = !blinkShowBefore;
-      } else if ((ev.key === "p" || ev.key === "P") && onPixelChange) {
+      } else if (action === "pixel" && onPixelChange) {
         onPixelChange(!pixel);
-      } else if ((ev.key === "s" || ev.key === "S") && isVideo && onCopyTimeUrl) {
+      } else if (action === "share" && isVideo && onCopyTimeUrl) {
         const url = onCopyTimeUrl(currentTime);
         void copyToClipboard(url, `Copied link at ${formatTimestamp(currentTime)}`);
       }
     };
     const onKeyUp = (ev: KeyboardEvent) => {
-      if (ev.key === "Alt") altPeek = false;
+      if (ev.key === shortcuts.peek.keys[0]) altPeek = false;
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);

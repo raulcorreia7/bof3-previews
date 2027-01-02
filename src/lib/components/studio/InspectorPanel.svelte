@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shortcuts } from "$lib/studio/shortcuts.ts";
   import CheckIcon from "@lucide/svelte/icons/check";
   import DownloadIcon from "@lucide/svelte/icons/download";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
@@ -557,15 +558,14 @@
   <div class="h-px bg-border"></div>
   <div class="space-y-1 text-[11px] text-muted-foreground">
     <div class="font-semibold tracking-wide uppercase">Shortcuts</div>
-    <div class="grid grid-cols-2 gap-x-2 gap-y-1">
-      <span class="flex items-center justify-between"><span>Jump</span><Kbd>Ctrl K</Kbd></span>
-      <span class="flex items-center justify-between"><span>Focus</span><Kbd>F</Kbd></span>
-      <span class="flex items-center justify-between"><span>Explorer</span><Kbd>[</Kbd></span>
-      <span class="flex items-center justify-between"><span>Inspector</span><Kbd>]</Kbd></span>
-      <span class="flex items-center justify-between"><span>Blink A/B</span><Kbd>T</Kbd></span>
-      <span class="flex items-center justify-between"><span>Pixel 1:1</span><Kbd>P</Kbd></span>
-      <span class="flex items-center justify-between"><span>Play/Pause</span><Kbd>Space</Kbd></span>
-      <span class="flex items-center justify-between"><span>Frame</span><Kbd>, .</Kbd></span>
+    <p>Use Cmd instead of Ctrl on Mac. Edit commands follow the active editor.</p>
+    <div class="grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1">
+      {#each Object.values(shortcuts) as shortcut}
+        <span>{shortcut.label}</span>
+        <span class="flex flex-wrap justify-end gap-1">
+          {#each shortcut.keys as key}<Kbd>{key}</Kbd>{/each}
+        </span>
+      {/each}
     </div>
   </div>
 </aside>

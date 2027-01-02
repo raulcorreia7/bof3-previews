@@ -10,18 +10,17 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import * as Command from "$lib/components/ui/command/index.js";
   import { Kbd } from "$lib/components/ui/kbd/index.js";
-  import { createPaletteSearcher } from "$lib/search.ts";
-  import type { CommandPaletteItem, PaletteItemKind } from "$lib/workbench.ts";
+  import { buildCommandPaletteItems, createPaletteSearcher, type CommandPaletteItem, type PaletteItemKind } from "$lib/search.ts";
 
   interface Props {
     onEdit?: (panel: EditorPanel) => void;
     open: boolean;
-    items: CommandPaletteItem[];
+    sources: Parameters<typeof buildCommandPaletteItems>[0];
     onOpenChange: (open: boolean) => void;
     onSelect: (item: CommandPaletteItem) => void;
   }
 
-  let { open, onEdit, items, onOpenChange, onSelect }: Props = $props();
+  let { open, onEdit, sources, onOpenChange, onSelect }: Props = $props();
 
   let query = $state("");
 
@@ -34,6 +33,7 @@
     ? EDITOR_PANELS.filter(panel => commands[panel].toLowerCase().includes(query.trim().toLowerCase()))
     : []);
 
+  const items = $derived(buildCommandPaletteItems(sources));
   const searcher = $derived(createPaletteSearcher(items));
   const results = $derived(searcher(query, 36));
 

@@ -615,6 +615,67 @@ async function checkDesktopRoutes(desktopCtx: import("playwright-core").BrowserC
   await assertClean("desktop:StudioInputsSheet-clean");
 }
 
+async function checkStudioKeys(context: import("playwright-core").BrowserContext): Promise<void> {
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.routeWebSocket("**/api/v1/studio/engine/ws**", () => {});
+  await page.route("**/api/v1/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/capabilities")) return route.fulfill({ json: { studio: true } });
+    if (path.endsWith("/history")) return route.fulfill({ json: { undo: ["edit"], redo: ["edit"] } });
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+  const guarded = await page.evaluate(() => {
+    const start = location.href;
+    for (const tag of ["input", "textarea", "iframe"]) {
+      const field = document.body.appendChild(document.createElement(tag));
+      field.focus();
+      if (document.activeElement !== field) return false;
+      for (const key of ["1", "2", "3", "4", " ", ",", ".", "ArrowLeft", "ArrowRight", "0", "t", "p", "s", "j", "k", "f"]) {
+        const event = new KeyboardEvent("keydown", { key, cancelable: true });
+        if (!window.dispatchEvent(event) || location.href !== start) return false;
+      }
+      field.remove();
+    }
+    return true;
+  });
+  record("desktop:input-guards", guarded, "Typing and iframe focus leave the stage alone");
+  await page.keyboard.press("f");
+  await page.locator('[aria-label="Exit Focus Mode"]').waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator('[aria-label="Enter Focus Mode"]').waitFor();
+  await page.keyboard.press("Control+k");
+  const palette = page.getByPlaceholder("Find a tool", { exact: false });
+  await palette.waitFor();
+  await page.keyboard.press("Escape");
+  await palette.waitFor({ state: "hidden" });
+  const tabs = ["overview", "sprites", "engine", "data", "audio", "pipeline"];
+  const workspace = page.getByLabel("Studio workspace", { exact: true });
+  for (const [index, tab] of tabs.entries()) {
+    await page.keyboard.press(`Alt+${index + 1}`);
+    await page.waitForFunction(value =>
+      document.querySelector<HTMLSelectElement>('select[aria-label="Studio workspace"]')?.value === value, tab);
+    if (tab === "overview") {
+      await page.getByText("Undo (1)", { exact: true }).waitFor();
+      for (const [key, action] of [["Control+z", "undo"], ["Meta+Shift+z", "redo"], ["Control+y", "redo"]] as const) {
+        const response = page.waitForResponse(`**/history/${action}`);
+        await page.keyboard.press(key);
+        await response;
+      }
+    } else if (tab === "engine") {
+      await page.getByLabel("Luau script").focus();
+      const download = page.waitForEvent("download");
+      await page.keyboard.press("Control+s");
+      const script = await download;
+      record("desktop:save", script.suggestedFilename() === "scene.luau", script.suggestedFilename());
+      await page.getByLabel("Luau script").blur();
+    }
+  }
+  record("desktop:studio-keys", await workspace.inputValue() === "pipeline", "Focus, palette, 6 presets, undo and both redo bindings");
+  await page.close();
+}
+
 async function checkEngineSelection(desktopCtx: import("playwright-core").BrowserContext): Promise<void> {
   // Multi-engine <Select> switching between bof3-enhanced and openbof3
   const multiEnginePage = await desktopCtx.newPage();
@@ -1314,6 +1375,7 @@ const browser = await chromium.launch(launchOpts) as import("playwright-core").B
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await checkDesktopRoutes(desktop);
+  await checkStudioKeys(desktop);
   await checkEngineSelection(desktop);
   await checkDiscPersistence(desktop);
   await checkSpells(desktop);

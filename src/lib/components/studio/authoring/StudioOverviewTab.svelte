@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { editKeys } from "$lib/studio/shortcuts.ts";
   import PlusIcon from "@lucide/svelte/icons/plus";
   import Redo2Icon from "@lucide/svelte/icons/redo-2";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
@@ -103,11 +104,11 @@
         <Badge variant="secondary" class="font-mono text-[10px]">{mode}</Badge>
       </div>
       <div class="flex items-center gap-1.5">
-        <Button variant="outline" size="xs" disabled={undoLabels.length === 0} onclick={handleUndo}>
+        <Button variant="outline" size="xs" aria-keyshortcuts={editKeys("undo")} disabled={undoLabels.length === 0} onclick={handleUndo}>
           <Undo2Icon class="size-3.5" />
           <span>Undo ({undoLabels.length})</span>
         </Button>
-        <Button variant="outline" size="xs" disabled={redoLabels.length === 0} onclick={handleRedo}>
+        <Button variant="outline" size="xs" aria-keyshortcuts={editKeys("redo")} disabled={redoLabels.length === 0} onclick={handleRedo}>
           <Redo2Icon class="size-3.5" />
           <span>Redo ({redoLabels.length})</span>
         </Button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { editKeys } from "$lib/studio/shortcuts.ts";
   import { triggerBlobDownload } from "$lib/utils.ts";
   import { untrack } from "svelte";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -514,9 +515,9 @@
   {/if}
   {#if field}
     <div class="flex flex-wrap items-center gap-1">
-      <Button size="sm" variant="outline" disabled={!cursor}
+      <Button size="sm" variant="outline" aria-keyshortcuts={editKeys("undo")} disabled={!cursor}
         onclick={() => { const c = changes[cursor - 1]; if (c) void apply(c.after, c.before, -1); }}>Undo</Button>
-      <Button size="sm" variant="outline" disabled={cursor >= changes.length}
+      <Button size="sm" variant="outline" aria-keyshortcuts={editKeys("redo")} disabled={cursor >= changes.length}
         onclick={() => { const c = changes[cursor]; if (c) void apply(c.before, c.after, 1); }}>Redo</Button>
       <input type="file" accept=".json" class="hidden" bind:this={patchInput} onchange={(e) => {
         const file = e.currentTarget.files?.[0];
@@ -525,7 +526,7 @@
       }} />
       <Button size="sm" variant="outline" onclick={() => patchInput?.click()}>Import edits</Button>
       {#if patch}
-        <a onclick={() => draft = { ...draft, saved: cursor }} download={`area-${field.area}.json`} class="p-2 underline"
+        <a onclick={() => draft = { ...draft, saved: cursor }} aria-keyshortcuts={editKeys("save")} download={`area-${field.area}.json`} class="p-2 underline"
           href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(patch, null, 2))}`}>Export edits ({cursor})</a>
       {/if}
     </div>
