@@ -1,10 +1,406 @@
 {
   "schema": 1,
   "track": "modern-font",
-  "title": "BOF3 Modern Built-in Fonts (Regular & Bold)",
+  "title": "Localized menu names and modern fonts",
   "base_commit": "5cd91a68b5034fbbd509f8f04943e79b48f8c5a3",
   "commit": "8795c8baf18650125e523cf289a344062138c0a8",
   "entries": [
+    {
+      "id": "abilities-motion",
+      "title": "Abilities in Portuguese",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "abilities",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla_video": "../enhanced-localized-menus/abilities-vanilla.mp4",
+      "before_video": "../enhanced-localized-menus/abilities-before.mp4",
+      "after_video": "../enhanced-localized-menus/abilities-after.mp4",
+      "clip": "../enhanced-localized-menus/abilities-after.mp4",
+      "poster": "../enhanced-localized-menus/abilities-after.webp",
+      "vanilla_poster": "../enhanced-localized-menus/abilities-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Open Abilities at camp and select Ryu. Heal becomes Curar. The plus sign and the cost of 4 AP stay in the same positions.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830,
+        "first_vblank": 2460,
+        "last_vblank": 3078,
+        "vblank_step": 2,
+        "setup": "Load a Yraall camp save with Ryu in the party and the packaged languages enabled.",
+        "input": "At the Yraall camp, open the menu, move right once and choose Ryu's abilities."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
+    {
+      "id": "abilities-still",
+      "title": "Abilities in Portuguese (still)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "abilities",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/abilities-vanilla.webp",
+      "before": "../enhanced-localized-menus/abilities-before.webp",
+      "after": "../enhanced-localized-menus/abilities-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Open Abilities at camp and select Ryu. Heal becomes Curar. The plus sign and the cost of 4 AP stay in the same positions.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
+    {
+      "id": "abilities-detail",
+      "title": "Curar and its AP cost (2x)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "abilities",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/abilities-vanilla-detail.webp",
+      "before": "../enhanced-localized-menus/abilities-before-detail.webp",
+      "after": "../enhanced-localized-menus/abilities-after-detail.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Open Abilities at camp and select Ryu. Heal becomes Curar. The plus sign and the cost of 4 AP stay in the same positions.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830,
+        "source_crop": "498, 72, 640, 360",
+        "vanilla_crop": "556, 72, 640, 360"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
+    {
+      "id": "equipment-motion",
+      "title": "Equipment in French",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "equipment",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla_video": "../enhanced-localized-menus/equipment-vanilla.mp4",
+      "before_video": "../enhanced-localized-menus/equipment-before.mp4",
+      "after_video": "../enhanced-localized-menus/equipment-after.mp4",
+      "clip": "../enhanced-localized-menus/equipment-after.mp4",
+      "poster": "../enhanced-localized-menus/equipment-after.webp",
+      "vanilla_poster": "../enhanced-localized-menus/equipment-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Compare the weapon and armor slots. Dague and Vêtements replace Dagger and Clothing. The empty slots keep the original label.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830,
+        "first_vblank": 2480,
+        "last_vblank": 3098,
+        "vblank_step": 2,
+        "setup": "Load a Yraall camp save with Ryu in the party and the packaged languages enabled.",
+        "input": "At the Yraall camp, open the menu, move right twice and choose Ryu's equipment."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "equipment-still",
+      "title": "Equipment in French (still)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "equipment",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/equipment-vanilla.webp",
+      "before": "../enhanced-localized-menus/equipment-before.webp",
+      "after": "../enhanced-localized-menus/equipment-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Compare the weapon and armor slots. Dague and Vêtements replace Dagger and Clothing. The empty slots keep the original label.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "equipment-detail",
+      "title": "Dague and Vêtements (2x)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "equipment",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/equipment-vanilla-detail.webp",
+      "before": "../enhanced-localized-menus/equipment-before-detail.webp",
+      "after": "../enhanced-localized-menus/equipment-after-detail.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Compare the weapon and armor slots. Dague and Vêtements replace Dagger and Clothing. The empty slots keep the original label.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 2830,
+        "source_crop": "490, 337, 640, 360",
+        "vanilla_crop": "579, 337, 640, 360"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "merchant-motion",
+      "title": "Buying a herb in French",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "merchant",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla_video": "../enhanced-localized-menus/merchant-vanilla.mp4",
+      "before_video": "../enhanced-localized-menus/merchant-before.mp4",
+      "after_video": "../enhanced-localized-menus/merchant-after.mp4",
+      "clip": "../enhanced-localized-menus/merchant-after.mp4",
+      "poster": "../enhanced-localized-menus/merchant-after.webp",
+      "vanilla_poster": "../enhanced-localized-menus/merchant-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Choose Herbe Médicinale at the McNeil shop. Watch the quantity window cover the middle of the stock list, then close. The item name and counts stay separate.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 6590,
+        "first_vblank": 6140,
+        "last_vblank": 6798,
+        "vblank_step": 2,
+        "setup": "Load a Yraall camp save with Ryu in the party and the packaged languages enabled.",
+        "input": "Unequip Clothing, sell it in McNeil for 25 Z and choose one Healing Herb from the Buy list."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "merchant-still",
+      "title": "Buying a herb in French (still)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "merchant",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/merchant-vanilla.webp",
+      "before": "../enhanced-localized-menus/merchant-before.webp",
+      "after": "../enhanced-localized-menus/merchant-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Choose Herbe Médicinale at the McNeil shop. Watch the quantity window cover the middle of the stock list, then close. The item name and counts stay separate.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 6590
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "merchant-detail",
+      "title": "The quantity window (2x)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "merchant",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "fr-FR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/merchant-vanilla-detail.webp",
+      "before": "../enhanced-localized-menus/merchant-before-detail.webp",
+      "after": "../enhanced-localized-menus/merchant-after-detail.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "Choose Herbe Médicinale at the McNeil shop. Watch the quantity window cover the middle of the stock list, then close. The item name and counts stay separate.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 6590,
+        "source_crop": "301, 169, 640, 360",
+        "vanilla_crop": "312, 169, 640, 360"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang fr-FR --fast-cd-load"
+      }
+    },
+    {
+      "id": "inventory-motion",
+      "title": "Inventory in Portuguese",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "inventory",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla_video": "../enhanced-localized-menus/inventory-vanilla.mp4",
+      "before_video": "../enhanced-localized-menus/inventory-before.mp4",
+      "after_video": "../enhanced-localized-menus/inventory-after.mp4",
+      "clip": "../enhanced-localized-menus/inventory-after.mp4",
+      "poster": "../enhanced-localized-menus/inventory-after.webp",
+      "vanilla_poster": "../enhanced-localized-menus/inventory-vanilla.webp",
+      "hasAudio": true,
+      "audioNote": "Original engine playback audio",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "After the purchase, open the bag. The first item reads Erva Curativa. The description and character stats are still drawn by the game.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 7350,
+        "first_vblank": 6760,
+        "last_vblank": 7398,
+        "vblank_step": 2,
+        "setup": "Load a Yraall camp save with Ryu in the party and the packaged languages enabled.",
+        "input": "Buy one Healing Herb in McNeil, close the shop and open the Item menu."
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
+    {
+      "id": "inventory-still",
+      "title": "Inventory in Portuguese (still)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "inventory",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/inventory-vanilla.webp",
+      "before": "../enhanced-localized-menus/inventory-before.webp",
+      "after": "../enhanced-localized-menus/inventory-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "After the purchase, open the bag. The first item reads Erva Curativa. The description and character stats are still drawn by the game.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 7350
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
+    {
+      "id": "inventory-detail",
+      "title": "Erva Curativa in the bag (2x)",
+      "category": "UI, Fonts & Native Layouts",
+      "scene": "inventory",
+      "settings": {
+        "renderer": "Vulkan",
+        "aspect": "16:9",
+        "internal_res": 2,
+        "language": "pt-BR"
+      },
+      "vanilla_label": "Vanilla",
+      "before_label": "Before",
+      "after_label": "After",
+      "vanilla": "../enhanced-localized-menus/inventory-vanilla-detail.webp",
+      "before": "../enhanced-localized-menus/inventory-before-detail.webp",
+      "after": "../enhanced-localized-menus/inventory-after-detail.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "route": "After the purchase, open the bag. The first item reads Erva Curativa. The description and character stats are still drawn by the game.",
+        "before_commit": "d12aa14d",
+        "after_commit": "62b849f0",
+        "still_vblank": 7350,
+        "source_crop": "97, 64, 640, 360",
+        "vanilla_crop": "0, 64, 640, 360"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced",
+        "cli": "bof3-enhanced --disc game.cue --renderer vulkan --widescreen 16:9 --internal-res 2 --lang pt-BR --fast-cd-load"
+      }
+    },
     {
       "id": "overlay",
       "title": "Settings menu (1440p)",

@@ -988,27 +988,26 @@
     {
       "id": "modern-font",
       "project": "enhanced",
-      "title": "BOF3 Modern Font & 1440p Menus",
+      "title": "Localized menu names and modern fonts",
       "category": "UI, Fonts & Native Layouts",
       "kind": "manifest",
-      "pr": "#279",
-      "release": "v0.14.0",
-      "updated_at": "2026-12-29T06:18:56Z",
+      "pr": "#368",
+      "release": "Core PRs",
+      "updated_at": "2027-01-02T09:06:30Z",
       "order": 4,
       "manifest": "modern-font/manifest.json",
-      "summary": "Built-in BOF3 Modern Regular and Bold fonts (218 glyphs, 299 kerning pairs) shown in Settings and Mods menus at 1440p and 720p at 200% scale.",
+      "summary": "Compare Portuguese and French menu names, watch the McNeil shop window open and close, then inspect the built-in fonts in Settings and Mods.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/53",
       "share": {
+        "summary": "Compare Portuguese and French menu names, watch the McNeil shop window open and close, then inspect the built-in fonts in Settings and Mods.",
         "og": {
-          "src": "modern-font/overlay-after.webp",
+          "src": "enhanced-localized-menus/equipment-after.webp",
           "crop": {
-            "x": 238,
-            "y": 34,
-            "w": 2084,
-            "h": 1372
-          },
-          "mode": "card",
-          "padColor": "#131a26"
+            "x": 0,
+            "y": 32,
+            "w": 1280,
+            "h": 672
+          }
         }
       }
     },
