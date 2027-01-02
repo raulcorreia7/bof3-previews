@@ -1,6 +1,5 @@
 <script lang="ts">
   import { MOD_ARCHIVE_ACCEPT, modArchiveName } from "$lib/studio/types.ts";
-  import { getAppBaseUrl } from "$lib/loader.ts";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import DiscIcon from "@lucide/svelte/icons/disc";
@@ -120,7 +119,7 @@
   let reconnectingFolder = $state(false);
 
   // Mod catalog & mod_state.toml state
-  const defaultCatalog = new URL(getAppBaseUrl() + DEFAULT_MOD_CATALOG_URL, document.baseURI).href;
+  const defaultCatalog = new URL(DEFAULT_MOD_CATALOG_URL, document.baseURI).href;
   let catalogUrl = $state(defaultCatalog);
   let catalogPacks = $state<ModCatalogEntry[]>([]);
   let loadingCatalog = $state(false);

@@ -6,7 +6,6 @@
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import PlayIcon from "@lucide/svelte/icons/play";
   import SquareIcon from "@lucide/svelte/icons/square";
-  import { getAppBaseUrl } from "$lib/loader.ts";
   import { DEFAULT_MOD_CATALOG_URL, loadLocalModState, MOD_STATE_CHANGED, previewPacks } from "$lib/studio/modCatalog.ts";
   import { untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
@@ -87,7 +86,16 @@
   });
 
   const runtimeUrl = $derived(resolveLiveRuntimeUrl(inputs));
-  const iframeSrc = $derived(resolveStudioEmbedUrl(runtimeUrl));
+  // Enhanced needs a disc for direct playback. OpenBOF3 can preview a scene without one.
+  const needsDisc = $derived.by(() => {
+    const server = inputs.studioServer;
+    if (server.kind !== "connected" || inputs.disc.kind !== "none" ||
+        server.hasDisc || server.discUrl || server.hasSlices) return false;
+    const engine = server.engines?.find(e => e.url === runtimeUrl ||
+      (e.latest && runtimeUrl?.endsWith("/engines/latest/")));
+    return engine?.id === "bof3-enhanced";
+  });
+  const iframeSrc = $derived(needsDisc ? undefined : resolveStudioEmbedUrl(runtimeUrl));
   const targetOrigin = $derived(trustedRuntimeOrigin(inputs));
   const replayFrames = $derived(stageScene.vblank ?? DEFAULT_REPLAY_FRAMES);
   const player = $derived(runtimeState.player);
@@ -153,7 +161,7 @@
 
   $effect(() => {
     void refresh;
-    const catalog = new URL(getAppBaseUrl() + DEFAULT_MOD_CATALOG_URL, document.baseURI);
+    const catalog = new URL(DEFAULT_MOD_CATALOG_URL, document.baseURI);
     let current = true;
     loading = true;
     void previewPacks(catalog.href, inputs.mods, studio, loadLocalModState()).then(result => {
@@ -564,7 +572,7 @@
       </Button>
       <span class="font-semibold text-foreground">{stageScene.title}</span>
       <Badge variant="secondary" class="font-mono text-[10px]">
-        {runtimeState.statusLabel}
+        {needsDisc ? "Disc required" : iframeSrc && targetOrigin ? runtimeState.statusLabel : "Choose a runtime"}
       </Badge>
       {#if cachedDiscMeta}
         <Badge
@@ -697,10 +705,15 @@
       class={`flex flex-1 flex-col items-center justify-center p-8 text-center ${dragOver ? "border-primary bg-primary/5" : ""}`}
     >
       <Card.Header>
-        <Card.Title class="text-sm">No Live Engine Runtime Configured</Card.Title>
+        <Card.Title class="text-sm">
+          {needsDisc ? "Select a game disc for BOF3 Enhanced" : "No Live Engine Runtime Configured"}
+        </Card.Title>
         <Card.Description class="max-w-md text-xs">
-          Connect a local Studio Server, or pick/drop your game folder or disc image once. Cached
-          discs persist in shared OPFS (bof3-disc-cache/v1) across reloads and engine runtimes.
+          {#if needsDisc}
+            Choose your game folder or disc image to start the engine. Use Captured Media to browse without a disc.
+          {:else}
+            Connect a Studio server or choose a runtime in Studio Inputs.
+          {/if}
         </Card.Description>
       </Card.Header>
       <Card.Content class="flex flex-wrap items-center justify-center gap-2">

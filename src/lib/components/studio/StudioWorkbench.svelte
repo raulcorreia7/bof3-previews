@@ -6,7 +6,6 @@
   import * as Resizable from "$lib/components/ui/resizable/index.js";
   import { Toaster } from "$lib/components/ui/sonner/index.js";
   import {
-    getAppBaseUrl,
     loadMatrixDatasets,
     loadSpellsManifest,
     type CompareGalleryData,
@@ -70,13 +69,13 @@
   let urlState = $state<UrlState>(readWindowUrlState());
   let datasets = $state<MatrixDataset[]>([]);
   let spellsManifest = $state<SpellsManifest | null>(null);
-  let matrixLoaded = $state(false);
-  let spellsLoaded = $state(false);
+  let matrixFailed = $state(false);
+  let spellsFailed = $state(false);
 
   const editing = $derived(urlState.view === "studio" && urlState.tab === "engine");
   let leftOpen = $derived(!editing);
   let rightOpen = $derived(!editing);
-  let focusMode = $state(untrack(() => urlState.focus));
+  const focusMode = $derived(urlState.focus);
   let mobileLeftOpen = $state(false);
   let mobileRightOpen = $state(false);
   const starterScript = "--!strict\nreturn 1 + 1\n";
@@ -97,14 +96,13 @@
   let editorPanel = $state<import("$lib/studio/types.ts").EditorPanel>("Field");
   let paletteOpen = $state(false);
   let inputsOpen = $state(false);
-  let liveMode = $state(untrack(() => urlState.play));
+  const liveMode = $derived(urlState.play);
   let lightboxOpen = $state(false);
   let contactGrid = $state(false);
-  let showArchived = $state(false);
+  const timeline = $derived(urlState.group === "timeline" && urlState.view === "compare");
+  let showArchived = $derived(timeline);
   let mediaFilter = $state<MediaFilter>("all");
-  let stageView = $state<CompareStageView>("wipe");
   let mediaInfo = $state<StageMediaInfo | null>(null);
-  let activeAssetKey = $state<string | null>(null);
 
   let inputs = $state<StudioInputsState>(loadPersistedInputs());
   let telemetry = $state<StreamTelemetry>({ ...EMPTY_TELEMETRY });
@@ -190,6 +188,8 @@
   $effect(() => {
     return subscribeUrlState((next) => {
       urlState = next;
+      contactGrid = false;
+      lightboxOpen = false;
     });
   });
 
@@ -197,8 +197,7 @@
     updater: Partial<UrlState> | ((prev: UrlState) => UrlState),
     push = false,
   ) {
-    const next =
-      typeof updater === "function" ? updater(urlState) : { ...urlState, ...updater };
+    const next = typeof updater === "function" ? updater(urlState) : { ...urlState, ...updater };
     urlState = next;
     writeWindowUrlState(next, push);
   }
@@ -276,7 +275,7 @@
         initial = inputs.studioServer;
         if (origin === "null") return;
         base = "";
-      }
+      } else if (!initialData.probeStudio && !window.crossOriginIsolated) return;
       if (hostname.endsWith(".github.io")) return;
       const server = await new StudioApiClient({ baseUrl: base }).discover({ autoDetected: true, origin: "auto" });
       if (!superseded() && server.kind === "connected") inputs = autoWireStudioServer(inputs, server);
@@ -295,22 +294,24 @@
   }
 
   async function ensureMatrixLoaded() {
-    if (matrixLoaded) return;
+    if (datasets.length) return;
+    matrixFailed = false;
     try {
       datasets = await loadMatrixDatasets();
-      matrixLoaded = true;
+      matrixFailed = !datasets.length;
     } catch {
-      /* keep empty fallback */
+      matrixFailed = true;
     }
   }
 
   async function ensureSpellsLoaded() {
-    if (spellsLoaded) return;
+    if (spellsManifest?.spells.length) return;
+    spellsFailed = false;
     try {
       spellsManifest = await loadSpellsManifest();
-      spellsLoaded = true;
+      spellsFailed = !spellsManifest.spells.length;
     } catch {
-      /* keep null fallback */
+      spellsFailed = true;
     }
   }
 
@@ -357,16 +358,16 @@
     return ordered;
   });
 
-  // Project-isolated tracks & shorts
+  // Timeline combines projects. Every selected track still owns its project and media.
   const projectTracksAll = $derived(
-    initialData.tracks.filter((t) => t.project === urlState.project),
+    timeline ? initialData.tracks : initialData.tracks.filter((t) => t.project === urlState.project),
   );
   const archivedCount = $derived(projectTracksAll.filter((t) => t.archived).length);
   const projectTracks = $derived(
     showArchived ? projectTracksAll : projectTracksAll.filter((t) => !t.archived),
   );
   const projectShorts = $derived(
-    initialData.shorts.filter((s) => s.project === urlState.project),
+    timeline ? initialData.shorts : initialData.shorts.filter((s) => s.project === urlState.project),
   );
 
   // Runtime catalog guard: align non-explicit track project or clear stale cross-project params
@@ -466,60 +467,28 @@
     activeTrack ? getTrackAssets(activeTrack, projectShorts) : [],
   );
 
-  // Sync activeAssetKey with track & deep-link params
-  $effect(() => {
-    const assets = activeTrackAssets;
-    if (assets.length === 0) {
-      activeAssetKey = null;
-      return;
-    }
-    if (urlState.short) {
-      const match = assets.find((a) => a.shortItem?.id === urlState.short);
-      if (match) {
-        activeAssetKey = match.key;
-        return;
-      }
-    }
-    if (urlState.item) {
-      const ref = parseItemRef(urlState.item);
-      if (ref) {
-        const match = assets.find((a) => a.entry?.id === ref.entryId);
-        if (match) {
-          activeAssetKey = match.key;
-          return;
-        }
-      }
-    }
-    if (!activeAssetKey || !assets.some((a) => a.key === activeAssetKey)) {
-      activeAssetKey = assets[0]!.key;
-    }
+  const activeAsset = $derived.by(() => {
+    const ref = parseItemRef(urlState.item);
+    const short = urlState.short;
+    return (short && activeTrackAssets.find((a) => a.shortItem?.id === short)) ||
+      (ref && activeTrackAssets.find((a) => a.entry?.id === ref.entryId || a.shortItem?.id === ref.entryId)) ||
+      activeTrackAssets[0] || null;
   });
+  const activeAssetKey = $derived(activeAsset?.key ?? null);
 
-  const activeAsset = $derived(
-    activeTrackAssets.find((a) => a.key === activeAssetKey) ?? activeTrackAssets[0] ?? null,
-  );
-
-  // Ensure stageView is valid for active asset media type
-  $effect(() => {
-    if (!activeAsset) return;
-    if (urlState.mode === "fade" && (activeAsset.isPairedMotion || (!activeAsset.isMotion && activeAsset.isStillPair))) {
-      stageView = "fade";
-      return;
-    }
-    if (stageView === "fade" || (stageView === "triple" && !activeAsset.hasVanilla)) {
-      stageView = "wipe";
-      return;
-    }
-    if (activeAsset.isMotion && !activeAsset.isPairedMotion) {
-      stageView = "after";
-    } else if (
-      activeAsset.isPairedMotion &&
-      !["wipe", "side", "triple", "blink", "before", "after"].includes(stageView)
-    ) {
-      stageView = "wipe";
-    } else if (!activeAsset.isMotion && (stageView === "before" || stageView === "after")) {
-      stageView = "wipe";
-    }
+  const stageView = $derived.by<CompareStageView>(() => {
+    const mode = urlState.mode;
+    if (!activeAsset) return "wipe";
+    if (activeAsset.isMotion && !activeAsset.isPairedMotion) return "after";
+    if (mode === "slider") return "wipe";
+    if (mode === "toggle") return "blink";
+    if (mode === "triple" && !activeAsset.hasVanilla) return "wipe";
+    if (activeAsset.isMotion && ["vwipe", "onion", "diff", "zoom", "loop"].includes(mode)) return "wipe";
+    if (!activeAsset.isMotion && (mode === "before" || mode === "after")) return "wipe";
+    if (mode === "fade" && !activeAsset.isPairedMotion && !activeAsset.isStillPair) return "wipe";
+    if (mode === "zoom" && !activeAsset.entry?.zoom && !activeAsset.entry?.vanillaCrop) return "wipe";
+    if (mode === "loop") return "wipe";
+    return mode;
   });
 
   // Matrix active state
@@ -538,9 +507,9 @@
       null,
   );
 
-  const matrixPermA = $derived(urlState.a ?? activeDataset?.defaultA ?? "");
-  const matrixPermB = $derived(urlState.b ?? activeDataset?.defaultB ?? "");
-  const matrixScale = $derived(urlState.scale ?? activeDataset?.scales[0] ?? "1x");
+  const matrixPermA = $derived(activeDataset?.permutations.find(p => p.id === urlState.a)?.id ?? activeDataset?.defaultA ?? "");
+  const matrixPermB = $derived(activeDataset?.permutations.find(p => p.id === urlState.b)?.id ?? activeDataset?.defaultB ?? "");
+  const matrixScale = $derived(activeDataset?.scales.find(s => s === urlState.scale) ?? activeDataset?.scales[0] ?? "1x");
 
   // Spells active state
   const activeSpell = $derived<SpellItem | null>(
@@ -634,13 +603,12 @@
   });
 
   function handleSelectPaletteItem(item: CommandPaletteItem) {
-    liveMode = false;
     if (item.kind === "project") {
       updateUrl((prev) => switchProjectUrlState(prev, item.project), true);
     } else if (item.kind === "domain" && item.category) {
       updateUrl(
         {
-          project: item.project,
+          project: item.project, play: false,
           view: "compare",
           cat: item.category,
           pr: null,
@@ -655,7 +623,7 @@
     } else if (item.kind === "pr" && item.prNum) {
       updateUrl(
         {
-          project: item.project,
+          project: item.project, play: false,
           view: "compare",
           group: "pr",
           pr: item.prNum,
@@ -670,7 +638,7 @@
     } else if (item.kind === "release" && item.trackId) {
       updateUrl(
         {
-          project: item.project,
+          project: item.project, play: false,
           view: "compare",
           group: "release",
           track: item.trackId,
@@ -683,35 +651,31 @@
       );
     } else if (item.kind === "matrix" && item.datasetId) {
       updateUrl(
-        { project: item.project, view: "matrix", ds: item.datasetId, scene: item.sceneId ?? null },
+        { project: item.project, play: false, view: "matrix", ds: item.datasetId, scene: item.sceneId ?? null },
         true,
       );
     } else if (item.kind === "spell" && item.spellId) {
-      updateUrl({ project: item.project, view: "spells", spell: item.spellId }, true);
+      updateUrl({ project: item.project, play: false, view: "spells", spell: item.spellId }, true);
     } else if (item.trackId) {
-      if (item.assetKey) activeAssetKey = item.assetKey;
-      updateUrl(
-        {
-          project: item.project,
-          view: "compare",
-          track: item.trackId,
-          short: null,
-          item: null,
-          pair: null,
-          t: null,
-        },
-        true,
-      );
+      navigateToAsset(item.trackId, item.assetKey);
     }
   }
 
+  function selectScene(ds: string, scene: string) {
+    const reset = ds !== activeDataset?.id ? { a: null, b: null, scale: null, multi: [] } : {};
+    updateUrl({ ds, scene, play: false, ...reset }, true);
+  }
+
+  function setLive(play: boolean) {
+    updateUrl({ play }, true);
+  }
+
   function handleSwitchView(v: AppView) {
-    liveMode = false;
+    contactGrid = false;
     updateUrl({ view: v, play: false, ...(v === "studio" && nativeEditor ? { tab: "engine" } : {}) }, true);
   }
 
   function handleSelectProject(p: ProjectId) {
-    liveMode = false;
     mediaFilter = "all";
     contactGrid = false;
     updateUrl((prev) => switchProjectUrlState(prev, p), true);
@@ -723,8 +687,7 @@
   }
 
   function toggleFocus() {
-    focusMode = !focusMode;
-    updateUrl({ focus: focusMode });
+    updateUrl({ focus: !focusMode });
   }
 
   $effect(() => {
@@ -732,7 +695,6 @@
       const action = studioShortcut(ev);
       if (!action) return;
       if (action in presets) {
-        liveMode = false;
         if (action === "engine") editorPanel = "Field";
         updateUrl({ view: "studio", tab: action, play: false }, true);
       } else if (action === "save" || action === "undo" || action === "redo") {
@@ -741,7 +703,7 @@
       } else if (action === "palette") {
         paletteOpen = !paletteOpen;
       } else if (action === "search") {
-        focusMode = false;
+        if (focusMode) updateUrl({ focus: false });
         leftOpen = true;
         if (window.innerWidth < 1024) mobileLeftOpen = true;
         void tick().then(() => searchInputRef?.focus());
@@ -796,7 +758,7 @@
     if (window.innerWidth < 1024) {
       mobileLeftOpen = !mobileLeftOpen;
     } else {
-      focusMode = false;
+      if (focusMode) updateUrl({ focus: false });
       leftOpen = !leftOpen;
     }
   }
@@ -805,7 +767,7 @@
     if (window.innerWidth < 1280) {
       mobileRightOpen = !mobileRightOpen;
     } else {
-      focusMode = false;
+      if (focusMode) updateUrl({ focus: false });
       rightOpen = !rightOpen;
     }
   }
@@ -821,33 +783,24 @@
   });
 
   function navigateToAsset(trackId: string, assetKey?: string, push = true) {
-    liveMode = false;
-    const track = projectTracksAll.find((t) => t.id === trackId) ?? activeTrack;
-    const assets = track ? getTrackAssets(track, projectShorts) : activeTrackAssets;
-    const asset = assetKey ? assets.find((a) => a.key === assetKey) : undefined;
-    if (assetKey) activeAssetKey = assetKey;
-    if (asset?.shortItem) {
-      updateUrl(
-        { view: "compare", track: trackId, short: asset.shortItem.id, item: null, t: null },
-        push,
-      );
-    } else if (asset?.entry) {
-      updateUrl(
-        { view: "compare", track: trackId, item: `${trackId}/${asset.entry.id}`, short: null, t: null },
-        push,
-      );
-    } else {
-      updateUrl({ view: "compare", track: trackId, item: null, short: null, t: null }, push);
-    }
+    const track = initialData.tracks.find((t) => t.id === trackId);
+    if (!track) return;
+    const asset = assetKey ? getTrackAssets(track, initialData.shorts).find((a) => a.key === assetKey) : null;
+    contactGrid = false;
+    updateUrl({
+      project: track.project, view: "compare", play: false, track: trackId,
+      short: asset?.shortItem?.id ?? null,
+      item: asset?.entry && !asset.shortItem ? `${trackId}/${asset.entry.id}` : null,
+      t: null, pair: null,
+    }, push);
   }
 
   let notifiedNewBuildSha = $state<string | null>(null);
   $effect(() => {
     if (typeof window === "undefined") return;
-    const base = getAppBaseUrl();
     const checkVersion = async () => {
       try {
-        const res = await fetch(`${base}version.json?ts=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`version.json?ts=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = (await res.json()) as { sha?: string };
         if (data.sha && data.sha !== __APP_BUILD_SHA__ && data.sha !== notifiedNewBuildSha) {
@@ -899,7 +852,7 @@
         inputsOpen = true;
         return;
       }
-      liveMode = !liveMode;
+      setLive(!liveMode);
     }}
     onResetProject={() => {
       contactGrid = false;
@@ -911,7 +864,7 @@
         updateUrl({ view: "studio", tab: "overview" }, true);
       } else if (urlState.view === "compare" && activeTrack) {
         contactGrid = false;
-        focusMode = false;
+        if (focusMode) updateUrl({ focus: false });
         leftOpen = true;
         updateUrl({ cat: activeTrack.category, track: null, item: null, short: null }, true);
       } else if (urlState.view === "spells") {
@@ -952,7 +905,7 @@
             {mediaCounts}
             onSelectMediaFilter={(f) => (mediaFilter = f)}
             groupMode={urlState.group}
-            onGroupModeChange={(g) => updateUrl({ group: g })}
+            onGroupModeChange={(group) => updateUrl({ group }, true)}
             activeCat={urlState.cat}
             activePrFilter={urlState.pr}
             onClearFilters={handleClearFilters}
@@ -969,15 +922,13 @@
             activeDatasetId={activeDataset?.id ?? null}
             activeMatrixSceneId={activeMatrixScene?.id ?? null}
             onSelectMatrixScene={(dsId, sceneId) => {
-              liveMode = false;
-              updateUrl({ ds: dsId, scene: sceneId }, true);
+              selectScene(dsId, sceneId);
             }}
             {spellsManifest}
             {spellCount}
             activeSpellId={activeSpell?.id ?? null}
             onSelectSpell={(sp) => {
-              liveMode = false;
-              updateUrl({ spell: sp.id }, true);
+              updateUrl({ spell: sp.id, play: false }, true);
             }}
             bind:searchInputRef
           />
@@ -996,7 +947,7 @@
                 onTelemetry={(t) => (telemetry = t)}
                 onChangeInputs={(next) => (inputs = next)}
                 onOpenInputs={() => (inputsOpen = true)}
-                onExitLive={() => (liveMode = false)}
+                onExitLive={() => setLive(false)}
               />
             {:else}
               <div class="flex flex-1 items-center justify-center text-xs text-muted-foreground">
@@ -1004,7 +955,9 @@
               </div>
             {/if}
           {:else if urlState.view === "matrix"}
-            {#if MatrixWorkspaceComp}
+            {#if matrixFailed}
+              <button class="m-auto rounded border p-3" onclick={ensureMatrixLoaded}>Could not load the comparison matrix. Retry</button>
+            {:else if MatrixWorkspaceComp}
               <MatrixWorkspaceComp
                 dataset={activeDataset}
                 scene={activeMatrixScene}
@@ -1040,21 +993,16 @@
               </div>
             {/if}
           {:else if urlState.view === "spells"}
-            {#if SpellsWorkspaceComp}
+            {#if spellsFailed}
+              <button class="m-auto rounded border p-3" onclick={ensureSpellsLoaded}>Could not load the spell catalog. Retry</button>
+            {:else if SpellsWorkspaceComp}
               <SpellsWorkspaceComp
                 manifest={spellsManifest}
                 spell={activeSpell}
                 {urlState}
                 onUpdateUrl={updateUrl}
                 onOpenLinkedTrack={(trackId, entryId) => {
-                  updateUrl(
-                    {
-                      view: "compare",
-                      track: trackId,
-                      item: entryId ? `${trackId}/${entryId}` : null,
-                    },
-                    true,
-                  );
+                  navigateToAsset(trackId, entryId ? `entry:${entryId}` : undefined);
                 }}
                 onMediaInfo={(info) => (mediaInfo = info)}
                 {lightboxOpen}
@@ -1074,7 +1022,7 @@
                 {inputs}
                 suggestedArea={urlState.track || urlState.item ? selectedArea : undefined}
                 activeTab={urlState.tab}
-                onSelectTab={(tab) => updateUrl({ view: "studio", tab })}
+                onSelectTab={(tab) => updateUrl({ view: "studio", tab }, true)}
                 onOpenInputs={() => (inputsOpen = true)}
               />
             {:else}
@@ -1087,20 +1035,15 @@
               onEdit={() => { editorPanel = "Field"; }}
               suggestedArea={nativeEditor ? selectedArea : undefined}
               {activeTrack}
-              shorts={projectShorts}
-              {activeAssetKey}
+              trackAssets={activeTrackAssets}
+              {activeAsset}
               onSelectAssetKey={(key) => {
                 if (activeTrack) {
                   navigateToAsset(activeTrack.id, key, true);
                 }
               }}
               {stageView}
-              onStageViewChange={(v) => {
-                stageView = v;
-                if (v === "fade" || urlState.mode === "fade") {
-                  updateUrl({ mode: v === "fade" ? "fade" : "slider" });
-                }
-              }}
+              onStageViewChange={(v) => updateUrl({ mode: v === "wipe" ? "slider" : v })}
               onMediaInfo={(info) => (mediaInfo = info)}
               {contactGrid}
               onToggleContactGrid={() => (contactGrid = !contactGrid)}
@@ -1133,7 +1076,7 @@
             {liveMode}
             onRenderLive={() => {
               if (liveEngineReady) {
-                liveMode = !liveMode;
+                setLive(!liveMode);
               } else {
                 inputsOpen = true;
               }
@@ -1174,7 +1117,7 @@
         {mediaCounts}
         onSelectMediaFilter={(f) => (mediaFilter = f)}
         groupMode={urlState.group}
-        onGroupModeChange={(g) => updateUrl({ group: g })}
+        onGroupModeChange={(group) => updateUrl({ group }, true)}
         activeCat={urlState.cat}
         activePrFilter={urlState.pr}
         onClearFilters={handleClearFilters}
@@ -1194,16 +1137,14 @@
         activeDatasetId={activeDataset?.id ?? null}
         activeMatrixSceneId={activeMatrixScene?.id ?? null}
         onSelectMatrixScene={(dsId, sceneId) => {
-          liveMode = false;
-          updateUrl({ ds: dsId, scene: sceneId }, true);
+          selectScene(dsId, sceneId);
           mobileLeftOpen = false;
         }}
         {spellsManifest}
         {spellCount}
         activeSpellId={activeSpell?.id ?? null}
         onSelectSpell={(sp) => {
-          liveMode = false;
-          updateUrl({ spell: sp.id }, true);
+          updateUrl({ spell: sp.id, play: false }, true);
           mobileLeftOpen = false;
         }}
       />
@@ -1229,7 +1170,7 @@
         onRenderLive={() => {
           mobileRightOpen = false;
           if (liveEngineReady) {
-            liveMode = !liveMode;
+            setLive(!liveMode);
           } else {
             inputsOpen = true;
           }
@@ -1274,7 +1215,7 @@
       {inputs}
       {telemetry}
       onChangeInputs={(next) => (inputs = next)}
-      onLaunchLive={() => (liveMode = true)}
+      onLaunchLive={() => setLive(true)}
     />
   {/if}
 </div>

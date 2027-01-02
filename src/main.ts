@@ -3,6 +3,14 @@ import { mount } from "svelte";
 import StudioWorkbench from "$lib/components/studio/StudioWorkbench.svelte";
 import { loadCompareGallery } from "$lib/loader.ts";
 
+// Keep relative media and fetch URLs anchored when history moves between route depths.
+const base = document.createElement("base");
+base.href = new URL(
+  document.querySelector<HTMLMetaElement>('meta[name="bof3-base"]')?.content || "./",
+  document.baseURI,
+).href;
+document.head.prepend(base);
+
 const target = document.getElementById("page");
 if (!target) {
   throw new Error("Missing #page root element");

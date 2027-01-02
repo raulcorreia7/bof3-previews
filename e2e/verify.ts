@@ -249,20 +249,14 @@ async function checkServerOverrides(page: import("playwright-core").Page) {
 function observePage(page: import("playwright-core").Page) {
   const errors: string[] = [];
   const failed404: string[] = [];
-  const isIgnoredStaticProbe = (url: string): boolean => {
-    if (SERVER_MODE) return false;
-    return url.includes("/api/v1/health") || url.includes("/api/v1/capabilities");
-  };
-
   page.on("pageerror", (err) => errors.push(`pageerror: ${String(err)}`));
   page.on("console", (msg) => {
     if (msg.type() !== "error") return;
     const text = String(msg.text());
-    if (!SERVER_MODE && text.includes("status of 404")) return;
     errors.push(text);
   });
   page.on("response", (res) => {
-    if (res.status() === 404 && !isIgnoredStaticProbe(String(res.url()))) {
+    if (res.status() === 404) {
       failed404.push(String(res.url()));
     }
   });
@@ -615,17 +609,136 @@ async function checkDesktopRoutes(desktopCtx: import("playwright-core").BrowserC
   await assertClean("desktop:StudioInputsSheet-clean");
 }
 
+async function checkTimeline(page: import("playwright-core").Page) {
+  const catalog = await (await fetch(`${BASE_URL}/catalog.json`)).json() as {
+    tracks: { id: string; updated_at?: string }[];
+  };
+  // Serve the same build at a nested mount so root-relative mistakes cannot pass at /.
+  const mount = `${BASE_URL}/bof3-previews/`;
+  await page.route(mount + "**", route => route.continue({
+    url: route.request().url().replace(mount, BASE_URL + "/"),
+  }));
+  await page.goto(mount + "p/boss-shadows-fix/", { waitUntil: "networkidle" });
+  for (const tab of ["PR", "Rel", "Tree", "Domain", "Timeline"]) {
+    await page.locator("aside").getByText(tab, { exact: true }).click();
+  }
+  const links = page.locator('aside a[href*="/p/"]');
+  const ids = await links.evaluateAll(nodes => nodes.map(node =>
+    (node as HTMLAnchorElement).pathname.split("/p/")[1]!.split("/")[0]!));
+  const times = new Map(catalog.tracks.map(t => [t.id, Date.parse(t.updated_at ?? "") || 0]));
+  record("timeline:all-projects", ids.length === times.size && new Set(ids).size === times.size &&
+    ids.every((id, i) => times.has(id) && (!i || times.get(id)! <= times.get(ids[i - 1]!)!)),
+    `${ids.length} tracks, newest first`);
+  return { ids, links };
+}
+
+async function checkNavigation(context: import("playwright-core").BrowserContext) {
+  const page = await context.newPage();
+  const { assertClean, errors } = observePage(page);
+  page.on("response", r => {
+    if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
+  });
+  page.on("requestfailed", r => {
+    if (r.failure()?.errorText !== "net::ERR_ABORTED") errors.push(`${r.failure()?.errorText} ${r.url()}`);
+  });
+  const { ids, links } = await checkTimeline(page);
+  const search = page.locator('aside input[type="search"]');
+  await search.fill("Gaist");
+  await page.waitForFunction(n => document.querySelectorAll('aside a[href*="/p/"]').length < n, ids.length);
+  await search.fill("");
+  await page.waitForFunction(n => document.querySelectorAll('aside a[href*="/p/"]').length === n, ids.length);
+  for (const i of [1, 0, ids.length - 1, ids.indexOf("boss-shadows-fix")]) {
+    await links.nth(i).evaluate(el => (el as HTMLElement).click());
+    if (new URL(page.url()).searchParams.get("track") !== ids[i]) errors.push("stale track");
+  }
+  const shots = page.locator("[data-active-thumb]");
+  await shots.nth(2).click();
+  await page.goBack();
+  await page.locator('[data-active-thumb="true"]:first-child').waitFor();
+  await page.goForward();
+  await page.locator('[data-active-thumb="true"]:nth-child(3)').waitFor();
+  for (const i of [6, 0, 4, 1, 2]) await shots.nth(i).evaluate(el => (el as HTMLElement).click());
+  for (const key of ["j", "k", "PageDown", "PageUp"]) await page.keyboard.press(key);
+  await page.waitForFunction(() => {
+    const videos = document.querySelectorAll("main video");
+    return videos.length >= 2 && [...videos].every(v => v instanceof HTMLVideoElement &&
+      v.readyState >= 2 && !v.error && v.src === v.currentSrc && v.src.includes("/bof3-previews/shorts/") && v.src.includes("gaist"));
+  });
+  await page.getByText("Contact Sheet", { exact: true }).click();
+  await page.locator("main button:has(img)").first().click();
+  await shots.first().waitFor();
+  for (const mode of ["Matrix", "Spells", "Studio", "Compare"]) {
+    await page.locator("header").getByText(mode, { exact: true }).click();
+  }
+  await shots.first().waitFor();
+  const broken = await page.evaluate(() => [...document.images].filter(i => i.complete && !i.naturalWidth).length);
+  record("timeline:rapid-navigation", !broken && new URL(page.url()).searchParams.get("group") === "timeline",
+    `${broken} broken images after history, keys and workspace changes`);
+  await assertClean("timeline:media");
+  await page.close();
+}
+
+async function checkStudioSelections(page: import("playwright-core").Page) {
+  const workspace = page.getByLabel("Studio workspace", { exact: true });
+  const slow = Promise.withResolvers<void>();
+  const first = Promise.withResolvers<void>();
+  await page.route("**/studio/assets*", async route => {
+    const query = new URL(route.request().url()).searchParams.get("q");
+    if (query === "old") await slow.promise;
+    await route.fulfill({ json: [{ path: `${query}-one` }, { path: `${query}-two` }] });
+  });
+  await page.route("**/asset/hex?*", async route => {
+    const path = new URL(route.request().url()).searchParams.get("path");
+    if (path === "new-one") await first.promise;
+    await route.fulfill({ json: { hex_dump: path } });
+  });
+  await workspace.selectOption("catalog");
+  const input = page.getByPlaceholder("Filter workspace assets", { exact: false });
+  const requested = page.waitForRequest("**/studio/assets?q=old");
+  await input.fill("old");
+  await requested;
+  await input.fill("new");
+  await page.getByText("new-one").click();
+  await page.getByText("new-two").click();
+  await page.locator("pre").getByText("new-two").waitFor();
+  const completed = page.waitForResponse("**/asset/hex?path=new-one*");
+  first.resolve();
+  await (await completed).finished();
+  const stale = page.waitForResponse("**/studio/assets?q=old");
+  slow.resolve();
+  await (await stale).finished();
+  await page.waitForLoadState("networkidle");
+  record("studio:latest-selection", await page.locator("pre").innerText() === "new-two" &&
+    await page.getByText("new-one").isVisible(), "Reversed search and inspector responses");
+
+  let installs = 0;
+  const install = Promise.withResolvers<void>();
+  await page.route("**/mods/catalog", route => route.fulfill({ json: {
+    packs: [{ id: "example", enabled: installs > 0 }],
+  } }));
+  await page.route("**/mods/install", async route => {
+    installs++;
+    await install.promise;
+    await route.fulfill({ json: { ok: true } });
+  });
+  await workspace.selectOption("mods");
+  await page.getByText("Enable", { exact: true }).dblclick();
+  install.resolve();
+  await page.getByText("Enabled", { exact: true }).waitFor();
+  record("studio:single-install", installs === 1, `${installs} install request after double click`);
+}
+
 async function checkStudioKeys(context: import("playwright-core").BrowserContext): Promise<void> {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await page.routeWebSocket("**/api/v1/studio/engine/ws**", () => {});
   await page.route("**/api/v1/**", route => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith("/capabilities")) return route.fulfill({ json: { studio: true } });
+    if (/\/(health|capabilities)$/.test(path)) return route.fulfill({ json: { ok: true, studio: true } });
     if (path.endsWith("/history")) return route.fulfill({ json: { undo: ["edit"], redo: ["edit"] } });
     return route.fulfill({ status: 204 });
   });
-  await page.goto(`${BASE_URL}/p/boss-shadows-fix/`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE_URL}/p/boss-shadows-fix/?studio=${encodeURIComponent(BASE_URL)}`, { waitUntil: "networkidle" });
   const guarded = await page.evaluate(() => {
     const start = location.href;
     for (const tag of ["input", "textarea", "iframe"]) {
@@ -651,7 +764,6 @@ async function checkStudioKeys(context: import("playwright-core").BrowserContext
   await page.keyboard.press("Escape");
   await palette.waitFor({ state: "hidden" });
   const tabs = ["overview", "sprites", "engine", "data", "audio", "pipeline"];
-  const workspace = page.getByLabel("Studio workspace", { exact: true });
   for (const [index, tab] of tabs.entries()) {
     await page.keyboard.press(`Alt+${index + 1}`);
     await page.waitForFunction(value =>
@@ -672,7 +784,8 @@ async function checkStudioKeys(context: import("playwright-core").BrowserContext
       await page.getByLabel("Luau script").blur();
     }
   }
-  record("desktop:studio-keys", await workspace.inputValue() === "pipeline", "Focus, palette, 6 presets, undo and both redo bindings");
+  record("desktop:studio-keys", await page.getByLabel("Studio workspace", { exact: true }).inputValue() === "pipeline", "Focus, palette, 6 presets, undo and both redo bindings");
+  await checkStudioSelections(page);
   await page.close();
 }
 
@@ -725,6 +838,12 @@ async function checkEngineSelection(desktopCtx: import("playwright-core").Browse
     activeAfterOpen && activeAfterEnh,
     `switchedOpen=${activeAfterOpen}, switchedEnhanced=${activeAfterEnh}`,
   );
+  await multiEnginePage.goto(`${BASE_URL}/play/?studio=${encodeURIComponent(BASE_URL)}`, { waitUntil: "networkidle" });
+  await multiEnginePage.getByText("Select a game disc for BOF3 Enhanced").waitFor();
+  const frames = await multiEnginePage.locator("main iframe").count();
+  await multiEnginePage.locator("header").getByText("Compare", { exact: true }).click();
+  await multiEnginePage.locator('[data-testid="stage-viewport"]').waitFor();
+  record("desktop:live-without-disc", frames === 0, "Disc prompt and return to captured media");
   await multiEnginePage.close();
 }
 
@@ -1375,6 +1494,7 @@ const browser = await chromium.launch(launchOpts) as import("playwright-core").B
 try {
   const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await checkDesktopRoutes(desktop);
+  await checkNavigation(desktop);
   await checkStudioKeys(desktop);
   await checkEngineSelection(desktop);
   await checkDiscPersistence(desktop);

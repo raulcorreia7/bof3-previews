@@ -17,11 +17,11 @@ export type AppView = (typeof APP_VIEWS)[number];
 export const MATRIX_LAYOUTS = ["slider", "grid"] as const;
 export type MatrixLayout = (typeof MATRIX_LAYOUTS)[number];
 
-export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom", "fade"] as const;
+export const VIEW_MODES = ["slider", "side", "toggle", "onion", "diff", "zoom", "fade", "vwipe", "triple", "blink", "before", "after", "loop"] as const;
 export type FadeAlgorithm = "optical" | "oklab" | "feathered";
 export type ViewMode = (typeof VIEW_MODES)[number];
 
-export const EXPLORER_GROUPS = ["domain", "pr", "release", "assets"] as const;
+export const EXPLORER_GROUPS = ["domain", "pr", "release", "assets", "timeline"] as const;
 export type ExplorerGroupMode = (typeof EXPLORER_GROUPS)[number];
 
 const APP_VIEW_SET = new Set<string>(APP_VIEWS);
@@ -261,7 +261,8 @@ export function parseUrlState(search: string, hash = "", pathname = ""): UrlStat
   const rawFocus = params.get("focus");
   const focus = rawFocus === "1" || rawFocus === "true";
 
-  const rawItem = params.get("item")?.trim() || null;
+  const shot = params.get("shot")?.trim();
+  const rawItem = params.get("item")?.trim() || (track && shot ? formatItemRef(track, shot) : null);
   let item = parseItemRef(rawItem) ? rawItem : null;
 
   const pair = params.get("pair")?.trim() || null;
@@ -442,6 +443,7 @@ function selectionParams(state: UrlState): URLSearchParams {
 
   if (state.project !== DEFAULT_PROJECT) params.set("project", state.project);
   if (state.view !== "compare") params.set("view", state.view);
+  if (state.play && state.view !== "compare") params.set("play", "1");
 
   if (state.view === "matrix") {
     setMatrixSelection(params, state);
@@ -503,6 +505,7 @@ export function buildCanonicalShareUrl(baseHref: string, partial: Partial<UrlSta
   ) {
     url.pathname = `${rootPath}p/${encodeURIComponent(state.track)}/`;
     const params = new URLSearchParams();
+    if (state.group === "timeline") params.set("group", state.group);
     setComparison(params, state);
     url.search = params.toString();
     return url.toString();

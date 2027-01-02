@@ -10,14 +10,13 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
-  import type { PreviewTrack, ShortItem } from "$lib/model.ts";
+  import type { PreviewTrack } from "$lib/model.ts";
   import {
     buildCanonicalShareUrl,
     type UrlState,
   } from "$lib/urlState.ts";
   import {
     cleanDisplayTitle,
-    getTrackAssets,
     type TrackAssetItem,
   } from "$lib/workbench.ts";
   import MediaCompareStage, {
@@ -27,8 +26,8 @@
 
   interface Props {
     activeTrack: PreviewTrack | null;
-    shorts: ShortItem[];
-    activeAssetKey: string | null;
+    trackAssets: TrackAssetItem[];
+    activeAsset: TrackAssetItem | null;
     onSelectAssetKey: (key: string) => void;
     stageView: CompareStageView;
     onStageViewChange: (view: CompareStageView) => void;
@@ -49,8 +48,8 @@
 
   let {
     activeTrack,
-    shorts,
-    activeAssetKey,
+    trackAssets,
+    activeAsset,
     onSelectAssetKey,
     stageView,
     onStageViewChange,
@@ -95,22 +94,7 @@
     prefetchImage(item.entry?.pairs[0]?.afterSrc);
   }
 
-  const trackAssets = $derived<TrackAssetItem[]>(
-    activeTrack ? getTrackAssets(activeTrack, shorts) : [],
-  );
-
-  const activeAssetIndex = $derived.by(() => {
-    if (trackAssets.length === 0) return -1;
-    if (activeAssetKey) {
-      const idx = trackAssets.findIndex((a) => a.key === activeAssetKey);
-      if (idx >= 0) return idx;
-    }
-    return 0;
-  });
-
-  const activeAsset = $derived(
-    activeAssetIndex >= 0 ? (trackAssets[activeAssetIndex] ?? null) : null,
-  );
+  const activeAssetIndex = $derived(activeAsset ? trackAssets.indexOf(activeAsset) : -1);
 
   // Automatic neighbor prefetch so stepping scenes feels instantaneous
   $effect(() => {
@@ -384,10 +368,7 @@
           >
             <button
               type="button"
-              onclick={() => {
-                onSelectAssetKey(item.key);
-                onToggleContactGrid();
-              }}
+              onclick={() => onSelectAssetKey(item.key)}
               ondblclick={() => {
                 onSelectAssetKey(item.key);
                 onLightboxOpenChange?.(true);

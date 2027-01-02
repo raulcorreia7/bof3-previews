@@ -43,14 +43,15 @@
 
   let { inputs, tracks, draft = $bindable(), editorPanel = $bindable(), suggestedArea, activeTab, onSelectTab, onOpenInputs }: Props = $props();
 
-  let capabilities = $state<StudioCapabilities>({
+  const offline: StudioCapabilities = {
     available: false,
     schema: 1,
     studio: false,
     workspaces: [],
     discAttached: false,
     staticUi: false,
-  });
+  };
+  let capabilities = $state(offline);
 
   let pipelineIndex = $state<PipelineIndex | null>(null);
 
@@ -68,6 +69,8 @@
     const pipelineApi = pipelineClient;
     let cancelled = false;
     pipelineIndex = null;
+    capabilities = offline;
+    if (inputs.studioServer.kind !== "connected") return;
     void api.probeCapabilities().then((caps) => {
       if (cancelled) return;
       capabilities = caps;
