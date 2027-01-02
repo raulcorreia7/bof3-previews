@@ -6,300 +6,208 @@
   "commit": "dd6f79bb46c6e8e131c6ce60186112ab8eece7aa",
   "entries": [
     {
-      "id": "mine-stairwell-live",
-      "title": "Dauna Mine (#002) / Lower Stair Landing (Live Motion)",
-      "category": "Lighting & Shadows",
-      "scene": "area_002",
-      "preset": "diorama",
+      "id": "terrain-lamp-motion", "title": "A lamp leaves the frame (motion)",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/lamp-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/lamp-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/lamp-after.mp4",
+      "clip": "../enhanced-terrain-coverage/lamp-after.mp4",
+      "poster": "../enhanced-terrain-coverage/lamp-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/lamp-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "Walk right past the lamps, then turn the camera left and right. Watch the patch of light on the left edge.",
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4654, "first_vblank": 4200,
+        "last_vblank": 4798, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 2, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-lamp-still", "title": "A lamp leaves the frame",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/lamp-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/lamp-before.webp",
+      "after": "../enhanced-terrain-coverage/lamp-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4654,
+        "lit_floor_pixels": "22 to 3,987 of 3,996", "light_test": "Default versus 25% intensity at VBlank 4654 on RTX 5090"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 2, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-lamp-detail", "title": "A lamp leaves the frame (2x detail)",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/lamp-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/lamp-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/lamp-after-crop.webp",
+      "resolution": "628x630",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4654, "vanilla_crop": "0,68,314,315",
+        "crop_rect": "0,29,314,315", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 2, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "mine-stairwell-live", "title": "Dauna Mine (#002) / Lower Stair Landing (Live Motion)",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "clip": "../shorts/v0153-mine-lantern-stairwell-after.mp4",
       "before_video": "../shorts/v0153-mine-lantern-stairwell-before.mp4",
       "after_video": "../shorts/v0153-mine-lantern-stairwell-after.mp4",
       "poster": "../shorts/v0153-mine-lantern-stairwell-poster.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "capture": "Native 1280x720",
-        "duration_s": 6.72,
-        "validation": "0 VUIDs"
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": { "capture": "Native 1280x720", "duration_s": 6.72, "validation": "0 VUIDs" }
     },
     {
-      "id": "mine-gallery-live",
-      "title": "Dauna Mine (#024) / Crystal Gallery Walkway (Live Motion)",
-      "category": "Lighting & Shadows",
-      "scene": "area_024",
-      "preset": "diorama",
+      "id": "mine-gallery-live", "title": "Dauna Mine (#024) / Crystal Gallery Walkway (Live Motion)",
+      "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "clip": "../shorts/v0153-mine-lantern-gallery-after.mp4",
       "before_video": "../shorts/v0153-mine-lantern-gallery-before.mp4",
       "after_video": "../shorts/v0153-mine-lantern-gallery-after.mp4",
       "poster": "../shorts/v0153-mine-lantern-gallery-poster.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "capture": "Native 1280x720",
-        "duration_s": 5.08,
-        "validation": "0 VUIDs"
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": { "capture": "Native 1280x720", "duration_s": 5.08, "validation": "0 VUIDs" }
     },
     {
-      "id": "mine-sword-live",
-      "title": "Dauna Mine Levels (#109) / Iron Gate Lantern & Slash (Live Motion)",
-      "category": "Lighting & Shadows",
-      "scene": "area_109",
-      "preset": "diorama",
+      "id": "mine-sword-live", "title": "Dauna Mine Levels (#109) / Iron Gate Lantern & Slash (Live Motion)",
+      "category": "Lighting & Shadows", "scene": "area_109", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "clip": "../shorts/v0153-mine-lantern-sword-after.mp4",
       "before_video": "../shorts/v0153-mine-lantern-sword-before.mp4",
       "after_video": "../shorts/v0153-mine-lantern-sword-after.mp4",
       "poster": "../shorts/v0153-mine-lantern-sword-poster.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "resolution": "1280x720",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio",
-      "metrics": {
-        "capture": "Native 1280x720",
-        "duration_s": 8.06,
-        "validation": "0 VUIDs"
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": { "capture": "Native 1280x720", "duration_s": 8.06, "validation": "0 VUIDs" }
     },
     {
-      "id": "mine-stairwell-lantern",
-      "title": "Dauna Mine (#002) / Lower Stair Landing",
-      "category": "Lighting & Shadows",
-      "scene": "area_002",
-      "preset": "diorama",
+      "id": "mine-stairwell-lantern", "title": "Dauna Mine (#002) / Lower Stair Landing",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "before": "before/mine-stairwell.webp",
       "after": "after/mine-stairwell.webp",
       "zoom": "zoom/mine-stairwell.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "metrics": {
-        "vblank": 4250,
-        "changed_px": 374682,
-        "zoom_changed_px": 137756,
-        "peak_channel_delta": 99
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "metrics": { "vblank": 4250, "changed_px": 374682, "zoom_changed_px": 137756, "peak_channel_delta": 99 }
     },
     {
-      "id": "mine-gallery-lantern",
-      "title": "Dauna Mine (#024) / Crystal Gallery Walkway",
-      "category": "Lighting & Shadows",
-      "scene": "area_024",
-      "preset": "diorama",
+      "id": "mine-gallery-lantern", "title": "Dauna Mine (#024) / Crystal Gallery Walkway",
+      "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "before": "before/mine-gallery.webp",
       "after": "after/mine-gallery.webp",
       "zoom": "zoom/mine-gallery.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "metrics": {
-        "vblank": 4250,
-        "changed_px": 243362,
-        "zoom_changed_px": 112783,
-        "peak_channel_delta": 76
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "metrics": { "vblank": 4250, "changed_px": 243362, "zoom_changed_px": 112783, "peak_channel_delta": 76 }
     },
     {
-      "id": "mine-rails-lantern",
-      "title": "Dauna Mine Levels (#109) / Hanging Lantern Pool",
-      "category": "Lighting & Shadows",
-      "scene": "area_109",
-      "preset": "diorama",
+      "id": "mine-rails-lantern", "title": "Dauna Mine Levels (#109) / Hanging Lantern Pool",
+      "category": "Lighting & Shadows", "scene": "area_109", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "before": "before/mine-rails.webp",
       "after": "after/mine-rails.webp",
       "zoom": "zoom/mine-rails.webp",
-      "before_label": "Before",
-      "after_label": "Projected Cage Pool",
-      "metrics": {
-        "vblank": 4250,
-        "changed_px": 267888,
-        "zoom_changed_px": 123100,
-        "peak_channel_delta": 58
-      }
+      "before_label": "Before", "after_label": "Projected Cage Pool",
+      "metrics": { "vblank": 4250, "changed_px": 267888, "zoom_changed_px": 123100, "peak_channel_delta": 58 }
     },
     {
-      "id": "mine-extinguished-control",
-      "title": "Dauna Mine (#032) / Extinguished Lantern Control",
-      "category": "Lighting & Shadows",
-      "scene": "area_032",
-      "preset": "diorama",
+      "id": "mine-extinguished-control", "title": "Dauna Mine (#032) / Extinguished Lantern Control",
+      "category": "Lighting & Shadows", "scene": "area_032", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "soft_shadows": "high",
-        "shadow_strength": 135
+        "renderer": "Vulkan", "internal_res": 2, "hide_painted_shadows": true, "modern_lighting": true,
+        "modern_shadows": true, "radiance_cascades": "high", "soft_shadows": "high", "shadow_strength": 135
       },
       "before": "before/reference-garr.webp",
       "after": "after/reference-garr.webp",
       "zoom": "zoom/reference-garr.webp",
-      "before_label": "Before",
-      "after_label": "After (0 px Control)",
-      "metrics": {
-        "vblank": 4250,
-        "changed_px": 0,
-        "peak_channel_delta": 0
-      }
+      "before_label": "Before", "after_label": "After (0 px Control)",
+      "metrics": { "vblank": 4250, "changed_px": 0, "peak_channel_delta": 0 }
     },
     {
-      "id": "diorama-2-still",
-      "title": "Passing the bridge lamp in Dauna Mine",
-      "category": "Lighting & Shadows",
-      "scene": "area_002",
-      "preset": "diorama",
-      "settings": {
-        "renderer": "Vulkan",
-        "area_id": 2,
-        "internal_res": 3
-      },
-      "vanilla_label": "Vanilla",
-      "before_label": "Previous lighting",
-      "after_label": "Updated lighting",
+      "id": "diorama-2-still", "title": "Passing the bridge lamp in Dauna Mine",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Previous lighting", "after_label": "Updated lighting",
       "resolution": "1280x720",
       "metrics": {
         "group": "Lanterns",
         "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
         "still_vblank": 4350
       },
-      "repro": {
-        "launcher": "bof3-enhanced",
-        "preset": "diorama",
-        "area": 2
-      },
+      "repro": { "launcher": "bof3-enhanced", "preset": "diorama", "area": 2 },
       "vanilla": "../enhanced-diorama-fidelity/2-vanilla.webp",
       "before": "../enhanced-diorama-fidelity/2-before.webp",
       "after": "../enhanced-diorama-fidelity/2-after.webp"
     },
     {
-      "id": "diorama-2-detail",
-      "title": "Passing the bridge lamp in Dauna Mine (2x detail)",
-      "category": "Lighting & Shadows",
-      "scene": "area_002",
-      "preset": "diorama",
-      "settings": {
-        "renderer": "Vulkan",
-        "area_id": 2,
-        "internal_res": 3
-      },
-      "vanilla_label": "Vanilla",
-      "before_label": "Previous lighting",
-      "after_label": "Updated lighting",
+      "id": "diorama-2-detail", "title": "Passing the bridge lamp in Dauna Mine (2x detail)",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Previous lighting", "after_label": "Updated lighting",
       "resolution": "808x632",
       "metrics": {
         "group": "Lanterns",
         "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
         "still_vblank": 4350
       },
-      "repro": {
-        "launcher": "bof3-enhanced",
-        "preset": "diorama",
-        "area": 2
-      },
+      "repro": { "launcher": "bof3-enhanced", "preset": "diorama", "area": 2 },
       "vanilla": "../enhanced-diorama-fidelity/2-vanilla-crop.webp",
       "before": "../enhanced-diorama-fidelity/2-before-crop.webp",
       "after": "../enhanced-diorama-fidelity/2-after-crop.webp"
     },
     {
-      "id": "diorama-2-motion",
-      "title": "Passing the bridge lamp in Dauna Mine (motion)",
-      "category": "Lighting & Shadows",
-      "scene": "area_002",
-      "preset": "diorama",
-      "settings": {
-        "renderer": "Vulkan",
-        "area_id": 2,
-        "internal_res": 3
-      },
-      "vanilla_label": "Vanilla",
-      "before_label": "Previous lighting",
-      "after_label": "Updated lighting",
+      "id": "diorama-2-motion", "title": "Passing the bridge lamp in Dauna Mine (motion)",
+      "category": "Lighting & Shadows", "scene": "area_002", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 2, "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Previous lighting", "after_label": "Updated lighting",
       "resolution": "1280x720",
       "metrics": {
         "group": "Lanterns",
         "route": "Walk along the bridge and rotate the camera with R1 and L1. Capture every second VBlank from 4170 to 4558.",
         "still_vblank": 4350
       },
-      "repro": {
-        "launcher": "bof3-enhanced",
-        "preset": "diorama",
-        "area": 2
-      },
+      "repro": { "launcher": "bof3-enhanced", "preset": "diorama", "area": 2 },
       "vanilla_video": "../enhanced-diorama-fidelity/2-vanilla.mp4",
       "before_video": "../enhanced-diorama-fidelity/2-before.mp4",
       "after_video": "../enhanced-diorama-fidelity/2-after.mp4",
       "clip": "../enhanced-diorama-fidelity/2-after.mp4",
       "poster": "../enhanced-diorama-fidelity/2-after.webp",
       "vanilla_poster": "../enhanced-diorama-fidelity/2-vanilla.webp",
-      "hasAudio": true,
-      "audioNote": "Original engine playback audio"
+      "hasAudio": true, "audioNote": "Original engine playback audio"
     }
   ]
 }

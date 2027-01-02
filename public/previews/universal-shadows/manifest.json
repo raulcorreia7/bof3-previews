@@ -5,6 +5,58 @@
   "base_commit": "64c9f75be59cec9d21d220774048569076a44e50",
   "entries": [
     {
+      "id": "terrain-stairs-motion", "title": "Down the Angel Tower stairs (motion)",
+      "category": "Lighting & Shadows", "scene": "area_083", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 83, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/stairs-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/stairs-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/stairs-after.mp4",
+      "clip": "../enhanced-terrain-coverage/stairs-after.mp4",
+      "poster": "../enhanced-terrain-coverage/stairs-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/stairs-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "Walk down and right from the top of the stairs. Watch where the party's boots meet each step.",
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4220, "first_vblank": 4070,
+        "last_vblank": 4548, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 83, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-stairs-still", "title": "Down the Angel Tower stairs",
+      "category": "Lighting & Shadows", "scene": "area_083", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 83, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/stairs-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/stairs-before.webp",
+      "after": "../enhanced-terrain-coverage/stairs-after.webp",
+      "resolution": "1280x720",
+      "metrics": { "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4220 },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 83, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-stairs-detail", "title": "Down the Angel Tower stairs (2x detail)",
+      "category": "Lighting & Shadows", "scene": "area_083", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 83, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/stairs-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/stairs-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/stairs-after-crop.webp",
+      "resolution": "730x666",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4220, "vanilla_crop": "450,130,365,333",
+        "crop_rect": "460,130,365,333", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 83, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
       "id": "myria-168-walk-live",
       "title": "Myria Station Deck Walk (#168)",
       "category": "Lighting & Shadows",

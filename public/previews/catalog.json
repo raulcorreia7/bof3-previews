@@ -316,49 +316,70 @@
     {
       "id": "dauna-mine-lanterns",
       "project": "enhanced",
-      "title": "Dauna Mine Suspended Cage Lanterns",
+      "title": "Dauna Mine lamp light",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#323",
-      "release": "v0.15.3",
-      "updated_at": "2026-12-29T19:33:20Z",
+      "pr": "#356",
+      "updated_at": "2027-01-02T02:54:11Z",
       "order": 2,
       "manifest": "dauna-mine-lanterns/manifest.json",
-      "summary": "Native 1280x720 real-audio motion pairs and lossless stills showing volumetric amber light pools from hanging glass cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors, plus an extinguished control (0 px delta).",
+      "summary": "Walk past the mine lamps and turn the camera. The light stays on the boards as the lamp moves beyond the edge of the screen.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/19",
       "share": {
-        "summary": "Casts warm volumetric amber light pools from hanging cage lanterns across Dauna Mine stairs, walkways, and iron gate corridors."
+        "summary": "Walk past the mine lamps and turn the camera. The light stays on the boards as the lamp moves beyond the edge of the screen.",
+        "og": {
+          "src": "enhanced-terrain-coverage/lamp-after.webp",
+          "crop": {
+            "x": 150,
+            "y": 72,
+            "w": 800,
+            "h": 420
+          }
+        }
       }
     },
     {
       "id": "luminous-materials",
       "project": "enhanced",
-      "title": "Luminous Materials (Chrysm, Angel Tower & Hall of Fire)",
+      "title": "Chrysm in the Plant and Dauna Mine",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#323",
-      "release": "v0.15.3",
-      "updated_at": "2026-12-29T19:33:20Z",
+      "pr": "#358",
+      "updated_at": "2027-01-02T02:54:11Z",
       "order": 3,
       "manifest": "luminous-materials/manifest.json",
-      "summary": "Lossless 1280x720 before/after stills with 2x crops and motion captures of Dauna Mine crystals, the Angel Tower seal, and Hall of Fire lava.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/20"
+      "summary": "Turn the camera around the Plant prism and the large crystal in Dauna Mine. Inspect the violet facets and the small glow on nearby surfaces.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/20",
+      "share": {
+        "summary": "Turn the camera around the Plant prism and the large crystal in Dauna Mine. Inspect the violet facets and the small glow on nearby surfaces.",
+        "og": {
+          "src": "enhanced-terrain-coverage/plant-after.webp"
+        }
+      }
     },
     {
       "id": "universal-shadows",
       "project": "enhanced",
-      "title": "Universal Grounded Character Shadows",
+      "title": "Character shadows on uneven ground",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#323",
-      "release": "v0.15.3",
-      "updated_at": "2026-12-29T19:33:20Z",
-      "order": 4,
+      "pr": "#356",
+      "updated_at": "2027-01-02T02:54:11Z",
+      "order": 1,
       "manifest": "universal-shadows/manifest.json",
-      "summary": "Removes detached indoor shadows such as Rei's hip patch in Myria Station (422 -> 0 px, tracked RMS 6.08 -> 0.80) and grounds stances under sunlight, dark grates, and large bosses. 96/96 Vanilla byte-identical (0 LSB), 3-GPU Vulkan validation (0 VUIDs).",
+      "summary": "Follow the party down the Angel Tower stairs. Compare the shadows at the first step, mid-flight and on the landing.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/21",
       "share": {
-        "summary": "Removes detached indoor shadows and keeps characters and large bosses grounded under sunlight, grates, and arena lighting."
+        "summary": "Follow the party down the Angel Tower stairs. Compare the shadows at the first step, mid-flight and on the landing.",
+        "og": {
+          "src": "enhanced-terrain-coverage/stairs-after.webp",
+          "crop": {
+            "x": 328,
+            "y": 184,
+            "w": 538,
+            "h": 282
+          }
+        }
       }
     },
     {
@@ -463,19 +484,25 @@
     {
       "id": "gaist-contours",
       "project": "enhanced",
-      "title": "Gaist Wing Contours & Dragon Lord Widescreen",
+      "title": "Wing contours on Sample 9 and Gaist",
       "category": "Boss & Widescreen",
       "kind": "manifest",
-      "pr": "#281",
-      "release": "v0.15.0",
-      "updated_at": "2026-12-29T17:11:53Z",
-      "order": 1,
+      "pr": "#356",
+      "updated_at": "2027-01-02T02:54:11Z",
+      "order": 4,
       "manifest": "gaist-contours/manifest.json",
-      "summary": "Smoothly curved full wings for Gaist and Sample 9 across 41 poses rebuilt from original art, plus wider 16:10 and 16:9 framing for Dragon Lord.",
+      "summary": "Compare both wing joints on Sample 9 and Gaist. The original framing cuts off the upper tips. The widescreen views show the joins in motion.",
       "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/27",
       "share": {
+        "summary": "Compare both wing joints on Sample 9 and Gaist. The original framing cuts off the upper tips. The widescreen views show the joins in motion.",
         "og": {
-          "src": "gaist-contours/dragon-16x9-after.webp"
+          "src": "enhanced-terrain-coverage/gaist-after.webp",
+          "crop": {
+            "x": 188,
+            "y": 50,
+            "w": 450,
+            "h": 236
+          }
         }
       }
     },
@@ -729,15 +756,21 @@
     {
       "id": "carrier-surfaces",
       "project": "enhanced",
-      "title": "Hall of Fire Dodai Platform Shadows",
+      "title": "Hall of Fire platform shadows",
       "category": "Lighting & Shadows",
       "kind": "manifest",
-      "pr": "#284",
-      "release": "v0.15.0",
-      "updated_at": "2026-12-29T17:08:24Z",
+      "pr": "#358",
+      "updated_at": "2027-01-02T02:54:11Z",
       "manifest": "carrier-surfaces/manifest.json",
-      "summary": "Lets stone Dodai platforms in Hall of Fire receive proper cast shadows and removes bright halos around riders.",
-      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/41"
+      "summary": "Watch both fighters on the raised Dodai platforms. Their shadows stay on the stone as the attack menu opens.",
+      "discussion": "https://github.com/raulcorreia7/bof3-previews/discussions/41",
+      "order": 0,
+      "share": {
+        "summary": "Watch both fighters on the raised Dodai platforms. Their shadows stay on the stone as the attack menu opens.",
+        "og": {
+          "src": "enhanced-terrain-coverage/hall-after.webp"
+        }
+      }
     },
     {
       "id": "mods-ui",

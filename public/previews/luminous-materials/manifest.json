@@ -6,6 +6,113 @@
   "commit": "748122c8dea12f05074d46514bd62a82d477a6a2",
   "entries": [
     {
+      "id": "terrain-plant-motion", "title": "The Plant prism with SMAA (motion)",
+      "category": "Lighting & Shadows", "scene": "area_049", "preset": "normal",
+      "settings": { "renderer": "Vulkan", "area_id": 49, "aspect": "16:9", "internal_res": 3, "post_aa": "smaa" },
+      "vanilla_label": "Vanilla", "before_label": "Before · Normal with SMAA", "after_label": "After · Normal with SMAA",
+      "vanilla_video": "../enhanced-terrain-coverage/plant-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/plant-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/plant-after.mp4",
+      "clip": "../enhanced-terrain-coverage/plant-after.mp4",
+      "poster": "../enhanced-terrain-coverage/plant-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/plant-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "Follow the left edge of the prism as the camera turns. Look for changes where the translucent facets overlap the wall.",
+        "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4250, "first_vblank": 4150,
+        "last_vblank": 4628, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "normal", "area": 49,
+        "cli": "bof3-enhanced --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.post_aa=smaa"
+      }
+    },
+    {
+      "id": "terrain-plant-still", "title": "The Plant prism with SMAA",
+      "category": "Lighting & Shadows", "scene": "area_049", "preset": "normal",
+      "settings": { "renderer": "Vulkan", "area_id": 49, "aspect": "16:9", "internal_res": 3, "post_aa": "smaa" },
+      "vanilla_label": "Vanilla", "before_label": "Before · Normal with SMAA", "after_label": "After · Normal with SMAA",
+      "vanilla": "../enhanced-terrain-coverage/plant-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/plant-before.webp",
+      "after": "../enhanced-terrain-coverage/plant-after.webp",
+      "resolution": "1280x720",
+      "metrics": { "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4250 },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "normal", "area": 49,
+        "cli": "bof3-enhanced --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.post_aa=smaa"
+      }
+    },
+    {
+      "id": "terrain-plant-detail", "title": "The Plant prism with SMAA (2x detail)",
+      "category": "Lighting & Shadows", "scene": "area_049", "preset": "normal",
+      "settings": { "renderer": "Vulkan", "area_id": 49, "aspect": "16:9", "internal_res": 3, "post_aa": "smaa" },
+      "vanilla_label": "Vanilla", "before_label": "Before · Normal with SMAA", "after_label": "After · Normal with SMAA",
+      "vanilla": "../enhanced-terrain-coverage/plant-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/plant-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/plant-after-crop.webp",
+      "resolution": "530x370",
+      "metrics": {
+        "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4250, "vanilla_crop": "55,146,265,185",
+        "crop_rect": "182,146,265,185", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "normal", "area": 49,
+        "cli": "bof3-enhanced --renderer vulkan --widescreen 16:9 --internal-res 3 --set video.post_aa=smaa"
+      }
+    },
+    {
+      "id": "terrain-chrysm-motion", "title": "Dauna Mine crystal pool (motion)",
+      "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/chrysm-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/chrysm-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/chrysm-after.mp4",
+      "clip": "../enhanced-terrain-coverage/chrysm-after.mp4",
+      "poster": "../enhanced-terrain-coverage/chrysm-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/chrysm-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": false,
+      "metrics": {
+        "route": "Turn across the crystal beside the wooden walkway. Compare the bright center with the violet rock around it.",
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4250, "first_vblank": 4150,
+        "last_vblank": 4628, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 24, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-chrysm-still", "title": "Dauna Mine crystal pool",
+      "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/chrysm-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/chrysm-before.webp",
+      "after": "../enhanced-terrain-coverage/chrysm-after.webp",
+      "resolution": "1280x720",
+      "metrics": { "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4250, "sound": "Silent scene" },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 24, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-chrysm-detail", "title": "Dauna Mine crystal pool (2x detail)",
+      "category": "Lighting & Shadows", "scene": "area_024", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 24, "aspect": "16:9", "internal_res": 3 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/chrysm-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/chrysm-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/chrysm-after-crop.webp",
+      "resolution": "1310x698",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4250, "vanilla_crop": "623,18,655,349",
+        "crop_rect": "595,18,655,349", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 24, "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
       "id": "v0150-crystal-live",
       "title": "Dauna Mine Opening Crystal (v0.15.0 Live Motion)",
       "category": "Lighting & Shadows",
