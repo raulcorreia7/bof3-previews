@@ -80,7 +80,7 @@
     <!-- Spell Header Bar -->
     <div class="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg border bg-card/85 px-3 py-2">
       <div class="flex flex-wrap items-center gap-1.5">
-        <SparklesIcon class="size-4 text-amber-400" />
+        <SparklesIcon class="size-4 text-muted-foreground" />
         <span class="text-xs font-semibold text-foreground">
           {#if spell.abilityId !== null}
             <span class="mr-1 font-mono text-muted-foreground">
@@ -180,9 +180,9 @@
         {#each checklistRows as row (row.key)}
           <div class="inline-flex items-center gap-1.5 rounded-md border bg-background/60 px-2 py-1 text-[11px]">
             {#if row.ok}
-              <CheckCircle2Icon class="size-3.5 text-emerald-400" />
+              <CheckCircle2Icon class="size-3.5 text-muted-foreground" />
             {:else}
-              <AlertTriangleIcon class="size-3.5 text-amber-400" />
+              <AlertTriangleIcon class="size-3.5 text-muted-foreground" />
             {/if}
             <span>{row.label}</span>
           </div>

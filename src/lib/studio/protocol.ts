@@ -1,3 +1,5 @@
+import * as z from "zod/mini";
+import { PreviewRenderSchema } from "./types.ts";
 import {
   DEFAULT_PROJECT,
   type MatrixDataset,
@@ -10,14 +12,20 @@ import {
 import { buildMatrixRepro, buildSpellRepro, buildTrackRepro, type ReproSnippet } from "../repro.ts";
 import { cleanDisplayTitle, type TrackAssetItem } from "../workbench.ts";
 import type {
+  Bof3PreviewMessage,
+  Bof3PreviewReply,
+  Bof3PreviewStep,
   Bof3InboundRuntimeMessage,
+  Bof3LiveState,
   Bof3LoadStateMessage,
   Bof3LoadStatePayload,
+  Bof3MountedMessage,
   Bof3MountInputsMessage,
   Bof3PlaySliceMessage,
   Bof3PlaySlicePayload,
   Bof3StageScenePayload,
   LiveRuntimeProtocolState,
+  LocalInputFile,
   PostMessageTarget,
   StudioInputsState,
   StudioServerInput,
@@ -109,17 +117,36 @@ export function buildLoadStateMessage(input: Bof3LoadStatePayload): Bof3LoadStat
   };
 }
 
+export function isTrustedStudioOrigin(origin: string | null): origin is string {
+  const local = globalThis.location;
+  if (!local || !origin || origin !== local.origin) return false;
+  if (local.protocol === "https:") return globalThis.isSecureContext === true;
+  return local.protocol === "http:" && /^(localhost|127(?:\.\d+){3}|\[::1\])$/.test(local.hostname);
+}
+
+// A link must not grant an arbitrary iframe access to cached discs or saves.
+export function trustedRuntimeOrigin(inputs: StudioInputsState): string | null {
+  const url = resolveLiveRuntimeUrl(inputs);
+  const local = globalThis.location;
+  const origin = resolveRuntimeOrigin(url, local?.href);
+  if (!url || !isTrustedStudioOrigin(origin)) return null;
+  if (local.protocol === "http:" || inputs.engine.kind === "local") return origin;
+  if (inputs.engine.kind === "url" && inputs.engine.origin === "user") return origin;
+
+  const server = inputs.studioServer;
+  if (server.kind !== "connected" || resolveRuntimeOrigin(server.url || "/", local.href) !== origin) return null;
+  const deployed = [server.engineUrl, ...(server.engines ?? []).map(engine => engine.url)];
+  const selected = new URL(url, local.href).href;
+  return deployed.some(entry => entry && URL.canParse(entry, local.href) &&
+    new URL(entry, local.href).href === selected) ? origin : null;
+}
+
 export function postLoadStateMessage(
   target: PostMessageTarget | null | undefined,
   targetOrigin: string | null,
   input: Bof3LoadStatePayload,
 ): Bof3LoadStateMessage | null {
-  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") {
-    return null;
-  }
-  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) {
-    return null;
-  }
+  if (!target || !isTrustedStudioOrigin(targetOrigin)) return null;
   const message = buildLoadStateMessage(input);
   target.postMessage(message, targetOrigin);
   return message;
@@ -133,6 +160,17 @@ export function canDispatchRuntimeScene(state: LiveRuntimeProtocolState): boolea
   return state.runtimeReady === true && state.inputsMounted === true;
 }
 
+function singleDiscImage(files: readonly LocalInputFile[]): Blob | null {
+  let image: Blob | null = null;
+  for (const { name, source } of files) {
+    if (!/\.(bin|iso)$/i.test(name)) continue;
+    if (image || !(source instanceof Blob) || !source.size) return null;
+    image = source;
+  }
+  return image;
+}
+
+
 export function postMountInputsIfReady(
   target:
     | (PostMessageTarget & {
@@ -143,19 +181,91 @@ export function postMountInputsIfReady(
   targetOrigin: string | null,
   runtimeState: LiveRuntimeProtocolState,
   inputs: StudioInputsState,
-  opts: { modIds?: string[]; transfer?: Transferable[] } = {},
+  opts: { modIds?: string[]; transfer?: Transferable[]; live?: boolean } = {},
 ): Bof3MountInputsMessage | null {
   if (!canMountRuntimeInputs(runtimeState)) return null;
-  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") return null;
-  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) return null;
+  if (!target || !isTrustedStudioOrigin(targetOrigin)) return null;
 
   const msg = buildMountInputsMessage(inputs, { modIds: opts.modIds });
-  if (opts.transfer && opts.transfer.length > 0) {
+  if (runtimeState.discImageSupported && inputs.disc.kind === "local") {
+    const image = singleDiscImage(inputs.disc.files);
+    if (!image) return null;
+    // Structured clone keeps the Blob sliceable without reading the whole disc into JS memory.
+    msg.discImage = image;
+  }
+  if (opts.live) {
+    if (!msg.discImage || !runtimeState.liveSupported || !runtimeState.discImageMounted || runtimeState.liveMounted) return null;
+    msg.live = true;
+  }
+  if (opts.transfer?.length) {
     target.postMessage(msg, targetOrigin, opts.transfer);
   } else {
     target.postMessage(msg, targetOrigin);
   }
   return msg;
+}
+
+// Input masks match the host ABI. Each input lasts only for its own step.
+const FIELD_BOOT: Bof3PreviewStep[] = [
+  { ticks: 1300 }, { ticks: 10, input: 64 }, { ticks: 300 }, { ticks: 10, input: 64 },
+  { ticks: 500 }, { ticks: 10, input: 16 }, { ticks: 300 }, { ticks: 10, input: 64 },
+  { ticks: 400 }, { ticks: 10, input: 16 }, { ticks: 640 },
+];
+
+export const PREVIEW_EXAMPLES = {
+  Field: [...FIELD_BOOT, { command: "status" }],
+  Enemy: [...FIELD_BOOT, { command: "boss 0" }, { ticks: 684 }, { command: "status" }],
+  Spell: [...FIELD_BOOT, { command: "spell_sandbox garr 86 36" }, { ticks: 684 }, { command: "status" }],
+} satisfies Record<string, Bof3PreviewStep[]>;
+
+// Keep the editor limited to scene inspection and sandbox transitions.
+const previewCommand = /^(?:status|(?:scene|boss|enter_battle) [0-9]+|warp [0-9]+(?: -?[0-9]+ -?[0-9]+)?|spell_sandbox (?:[a-zA-Z0-9_-]+ )?[0-9]+(?: [0-9]+)?)$/;
+const previewStep = z.union([
+  z.strictObject({ ticks: z.int().check(z.minimum(1)), input: z.optional(z.uint32()) }),
+  z.strictObject({
+    command: z.string().check(z.maxLength(1024), z.regex(previewCommand)),
+  }),
+]);
+
+type PreviewScript =
+  | { error: string; steps?: never; ticks?: never; commands?: never }
+  | { error?: never; steps: Bof3PreviewStep[]; ticks: number; commands: number };
+
+export function validatePreviewSteps(raw: unknown): PreviewScript {
+  if (!Array.isArray(raw) || !raw.length || raw.length > 512) {
+    return { error: "Use a JSON array with 1 to 512 steps." };
+  }
+  const steps: Bof3PreviewStep[] = [];
+  let ticks = 0;
+  let commands = 0;
+  for (const [index, item] of raw.entries()) {
+    const parsed = previewStep.safeParse(item);
+    if (!parsed.success) {
+      return { error: `Step ${index + 1} needs positive whole ticks with an optional unsigned 32-bit input, or one allowed command.` };
+    }
+    const step = parsed.data;
+    if ("ticks" in step) ticks += step.ticks;
+    else commands++;
+    if (ticks > 7200 || commands > 64) return { error: "Limit the script to 7200 ticks and 64 commands." };
+    steps.push(step);
+  }
+  return { steps, ticks, commands };
+}
+
+export function parsePreviewScript(text: string): PreviewScript {
+  if (text.length > 131072) return { error: "Script exceeds 128 KiB." };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return { error: "Enter a valid JSON array of steps." };
+  }
+  return validatePreviewSteps(raw);
+}
+
+export function previewAspect(aspect?: string): string {
+  // Desktop CLI disables widescreen for the original 4:3 camera.
+  return aspect === "off" ? "4:3" : aspect ?? "16:9";
 }
 
 export function postLaunchSceneIfReady(
@@ -164,17 +274,90 @@ export function postLaunchSceneIfReady(
   runtimeState: LiveRuntimeProtocolState,
   stage: Bof3StageScenePayload,
   studioServer?: StudioServerInput,
-): Bof3LoadStateMessage | Bof3PlaySliceMessage | null {
-  if (!canDispatchRuntimeScene(runtimeState)) return null;
-  if (!target || !targetOrigin || targetOrigin === "*" || targetOrigin === "null") return null;
-  if (resolveRuntimeOrigin(targetOrigin) !== targetOrigin) return null;
+  replay?: { requestId: string; steps: Bof3PreviewStep[] },
+): Bof3LoadStateMessage | Bof3PlaySliceMessage | Bof3PreviewMessage | null {
+  if (!canDispatchRuntimeScene(runtimeState) || runtimeState.liveMounted) return null;
+  if (!target || !isTrustedStudioOrigin(targetOrigin)) return null;
 
+  if (replay) {
+    const script = validatePreviewSteps(replay.steps);
+    if (!runtimeState.previewSupported || !script.steps || !replay.requestId || replay.requestId.length > 128) return null;
+    const message: Bof3PreviewMessage = {
+      type: "bof3:preview",
+      payload: {
+        requestId: replay.requestId,
+        steps: script.steps,
+        paused: true,
+        preset: stage.preset,
+        aspect: previewAspect(stage.aspect),
+      },
+    };
+    target.postMessage(message, targetOrigin);
+    return message;
+  }
+  if (runtimeState.discImageMounted) return null;
   const launchMsg = buildLaunchSceneMessage(stage, studioServer);
   if (launchMsg.type === "bof3:load-state") {
     return postLoadStateMessage(target, targetOrigin, launchMsg.payload);
   }
   target.postMessage(launchMsg, targetOrigin);
   return launchMsg;
+}
+
+function describeRenderSettings({ preset, aspect }: Bof3PreviewMessage["payload"], reply: Bof3PreviewReply): string {
+  const report = PreviewRenderSchema.safeParse(reply);
+  if (!report.success) return `Render details unavailable (requested ${preset}, ${aspect})`;
+  const r = report.data;
+  const mode = r.preset === r.renderMode ? r.renderMode : `${r.preset} (${r.renderMode})`;
+  const actual = [
+    r.presetApplied ? mode : `${preset} unsupported → ${mode}`,
+    r.aspectApplied ? r.aspect : `${aspect} unsupported → ${r.aspect}`,
+    `${r.contentWidth}×${r.contentHeight} content`,
+    r.backend,
+  ];
+  if (!r.settingsApplied && r.presetApplied && r.aspectApplied) actual.push("Settings not fully applied");
+  if (r.local_lighting === "unavailable") actual.push("Local lighting unavailable");
+  else if (r.renderMode === "vanilla") actual.push("Local lighting off");
+  else {
+    actual.push(`Mesh diffuse · ${r.local_lights_active}/${r.local_light_limit} active lights · ${r.local_lights_submitted} submitted`);
+  }
+  if (!r.local_shadow_maps) actual.push("No local shadow maps");
+  actual.push(`Lighting revision ${r.local_lighting_revision}`);
+  return actual.join(" · ");
+}
+
+export function describePreviewReply(request: Bof3PreviewMessage, reply: Bof3PreviewReply): string | null {
+  const { requestId, steps } = request.payload;
+  if (reply.requestId !== requestId) return null;
+  const results: readonly unknown[] = Array.isArray(reply.results) ? reply.results : [];
+  if (reply.ok === false) {
+    const step = typeof reply.failedStep === "number" ? ` at step ${reply.failedStep + 1}` : "";
+    const detail = results.at(-1);
+    const reason = detail && typeof detail === "object" && "ok" in detail && detail.ok === false &&
+      "message" in detail && typeof detail.message === "string" ? detail.message : reply.error;
+    return `Preview failed${step}: ${reason}`;
+  }
+  const expectedTicks = steps.reduce((sum, step) => sum + ("ticks" in step ? step.ticks : 0), 0);
+  if (reply.ok !== true || reply.paused !== true || reply.ticks !== expectedTicks) {
+    return `Preview failed: expected a paused result at tick ${expectedTicks}.`;
+  }
+  if (
+    typeof reply.digest !== "string" || !/^[a-f0-9]{64}$/.test(reply.digest) ||
+    typeof reply.phase !== "string" || typeof reply.fallback !== "boolean" ||
+    !Number.isInteger(reply.viewportWidth) || !Number.isInteger(reply.viewportHeight) ||
+    reply.viewportWidth <= 0 || reply.viewportHeight <= 0
+  ) {
+    return "Preview failed: invalid runtime result.";
+  }
+  const settings = describeRenderSettings(request.payload, reply);
+  const viewport = `${reply.viewportWidth}×${reply.viewportHeight} canvas`;
+  const runtime = reply.fallback ? "Synthetic fallback" : "Runtime";
+  const outcomes = results.flatMap((result) => {
+    if (!result || typeof result !== "object" || !("message" in result) || typeof result.message !== "string") return [];
+    if (!("command" in result) || result.command !== "status") return [result.message.slice(0, 120)];
+    return result.message.match(/\b(?:area|enemies)=\d+/g) ?? [];
+  });
+  return [runtime, reply.phase, ...outcomes, `Paused at tick ${reply.ticks}`, viewport, settings, reply.digest].join(" · ");
 }
 
 function reduceStateLoaded(
@@ -223,6 +406,45 @@ function reduceRuntimeError(
   };
 }
 
+function reduceLiveState(prev: LiveRuntimeProtocolState, msg: Bof3LiveState): LiveRuntimeProtocolState {
+  if (!prev.liveMounted) return prev;
+  if (msg.ok !== true) {
+    const session = msg.terminated ? { ...prev, player: undefined, inputsMounted: false } : prev;
+    return reduceRuntimeError(session, msg.error);
+  }
+  if (typeof msg.running !== "boolean" || !Number.isSafeInteger(msg.ticks) || msg.ticks < 0 ||
+      typeof msg.phase !== "string" || typeof msg.backend !== "string") {
+    return reduceRuntimeError(prev, "Invalid live player response.");
+  }
+  return {
+    ...prev,
+    phase: "mounted",
+    player: msg,
+    statusLabel: `${msg.running ? "Playing" : "Paused"} · ${msg.phase} · ${msg.backend}`,
+    errorMessage: null,
+  };
+}
+
+function reduceInputsMounted(prev: LiveRuntimeProtocolState, msg: Bof3MountedMessage): LiveRuntimeProtocolState {
+  if (msg.live && (!prev.liveSupported || !msg.discImage)) {
+    return reduceRuntimeError({ ...prev, inputsMounted: false }, "Unexpected live session.");
+  }
+  if (msg.discImage && (msg.fallback !== false || msg.mounted !== 1)) {
+    return reduceRuntimeError({ ...prev, inputsMounted: false }, "The runtime did not mount the disc image.");
+  }
+  return {
+    ...prev,
+    phase: "mounted",
+    runtimeReady: true,
+    inputsMounted: true,
+    discImageMounted: msg.discImage === true,
+    liveMounted: msg.live === true,
+    player: undefined,
+    statusLabel: msg.live ? "Starting live player..." : msg.discImage ? "Disc image mounted · Preview only" : "Inputs mounted",
+    errorMessage: null,
+  };
+}
+
 export function reduceLiveRuntimeMessage(
   prev: LiveRuntimeProtocolState,
   msg: Bof3InboundRuntimeMessage,
@@ -232,19 +454,21 @@ export function reduceLiveRuntimeMessage(
       return {
         ...prev,
         phase: "ready",
+        previewSupported: msg.preview === true,
+        liveSupported: msg.live === true && msg.discImage === true,
+        liveMounted: false,
+        player: undefined,
+        discImageSupported: msg.discImage === true,
+        discImageMounted: false,
+        inputsMounted: false,
         runtimeReady: true,
         statusLabel: "Live runtime connected",
         errorMessage: null,
       };
+    case "bof3:live-state":
+      return reduceLiveState(prev, msg);
     case "bof3:mounted":
-      return {
-        ...prev,
-        phase: "mounted",
-        runtimeReady: true,
-        inputsMounted: true,
-        statusLabel: "Inputs mounted",
-        errorMessage: null,
-      };
+      return reduceInputsMounted(prev, msg);
     case "bof3:state-loaded":
       return reduceStateLoaded(prev, msg.sliceId);
     case "bof3:state-unloaded":

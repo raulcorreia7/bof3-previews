@@ -296,7 +296,7 @@ export class ByteRangeStreamHost {
   ) {
     this.state = initialState;
     this.maxCacheBytes = opts.maxCacheBytes ?? 32 * 1024 * 1024;
-    this.fetchImpl = opts.fetchImpl ?? globalThis.fetch;
+    this.fetchImpl = opts.fetchImpl ?? globalThis.fetch?.bind(globalThis);
     this.telemetry = {
       ...EMPTY_TELEMETRY,
       totalDiscBytes: resolveTotalDiscBytes(initialState),

@@ -8,9 +8,52 @@ Visual before/after review workbench for Breath of Fire III remaster assets, mod
 
 The live workbench is https://raulcorreia7.github.io/bof3-previews/ and the [preview guide](docs/previews.md) lists every track with its discussion, reproduction steps, and engine settings. Build-time dynamic `1200x630` WebP Open Graph covers are generated per track from declarative framing metadata in `public/previews/site.json` and `public/previews/catalog.json`.
 
+## Edit a field in BOF3 Studio
+
+The same app serves comparison pages, live previews and authoring. Static pages work without
+a disc. For editing, point the [local Studio server](https://github.com/raulcorreia7/bof3-studio/blob/main/server/bof3-studio-server/README.md#local-native-authoring)
+at this build and your own game files. Open the server URL.
+
+1. Choose **Edit area** on a field comparison or open **Studio** and select **Field & scripts**.
+   Find a location by its comparison title or enter an area number. Select **Open**.
+2. Pick a model or terrain tile in the live image. On the overhead map, drag a white
+   ring to move a model. The picker separates overlapping models. **Zoom in** shows
+   nearby tiles. **Follow selection** locks the camera until you turn it off.
+3. Choose **Show handles** for a solid model outline, dashed party boxes and dotted guides for other sprites.
+   Drag the red X, green Y or blue Z handle, or focus one and use the arrow keys
+   to move in eighths of a tile. Terrain uses the height axis only. Enter numbers
+   in the inspector for precise positions, rotation and scale.
+4. For a model, open **Model details** and choose **Edit mesh**. Pick a point in the
+   wireframe or enter its vertex number. Move the point with the handles or enter
+   its world coordinates. Connected faces follow that point. **Reset vertex** restores
+   its original position on this model. **Done** returns to the field inspector.
+5. Choose **Pin before** before a change and move the comparison slider. **Undo**
+   and **Redo** step through edits. **Export edits** saves tile elevations,
+   model transforms and edited points in model coordinates. Use **Import edits**
+   on the same area and game version to reapply that JSON. Mesh changes affect
+   this placement only. They leave the texture, triangle connections and collision data intact.
+   Opening or resetting an area replaces the preview. The original disc stays unchanged.
+6. For a playable mod, expand **Create OpenBOF mod**, enter a name and choose
+   **Download ZIP**. Load the ZIP directly in the modern module with your own disc.
+   By default the package contains only the manifest and your field edits.
+   Select **Include current Luau script in this download** to add the current
+   Scripts draft as `scripts/control.luau`. Only include trusted code. The option
+   resets after download. Keep the same name
+   when updating a mod for an area. To edit it again, extract `field/edits.json`
+   and choose **Import edits** on the matching area.
+
+   ```sh
+   openbof --disc "$BOF3_DISC" --game /path/to/game_modern.so --mod /path/to/mod.zip
+   ```
+
+7. Choose **Scripts** to open or write Luau, then **Validate**. **Run live** executes
+   trusted code in the current game. **Save script** downloads the source.
+   Drafts and undo history stay in the tab when switching between Compare and Studio.
+   Save before closing or reloading. The public comparison pages never receive drafts.
+
 ## Studio workbench
 
-- **Three-pane docking layout**: Resizable Explorer, central neutral `#080a0e` grading stage, and technical Inspector with Focus Mode (`F`) and responsive mobile drawers.
+- **Three-pane docking layout**: Resizable Explorer, central neutral grading stage, and technical Inspector with Focus Mode (`F`) and responsive mobile drawers.
 - **Unified media comparison**: Synchronized lockstep A/B HD MP4 playback (`Wipe`, `Side-by-Side`, `Blink`, `Before`, `After`), DaVinci-style frame stepping (`,` / `.`), horizontal and vertical wipe sliders, Onion Skin, live `<canvas>` Pixel Diff (`1x/4x/8x/16x`), 2x crop zoom, and `@panzoom/panzoom` fullscreen Lightbox.
 - **Fast static boot**: Vite bundles all Compare track manifests into a single `compare-index.json` request on boot and lazy-loads `matrix.json` and `spells/manifest.json` on demand.
 - **Zero-copy Live Engine bridge**: Connects to a local Studio Server (`/api/v1/*`) or mounts a local game folder via zero-copy `File.slice()` streaming over a strict origin-checked `bof3:*` `postMessage` bridge.
@@ -23,7 +66,7 @@ Feedback, regressions, and requests for more comparisons belong in each track's 
 
 ## Keyboard shortcuts
 
-- `Ctrl+K` / `Cmd+K`: Open Command Palette across projects, releases, PRs, tracks, scenes, matrices, and spells
+- `Ctrl+K` / `Cmd+K`: Open Command Palette across connected editing tools, projects, releases, PRs, tracks, scenes, matrices, and spells
 - `/`: Focus Explorer search
 - `[` / `]`: Toggle Explorer / Inspector panels
 - `F`: Toggle Focus Mode (full-bleed viewport)

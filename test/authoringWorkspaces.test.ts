@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { EditorWorkspaceClient } from "../src/lib/studio/workspaces/editorClient.ts";
+import { EditorWorkspaceClient, fieldCommand, fieldDocument, readFieldPatch, toggleEditorButton } from "../src/lib/studio/workspaces/editorClient.ts";
 import {
   extractTierAndRelPath,
   hasPipelineCapability,
@@ -33,6 +33,66 @@ test("Engine Editor ABI v1 exports all 30 canonical engine_editor_* symbols", ()
   assert.ok(ENGINE_EDITOR_SYMBOLS.includes("engine_editor_list_prototypes_json"));
   assert.ok(ENGINE_EDITOR_SYMBOLS.includes("engine_editor_luau_eval"));
   assert.ok(ENGINE_EDITOR_SYMBOLS.includes("engine_editor_cook_recook"));
+});
+
+test("native pad replaces opposite directions and orders release after a pending press", async () => {
+  const left = toggleEditorButton(0, "Left");
+  const diagonal = toggleEditorButton(toggleEditorButton(left, "Right"), "Up");
+  const held = toggleEditorButton(diagonal, "Confirm");
+  assert.equal(held, 25);
+  assert.equal(toggleEditorButton(held, "Confirm"), 9);
+
+  const press = Promise.withResolvers<Response>();
+  const sent: string[] = [];
+  const client = new EditorWorkspaceClient({
+    fetchImpl: async (_, init) => {
+      const { command } = JSON.parse(String(init?.body));
+      sent.push(command);
+      if (sent.length === 1) return press.promise;
+      if (command === "editor.input 0" && init?.keepalive) return jsonResponse({ ok: true, reply: "ok" });
+      return jsonResponse({ error: "GPU unavailable" }, 409);
+    },
+  });
+  const first = client.execCommand(`editor.input ${held}`);
+  const release = client.execCommand("editor.input 0");
+  await Promise.resolve();
+  assert.deepEqual(sent, ["editor.input 25"]);
+  press.resolve(jsonResponse({ ok: true, reply: "ok" }));
+  await first;
+  assert.equal((await release)?.ok, true);
+  assert.deepEqual(sent, ["editor.input 25", "editor.input 0"]);
+  assert.deepEqual(await client.execCommand("editor.renderer gpu"), { ok: false, reply: "GPU unavailable" });
+});
+
+test("field patches round-trip transforms, tiles and welded mesh vertices without carrying game assets", async () => {
+  const tile = { x: 0, z: 0, y: 1, code: 16, grid: 3, corners: [1, 1, 1, 1] };
+  const model = { id: 2, name: "Arch", x: 0, y: 0, z: 0, yaw: 0, scale: 1 };
+  const first = { id: 0, x: 0, y: 1, z: 0, local: [0,1,0], original: [0,1,0], screen: [0.5, 0.5] };
+  const pages = new Map([
+    ["field_geometry 2 0", { id: 2, next: 1, vertices: [first], triangles: [] }],
+    ["field_geometry 2 1", { id: 2, next: 0, vertices: [{ ...first, id: 1, screen: null }], triangles: [] }],
+  ]);
+  const client = new EditorWorkspaceClient({
+    fetchImpl: async (url, init) => {
+      if (String(url).endsWith("/field"))
+        return jsonResponse({ area: 5, width: 1, height: 1, player: { x: 0, z: 0 }, next: 0, cells: [tile], models: [model] });
+      const page = pages.get(JSON.parse(String(init?.body)).command);
+      return jsonResponse({ ok: true, reply: page ? JSON.stringify(page) : "err: area unavailable" });
+    },
+  });
+  const scene = await client.readField();
+  assert.ok(scene);
+  const source = JSON.stringify(fieldDocument(scene.area, [model, { ...model, yaw: 90 }, { ...scene.cells[0]!, y: 1.125 },
+    { id: 2, vertex: 1, local: [1, 0, 0] }, { id: 2, vertex: 1, local: [1, 1, 0] }]), null, 2);
+  assert.doesNotMatch(source, /Arch|grid|corners|screen|original|triangles/);
+  const changes = await readFieldPatch(scene, source, client);
+  assert.deepEqual(changes.map(c => fieldCommand(c.after)), ["field_model 2 0 0 0 90 1", "field_height 0 0 1.125", "field_vertex 2 1 local 1 1 0"]);
+  assert.deepEqual(changes.map(c => c.before), [model, tile, { id: 2, vertex: 1, local: [0, 1, 0] }]);
+  await assert.rejects(readFieldPatch({ ...scene, area: 7 }, source, client));
+  await assert.rejects(readFieldPatch(scene, source.replace("1.125", "1.127"), client));
+  await assert.rejects(readFieldPatch(scene, source.replace('"vertex": 1', '"vertex": 2'), client));
+  await assert.rejects(readFieldPatch(scene, source.replace('"yaw": 90', '"command": "reload"'), client));
+  assert.equal((await client.execCommand("preview_area 99"))?.ok, false);
 });
 
 test("EditorWorkspaceClient exercises PIE, entities, undo/redo, Luau, asset reload, and Mod Store", async () => {

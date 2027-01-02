@@ -26,7 +26,7 @@ export interface B3frFramePacket {
   frameIndex: number;
   format: B3frFrameFormat;
   mode: B3frPlayMode;
-  payload: Uint8ClampedArray;
+  payload: Uint8ClampedArray<ArrayBuffer>;
 }
 
 export function decodeB3frPacket(buffer: ArrayBuffer): B3frFramePacket | null {

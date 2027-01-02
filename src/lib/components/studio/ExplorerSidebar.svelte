@@ -326,23 +326,23 @@
                       <TagIcon class="size-3.5 shrink-0 text-muted-foreground" />
                     {/if}
                   {:else if group.kind === "release"}
-                    <TagIcon class="size-3.5 shrink-0 text-amber-400" />
+                    <TagIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Lighting & Shadows"}
-                    <SunIcon class="size-3.5 shrink-0 text-amber-400" />
+                    <SunIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Water & Atmosphere"}
-                    <DropletsIcon class="size-3.5 shrink-0 text-sky-400" />
+                    <DropletsIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Bug Fixes"}
-                    <BugIcon class="size-3.5 shrink-0 text-rose-400" />
+                    <BugIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Spells & VFX"}
-                    <SparklesIcon class="size-3.5 shrink-0 text-amber-400" />
+                    <SparklesIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Boss & Widescreen"}
-                    <MonitorIcon class="size-3.5 shrink-0 text-indigo-400" />
+                    <MonitorIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Transitions, Motion & Audio"}
                     <FilmIcon class="size-3.5 shrink-0 text-primary" />
                   {:else if group.category === "Dev Room & Tools"}
-                    <WrenchIcon class="size-3.5 shrink-0 text-cyan-400" />
+                    <WrenchIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "UI, Fonts & Native Layouts"}
-                    <LayoutPanelTopIcon class="size-3.5 shrink-0 text-emerald-400" />
+                    <LayoutPanelTopIcon class="size-3.5 shrink-0 text-muted-foreground" />
                   {:else if group.category === "Modern Assets"}
                     <LayersIcon class="size-3.5 shrink-0 text-primary" />
                   {:else}

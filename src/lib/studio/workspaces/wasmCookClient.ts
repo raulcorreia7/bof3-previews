@@ -1,3 +1,5 @@
+import { triggerBlobDownload } from "../../utils.ts";
+
 // Lazy-loaded browser modpack cooker bridging the pure-Rust WASM cook core (7 exports)
 // with deterministic zero-dependency TypeScript PKZIP / Luau / BGR555 fallbacks so static
 // deployments can cook valid .pk4/.zip modpacks locally with zero Python server.
@@ -472,12 +474,5 @@ export function downloadCookedOutput(output: CookOutput): void {
   const copy = new Uint8Array(output.bytes.byteLength);
   copy.set(output.bytes);
   const blob = new Blob([copy.buffer], { type: output.mime });
-  const href = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = href;
-  a.download = output.filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(href), 1500);
+  triggerBlobDownload(blob, output.filename);
 }

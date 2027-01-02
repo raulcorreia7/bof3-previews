@@ -332,32 +332,32 @@ function renderShareHtml(template: string, meta: SharePageMeta): string {
 const STUDIO_SHARE_TABS: readonly { id: string; title: string; description: string }[] = [
   {
     id: "overview",
-    title: "Studio Overview | BOF3 Previews",
-    description: "Inspect layers, workspace stats, and live visual overrides in BOF3 Previews Studio.",
+    title: "Studio Overview | BOF3 Studio",
+    description: "Inspect layers, workspace stats, and live visual overrides in BOF3 Studio.",
   },
   {
     id: "catalog",
-    title: "Asset Catalog | BOF3 Previews Studio",
+    title: "Asset Catalog | BOF3 Studio",
     description: "Browse and inspect Breath of Fire III textures, sprites, and binary asset records.",
   },
   {
     id: "engine",
-    title: "Live Engine Stream | BOF3 Previews Studio",
-    description: "Stream live frames and control Play, Pause, and Step execution over WebSocket.",
+    title: "Fields & scripts | BOF3 Studio",
+    description: "Edit field maps, move models and try Luau scripts in the live game view.",
   },
   {
     id: "scaling",
-    title: "Scaling Simulator | BOF3 Previews Studio",
+    title: "Scaling Simulator | BOF3 Studio",
     description: "Preview encounter and stat scaling curves for Breath of Fire III mod packs.",
   },
   {
     id: "mods",
-    title: "Render & Mods | BOF3 Previews Studio",
+    title: "Render & Mods | BOF3 Studio",
     description: "Inspect render overrides, mod catalogs, and active pack substitutions.",
   },
   {
     id: "local-disc",
-    title: "Local Disc Inspector | BOF3 Previews Studio",
+    title: "Local Disc Inspector | BOF3 Studio",
     description: "Inspect a local Breath of Fire III disc image in-browser with zero uploads.",
   },
 ];
@@ -564,7 +564,7 @@ function sharePagesPlugin(): Plugin {
       indexAsset.source = renderShareHtml(template, {
         fileName: "index.html",
         depth: 0,
-        title: "BOF3 Previews | Visual Compare Studio",
+        title: "BOF3 Studio | Visual comparisons",
         description: `${tracks.length} tracks, ${shorts.length} HD motion clips, permutation matrices${spellsClause} for Breath of Fire III.`,
         canonicalPath: "",
         imageRel: rootCover.rel,
@@ -587,7 +587,7 @@ function sharePagesPlugin(): Plugin {
         const html = renderShareHtml(template, {
           fileName: `p/${track.id}/index.html`,
           depth: 2,
-          title: `${cleanTitle} | BOF3 Previews`,
+          title: `${cleanTitle} | BOF3 Studio`,
           description: desc,
           canonicalPath: `p/${track.id}/`,
           imageRel: cover.rel,
@@ -603,14 +603,14 @@ function sharePagesPlugin(): Plugin {
       const studioRootHtml = renderShareHtml(template, {
         fileName: "studio/index.html",
         depth: 1,
-        title: "Studio | BOF3 Previews",
+        title: "Workbench | BOF3 Studio",
         description:
-          "Inspect layers, asset catalogs, live engine streams, scaling curves, mods, and local disc images in BOF3 Previews Studio.",
+          "Inspect layers, asset catalogs, live engine streams, scaling curves, mods, and local disc images in BOF3 Studio.",
         canonicalPath: "studio/",
         imageRel: studioCover.rel,
         imageWidth: studioCover.width,
         imageHeight: studioCover.height,
-        imageAlt: "BOF3 Previews Studio",
+        imageAlt: "BOF3 Studio",
       });
       this.emitFile({ type: "asset", fileName: "studio/index.html", source: studioRootHtml });
       for (const tab of STUDIO_SHARE_TABS) {
@@ -633,14 +633,14 @@ function sharePagesPlugin(): Plugin {
       const playHtml = renderShareHtml(template, {
         fileName: "play/index.html",
         depth: 1,
-        title: "Play Live | BOF3 Previews Studio",
+        title: "Play Live | BOF3 Studio",
         description:
           "Run Breath of Fire III scenes live in-browser with local zero-copy disc streaming or a connected Studio Server.",
         canonicalPath: "play/",
         imageRel: playCover.rel,
         imageWidth: playCover.width,
         imageHeight: playCover.height,
-        imageAlt: "BOF3 Previews Live Engine",
+        imageAlt: "BOF3 Studio Live Engine",
       });
       this.emitFile({ type: "asset", fileName: "play/index.html", source: playHtml });
     },

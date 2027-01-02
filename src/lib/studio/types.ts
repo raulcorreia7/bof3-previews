@@ -1,3 +1,4 @@
+import * as z from "zod/mini";
 import type { ProjectId } from "../model.ts";
 
 export interface ByteSliceSource {
@@ -75,6 +76,9 @@ export interface StudioServerModInfo {
   size?: number;
 }
 
+export const EDITOR_PANELS = ["Field", "Scripts", "Inspect"] as const;
+export type EditorPanel = typeof EDITOR_PANELS[number];
+
 export type StudioServerInput =
   | { kind: "none" }
   | {
@@ -87,6 +91,7 @@ export type StudioServerInput =
       hasDisc?: boolean;
       hasSlices?: boolean;
       hasMods?: boolean;
+      nativeEditor?: boolean;
       engines?: StudioServerEngineInfo[];
       serverMods?: StudioServerModInfo[];
       version?: string;
@@ -139,14 +144,23 @@ export interface Bof3ReadyMessage {
   type: "bof3:ready";
   version?: string;
   capabilities?: string[];
+  preview?: boolean;
+  live?: boolean;
+  discImage?: boolean;
 }
 
 export interface Bof3MountedMessage {
   type: "bof3:mounted";
+  mounted?: number;
+  fallback?: boolean;
+  discImage?: boolean;
+  live?: boolean;
 }
 
 export interface Bof3MountInputsMessage {
   type: "bof3:mount-inputs";
+  discImage?: Blob;
+  live?: boolean;
   disc:
     | { kind: "none" }
     | {
@@ -184,6 +198,81 @@ export interface Bof3StageScenePayload {
   cli: string;
   toml: string;
 }
+
+export const DEFAULT_REPLAY_FRAMES = 15;
+
+export interface Bof3LiveMessage {
+  type: "bof3:live";
+  action: "play" | "pause" | "step" | "stop" | "reset";
+  requestId?: string;
+}
+
+export const PreviewRenderSchema = z.object({
+  preset: z.string(),
+  presetApplied: z.boolean(),
+  aspect: z.string(),
+  aspectApplied: z.boolean(),
+  settingsApplied: z.boolean(),
+  renderMode: z.string(),
+  backend: z.string(),
+  contentWidth: z.int().check(z.positive()),
+  contentHeight: z.int().check(z.positive()),
+  local_lighting: z.enum(["mesh_diffuse", "unavailable"]),
+  local_lighting_revision: z.string(),
+  local_shadow_maps: z.boolean(),
+  local_light_limit: z.uint32(),
+  local_lights_active: z.uint32(),
+  local_lights_submitted: z.uint32(),
+});
+
+export interface Bof3LiveStatus {
+  type: "bof3:live-state";
+  requestId?: string;
+  ok: true;
+  running: boolean;
+  ticks: number;
+  phase: string;
+  backend: string;
+}
+
+export type Bof3LiveState = Bof3LiveStatus | {
+  type: "bof3:live-state";
+  requestId?: string;
+  ok: false;
+  error: string;
+  terminated?: boolean;
+};
+
+export type Bof3PreviewStep = { ticks: number; input?: number } | { command: string };
+
+export interface Bof3PreviewMessage {
+  type: "bof3:preview";
+  payload: {
+    requestId: string;
+    steps: Bof3PreviewStep[];
+    paused: true;
+    preset: string;
+    aspect: string;
+  };
+}
+
+export type Bof3PreviewReply = { type: "bof3:preview"; requestId: string } & (
+  | { ok: false; error: string; failedStep?: number; results?: readonly unknown[] }
+  | (Partial<z.infer<typeof PreviewRenderSchema>> & {
+      ok: true;
+      ticks: number;
+      digest: string;
+      phase: string;
+      paused: boolean;
+      fallback: boolean;
+      preset: string;
+      aspect: string;
+      settingsApplied: boolean;
+      viewportWidth: number;
+      viewportHeight: number;
+      results: readonly unknown[];
+    })
+);
 
 export interface Bof3StageSceneMessage {
   type: "bof3:stage-scene";
@@ -302,6 +391,8 @@ export interface Bof3TelemetryMessage {
 }
 
 export type Bof3OutboundRuntimeMessage =
+  | Bof3LiveMessage
+  | Bof3PreviewMessage
   | Bof3MountInputsMessage
   | Bof3StageSceneMessage
   | Bof3ApplySettingsMessage
@@ -311,6 +402,8 @@ export type Bof3OutboundRuntimeMessage =
   | Bof3ReadRangeResponse;
 
 export type Bof3InboundRuntimeMessage =
+  | Bof3LiveState
+  | Bof3PreviewReply
   | Bof3ReadyMessage
   | Bof3MountedMessage
   | Bof3StateLoadedMessage
@@ -333,6 +426,12 @@ export type LiveRuntimePhase =
 export interface LiveRuntimeProtocolState {
   phase: LiveRuntimePhase;
   runtimeReady: boolean;
+  previewSupported?: boolean;
+  liveSupported?: boolean;
+  liveMounted?: boolean;
+  player?: Bof3LiveStatus;
+  discImageSupported?: boolean;
+  discImageMounted?: boolean;
   inputsMounted: boolean;
   loadedSliceId: string | null;
   statusLabel: string;

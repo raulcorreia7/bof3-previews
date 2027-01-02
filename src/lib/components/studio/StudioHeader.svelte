@@ -125,7 +125,7 @@
     <button
       type="button"
       onclick={onResetProject}
-      aria-label="BOF3 Previews home"
+      aria-label="BOF3 Studio home" title={`Build ${__APP_BUILD_SHA__} (${__APP_BUILT_AT__})`}
       class="inline-flex min-w-0 shrink cursor-pointer items-center gap-1.5 overflow-hidden text-left text-xs font-semibold tracking-tight text-foreground whitespace-nowrap transition-colors hover:text-primary sm:text-[13px]"
     >
       <span
@@ -134,17 +134,12 @@
       >
         B3
       </span>
-      <span class="hidden truncate min-[440px]:inline">BOF3 Previews</span>
-      <span
-        class="hidden rounded border border-border/70 bg-muted/60 px-1 py-0.2 font-mono text-[9px] font-normal text-muted-foreground lg:inline"
-        title={`Build ${__APP_BUILD_SHA__} (${__APP_BUILT_AT__})`}
-      >
-        {__APP_BUILD_SHA__}
-      </span>
+      <span class="hidden truncate min-[440px]:inline">BOF3 Studio</span>
     </button>
 
     <Breadcrumb.Root class="hidden min-w-0 overflow-hidden lg:block">
       <Breadcrumb.List class="flex-nowrap gap-1 text-xs">
+        {#if view !== "studio"}
         <Breadcrumb.Separator />
         <Breadcrumb.Item class="shrink-0">
           <button
@@ -156,6 +151,7 @@
             {getProjectLabel(project)}
           </button>
         </Breadcrumb.Item>
+        {/if}
         {#if breadcrumbDomain}
           <Breadcrumb.Separator />
           <Breadcrumb.Item class="min-w-0">

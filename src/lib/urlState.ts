@@ -362,6 +362,12 @@ export function parseUrlState(search: string, hash = "", pathname = ""): UrlStat
   };
 }
 
+function setStudioSelection(params: URLSearchParams, state: UrlState) {
+  if (state.tab !== "engine" || !state.track) return;
+  params.set("track", state.track);
+  if (state.item) params.set("item", state.item);
+}
+
 export function serializeUrlState(partial: Partial<UrlState>): string {
   const state: UrlState = { ...DEFAULT_URL_STATE, ...partial };
   const params = new URLSearchParams();
@@ -389,6 +395,7 @@ export function serializeUrlState(partial: Partial<UrlState>): string {
     if (state.mode !== "slider") params.set("mode", state.mode);
     if (state.pixel) params.set("pixel", "1");
   } else if (state.view === "studio") {
+    setStudioSelection(params, state);
     if (state.tab && state.tab !== "overview") params.set("tab", state.tab);
   } else {
     if (state.group && state.group !== "domain") params.set("group", state.group);
@@ -442,6 +449,7 @@ export function buildCanonicalShareUrl(baseHref: string, partial: Partial<UrlSta
     const tab = (state.tab || "overview").replace(/[^a-z0-9_-]/gi, "");
     url.pathname = `${rootPath}studio/${encodeURIComponent(tab || "overview")}/`;
     url.search = "";
+    setStudioSelection(url.searchParams, state);
     return url.toString();
   }
 
