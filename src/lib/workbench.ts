@@ -468,6 +468,13 @@ export function groupTracksForExplorer(
   const orderedTracks = sortTracksChronologically(tracks, shorts);
   const rows = orderedTracks.map((t) => buildTrackRow(t, shorts));
 
+  if (mode === "timeline") {
+    return rows.length ? [{
+      id: mode, kind: mode, label: "All projects · Newest first",
+      itemCount: rows.length, tracks: rows,
+    }] : [];
+  }
+
   const newestRowTimestamp = (groupRows: ExplorerTrackRow[]): number | null => {
     let best: number | null = null;
     for (const r of groupRows) {

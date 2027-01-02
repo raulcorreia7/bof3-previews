@@ -20,15 +20,24 @@
   let assets = $state<StudioAssetSummary[]>([]);
   let hexPreview = $state<{ path: string; magic?: string; hex_dump?: string } | null>(null);
 
+  let searchId = 0;
+  let inspectionId = 0;
+
   async function loadAssets() {
+    const id = ++searchId;
+    ++inspectionId;
+    assets = [];
+    hexPreview = null;
     if (!connected) return;
     const res = await client.listAssets(query.trim() || undefined);
-    assets = res?.assets ?? [];
+    if (id === searchId) assets = res?.assets ?? [];
   }
 
   async function inspectHex(path: string) {
+    const id = ++inspectionId;
+    hexPreview = null;
     const res = await client.getAssetHex(path, 256);
-    if (res) {
+    if (id === inspectionId && res) {
       hexPreview = {
         path,
         magic: typeof res.magic === "string" ? res.magic : undefined,
@@ -38,9 +47,7 @@
   }
 
   $effect(() => {
-    void connected;
-    void client;
-    if (connected) void loadAssets();
+    void loadAssets();
   });
 </script>
 

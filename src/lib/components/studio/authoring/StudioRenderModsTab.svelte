@@ -32,6 +32,7 @@
 
   async function refresh() {
     if (!connected) return;
+    const owner = editor;
     loading = true;
     try {
       const [ro, subs, cat] = await Promise.all([
@@ -39,28 +40,36 @@
         client.getSubstitutions(),
         editor.getModCatalog(),
       ]);
+      if (owner !== editor) return;
       renderToml = typeof ro?.toml === "string" ? ro.toml : "";
       substitutions = Array.isArray(subs?.entries)
         ? (subs.entries as Array<{ id?: string; kind?: string; path?: string; replaces?: string }>)
         : [];
       catalogPacks = cat?.packs ?? [];
     } finally {
-      loading = false;
+      if (owner === editor) loading = false;
     }
   }
 
   async function togglePack(pack: ModCatalogPack) {
-    const nextEnabled = !pack.enabled;
-    const res = await editor.installMod({ id: pack.id, enabled: nextEnabled });
+    if (!connected || loading) return;
+    const owner = editor;
+    loading = true;
+    const enabled = !pack.enabled;
+    const res = await owner.installMod({ id: pack.id, enabled });
+    if (owner !== editor) return;
     modStatusMsg = res?.ok
-      ? `${pack.id}: ${nextEnabled ? "enabled" : "disabled"}`
-      : `Could not update ${pack.id} (read-only or auth required)`;
+      ? `${pack.id}: ${enabled ? "enabled" : "disabled"}`
+      : "Could not update pack (read-only or auth required)";
     await refresh();
   }
 
   $effect(() => {
-    void connected;
-    void client;
+    catalogPacks = [];
+    substitutions = [];
+    renderToml = "";
+    modStatusMsg = "";
+    loading = false;
     if (connected) void refresh();
   });
 </script>
@@ -139,6 +148,7 @@
                 <Button
                   variant={pack.enabled ? "default" : "outline"}
                   size="xs"
+                  disabled={!connected || loading}
                   onclick={() => void togglePack(pack)}
                 >
                   {pack.enabled ? "Enabled" : "Enable"}

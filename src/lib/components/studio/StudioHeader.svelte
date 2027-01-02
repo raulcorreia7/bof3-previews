@@ -201,7 +201,7 @@
   <div class="order-3 flex w-full items-center justify-center md:order-2 md:w-auto">
     <ToggleGroup.Root
       type="single"
-      value={view}
+      value={liveMode ? "" : view}
       onValueChange={(next) => {
         if (next === "compare" || next === "matrix" || next === "spells" || next === "studio") {
           onSwitchView(next);

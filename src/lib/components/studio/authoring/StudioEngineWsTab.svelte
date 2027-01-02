@@ -187,9 +187,15 @@
     }
   }
 
+  let selection = 0;
   async function selectEntity(id: number) {
+    const request = ++selection;
     selectedEntityId = id;
-    const detail = await editor.getEntity(id);
+    const owner = editor;
+    entityJsonDraft = "";
+    inspectorStatus = "";
+    const detail = await owner.getEntity(id);
+    if (request !== selection || selectedEntityId !== id || editor !== owner) return;
     if (detail) {
       entityJsonDraft = JSON.stringify(detail, null, 2);
       inspectorStatus = `Loaded entity #${id}`;
@@ -197,7 +203,7 @@
   }
 
   async function saveEntityJson() {
-    if (selectedEntityId === null) return;
+    if (selectedEntityId === null || !entityJsonDraft) return;
     const res = await editor.setEntity(selectedEntityId, entityJsonDraft);
     inspectorStatus = res ? `Saved entity #${selectedEntityId}` : "Entity update failed";
     await refreshEditorState();
@@ -730,7 +736,7 @@
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-[11px] font-medium">Entity #{selectedEntityId} JSON</span>
-                <Button variant="secondary" size="xs" aria-keyshortcuts={editKeys("save")} onclick={() => void saveEntityJson()}>Save Entity</Button>
+                <Button variant="secondary" size="xs" disabled={!entityJsonDraft} aria-keyshortcuts={editKeys("save")} onclick={() => void saveEntityJson()}>Save Entity</Button>
               </div>
               <textarea
                 bind:value={entityJsonDraft}

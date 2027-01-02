@@ -206,6 +206,13 @@ test("parseUrlState and serializeUrlState round-trip Explorer grouping and PR de
   assert.equal(implicitPrGroup.pr, "289");
   assert.equal(serializeUrlState(implicitPrGroup), "?group=pr&pr=289");
 
+  const timeline = parseUrlState("?group=timeline&track=shadows&shot=sample&mode=triple");
+  assert.equal(timeline.item, "shadows/sample");
+  assert.equal(timeline.mode, "triple");
+  const shared = new URL(buildCanonicalShareUrl("https://example.org/previews/", timeline));
+  assert.equal(shared.pathname, "/previews/p/shadows/");
+  assert.deepEqual(parseUrlState(shared.search, "", shared.pathname), timeline);
+
   const releaseGroup = parseUrlState("?group=release&track=luminous-materials");
   assert.equal(releaseGroup.group, "release");
   assert.equal(releaseGroup.track, "luminous-materials");

@@ -760,6 +760,13 @@ test("Workbench Explorer grouping, project isolation, chronological multi-repo s
   assert.deepEqual(sortTracksChronologically(synthetic).map((t) => t.id), ["openbof3-240", "enhanced-316", "decomp-4128"]);
   assert.deepEqual(groupTracksForExplorer(synthetic, [], "pr").map((g) => g.pr), ["openbof3#240", "enhanced#316", "decomp#4128"]);
 
+  const timeline = groupTracksForExplorer([
+    ...synthetic, mkTrack("undated", "enhanced#900", ""),
+    mkTrack("same-time", "enhanced#317", "2026-12-29T18:12:37+01:00"),
+  ], [], "timeline");
+  assert.deepEqual(timeline.flatMap(g => g.tracks.map(r => r.track.id)),
+    ["openbof3-240", "same-time", "enhanced-316", "decomp-4128", "undated"]);
+
   // Command Palette cross-entity search
   const paletteItems = buildCommandPaletteItems({
     projects: ["enhanced", "openbof3", "assets"],

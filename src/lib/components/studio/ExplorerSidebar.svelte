@@ -137,6 +137,7 @@
 
   function buildTrackHref(
     trackId: string,
+    trackProject: ProjectId,
     asset?: { shortItem?: { id: string }; entry?: { id: string } },
   ): string {
     const base =
@@ -150,6 +151,7 @@
     return buildCanonicalShareUrl(base, {
       ...urlState,
       view: "compare",
+      project: trackProject,
       track: trackId,
       short: asset?.shortItem ? asset.shortItem.id : null,
       item: asset?.entry && !asset?.shortItem ? `${trackId}/${asset.entry.id}` : null,
@@ -166,7 +168,7 @@
 
 <aside class="flex h-full min-h-0 flex-col bg-card">
   <!-- Project selector & Search -->
-  <div class="space-y-2 border-b p-2.5">
+  <div class="@container space-y-2 border-b p-2.5">
     <div class="relative flex items-center">
       <select
         data-project-selector
@@ -254,18 +256,19 @@
         type="single"
         value={groupMode}
         onValueChange={(v) => {
-          if (v === "domain" || v === "pr" || v === "release" || v === "assets") {
+          if (v === "domain" || v === "pr" || v === "release" || v === "assets" || v === "timeline") {
             onGroupModeChange(v);
           }
         }}
         variant="outline"
         size="sm"
-        class="grid w-full grid-cols-4 bg-muted/40 p-0.5"
+        class="grid w-full grid-cols-[1.4fr_1fr_1fr_1fr_1.6fr] @max-[250px]:grid-cols-4 bg-muted/40 p-0.5"
       >
         <ToggleGroup.Item value="domain" class="h-6 px-1 text-[11px]">Domain</ToggleGroup.Item>
         <ToggleGroup.Item value="pr" class="h-6 px-1 text-[11px]">PR</ToggleGroup.Item>
         <ToggleGroup.Item value="release" class="h-6 px-1 text-[11px]">Rel</ToggleGroup.Item>
         <ToggleGroup.Item value="assets" class="h-6 px-1 text-[11px]">Tree</ToggleGroup.Item>
+        <ToggleGroup.Item value="timeline" class="@max-[250px]:col-span-4 h-6 px-1 text-[11px]">Timeline</ToggleGroup.Item>
       </ToggleGroup.Root>
 
       {#if hasActiveFilters}
@@ -363,7 +366,7 @@
                     {#each group.tracks as row (row.track.id)}
                       {#each row.assets as asset (asset.key)}
                         <a
-                          href={buildTrackHref(row.track.id, asset)}
+                          href={buildTrackHref(row.track.id, row.track.project, asset)}
                           onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id, asset.key))}
                           class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1 text-left text-xs no-underline transition-colors ${
                             activeTrackId === row.track.id && activeAssetKey === asset.key
@@ -385,7 +388,8 @@
                   {:else}
                     {#each group.tracks as row (row.track.id)}
                       <a
-                        href={buildTrackHref(row.track.id)}
+                        href={buildTrackHref(row.track.id, row.track.project)}
+                        aria-current={activeTrackId === row.track.id ? "page" : undefined}
                         onclick={(e) => handleSpaLinkClick(e, () => onSelectTrack(row.track.id))}
                         class={`flex w-full items-center justify-between gap-1.5 rounded-md px-2 py-1.5 text-left text-xs no-underline transition-colors ${
                           activeTrackId === row.track.id
@@ -394,6 +398,17 @@
                         }`}
                       >
                         <span class="min-w-0 flex-1 truncate">
+                          {#if group.kind === "timeline"}
+                            {const date = $derived(Date.parse(row.track.updatedAt ?? ""))}
+                            <span class="block text-[10px] tabular-nums text-muted-foreground">
+                              {#if Number.isFinite(date)}
+                                <time datetime={row.track.updatedAt} title={row.track.updatedAt}>{new Date(date).toISOString().slice(0, 10)}</time>
+                              {:else}
+                                Undated
+                              {/if}
+                              · {getProjectLabel(row.track.project)}
+                            </span>
+                          {/if}
                           {cleanDisplayTitle(row.track.title)}
                         </span>
                         <span class="flex shrink-0 items-center gap-1 font-mono text-[10px] text-muted-foreground">
