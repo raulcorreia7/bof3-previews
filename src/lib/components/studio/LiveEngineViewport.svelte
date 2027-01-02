@@ -6,7 +6,10 @@
   import HardDriveIcon from "@lucide/svelte/icons/hard-drive";
   import PlayIcon from "@lucide/svelte/icons/play";
   import SquareIcon from "@lucide/svelte/icons/square";
+  import { getAppBaseUrl } from "$lib/loader.ts";
+  import { DEFAULT_MOD_CATALOG_URL, loadLocalModState, MOD_STATE_CHANGED, previewPacks } from "$lib/studio/modCatalog.ts";
   import { untrack } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import { toast } from "svelte-sonner";
   import * as Alert from "$lib/components/ui/alert/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
@@ -131,8 +134,47 @@
     return () => clearTimeout(timeout);
   });
 
+  const selection = new SvelteMap<string, boolean>();
+  let available = $state.raw<Awaited<ReturnType<typeof previewPacks>>>({ packs: [], movie: undefined, errors: [] });
+  let refresh = $state(0);
+  let loading = $state(true);
+  $effect(() => {
+    function reload() {
+      selection.clear();
+      refresh++;
+    }
+    window.addEventListener(MOD_STATE_CHANGED, reload);
+    return () => window.removeEventListener(MOD_STATE_CHANGED, reload);
+  });
+  const studio = $derived(inputs.studioServer.kind === "connected" &&
+    URL.canParse(inputs.studioServer.url || "/", location.href) &&
+    new URL(inputs.studioServer.url || "/", location.href).origin === location.origin &&
+    targetOrigin === location.origin && !location.hostname.endsWith(".github.io"));
+
+  $effect(() => {
+    void refresh;
+    const catalog = new URL(getAppBaseUrl() + DEFAULT_MOD_CATALOG_URL, document.baseURI);
+    let current = true;
+    loading = true;
+    void previewPacks(catalog.href, inputs.mods, studio, loadLocalModState()).then(result => {
+      if (!current) return;
+      available = result;
+      loading = false;
+    });
+    return () => { current = false; };
+  });
+
+  const active = $derived(available.packs.filter(pack => selection.get(pack.id) ?? pack.enabled));
+  const mountedInputs = $derived({ ...inputs, mods: active.map(pack => pack.file) });
+  const scene = $derived.by(() => {
+    if (scriptPreset === "scene") return stageScene;
+    const videoSettings = { ...stageScene.videoSettings };
+    delete videoSettings.scene_preset;
+    return { ...stageScene, preset: scriptPreset, videoSettings };
+  });
+
   // Single persistent ByteRangeStreamHost preserves the 32 MiB LRU cache across inputs updates.
-  const streamHost = new ByteRangeStreamHost(untrack(() => inputs));
+  const streamHost = new ByteRangeStreamHost(untrack(() => mountedInputs));
   let readChannel: MessageChannel | null = null;
   let mountSeq = 0;
   let lastLaunchKey = "";
@@ -145,7 +187,7 @@
         : inputs.disc.kind === "url"
           ? `url:${inputs.disc.url}:${inputs.disc.totalBytes}`
           : "none";
-    const modsKey = inputs.mods.map((m) => `${m.name}:${m.size}`).join(",");
+    const modsKey = mountedInputs.mods.map((m) => m.id).join(",");
     const savesKey = inputs.saves.map((s) => `${s.name}:${s.size}`).join(",");
     const srvKey =
       inputs.studioServer.kind === "connected"
@@ -155,7 +197,7 @@
   });
 
   $effect(() => {
-    streamHost.updateState(inputs);
+    streamHost.updateState(mountedInputs);
     localTelemetry = streamHost.getTelemetry();
   });
 
@@ -187,7 +229,11 @@
     req: Bof3ReadRangeRequest,
     reply: (msg: unknown, transfer?: Transferable[]) => void,
   ) {
-    const res = await streamHost.handleReadRange(req);
+    const res = await streamHost.handleReadRange(req).catch(() => null);
+    if (!res) {
+      reply({ type: "bof3:read-range-result", requestId: req.requestId, ok: false, error: "Input read failed" });
+      return;
+    }
     localTelemetry = streamHost.getTelemetry();
     onTelemetry(localTelemetry);
     const transfer = res.buffer ? [res.buffer] : undefined;
@@ -203,14 +249,15 @@
   }
 
   function mountCurrentInputs(live = false) {
-    if (!canMountRuntimeInputs(runtimeState)) return;
+    if (loading || !canMountRuntimeInputs(runtimeState)) return;
     closeReadChannel();
     mountSeq += 1;
     lastLaunchKey = "";
     clearPreview();
     const win = iframeEl?.contentWindow;
     const channel = typeof MessageChannel !== "undefined" ? new MessageChannel() : null;
-    const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, inputs, {
+    const sent = postMountInputsIfReady(win, targetOrigin, runtimeState, mountedInputs, {
+      modIds: active.map(pack => pack.id),
       transfer: channel ? [channel.port2] : undefined, live,
     });
     expectedMount = !sent ? "blocked" : sent.live ? "live" : sent.discImage ? "image" : "standard";
@@ -242,7 +289,7 @@
     return [
       mountSeq,
       stageScene.id,
-      stageScene.preset,
+      scene.preset,
       stageScene.aspect ?? "",
       replayFrames,
       JSON.stringify(stageScene.videoSettings),
@@ -267,11 +314,7 @@
       win,
       targetOrigin,
       runtimeState,
-      steps ? {
-        ...stageScene,
-        preset: scriptPreset === "scene" ? stageScene.preset : scriptPreset,
-        aspect: scriptAspect === "scene" ? stageScene.aspect : scriptAspect,
-      } : stageScene,
+      steps && scriptAspect !== "scene" ? { ...scene, aspect: scriptAspect } : scene,
       inputs.studioServer,
       mode === "preview" ? {
         requestId: `replay-${++replaySeq}`,
@@ -478,7 +521,7 @@
   // Re-mount updated OPFS/local inputs ONLY after the embedded runtime signaled bof3:ready
   $effect(() => {
     const nextKey = inputsMountKey;
-    if (canMountRuntimeInputs(runtimeState) && nextKey !== lastMountedInputsKey) {
+    if (!loading && canMountRuntimeInputs(runtimeState) && nextKey !== lastMountedInputsKey) {
       mountCurrentInputs();
     }
   });
@@ -486,7 +529,7 @@
   // Re-dispatch when active scene changes while runtime is mounted
   $effect(() => {
     void stageScene.id;
-    void stageScene.preset;
+    void scene.preset;
     void stageScene.aspect;
     if (canDispatchRuntimeScene(runtimeState)) {
       dispatchCurrentScene();
@@ -534,7 +577,7 @@
       {/if}
     </div>
 
-    <div class="flex items-center gap-1.5">
+    <div class="flex flex-wrap items-center gap-1.5">
       {#if cachedDiscMeta}
         <Button variant="ghost" size="xs" class="px-1.5 text-[11px]" onclick={() => void handleQuickPickDisc()}>
           Change
@@ -586,6 +629,41 @@
     </div>
   </div>
 
+  <div class="flex flex-wrap items-start gap-2 text-xs">
+    <select aria-label="Preview preset" bind:value={scriptPreset} disabled={runtimeState.liveMounted}
+      class="min-h-8 rounded border bg-background px-2 pointer-coarse:min-h-11">
+      <option value="scene">Scene · {stageScene.preset}</option>
+      <option value="modern-hd">Modern HD</option>
+      <option value="diorama">Diorama</option>
+      <option value="vanilla">Vanilla</option>
+    </select>
+    <details class="min-w-0 flex-1 rounded border bg-card px-2">
+      <summary class="cursor-pointer py-2 pointer-coarse:min-h-11">
+        HQ packs · {loading ? "Checking…" : active.length + " selected"}
+        {#if available.errors.length} · Check packs{/if}
+      </summary>
+      <div class="max-h-40 overflow-auto pb-2">
+        <div class="flex flex-wrap gap-x-4">
+          {#each available.packs as pack (pack.id)}
+            <label class="flex min-h-8 items-center gap-2 break-all pointer-coarse:min-h-11">
+              <input type="checkbox" checked={selection.get(pack.id) ?? pack.enabled}
+                disabled={loading || runtimeState.liveMounted}
+                onchange={e => selection.set(pack.id, e.currentTarget.checked)} />
+              {pack.label}
+            </label>
+          {/each}
+        </div>
+        {#if available.movie}
+          <a class="underline" href={available.movie.url}>Download {available.movie.name}</a>
+          and attach in Inputs. Restart to play the opening.
+        {/if}
+        <button class="min-h-8 px-2 underline pointer-coarse:min-h-11" disabled={loading || runtimeState.liveMounted}
+          onclick={() => refresh++}>Refresh packs</button>
+        {#each available.errors as error}<p role="alert">{error}</p>{/each}
+      </div>
+    </details>
+  </div>
+
   {#if previewStatus}<output class="break-words text-xs">{previewStatus}</output>{/if}
   {#if scriptOpen && runtimeState.previewSupported && !runtimeState.liveMounted}
     <div class="space-y-2 text-xs">
@@ -594,10 +672,6 @@
           onchange={e => scriptText = examples.find(item => item.name === e.currentTarget.value)?.text ?? scriptText}>
           <option value="">Custom</option>
           {#each examples as example}<option value={example.name}>{example.name}</option>{/each}
-        </select>
-        <select aria-label="Preview preset" bind:value={scriptPreset} class="rounded border bg-background p-2">
-          <option value="scene">Scene preset</option>
-          {#each ["vanilla", "modern-hd", "diorama"] as preset}<option>{preset}</option>{/each}
         </select>
         <select aria-label="Preview aspect" bind:value={scriptAspect} class="rounded border bg-background p-2">
           <option value="scene">Scene aspect</option>

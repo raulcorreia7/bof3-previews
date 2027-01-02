@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
+import { fetchModCatalog, fetchPack } from "./src/lib/studio/modCatalog.ts";
 import { RAW_GITHUB_BASE_URL } from "./src/lib/share.ts";
 import type { OgSpec, ShareSpec, SiteConfig } from "./src/lib/model.ts";
 import { CatalogSchema, SiteConfigSchema } from "./src/lib/schema.ts";
@@ -805,6 +806,46 @@ function pagesPlugin(sha: string): Plugin {
   };
 }
 
+// Release downloads redirect across origins. Serve only the pinned public data packs locally.
+async function publicPacks() {
+  const revision = "669b44267ad4f25efb865f2bf8c0f2810785d292";
+  const catalog = await fetchModCatalog(`https://raw.githubusercontent.com/raulcorreia7/bof3-mods/${revision}/catalog.toml`);
+  let source = catalog.source;
+  const files = new Map<string, Uint8Array>();
+  await Promise.all(catalog.packs.map(async pack => {
+    if (pack.category === "movie") return;
+    const { filename, bytes } = await fetchPack(pack);
+    files.set(filename, bytes);
+    source = source.replace(pack.url, filename);
+  }));
+  files.set("catalog.toml", new TextEncoder().encode(source));
+  return files;
+}
+
+function publicPackPlugin(): Plugin {
+  return {
+    name: "public-mod-packs",
+    configureServer(server) {
+      let files: ReturnType<typeof publicPacks> | undefined;
+      server.middlewares.use("/packs", async (req, res, next) => {
+        try {
+          const file = (await (files ??= publicPacks())).get(req.url?.slice(1) ?? "");
+          if (!file) return next();
+          res.end(file);
+        } catch (error) {
+          files = undefined;
+          next(error);
+        }
+      });
+    },
+    async generateBundle() {
+      for (const [name, source] of await publicPacks()) {
+        this.emitFile({ type: "asset", fileName: `packs/${name}`, source });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
   publicDir: PAGES_SHA || process.env.VITE_SKIP_PUBLIC_COPY === "1" ? false : "public/previews",
@@ -812,6 +853,7 @@ export default defineConfig({
     svelte(),
     tailwindcss(),
     PAGES_SHA ? pagesPlugin(PAGES_SHA) : compareIndexPlugin(),
+    publicPackPlugin(),
     versionJsonPlugin(),
     sharePagesPlugin(),
   ],

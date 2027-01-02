@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MOD_ARCHIVE_ACCEPT } from "$lib/studio/types.ts";
   import DiscIcon from "@lucide/svelte/icons/disc";
   import DownloadIcon from "@lucide/svelte/icons/download";
   import PackageIcon from "@lucide/svelte/icons/package";
@@ -71,7 +72,7 @@
 
   function handleCookGameData() {
     try {
-      const output = cooker.cookGameDataPk4({
+      const output = cooker.cookGameDataZip({
         id: cookModId.trim(),
         name: cookModName.trim(),
         changes: [
@@ -114,17 +115,17 @@
         <span>Zero-Upload Local Disc & Archive Inspector (Web Worker)</span>
       </Card.Title>
       <Card.Description class="text-[11px]">
-        Inspect local .bin, .iso, .emi, .pk4, .zip, or .vab files entirely inside your browser via
+        Inspect local .bin, .iso, .emi, .zip, or .vab files entirely inside your browser via
         File.slice(). Works offline on static hosts with zero server uploads.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-3 p-3 pt-0">
       <label class="inline-flex cursor-pointer items-center gap-2 rounded-md border bg-secondary/50 px-3 py-1.5 text-xs font-medium hover:bg-accent">
-        <span>{inspecting ? "Inspecting..." : "Select Local Files (.bin, .emi, .pk4, .vab)"}</span>
+        <span>{inspecting ? "Inspecting..." : "Select Local Files (.bin, .emi, .zip, .vab)"}</span>
         <input
           type="file"
           multiple
-          accept=".bin,.iso,.img,.emi,.pk4,.zip,.vab,.sep,.png"
+          accept={`.bin,.iso,.img,.emi,${MOD_ARCHIVE_ACCEPT},.vab,.sep,.png`}
           class="hidden"
           onchange={(e) => void inspectFiles((e.currentTarget as HTMLInputElement).files)}
         />
@@ -167,7 +168,7 @@
         <span>Local Browser Modpack Cooker (WASM / Zero Python)</span>
       </Card.Title>
       <Card.Description class="text-[11px]">
-        Cook deterministic .pk4 game-data patches and PS1 BGR555 CLUT .zip packs directly in the browser with zero backend required.
+        Build ZIP archives for game data patches and PS1 BGR555 palettes in your browser.
       </Card.Description>
     </Card.Header>
     <Card.Content class="space-y-2.5 p-3 pt-0">
@@ -184,7 +185,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <Button variant="secondary" size="xs" class="gap-1" onclick={handleCookGameData}>
           <DownloadIcon class="size-3" />
-          <span>Cook Game Data .pk4</span>
+          <span>Cook Game Data .zip</span>
         </Button>
         <Button variant="outline" size="xs" class="gap-1" onclick={handleCookPaletteSample}>
           <DownloadIcon class="size-3" />

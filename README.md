@@ -8,6 +8,19 @@ Visual before/after review workbench for Breath of Fire III remaster assets, mod
 
 The live workbench is https://raulcorreia7.github.io/bof3-previews/ and the [preview guide](docs/previews.md) lists every track with its discussion, reproduction steps, and engine settings. Build-time dynamic `1200x630` WebP Open Graph covers are generated per track from declarative framing metadata in `public/previews/site.json` and `public/previews/catalog.json`.
 
+## Preview HQ packs
+
+Open **Live WASM** with Enhanced and your own disc. Choose **Modern HD** or **Diorama**
+beside **HQ packs**. Brightmaps and Widescreen UI & HUD start enabled. Toggle Languages
+or use **Inputs** to attach local `.zip` packs. Legacy `.pk4` files also work.
+If both formats have the same mod ID, Studio prefers the ZIP. For the optional opening movie, follow the download
+link, attach the packed file and restart. Changes to the selection remount the scene.
+
+The build and development server fetch the pinned public catalog and verify the size and
+SHA-256 of the three data packs. The movie stays outside the build. A connected same-origin
+Studio server with the pipeline workspace also lists tier 4 packs. Use **Refresh packs** after
+an export. Studio reads ranges on demand and a local archive with the same mod ID takes priority.
+
 ## Edit a field in BOF3 Studio
 
 The same app serves comparison pages, live previews and authoring. Static pages work without

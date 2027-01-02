@@ -1,3 +1,4 @@
+import { modArchiveStem } from "./types.ts";
 import type {
   ByteSliceSource,
   OpfsDiscCacheMeta,
@@ -19,7 +20,7 @@ export const OPFS_CACHE_FILES_DIR = "files";
 export const OPFS_MANIFEST_FILE = "manifest.json";
 
 const SKIP_DIRS = new Set([".git", "node_modules", "__pycache__", ".cache"]);
-const CACHEABLE_FOLDER_FILE_RE = /\.(cue|bin|iso|img|bfs|pk4|zip|mcr|mcd|srm|bof3save|sav)$|^mod_state\.toml$/i;
+const CACHEABLE_FOLDER_FILE_RE = /\.(cue|bin|iso|img|bfs|mcr|mcd|srm|bof3save|sav)$|^mod_state\.toml$/i;
 const DISC_IMAGE_RE = /\.(bin|iso|img|bfs)$/i;
 const CUE_FILE_RE = /\.cue$/i;
 const CHUNK_WRITE_BYTES = 4 * 1024 * 1024;
@@ -145,7 +146,7 @@ export function selectCacheableFolderFiles<T extends { path: string; source: Byt
 ): T[] {
   const filtered = items.filter((item) => {
     const base = item.path.split("/").pop() ?? item.path;
-    return CACHEABLE_FOLDER_FILE_RE.test(base);
+    return Boolean(modArchiveStem(base)) || CACHEABLE_FOLDER_FILE_RE.test(base);
   });
   return filtered.length > 0 ? filtered : [...items];
 }

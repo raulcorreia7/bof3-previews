@@ -1,5 +1,6 @@
 import { resolveLiveRuntimeUrl } from "./protocol.ts";
 import {
+  modArchiveStem,
   type Bof3ReadRangeRequest,
   type Bof3ReadRangeResponse,
   type Bof3TelemetryMessage,
@@ -32,7 +33,6 @@ export interface LocalFolderScanResult {
 
 const DISC_IMAGE_RE = /\.(bin|iso|img|bfs)$/i;
 const CUE_FILE_RE = /\.cue$/i;
-const MOD_PACK_RE = /\.(pk4|zip)$/i;
 const SAVE_FILE_RE = /\.(mcr|mcd|srm|bof3save|sav)$/i;
 const ENGINE_SHELL_HTML_RE = /\.html?$/i;
 const ENGINE_ASSET_RE = /\.(wasm|js|mjs)$/i;
@@ -70,7 +70,7 @@ export function scanLocalFolderFiles(
   for (const file of files) {
     if (CUE_FILE_RE.test(file.name)) buckets.cueFiles.push(file);
     else if (DISC_IMAGE_RE.test(file.name)) buckets.rawDiscImages.push(file);
-    else if (MOD_PACK_RE.test(file.name)) buckets.modFiles.push(file);
+    else if (modArchiveStem(file.name)) buckets.modFiles.push(file);
     else if (SAVE_FILE_RE.test(file.name)) buckets.saveFiles.push(file);
     else if (ENGINE_SHELL_HTML_RE.test(file.name)) buckets.htmlFiles.push(file);
     else if (ENGINE_ASSET_RE.test(file.name)) buckets.wasmAssets.push(file);
@@ -146,6 +146,14 @@ export function attachDiscFiles(
   };
 }
 
+export function mergeModInputs(existing: LocalInputFile[], incoming: ByteSliceSource[]): LocalInputFile[] {
+  const files = new Map(existing.map(file => [file.name, file]));
+  for (const file of incoming) {
+    if (modArchiveStem(file.name)) files.set(file.name, makeLocalInputFile(file, "application/zip"));
+  }
+  return [...files.values()];
+}
+
 export function applyLocalFolderScan(
   prev: StudioInputsState,
   scan: LocalFolderScanResult,
@@ -154,7 +162,7 @@ export function applyLocalFolderScan(
   const disc = scan.discFiles.length > 0 ? attachDiscFiles(scan.discFiles, opfsCache) : prev.disc;
   const mods =
     scan.modFiles.length > 0
-      ? dedupeLocalFiles(prev.mods, scan.modFiles.map((f) => makeLocalInputFile(f)))
+      ? mergeModInputs(prev.mods, scan.modFiles)
       : prev.mods;
   const saves =
     scan.saveFiles.length > 0
@@ -533,7 +541,10 @@ export class ByteRangeStreamHost {
   async handleReadRange(req: Bof3ReadRangeRequest): Promise<Bof3ReadRangeResponse> {
     const offset = Math.max(0, Math.floor(req.offset));
     const requestedLen = Math.max(0, Math.floor(req.length));
-    const cacheKey = `${req.resource}:${req.name ?? ""}:${offset}:${requestedLen}`;
+    const identity = req.resource === "mod"
+      ? this.state.mods.find(pack => pack.name === req.name)?.id
+      : req.name;
+    const cacheKey = `${req.resource}:${identity ?? ""}:${offset}:${requestedLen}`;
     this.telemetry.rangeRequests += 1;
 
     const hit = this.readCached(req, cacheKey, offset);

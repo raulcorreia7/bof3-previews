@@ -222,15 +222,6 @@ export interface CookGameDataRecipe {
   changes: CookGameDataChange[];
 }
 
-export interface CookTextureRecipe {
-  edition: string;
-  key: string;
-  layer?: "render" | "brightmaps" | "coverage" | "bundle";
-  png_base64?: string;
-  bundle?: Record<string, string>;
-  base_pk4_base64?: string;
-}
-
 export interface CookWorkspaceProcessRecipe {
   method: string;
   key?: string;
@@ -263,12 +254,4 @@ export interface CookCharacterPackRecipe {
     encoding?: "raw" | "lzss";
     data_base64: string;
   }>;
-}
-
-export interface CookMixPk4Recipe {
-  id: string;
-  name: string;
-  archives_base64: string[];
-  include_keys?: string[];
-  exclude_keys?: string[];
 }

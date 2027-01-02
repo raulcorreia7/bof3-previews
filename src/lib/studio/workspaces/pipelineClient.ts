@@ -4,6 +4,9 @@
  * workspace unless the connected server returns 200 OK with a valid index payload.
  */
 
+import * as z from "zod/mini";
+import { modArchiveStem, type ByteSliceSource } from "../types.ts";
+
 export interface PipelineSummary {
   tiers: number;
   t1: number;
@@ -28,7 +31,14 @@ export interface PipelineAssetEntry {
   source?: string;
 }
 
+export interface PipelinePack {
+  name: string;
+  bytes: number;
+  url: string;
+}
+
 export interface PipelineIndex {
+  packs?: PipelinePack[];
   summary: PipelineSummary;
   assets: PipelineAssetEntry[];
 }
@@ -79,16 +89,46 @@ function encodeSegments(path: string): string {
     .join("/");
 }
 
-function isPipelineIndex(value: unknown): value is PipelineIndex {
-  if (!value || typeof value !== "object") return false;
-  const record = value as Record<string, unknown>;
-  const summary = record.summary as Record<string, unknown> | undefined;
-  return (
-    Boolean(summary) &&
-    typeof summary === "object" &&
-    typeof summary.tiers === "number" &&
-    Array.isArray(record.assets)
-  );
+const packSchema = z.object({
+  name: z.string().check(z.regex(/^[a-z0-9][a-z0-9._ -]*$/i), z.refine(value => Boolean(modArchiveStem(value)))),
+  bytes: z.int().check(z.positive()),
+  url: z.string().check(z.regex(/^\/api\/v1\/remaster\/file\/t4\/(?!.*\.\.)[a-z0-9._ /-]+$/i), z.refine(value => Boolean(modArchiveStem(value)))),
+});
+
+function pipelinePacks(rows: unknown[]): PipelinePack[] {
+  return rows.flatMap(row => {
+    const result = packSchema.safeParse(row);
+    return result.success ? [result.data] : [];
+  });
+}
+
+const tierSummary = z.object({
+  tiers: z.record(z.string(), z.boolean()),
+  t1: z.optional(z.object({ catalog_entries: z.optional(z.nullable(z.int())) })),
+  t3: z.optional(z.object({ completed: z.optional(z.int()) })),
+  t4: z.object({ packs: z.array(z.unknown()), dashboard: z.optional(z.nullable(z.string())) }),
+});
+
+function parseIndex(value: unknown): PipelineIndex | null {
+  if (!value || typeof value !== "object") return null;
+  const { summary, assets } = value as PipelineIndex;
+  if (!summary || !Array.isArray(assets)) return null;
+  if (typeof summary.tiers === "number") return { summary, assets };
+  const result = tierSummary.safeParse(summary);
+  if (!result.success) return null;
+  const tiers = result.data;
+  const packs = pipelinePacks(tiers.t4.packs);
+  return {
+    assets,
+    packs,
+    summary: {
+      tiers: Object.values(tiers.tiers).filter(Boolean).length,
+      t1: tiers.t1?.catalog_entries ?? 0,
+      t2: assets.length,
+      t3: tiers.t3?.completed ?? 0,
+      t4: { packs: packs.length, dashboard: Number(Boolean(tiers.t4.dashboard)) },
+    },
+  };
 }
 
 export class PipelineReviewClient {
@@ -117,14 +157,30 @@ export class PipelineReviewClient {
   async probeIndex(): Promise<PipelineIndex | null> {
     try {
       const res = await this.fetchImpl(this.endpoint("/api/v1/remaster/index"), {
+        redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store",
         headers: { Accept: "application/json" },
       });
       if (!res.ok) return null;
       const body: unknown = await res.json();
-      return isPipelineIndex(body) ? body : null;
+      return parseIndex(body);
     } catch {
       return null;
     }
+  }
+
+  async previewPacks(): Promise<PipelinePack[]> {
+    const index = await this.probeIndex();
+    if (!index) throw new Error("Studio pack index unavailable");
+    const packs = new Map(index.packs?.map(pack => [pack.name, pack]));
+    // Standalone exports can precede the next packages.json rebuild.
+    const tree = await this.fetchImpl(this.endpoint("/api/v1/remaster/tree/t4"), { redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (tree.ok) {
+      const rows: unknown = await tree.json();
+      if (!Array.isArray(rows)) return [...packs.values()];
+      const files = rows.map((row: PipelinePack) => ({ ...row, url: `/api/v1/remaster/file/t4/${row.name}` }));
+      for (const pack of pipelinePacks(files)) packs.set(pack.name, pack);
+    }
+    return [...packs.values()];
   }
 
   async getAsset(id: string): Promise<PipelineAssetDetail | null> {
@@ -217,4 +273,37 @@ export function extractTierAndRelPath(fileUrl: string): { tier: string; relPath:
   const relPath = match[2];
   if (!tier || !relPath) return null;
   return { tier: decodeURIComponent(tier), relPath: decodeURIComponent(relPath) };
+}
+
+async function readPackRange(pack: PipelinePack, start: number, end: number) {
+  const response = await fetch(pack.url, {
+    mode: "same-origin",
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+    cache: "no-store",
+    headers: { Range: `bytes=${start}-${end - 1}` },
+  });
+  const expected = `bytes ${start}-${end - 1}/${pack.bytes}`;
+  if (response.status !== 206 || response.headers.get("content-range") !== expected) {
+    throw new Error("Studio pack range unavailable");
+  }
+  return response.arrayBuffer();
+}
+
+function pipelineSource(pack: PipelinePack): ByteSliceSource {
+  return {
+    name: pack.name,
+    size: pack.bytes,
+    slice: (start = 0, end = pack.bytes) => ({ arrayBuffer: () => readPackRange(pack, start, end) }),
+  };
+}
+
+export async function studioPackSources(): Promise<ByteSliceSource[]> {
+  const caps = await fetch("/api/v1/capabilities", {
+    mode: "same-origin", redirect: "error", signal: AbortSignal.timeout(3000),
+  });
+  if (!caps.ok) return [];
+  const { workspaces } = await caps.json();
+  if (!Array.isArray(workspaces) || !hasPipelineCapability(workspaces)) return [];
+  return (await new PipelineReviewClient().previewPacks()).map(pipelineSource);
 }

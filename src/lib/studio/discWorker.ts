@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
 /**
- * Lazy-spawned client-side Web Worker for zero-upload local disc/EMI/PK4 inspection.
+ * Lazy-spawned client-side Web Worker for zero-upload local disc/EMI/ZIP inspection.
  * Streams only tiny slices via File.slice() and optionally accelerates EMI header
  * parsing through `bof3_studio_wasm.wasm` when provided.
  */
@@ -73,7 +73,7 @@ function classifyHeader(head: Uint8Array): string {
     return "BOF3 EMI Archive";
   }
   if (head.byteLength >= 4 && head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04) {
-    return "PK4 / ZIP Mod Pack";
+    return "ZIP Mod Pack";
   }
   if (head.byteLength >= 4 && head[0] === 0x56 && head[1] === 0x41 && head[2] === 0x42 && head[3] === 0x70) {
     return "PS1 VAB Soundbank";
