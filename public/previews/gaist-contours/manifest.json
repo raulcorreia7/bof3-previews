@@ -5,54 +5,153 @@
   "commit": "ef4cfc626f2a99195e799547c5d29664949ef89f",
   "entries": [
     {
-      "id": "live-pack-gaist-16x9",
-      "title": "Gaist duel (fight 35) 16:9 Enhanced live sprite_extensions mod pack",
-      "category": "Enhancements",
-      "scene": "fight/35",
-      "preset": "enhanced-16x9",
+      "id": "terrain-sample-motion", "title": "Sample 9 during Dragon Accession (motion)",
+      "category": "Boss & Widescreen", "scene": "fight/47", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "vblank": 7116,
-        "scale": "4x",
-        "pack": "gaist-wings-complete.zip",
+        "renderer": "Vulkan", "area_id": 165, "aspect": "16:9", "internal_res": 3, "encounter_id": 47, "ability_id": 151
+      },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/sample-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/sample-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/sample-after.mp4",
+      "clip": "../enhanced-terrain-coverage/sample-after.mp4",
+      "poster": "../enhanced-terrain-coverage/sample-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/sample-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "Watch the two wing joints before Accession, then follow the transformation and HP gauge through the return to battle.",
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4126, "first_vblank": 3940,
+        "last_vblank": 4618, "vblank_step": 2, "cast_vblank": 4056, "completion_vblank": 4486
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 165, "encounter": 47,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-sample-still", "title": "Sample 9 during Dragon Accession",
+      "category": "Boss & Widescreen", "scene": "fight/47", "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan", "area_id": 165, "aspect": "16:9", "internal_res": 3, "encounter_id": 47, "ability_id": 151
+      },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/sample-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/sample-before.webp",
+      "after": "../enhanced-terrain-coverage/sample-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4126, "cast_vblank": 4056,
+        "completion_vblank": 4486
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 165, "encounter": 47,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-sample-detail", "title": "Sample 9 during Dragon Accession (2x detail)",
+      "category": "Boss & Widescreen", "scene": "fight/47", "preset": "diorama",
+      "settings": {
+        "renderer": "Vulkan", "area_id": 165, "aspect": "16:9", "internal_res": 3, "encounter_id": 47, "ability_id": 151
+      },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/sample-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/sample-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/sample-after-crop.webp",
+      "resolution": "604x368",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 4126, "vanilla_crop": "94,0,302,184",
+        "crop_rect": "234,34,302,184", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 165, "encounter": 47,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-gaist-motion", "title": "Gaist at the start of the duel (motion)",
+      "category": "Boss & Widescreen", "scene": "fight/35", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 120, "aspect": "16:9", "internal_res": 3, "encounter_id": 35 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/gaist-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/gaist-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/gaist-after.mp4",
+      "clip": "../enhanced-terrain-coverage/gaist-after.mp4",
+      "poster": "../enhanced-terrain-coverage/gaist-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/gaist-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "Watch the wing roots as Ryu moves into position. In widescreen, follow the outlines of both tips against the stone wall.",
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 7500, "first_vblank": 7160,
+        "last_vblank": 7598, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 120, "encounter": 35,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-gaist-still", "title": "Gaist at the start of the duel",
+      "category": "Boss & Widescreen", "scene": "fight/35", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 120, "aspect": "16:9", "internal_res": 3, "encounter_id": 35 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/gaist-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/gaist-before.webp",
+      "after": "../enhanced-terrain-coverage/gaist-after.webp",
+      "resolution": "1280x720",
+      "metrics": { "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 7500 },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 120, "encounter": 35,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-gaist-detail", "title": "Gaist at the start of the duel (2x detail)",
+      "category": "Boss & Widescreen", "scene": "fight/35", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 120, "aspect": "16:9", "internal_res": 3, "encounter_id": 35 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/gaist-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/gaist-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/gaist-after-crop.webp",
+      "resolution": "604x368",
+      "metrics": {
+        "before_commit": "b8024e8d", "after_commit": "e82ea8f5", "still_vblank": 7500, "vanilla_crop": "35,0,302,184",
+        "crop_rect": "234,34,302,184", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 120, "encounter": 35,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "live-pack-gaist-16x9", "title": "Gaist duel (fight 35) 16:9 Enhanced live sprite_extensions mod pack",
+      "category": "Enhancements", "scene": "fight/35", "preset": "enhanced-16x9",
+      "settings": {
+        "renderer": "Vulkan", "aspect": "16:9", "vblank": 7116, "scale": "4x", "pack": "gaist-wings-complete.zip",
         "validation": "0 VUIDs"
       },
       "before": "live-pack-gaist-16x9-before.webp",
       "after": "live-pack-gaist-16x9-after.webp",
-      "before_label": "PR #281 procedural contour",
-      "after_label": "Live CLUT-locked pack",
+      "before_label": "PR #281 procedural contour", "after_label": "Live CLUT-locked pack",
       "metrics": {
-        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)",
-        "external_art_in_repo": "none",
-        "parity_4x3": "0-LSB byte-identical",
-        "parity_vanilla": "0-LSB byte-identical",
+        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)", "external_art_in_repo": "none",
+        "parity_4x3": "0-LSB byte-identical", "parity_vanilla": "0-LSB byte-identical",
         "pack_note": "4px crest gap between open_front (x=-133..-36) and open_back (x=-32..49) in zip"
       }
     },
     {
-      "id": "live-pack-sample9-16x9",
-      "title": "Sample 9 (fight 47) 16:9 Modern HD live sprite_extensions mod pack",
-      "category": "Enhancements",
-      "scene": "fight/47",
-      "preset": "diorama-16x9",
+      "id": "live-pack-sample9-16x9", "title": "Sample 9 (fight 47) 16:9 Modern HD live sprite_extensions mod pack",
+      "category": "Enhancements", "scene": "fight/47", "preset": "diorama-16x9",
       "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "vblank": 4528,
-        "scale": "4x",
-        "pack": "gaist-wings-complete.zip",
+        "renderer": "Vulkan", "aspect": "16:9", "vblank": 4528, "scale": "4x", "pack": "gaist-wings-complete.zip",
         "validation": "0 VUIDs"
       },
       "before": "live-pack-sample9-16x9-before.webp",
       "after": "live-pack-sample9-16x9-after.webp",
-      "before_label": "PR #281 procedural contour",
-      "after_label": "Live CLUT-locked pack",
+      "before_label": "PR #281 procedural contour", "after_label": "Live CLUT-locked pack",
       "metrics": {
-        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)",
-        "external_art_in_repo": "none",
-        "parity_4x3": "0-LSB byte-identical",
-        "parity_vanilla": "0-LSB byte-identical",
+        "loader": "generic media/sprite_extensions/*/extensions.json (schema 1)", "external_art_in_repo": "none",
+        "parity_4x3": "0-LSB byte-identical", "parity_vanilla": "0-LSB byte-identical",
         "parity_framing_off": "0-LSB byte-identical",
         "pack_note": "4px crest gap between open_front (x=-133..-36) and open_back (x=-32..49) in zip"
       }
@@ -60,130 +159,71 @@
     {
       "id": "wing-completion-study",
       "title": "Gaist wing completion study (3x3: retail cut, PR #281 contour, Nano Banana 16-color CLUT lock)",
-      "category": "Bugfixes",
-      "scene": "fight/35",
-      "settings": {
-        "renderer": "study",
-        "palette": "16-color retail CLUT0 locked",
-        "poses": "41 (3 stances)"
-      },
+      "category": "Bugfixes", "scene": "fight/35",
+      "settings": { "renderer": "study", "palette": "16-color retail CLUT0 locked", "poses": "41 (3 stances)" },
       "clip": "wing-completion-study.webp",
       "metrics": {
         "columns": "Retail 4:3 cut | PR #281 scanline contour | Optional CLUT-locked modpack study",
-        "poses": "28 open, 11 raised, 2 bent",
-        "external_art_in_repo": "none"
+        "poses": "28 open, 11 raised, 2 bent", "external_art_in_repo": "none"
       }
     },
     {
-      "id": "detail-gaist-16x9",
-      "title": "Gaist duel (fight 35) 16:9 Enhanced curved ribs, torn outer edge & veins",
-      "category": "Bugfixes",
-      "scene": "fight/35",
-      "preset": "enhanced-16x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "vblank": 7100,
-        "validation": "0 VUIDs"
-      },
+      "id": "detail-gaist-16x9", "title": "Gaist duel (fight 35) 16:9 Enhanced curved ribs, torn outer edge & veins",
+      "category": "Bugfixes", "scene": "fight/35", "preset": "enhanced-16x9",
+      "settings": { "renderer": "Vulkan", "aspect": "16:9", "vblank": 7100, "validation": "0 VUIDs" },
       "before": "detail-gaist-before.webp",
       "after": "detail-gaist-after.webp",
-      "before_label": "Before (base #281)",
-      "after_label": "Curved ribs & torn edge",
+      "before_label": "Before (base #281)", "after_label": "Curved ribs & torn edge",
       "metrics": {
-        "wing_detail": "curved ribs, torn outer edge, inner veins",
-        "controls_4x3": "44/44 byte-identical",
-        "controls_disabled": "48/48 byte-identical",
-        "controls_vanilla": "18/18 byte-identical"
+        "wing_detail": "curved ribs, torn outer edge, inner veins", "controls_4x3": "44/44 byte-identical",
+        "controls_disabled": "48/48 byte-identical", "controls_vanilla": "18/18 byte-identical"
       }
     },
     {
-      "id": "detail-sample9-16x9",
-      "title": "Sample 9 (fight 47) 16:9 Diorama curved ribs, torn outer edge & veins",
-      "category": "Bugfixes",
-      "scene": "fight/47",
-      "preset": "diorama-16x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "vblank": 4512,
-        "validation": "0 VUIDs"
-      },
+      "id": "detail-sample9-16x9", "title": "Sample 9 (fight 47) 16:9 Diorama curved ribs, torn outer edge & veins",
+      "category": "Bugfixes", "scene": "fight/47", "preset": "diorama-16x9",
+      "settings": { "renderer": "Vulkan", "aspect": "16:9", "vblank": 4512, "validation": "0 VUIDs" },
       "before": "detail-sample9-before.webp",
       "after": "detail-sample9-after.webp",
-      "before_label": "Before (base #281)",
-      "after_label": "Curved ribs & torn edge",
+      "before_label": "Before (base #281)", "after_label": "Curved ribs & torn edge",
       "metrics": {
-        "wing_detail": "curved ribs, torn outer edge, inner veins",
-        "controls_4x3": "44/44 byte-identical",
-        "controls_disabled": "48/48 byte-identical",
-        "controls_vanilla": "18/18 byte-identical"
+        "wing_detail": "curved ribs, torn outer edge, inner veins", "controls_4x3": "44/44 byte-identical",
+        "controls_disabled": "48/48 byte-identical", "controls_vanilla": "18/18 byte-identical"
       }
     },
     {
-      "id": "gaist-21x9",
-      "title": "Gaist duel (fight 35) 21:9 Diorama full-wing contour",
-      "category": "Bugfixes",
-      "scene": "fight/35",
-      "preset": "diorama-21x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "21:9",
-        "vblank": 7100,
-        "validation": "0 VUIDs"
-      },
+      "id": "gaist-21x9", "title": "Gaist duel (fight 35) 21:9 Diorama full-wing contour",
+      "category": "Bugfixes", "scene": "fight/35", "preset": "diorama-21x9",
+      "settings": { "renderer": "Vulkan", "aspect": "21:9", "vblank": 7100, "validation": "0 VUIDs" },
       "before": "gaist-21x9-before.webp",
       "after": "gaist-21x9-after.webp",
-      "before_label": "Before",
-      "after_label": "Full-wing contour",
+      "before_label": "Before", "after_label": "Full-wing contour",
       "metrics": {
-        "shared_wing_poses": "41 (retail sheet + palette, zero external artwork)",
-        "diorama_details_independent": "yes",
+        "shared_wing_poses": "41 (retail sheet + palette, zero external artwork)", "diorama_details_independent": "yes",
         "vulkan_runs": "176 (0 VUIDs)"
       }
     },
     {
-      "id": "sample9-21x9",
-      "title": "Sample 9 (fight 47) 21:9 Diorama full-wing contour",
-      "category": "Bugfixes",
-      "scene": "fight/47",
-      "preset": "diorama-21x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "21:9",
-        "vblank": 4512,
-        "validation": "0 VUIDs"
-      },
+      "id": "sample9-21x9", "title": "Sample 9 (fight 47) 21:9 Diorama full-wing contour",
+      "category": "Bugfixes", "scene": "fight/47", "preset": "diorama-21x9",
+      "settings": { "renderer": "Vulkan", "aspect": "21:9", "vblank": 4512, "validation": "0 VUIDs" },
       "before": "sample9-21x9-before.webp",
       "after": "sample9-21x9-after.webp",
-      "before_label": "Before",
-      "after_label": "Full-wing contour",
+      "before_label": "Before", "after_label": "Full-wing contour",
       "metrics": {
-        "shared_wing_poses": "41 (retail sheet + palette, zero external artwork)",
-        "diorama_details_independent": "yes",
+        "shared_wing_poses": "41 (retail sheet + palette, zero external artwork)", "diorama_details_independent": "yes",
         "vulkan_runs": "176 (0 VUIDs)"
       }
     },
     {
-      "id": "dragon-16x9",
-      "title": "Dragon Lord 16:9 Diorama folded donor & lateral space",
-      "category": "Bugfixes",
-      "scene": "dragon",
-      "preset": "diorama-16x9",
-      "settings": {
-        "renderer": "Vulkan",
-        "aspect": "16:9",
-        "vblank": 8050,
-        "validation": "0 VUIDs"
-      },
+      "id": "dragon-16x9", "title": "Dragon Lord 16:9 Diorama folded donor & lateral space",
+      "category": "Bugfixes", "scene": "dragon", "preset": "diorama-16x9",
+      "settings": { "renderer": "Vulkan", "aspect": "16:9", "vblank": 8050, "validation": "0 VUIDs" },
       "before": "dragon-16x9-before.webp",
       "after": "dragon-16x9-after.webp",
-      "before_label": "Before",
-      "after_label": "Folded donor + lateral space",
+      "before_label": "Before", "after_label": "Folded donor + lateral space",
       "metrics": {
-        "lateral_space": "16:10 / 16:9",
-        "donor_mode": "folded donor",
-        "diorama_details_independent": "yes",
+        "lateral_space": "16:10 / 16:9", "donor_mode": "folded donor", "diorama_details_independent": "yes",
         "vulkan_runs": "176 (0 VUIDs)"
       }
     }

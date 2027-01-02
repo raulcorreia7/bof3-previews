@@ -6,99 +6,109 @@
   "commit": "81f184a2abbae16f4ac8e934b47c460ba3438309",
   "entries": [
     {
-      "id": "fight-18-135-painted-off",
-      "title": "Hall of Fire / Ryu and Claw",
-      "category": "Bugfixes",
-      "scene": "fight_18",
-      "preset": "diorama",
+      "id": "terrain-hall-motion", "title": "Shadows on both Dodai platforms (motion)",
+      "category": "Lighting & Shadows", "scene": "fight/18", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 79, "aspect": "16:9", "internal_res": 3, "encounter_id": 18 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla_video": "../enhanced-terrain-coverage/hall-vanilla.mp4",
+      "before_video": "../enhanced-terrain-coverage/hall-before.mp4",
+      "after_video": "../enhanced-terrain-coverage/hall-after.mp4",
+      "clip": "../enhanced-terrain-coverage/hall-after.mp4",
+      "poster": "../enhanced-terrain-coverage/hall-after.webp",
+      "vanilla_poster": "../enhanced-terrain-coverage/hall-vanilla.webp",
+      "resolution": "1280x720", "hasAudio": true, "audioNote": "Original engine playback audio",
+      "metrics": {
+        "route": "At the attack menu, watch the stone under each fighter. Both shadows used to vanish at the same instant.",
+        "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4118, "first_vblank": 4000,
+        "last_vblank": 4480, "vblank_step": 2
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 79, "encounter": 18,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-hall-still", "title": "Shadows on both Dodai platforms",
+      "category": "Lighting & Shadows", "scene": "fight/18", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 79, "aspect": "16:9", "internal_res": 3, "encounter_id": 18 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/hall-vanilla.webp",
+      "before": "../enhanced-terrain-coverage/hall-before.webp",
+      "after": "../enhanced-terrain-coverage/hall-after.webp",
+      "resolution": "1280x720",
+      "metrics": {
+        "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4118, "left_deck_pixels": "0 to 1,480",
+        "right_deck_pixels": "0 to 2,344", "shadow_test": "3x, shadow on versus off at VBlank 4118 on RTX 5090"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 79, "encounter": 18,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "terrain-hall-detail", "title": "Shadows on both Dodai platforms (2x detail)",
+      "category": "Lighting & Shadows", "scene": "fight/18", "preset": "diorama",
+      "settings": { "renderer": "Vulkan", "area_id": 79, "aspect": "16:9", "internal_res": 3, "encounter_id": 18 },
+      "vanilla_label": "Vanilla", "before_label": "Before · Diorama", "after_label": "After · Diorama",
+      "vanilla": "../enhanced-terrain-coverage/hall-vanilla-crop.webp",
+      "before": "../enhanced-terrain-coverage/hall-before-crop.webp",
+      "after": "../enhanced-terrain-coverage/hall-after-crop.webp",
+      "resolution": "1292x620",
+      "metrics": {
+        "before_commit": "6347bd25", "after_commit": "e82ea8f5", "still_vblank": 4118, "vanilla_crop": "345,148,646,310",
+        "crop_rect": "388,148,646,310", "scale": "2x nearest"
+      },
+      "repro": {
+        "launcher": "bof3-enhanced", "preset": "diorama", "area": 79, "encounter": 18,
+        "args": ["--set", "video.scene_preset=diorama"]
+      }
+    },
+    {
+      "id": "fight-18-135-painted-off", "title": "Hall of Fire / Ryu and Claw",
+      "category": "Bugfixes", "scene": "fight_18", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "shadow_strength": 135,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "day_night_cycle": "day",
-        "light_intensity": 130,
-        "light_reach": 140,
-        "base_light": 100
+        "renderer": "Vulkan", "internal_res": 2, "shadow_strength": 135, "hide_painted_shadows": true,
+        "modern_lighting": true, "modern_shadows": true, "radiance_cascades": "high", "day_night_cycle": "day",
+        "light_intensity": 130, "light_reach": 140, "base_light": 100
       },
       "before": "before/fight-18.webp",
       "after": "after/fight-18.webp",
-      "before_label": "Floating rider",
-      "after_label": "Grounded on stone",
+      "before_label": "Floating rider", "after_label": "Grounded on stone",
       "zoom": "zoom/fight-18.webp",
       "metrics": {
-        "vblank": 4494,
-        "changed_px": 476657,
-        "peak_luma_drop": 56.6,
-        "peak_luma_gain": 27.5,
-        "new_support_cells": 2256
+        "vblank": 4494, "changed_px": 476657, "peak_luma_drop": 56.6, "peak_luma_gain": 27.5, "new_support_cells": 2256
       }
     },
     {
-      "id": "fight-19-135-painted-off",
-      "title": "Hall of Fire / Nina and Cawer",
-      "category": "Bugfixes",
-      "scene": "fight_19",
-      "preset": "diorama",
+      "id": "fight-19-135-painted-off", "title": "Hall of Fire / Nina and Cawer",
+      "category": "Bugfixes", "scene": "fight_19", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "shadow_strength": 135,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "day_night_cycle": "day",
-        "light_intensity": 130,
-        "light_reach": 140,
-        "base_light": 100
+        "renderer": "Vulkan", "internal_res": 2, "shadow_strength": 135, "hide_painted_shadows": true,
+        "modern_lighting": true, "modern_shadows": true, "radiance_cascades": "high", "day_night_cycle": "day",
+        "light_intensity": 130, "light_reach": 140, "base_light": 100
       },
       "before": "before/fight-19.webp",
       "after": "after/fight-19.webp",
-      "before_label": "Floating rider",
-      "after_label": "Grounded on stone",
+      "before_label": "Floating rider", "after_label": "Grounded on stone",
       "zoom": "zoom/fight-19.webp",
       "metrics": {
-        "vblank": 4494,
-        "changed_px": 469256,
-        "peak_luma_drop": 67,
-        "peak_luma_gain": 28.7,
-        "new_support_cells": 1807
+        "vblank": 4494, "changed_px": 469256, "peak_luma_drop": 67, "peak_luma_gain": 28.7, "new_support_cells": 1807
       }
     },
     {
-      "id": "fight-20-135-painted-off",
-      "title": "Hall of Fire / Momo and Patrio",
-      "category": "Bugfixes",
-      "scene": "fight_20",
-      "preset": "diorama",
+      "id": "fight-20-135-painted-off", "title": "Hall of Fire / Momo and Patrio",
+      "category": "Bugfixes", "scene": "fight_20", "preset": "diorama",
       "settings": {
-        "renderer": "Vulkan",
-        "internal_res": 2,
-        "shadow_strength": 135,
-        "hide_painted_shadows": true,
-        "modern_lighting": true,
-        "modern_shadows": true,
-        "radiance_cascades": "high",
-        "day_night_cycle": "day",
-        "light_intensity": 130,
-        "light_reach": 140,
-        "base_light": 100
+        "renderer": "Vulkan", "internal_res": 2, "shadow_strength": 135, "hide_painted_shadows": true,
+        "modern_lighting": true, "modern_shadows": true, "radiance_cascades": "high", "day_night_cycle": "day",
+        "light_intensity": 130, "light_reach": 140, "base_light": 100
       },
       "before": "before/fight-20.webp",
       "after": "after/fight-20.webp",
-      "before_label": "Floating rider",
-      "after_label": "Grounded on stone",
+      "before_label": "Floating rider", "after_label": "Grounded on stone",
       "zoom": "zoom/fight-20.webp",
       "metrics": {
-        "vblank": 4494,
-        "changed_px": 465551,
-        "peak_luma_drop": 65,
-        "peak_luma_gain": 27.6,
-        "new_support_cells": 1827
+        "vblank": 4494, "changed_px": 465551, "peak_luma_drop": 65, "peak_luma_gain": 27.6, "new_support_cells": 1827
       }
     }
   ]
