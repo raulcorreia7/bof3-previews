@@ -206,6 +206,7 @@
             <Card.Root class="gap-0 overflow-hidden py-0">
               <div class="relative flex items-center justify-center bg-canvas p-2">
                 <img
+                  crossorigin="anonymous"
                   src={scaleMap[permId]}
                   alt={`${scene.label} (${dataset.permutations.find((p) => p.id === permId)?.label ?? permId})`}
                   class={`max-h-[42vh] w-auto max-w-full object-contain ${

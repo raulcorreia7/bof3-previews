@@ -82,6 +82,7 @@
     if (!src || prefetched.has(src) || typeof Image === "undefined") return;
     prefetched.add(src);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.src = src;
   }
@@ -379,6 +380,7 @@
               <div class="relative aspect-video w-full overflow-hidden bg-canvas">
                 {#if item.thumbSrc}
                   <img
+                    crossorigin="anonymous"
                     src={item.thumbSrc}
                     alt={item.title}
                     loading="lazy"
@@ -496,6 +498,7 @@
               <div class="relative aspect-video w-full overflow-hidden bg-canvas">
                 {#if item.thumbSrc}
                   <img
+                    crossorigin="anonymous"
                     src={item.thumbSrc}
                     alt={item.title}
                     loading="lazy"
