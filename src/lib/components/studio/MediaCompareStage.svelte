@@ -1001,6 +1001,7 @@
         class="stage-viewport-fit relative flex min-h-[160px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-canvas p-2 [@media(min-width:768px)_and_(min-height:700px)]:min-h-[220px] [@media(min-width:768px)_and_(min-height:700px)]:flex-1 [@media(min-width:768px)_and_(min-height:700px)]:shrink"
       >
         <img
+          crossorigin="anonymous"
           src={loopImageSrc}
           alt={`${title} animated loop`}
           onload={handleStillLoad}
@@ -1040,6 +1041,7 @@
               : "pointer-events-none invisible absolute"}
           >
             <video
+              crossorigin="anonymous"
               bind:this={vanillaVideoEl}
               src={vanillaVideoSrc}
               poster={vanillaPosterSrc ?? posterSrc}
@@ -1080,6 +1082,7 @@
               }`}
         >
           <video
+            crossorigin="anonymous"
             bind:this={beforeVideoEl}
             src={effectiveBeforeVideoSrc}
             poster={effectiveLeftPoster}
@@ -1121,6 +1124,7 @@
                 }`}
         >
           <video
+            crossorigin="anonymous"
             bind:this={afterVideoEl}
             style={view === "wipe" || view === "vwipe" ? `clip-path: ${wipeClipPath};` : ""}
             src={effectiveAfterVideoSrc}
@@ -1200,6 +1204,7 @@
     {:else if isSingleVideo}
       <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center bg-black">
         <video
+          crossorigin="anonymous"
           bind:this={singleVideoEl}
           src={clipSrc}
           poster={posterSrc}
@@ -1255,6 +1260,7 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
+            crossorigin="anonymous"
             src={vanillaSrc}
             alt={`${title} ${vanillaLabel}`}
             onload={handleStillLoad}
@@ -1277,6 +1283,7 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
+            crossorigin="anonymous"
             src={beforeSrc}
             alt={`${title} ${beforeLabel}`}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
@@ -1298,6 +1305,7 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
+            crossorigin="anonymous"
             src={afterSrc}
             alt={`${title} ${afterLabel}`}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${crispActive ? "pixel-crisp" : ""}`}
@@ -1315,6 +1323,7 @@
         <div class="grid w-full grid-cols-1 gap-2 p-2 md:grid-cols-2">
           <div class="relative flex items-center justify-center overflow-hidden rounded-lg border bg-black">
             <img
+              crossorigin="anonymous"
               src={vanillaCrop.src}
               alt={`${vanillaLabel} ${vanillaCrop.label}`}
               class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
@@ -1325,6 +1334,7 @@
           </div>
           <div class="relative flex items-center justify-center overflow-hidden rounded-lg border bg-black">
             <img
+              crossorigin="anonymous"
               src={zoom.src}
               alt={zoom.label}
               class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
@@ -1345,6 +1355,7 @@
           class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
         >
           <img
+            crossorigin="anonymous"
             src={primaryCrop.src}
             alt={primaryCrop.label}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto object-contain ${pixel ? "pixel-crisp" : ""}`}
@@ -1357,6 +1368,7 @@
         <div class="grid w-full grid-cols-1 gap-2 p-2 md:grid-cols-2">
           <div class="relative overflow-hidden rounded-lg border bg-black">
             <img
+              crossorigin="anonymous"
               src={effectiveBeforeSrc}
               alt={`${title} ${effectiveBeforeLabel} crop`}
               style={zoomStyle}
@@ -1368,6 +1380,7 @@
           </div>
           <div class="relative overflow-hidden rounded-lg border bg-black">
             <img
+              crossorigin="anonymous"
               src={effectiveAfterSrc}
               alt={`${title} ${effectiveAfterLabel} crop`}
               style={zoomStyle}
@@ -1395,6 +1408,7 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
+            crossorigin="anonymous"
             src={effectiveBeforeSrc}
             alt={`${title} ${effectiveBeforeLabel}`}
             onload={handleStillLoad}
@@ -1414,6 +1428,7 @@
           class="relative flex cursor-zoom-in items-center justify-center overflow-hidden rounded-lg border bg-black"
         >
           <img
+            crossorigin="anonymous"
             src={effectiveAfterSrc}
             alt={`${title} ${effectiveAfterLabel}`}
             class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
@@ -1434,6 +1449,7 @@
         class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
+          crossorigin="anonymous"
           src={blinkShowBefore || altPeek ? effectiveBeforeSrc : effectiveAfterSrc}
           alt={`${title} ${blinkShowBefore || altPeek ? effectiveBeforeLabel : effectiveAfterLabel}`}
           onload={handleStillLoad}
@@ -1452,12 +1468,14 @@
     {:else if view === "onion" && hasStillPair}
       <div class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full items-center justify-center p-2">
         <img
+          crossorigin="anonymous"
           src={effectiveBeforeSrc}
           alt={`${title} ${effectiveBeforeLabel}`}
           onload={handleStillLoad}
           class={`max-h-[var(--stage-media-max-h,66vh)] w-auto max-w-full object-contain ${pixel ? "pixel-crisp" : ""}`}
         />
         <img
+          crossorigin="anonymous"
           src={effectiveAfterSrc}
           alt={`${title} ${effectiveAfterLabel}`}
           style={`opacity: ${onionOpacity / 100};`}
@@ -1477,6 +1495,7 @@
         class="bof3-wipe-stage relative inline-flex max-h-[var(--stage-media-max-h,66vh)] max-w-full cursor-ew-resize items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-black"
       >
         <img
+          crossorigin="anonymous"
           src={effectiveBeforeSrc}
           alt={`${title} ${effectiveBeforeLabel}`}
           onload={handleStillLoad}
@@ -1486,6 +1505,7 @@
           } ${crispActive ? "pixel-crisp" : ""}`}
         />
         <img
+          crossorigin="anonymous"
           src={effectiveAfterSrc}
           alt={`${title} ${effectiveAfterLabel}`}
           draggable="false"
@@ -1539,6 +1559,7 @@
         class="relative flex max-h-[var(--stage-media-max-h,66vh)] w-full cursor-zoom-in items-center justify-center p-2"
       >
         <img
+          crossorigin="anonymous"
           src={afterSrc ?? beforeSrc}
           alt={title}
           onload={handleStillLoad}

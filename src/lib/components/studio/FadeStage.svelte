@@ -166,7 +166,7 @@
   </div>
   {#if !videos}
     {#each stills.slice(2 - last) as src, i (i)}
-      <img hidden alt="" {src} bind:this={images[i]} {onload} />
+      <img crossorigin="anonymous" hidden alt="" {src} bind:this={images[i]} {onload} />
     {/each}
   {/if}
   {#if failed}<span role="alert">Could not render this comparison.</span>{/if}
